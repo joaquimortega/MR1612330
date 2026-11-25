@@ -46,8 +46,12 @@ the correction and who checked it.
 - Theorem 3.1, Lemma 3.2, Theorems 3.3, 3.4 for bounded **`C²` domains** (`IsC2Domain`; the paper says "smooth").
 - Theorem 3.5 (`p = ∞`) **for the unit ball** of `E`, all `n ≥ 2`. For general smooth domains it rests on the
   Green-function and Poisson-kernel estimates cited from [Swe], which are not in Mathlib: listed as open.
-- Theorem 4.4: (a)⟺(b)⟺(e) and (a)⇒(c). (c)⇒(a) [Lue1] and (d) (Schatten classes, [Lue2], [Zhu]) are cited
-  results, not formalized.
+- Theorem 4.4: (a)⟺(b) for `1 ≤ p < ∞`, (a)⟺(e) for `1 < p < ∞`, (a)⇒(c). (c)⇒(a) [Lue1] and (d)
+  (Schatten classes, [Lue2], [Zhu]) are cited results, not formalized. **Theorem 4.4 is false as printed**
+  (`fixed/SOURCE_DIFFERENCES.md` §4, E-02): (d) fails for `ν = dA` (`T_ν = π·Id` is not compact, while (a), (b),
+  (c), (e) hold; the Schatten criterion needs the invariant measure `dA/(1−|z|²)²`), and (e) fails for `p = 1`
+  ((a) at `p = 1` says `ν(𝔻) < ∞`, while `‖ν̃‖₁ ≃ ∫ log(1/(1−|w|)) dν(w)`). The `p = 1` counterexample to (a)⇒(e)
+  is formalized (M14).
 - Everything else in §§2–5, including the unnumbered claims of the text, is in scope.
 
 ## 2. Global design decisions (binding for every module)
