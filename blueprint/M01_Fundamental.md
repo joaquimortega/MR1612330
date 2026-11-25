@@ -16,6 +16,10 @@ four, so that each stays under ~1000 lines of eventual proof:
 | `Mollifier.lean` | the radial mollifier `η_R = mollifier R`, `mollify R u = u * η_R`, Lebesgue differentiation, smoothness and `Δ` of convolutions, `L^p` decay as `R → ∞` |
 | `Fundamental.lean` | the radial ODE (`radialAvg`), `Γ = fundSol`, `Γ_ε = fundSolReg ε`, the master formula, the representation formula `Φ = Γ * ΔΦ`, derivative bounds of `Γ` |
 
+All four files are Lean `module`s (`public import`, `@[expose] public noncomputable section`) importing only
+Mathlib and `BrunaOrtegaCerda.Basic` (hence `Defs`), so that both module and plain files can import them
+(README §2.9).
+
 **Depends on.**
 - Mathlib. The main entry points are:
   - `InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis`, `laplacian_congr_nhds`, `ContDiffAt.laplacian_add/sub`;
@@ -767,7 +771,745 @@ So the integrand vanishes (`intervalIntegral.integral_congr`, `integral_zero`).
 
 ## 8. Lean statements (verbatim from the scaffold)
 
-<!-- LEAN-STATEMENTS -->
+<!-- LEAN-STATEMENTS:BEGIN (generated from the scaffold; do not edit by hand) -->
+
+### `BrunaOrtegaCerda/Foundations/Calculus.lean`
+
+```lean
+module
+
+public import BrunaOrtegaCerda.Basic
+
+/-!
+# Laplacian calculus on `E`, Green's symmetric identity, Taylor's formula (M01)
+
+See `blueprint/M01_Fundamental.md` §1.
+
+Mathlib's Laplacian `Δ` (`InnerProductSpace.Laplacian`) comes with linearity and the formula in an
+orthonormal basis.  Here:
+
+* support: `Δf = 0` off `tsupport f`, `Δ` preserves compact support, `Δ` of a `C^{k+2}` function
+  is `C^k`, `Δ` of a `C²` function on an open set is continuous there;
+* composition with the affine maps `y ↦ x − y`, `y ↦ y − x` and with `y ↦ c • y`;
+* the radial formula `Δ (g ∘ ‖·‖²) = 4 ‖x‖² g'' + 2 n g'` (`n = finrank ℝ E`);
+* the product rule `Δ(fg) = f Δg + 2 ⟪∇f, ∇g⟫ + g Δf`;
+* **Green's symmetric identity** `∫ f ΔΦ = ∫ Δf Φ` for `f ∈ C²(U)` and `Φ ∈ C²_c` with
+  `tsupport Φ ⊆ U`;
+* **Taylor's formula** of order two with a bound on the third derivative along a segment.
+-/
+
+open MeasureTheory Metric Set Filter Module Topology InnerProductSpace
+open scoped ENNReal NNReal Laplacian ContDiff
+
+@[expose] public noncomputable section
+
+namespace BrOC
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-! ## Support and regularity of `Δ f` -/
+
+theorem laplacian_eq_zero_of_notMem_tsupport {f : E → ℝ} {x : E} (hx : x ∉ tsupport f) :
+    Δ f x = 0 :=
+  sorry
+
+theorem tsupport_laplacian_subset (f : E → ℝ) : tsupport (Δ f) ⊆ tsupport f :=
+  sorry
+
+theorem hasCompactSupport_laplacian {f : E → ℝ} (hf : HasCompactSupport f) :
+    HasCompactSupport (Δ f) :=
+  sorry
+
+/-- `Δ` maps `C^{k+2}` to `C^k`. -/
+theorem contDiff_laplacian {f : E → ℝ} {k : ℕ∞} (hf : ContDiff ℝ ((k : WithTop ℕ∞) + 2) f) :
+    ContDiff ℝ k (Δ f) :=
+  sorry
+
+/-- The Laplacian of a function that is `C²` on an open set is continuous there. -/
+theorem continuousOn_laplacian {U : Set E} (hU : IsOpen U) {f : E → ℝ}
+    (hf : ContDiffOn ℝ 2 f U) : ContinuousOn (Δ f) U :=
+  sorry
+
+/-! ## Composition with affine maps -/
+
+/-- `Δ_y [f(x − y)] = (Δf)(x − y)` (no regularity needed). -/
+theorem laplacian_comp_sub_left (f : E → ℝ) (x y : E) :
+    Δ (fun y ↦ f (x - y)) y = Δ f (x - y) :=
+  sorry
+
+/-- `Δ_y [f(y − x)] = (Δf)(y − x)` (no regularity needed). -/
+theorem laplacian_comp_sub_right (f : E → ℝ) (x y : E) :
+    Δ (fun y ↦ f (y - x)) y = Δ f (y - x) :=
+  sorry
+
+/-- `Δ [f(c • ·)](y) = c² (Δf)(c • y)` (no regularity needed). -/
+theorem laplacian_comp_smul (f : E → ℝ) (c : ℝ) (y : E) :
+    Δ (fun y ↦ f (c • y)) y = c ^ 2 * Δ f (c • y) :=
+  sorry
+
+/-! ## Radial functions and products -/
+
+/-- **Radial Laplacian** in the variable `t = ‖x‖²`:
+`Δ [g(‖·‖²)](x) = 4 ‖x‖² g''(‖x‖²) + 2 n g'(‖x‖²)`. -/
+theorem laplacian_comp_normSq {g : ℝ → ℝ} {x : E} (hg : ContDiffAt ℝ 2 g (‖x‖ ^ 2)) :
+    Δ (fun y : E ↦ g (‖y‖ ^ 2)) x =
+      4 * ‖x‖ ^ 2 * deriv (deriv g) (‖x‖ ^ 2) + 2 * finrank ℝ E * deriv g (‖x‖ ^ 2) :=
+  sorry
+
+/-- **Product rule** `Δ(fg) = f Δg + 2 ⟪∇f, ∇g⟫ + g Δf`. -/
+theorem laplacian_mul {f g : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
+    Δ (fun y ↦ f y * g y) x =
+      f x * Δ g x + 2 * inner ℝ (gradient f x) (gradient g x) + g x * Δ f x :=
+  sorry
+
+/-! ## Green's symmetric identity -/
+
+/-- **Green's symmetric identity.** If `f` is `C²` on an open set `U` and `Φ` is `C²` with compact
+support inside `U`, then `∫ f ΔΦ = ∫ Δf Φ` (both integrands are integrable). -/
+theorem integral_mul_laplacian_eq [MeasurableSpace E] [BorelSpace E] {U : Set E} (hU : IsOpen U)
+    {f Φ : E → ℝ} (hf : ContDiffOn ℝ 2 f U) (hΦ : ContDiff ℝ 2 Φ) (hΦc : HasCompactSupport Φ)
+    (hΦU : tsupport Φ ⊆ U) :
+    ∫ x, f x * Δ Φ x = ∫ x, Δ f x * Φ x :=
+  sorry
+
+/-- Integrability companion of Green's identity: a function continuous on an open set `U` times
+a continuous function with compact support in `U` is integrable. -/
+theorem integrable_mul_of_continuousOn [MeasurableSpace E] [BorelSpace E] {U : Set E}
+    (hU : IsOpen U) {f φ : E → ℝ} (hf : ContinuousOn f U) (hφ : Continuous φ)
+    (hφc : HasCompactSupport φ) (hφU : tsupport φ ⊆ U) : Integrable fun x ↦ f x * φ x :=
+  sorry
+
+end BrOC
+
+/-! ## Taylor's formula of order two -/
+
+namespace BrOC
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- **Taylor's formula** with a bound `M` on `‖D³f‖` along the segment `[a, b]`:
+`|f(b) − f(a) − Df(a)(b − a) − ½ D²f(a)(b − a, b − a)| ≤ (M / 6) ‖b − a‖³`. -/
+theorem abs_sub_taylor_two_le {U : Set E} (hU : IsOpen U) {f : E → ℝ} (hf : ContDiffOn ℝ 3 f U)
+    {a b : E} (hab : segment ℝ a b ⊆ U) {M : ℝ}
+    (hM : ∀ w ∈ segment ℝ a b, ‖iteratedFDeriv ℝ 3 f w‖ ≤ M) :
+    |f b - f a - fderiv ℝ f a (b - a) - 2⁻¹ * iteratedFDeriv ℝ 2 f a (fun _ ↦ b - a)| ≤
+      M / 6 * ‖b - a‖ ^ 3 :=
+  sorry
+
+end BrOC
+```
+
+### `BrunaOrtegaCerda/Foundations/Radial.lean`
+
+```lean
+module
+
+public import BrunaOrtegaCerda.Foundations.Calculus
+
+/-!
+# Radial integrals on `E` (M01)
+
+See `blueprint/M01_Fundamental.md` §2.
+
+* `sphereArea E = σ_n = n · vol(B(0,1))` (`n = finrank ℝ E`), the area of the unit sphere;
+  `σ₂ = 2π`.
+* Polar coordinates for radial functions, Bochner and Lebesgue (`ℝ≥0∞`) versions, on `E`, on
+  balls `B(x, r)` and on their complements.
+* Standard integrals: `∫_{B(x,r)} |x − y|^{−s} dy = σ_n r^{n−s}/(n − s)` (`s < n`),
+  `∫_{|x−y| ≥ r} |x − y|^{−s} dy = σ_n r^{n−s}/(s − n)` (`s > n`),
+  `∫_{B(x,r)} log(r/|x − y|)^p dy = σ_n Γ(p+1) n^{−p−1} r^n` (`p > −1`).
+-/
+
+open MeasureTheory Metric Set Filter Module Topology
+open scoped ENNReal NNReal
+
+@[expose] public noncomputable section
+
+namespace BrOC
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
+variable (E) in
+/-- `σ_n = n · vol(B(0,1))`, the surface measure of the unit sphere of `E` (`n = finrank ℝ E`). -/
+def sphereArea : ℝ :=
+  finrank ℝ E * volume.real (ball (0 : E) 1)
+
+theorem sphereArea_pos [Nontrivial E] : 0 < sphereArea E :=
+  sorry
+
+/-- In dimension two, `σ₂ = 2π`. -/
+theorem sphereArea_of_finrank_eq_two (h : finrank ℝ E = 2) : sphereArea E = 2 * Real.pi :=
+  sorry
+
+/-- `vol(B(x, r)) = (σ_n / n) rⁿ`. -/
+theorem volume_real_ball_eq [Nontrivial E] (x : E) {r : ℝ} (hr : 0 ≤ r) :
+    volume.real (ball x r) = sphereArea E / finrank ℝ E * r ^ finrank ℝ E :=
+  sorry
+
+/-! ## Polar coordinates -/
+
+/-- **Polar coordinates** (Bochner): `∫_E f(‖x‖) dx = σ_n ∫₀^∞ r^{n−1} f(r) dr`. -/
+theorem integral_comp_norm [Nontrivial E] (f : ℝ → ℝ) :
+    ∫ x : E, f ‖x‖ = sphereArea E * ∫ r in Ioi (0 : ℝ), r ^ (finrank ℝ E - 1) * f r :=
+  sorry
+
+/-- **Polar coordinates** (Lebesgue): `∫⁻_E f(‖x‖) dx = σ_n ∫⁻₀^∞ r^{n−1} f(r) dr`. -/
+theorem lintegral_comp_norm [Nontrivial E] {f : ℝ → ℝ≥0∞} (hf : Measurable f) :
+    ∫⁻ x : E, f ‖x‖ =
+      ENNReal.ofReal (sphereArea E) *
+        ∫⁻ r in Ioi (0 : ℝ), ENNReal.ofReal (r ^ (finrank ℝ E - 1)) * f r :=
+  sorry
+
+/-- Polar coordinates on a ball centred at `x`. -/
+theorem lintegral_ball_comp_norm_sub [Nontrivial E] (x : E) (r : ℝ) {f : ℝ → ℝ≥0∞}
+    (hf : Measurable f) :
+    ∫⁻ y in ball x r, f ‖x - y‖ =
+      ENNReal.ofReal (sphereArea E) *
+        ∫⁻ s in Ioo 0 r, ENNReal.ofReal (s ^ (finrank ℝ E - 1)) * f s :=
+  sorry
+
+/-- Polar coordinates on the complement of a ball centred at `x`. -/
+theorem lintegral_compl_ball_comp_norm_sub [Nontrivial E] (x : E) {r : ℝ} (hr : 0 ≤ r)
+    {f : ℝ → ℝ≥0∞} (hf : Measurable f) :
+    ∫⁻ y in (ball x r)ᶜ, f ‖x - y‖ =
+      ENNReal.ofReal (sphereArea E) *
+        ∫⁻ s in Ici r, ENNReal.ofReal (s ^ (finrank ℝ E - 1)) * f s :=
+  sorry
+
+/-! ## Standard integrals -/
+
+/-- `∫_{B(x,r)} |x − y|^{−s} dy = σ_n r^{n−s} / (n − s)` for `s < n`. -/
+theorem lintegral_ball_edist_rpow [Nontrivial E] (x : E) {r s : ℝ} (hr : 0 ≤ r)
+    (hs : s < finrank ℝ E) :
+    ∫⁻ y in ball x r, edist x y ^ (-s) =
+      ENNReal.ofReal (sphereArea E / (finrank ℝ E - s) * r ^ ((finrank ℝ E : ℝ) - s)) :=
+  sorry
+
+/-- `∫_{|x−y| ≥ r} |x − y|^{−s} dy = σ_n r^{n−s} / (s − n)` for `s > n`, `r > 0`. -/
+theorem lintegral_compl_ball_edist_rpow [Nontrivial E] (x : E) {r s : ℝ} (hr : 0 < r)
+    (hs : (finrank ℝ E : ℝ) < s) :
+    ∫⁻ y in (ball x r)ᶜ, edist x y ^ (-s) =
+      ENNReal.ofReal (sphereArea E / (s - finrank ℝ E) * r ^ ((finrank ℝ E : ℝ) - s)) :=
+  sorry
+
+/-- `∫_{B(x,r)} log(r/|x − y|)^p dy = σ_n Γ(p + 1) n^{−(p+1)} rⁿ` for `p > −1`. -/
+theorem lintegral_ball_log_rpow [Nontrivial E] (x : E) {r p : ℝ} (hr : 0 ≤ r) (hp : -1 < p) :
+    ∫⁻ y in ball x r, ENNReal.ofReal (Real.log (r / ‖x - y‖)) ^ p =
+      ENNReal.ofReal (sphereArea E * Real.Gamma (p + 1) / (finrank ℝ E : ℝ) ^ (p + 1) *
+        r ^ finrank ℝ E) :=
+  sorry
+
+/-- `y ↦ |x − y|^{−s}` is integrable on bounded sets for `s < n`: the locally integrable kernel
+`‖·‖^{-s}`. -/
+theorem locallyIntegrable_norm_rpow [Nontrivial E] {s : ℝ} (hs : s < finrank ℝ E) :
+    LocallyIntegrable fun x : E ↦ ‖x‖ ^ (-s) :=
+  sorry
+
+/-- `log ‖x‖` is locally integrable on `E`. -/
+theorem locallyIntegrable_log_norm [Nontrivial E] : LocallyIntegrable fun x : E ↦ Real.log ‖x‖ :=
+  sorry
+
+end BrOC
+```
+
+### `BrunaOrtegaCerda/Foundations/Mollifier.lean`
+
+```lean
+module
+
+public import BrunaOrtegaCerda.Foundations.Radial
+
+/-!
+# Radial mollifiers on `E` (M01)
+
+See `blueprint/M01_Fundamental.md` §3.
+
+Mathlib's `ContDiffBump` is built from `someContDiffBumpBase E`, a `Nonempty.some`, so it is *not*
+provably radial.  We use an explicit radial profile in the variable `t = ‖x‖²`:
+
+* `radialCut t = 1 − smoothTransition((4t − 1)/3)`: smooth, antitone, `= 1` for `t ≤ 1/4`,
+  `= 0` for `t ≥ 1`, positive for `t < 1`;
+* `mollifier R x = η_R(x) = c_E R^{−n} radialCut(‖x‖²/R²)` with `c_E = 1 / ∫ radialCut(‖x‖²) dx`:
+  smooth, radial, nonnegative, supported in `closedBall 0 R`, `∫ η_R = 1`,
+  `η_R ≤ c_E R^{−n}` with equality on `closedBall 0 (R/2)`;
+* `mollify R u x = (u * η_R)(x) = ∫ η_R(x − y) u(y) dy`.
+
+Main facts: Lebesgue differentiation `u * η_r → u` a.e. on `Ω` for `u ∈ L¹_loc(Ω)`, convergence at
+continuity points, the bound `|u * η_R(x)| ≤ c_E R^{−n} ∫_{B(x,R)} |u|`, smoothness of `u * η_R`
+and `Δ(u * η_R) = u * Δη_R` where `B(x, R) ⊆ Ω`, and `u * η_R(x) → 0` as `R → ∞` for `u ∈ L^p`,
+`p < ∞`.
+-/
+
+open MeasureTheory Metric Set Filter Module Topology
+open scoped ENNReal NNReal Laplacian
+
+@[expose] public noncomputable section
+
+namespace BrOC
+
+/-! ## The radial cut-off profile -/
+
+/-- The profile `radialCut t = 1 − smoothTransition((4t − 1)/3)` (`t` plays the role of `‖x‖²`). -/
+def radialCut (t : ℝ) : ℝ :=
+  1 - Real.smoothTransition ((4 * t - 1) / 3)
+
+theorem contDiff_radialCut : ContDiff ℝ (⊤ : ℕ∞) radialCut :=
+  sorry
+
+theorem radialCut_of_le {t : ℝ} (ht : t ≤ 1 / 4) : radialCut t = 1 :=
+  sorry
+
+theorem radialCut_of_ge {t : ℝ} (ht : 1 ≤ t) : radialCut t = 0 :=
+  sorry
+
+theorem radialCut_nonneg (t : ℝ) : 0 ≤ radialCut t :=
+  sorry
+
+theorem radialCut_le_one (t : ℝ) : radialCut t ≤ 1 :=
+  sorry
+
+theorem radialCut_pos {t : ℝ} (ht : t < 1) : 0 < radialCut t :=
+  sorry
+
+theorem antitone_radialCut : Antitone radialCut :=
+  sorry
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-! ## The mollifier `η_R` -/
+
+variable (E) in
+/-- The mass `∫ radialCut(‖x‖²) dx` (so that `c_E = (mollifierMass E)⁻¹`). -/
+def mollifierMass : ℝ :=
+  ∫ x : E, radialCut (‖x‖ ^ 2)
+
+variable (E) in
+/-- The profile of `η_R` in the variable `t = ‖x‖²`: `c_E R^{−n} radialCut(t/R²)`. -/
+def mollifierProfile (R t : ℝ) : ℝ :=
+  (mollifierMass E)⁻¹ * (R ^ finrank ℝ E)⁻¹ * radialCut (t / R ^ 2)
+
+/-- The radial mollifier `η_R(x) = c_E R^{−n} radialCut(‖x‖²/R²)`. -/
+def mollifier (R : ℝ) (x : E) : ℝ :=
+  mollifierProfile E R (‖x‖ ^ 2)
+
+/-- The mollification `(u * η_R)(x) = ∫ η_R(x − y) u(y) dy`. -/
+def mollify (R : ℝ) (u : E → ℝ) (x : E) : ℝ :=
+  ∫ y, mollifier R (x - y) * u y
+
+theorem mollifierMass_pos : 0 < mollifierMass E :=
+  sorry
+
+theorem contDiff_mollifierProfile (R : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (mollifierProfile E R) :=
+  sorry
+
+theorem mollifierProfile_nonneg {R : ℝ} (hR : 0 ≤ R) (t : ℝ) : 0 ≤ mollifierProfile E R t :=
+  sorry
+
+theorem mollifierProfile_eq_zero {R : ℝ} (hR : 0 < R) {t : ℝ} (ht : R ^ 2 ≤ t) :
+    mollifierProfile E R t = 0 :=
+  sorry
+
+theorem contDiff_mollifier (R : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (mollifier (E := E) R) :=
+  sorry
+
+theorem mollifier_nonneg {R : ℝ} (hR : 0 ≤ R) (x : E) : 0 ≤ mollifier R x :=
+  sorry
+
+theorem mollifier_eq_zero {R : ℝ} (hR : 0 < R) {x : E} (hx : R ≤ ‖x‖) : mollifier R x = 0 :=
+  sorry
+
+theorem mollifier_pos {R : ℝ} (hR : 0 < R) {x : E} (hx : ‖x‖ < R) : 0 < mollifier R x :=
+  sorry
+
+theorem support_mollifier_subset {R : ℝ} (hR : 0 < R) :
+    Function.support (mollifier (E := E) R) ⊆ ball 0 R :=
+  sorry
+
+theorem tsupport_mollifier_subset {R : ℝ} (hR : 0 < R) :
+    tsupport (mollifier (E := E) R) ⊆ closedBall 0 R :=
+  sorry
+
+theorem hasCompactSupport_mollifier {R : ℝ} (hR : 0 < R) :
+    HasCompactSupport (mollifier (E := E) R) :=
+  sorry
+
+theorem mollifier_neg (R : ℝ) (x : E) : mollifier R (-x) = mollifier R x :=
+  sorry
+
+theorem mollifier_sub_comm (R : ℝ) (x y : E) : mollifier R (x - y) = mollifier R (y - x) :=
+  sorry
+
+/-- Scaling: `η_R(x) = R^{−n} η_1(x/R)`. -/
+theorem mollifier_eq_smul {R : ℝ} (hR : 0 < R) (x : E) :
+    mollifier R x = (R ^ finrank ℝ E)⁻¹ * mollifier 1 (R⁻¹ • x) :=
+  sorry
+
+/-- `∫ η_R = 1`. -/
+theorem integral_mollifier {R : ℝ} (hR : 0 < R) : ∫ x : E, mollifier R x = 1 :=
+  sorry
+
+theorem mollifier_le {R : ℝ} (hR : 0 < R) (x : E) :
+    mollifier R x ≤ (mollifierMass E)⁻¹ * (R ^ finrank ℝ E)⁻¹ :=
+  sorry
+
+/-- `η_R` is maximal, `= c_E R^{−n}`, on `closedBall 0 (R/2)`. -/
+theorem mollifier_eq_max {R : ℝ} (hR : 0 < R) {x : E} (hx : ‖x‖ ≤ R / 2) :
+    mollifier R x = (mollifierMass E)⁻¹ * (R ^ finrank ℝ E)⁻¹ :=
+  sorry
+
+/-- The bound used for the Lebesgue differentiation theorem:
+`η_R ≤ K / vol(B̄(0, R))` with `K = c_E vol(B(0,1))`. -/
+theorem mollifier_le_div_volume [Nontrivial E] {R : ℝ} (hR : 0 < R) (x : E) :
+    mollifier R x ≤
+      (mollifierMass E)⁻¹ * volume.real (ball (0 : E) 1) / volume.real (closedBall (0 : E) R) :=
+  sorry
+
+/-! ## Mollification -/
+
+theorem integrable_mollifier_mul {R : ℝ} (hR : 0 < R) {u : E → ℝ} {x : E}
+    (hu : IntegrableOn u (closedBall x R)) : Integrable fun y ↦ mollifier R (x - y) * u y :=
+  sorry
+
+/-- `u * η_R(x)` only depends on `u` a.e. on `B̄(x, R)`. -/
+theorem mollify_congr_ae {R : ℝ} (hR : 0 < R) {u v : E → ℝ} {x : E}
+    (h : u =ᵐ[volume.restrict (closedBall x R)] v) : mollify R u x = mollify R v x :=
+  sorry
+
+/-- `|u * η_R(x)| ≤ c_E R^{−n} ∫_{B(x,R)} |u|` (no integrability needed in the `ℝ≥0∞` form). -/
+theorem enorm_mollify_le {R : ℝ} (hR : 0 < R) (u : E → ℝ) (x : E) :
+    ‖mollify R u x‖ₑ ≤
+      ENNReal.ofReal ((mollifierMass E)⁻¹ * (R ^ finrank ℝ E)⁻¹) * ∫⁻ y in ball x R, ‖u y‖ₑ :=
+  sorry
+
+/-- The mollification as a Mathlib convolution `u ⋆ η_R` (with the bilinear map `(a, b) ↦ a b`). -/
+theorem mollify_eq_convolution (R : ℝ) (u : E → ℝ) :
+    mollify R u = convolution u (mollifier R) (ContinuousLinearMap.mul ℝ ℝ) volume :=
+  sorry
+
+/-! ### Convolution with a compactly supported kernel: smoothness, derivatives, Laplacian -/
+
+/-- `x ↦ ∫ φ(x − y) u(y) dy` is `C^k` for `u ∈ L¹_loc(E)` and `φ ∈ C^k_c`. -/
+theorem contDiff_integral_kernel_mul {φ u : E → ℝ} {k : ℕ∞} (hφ : ContDiff ℝ k φ)
+    (hφc : HasCompactSupport φ) (hu : LocallyIntegrable u) :
+    ContDiff ℝ k (fun x ↦ ∫ y, φ (x - y) * u y) :=
+  sorry
+
+/-- `∂_v ∫ φ(x − y) u(y) dy = ∫ ∂_vφ(x − y) u(y) dy` for `u ∈ L¹_loc(E)` and `φ ∈ C¹_c`. -/
+theorem fderiv_integral_kernel_mul_apply {φ u : E → ℝ} (hφ : ContDiff ℝ 1 φ)
+    (hφc : HasCompactSupport φ) (hu : LocallyIntegrable u) (x v : E) :
+    fderiv ℝ (fun x ↦ ∫ y, φ (x - y) * u y) x v = ∫ y, fderiv ℝ φ (x - y) v * u y :=
+  sorry
+
+/-- `Δ ∫ φ(x − y) u(y) dy = ∫ Δφ(x − y) u(y) dy` for `u ∈ L¹_loc(E)` and `φ ∈ C²_c`. -/
+theorem laplacian_integral_kernel_mul {φ u : E → ℝ} (hφ : ContDiff ℝ 2 φ)
+    (hφc : HasCompactSupport φ) (hu : LocallyIntegrable u) (x : E) :
+    Δ (fun x ↦ ∫ y, φ (x - y) * u y) x = ∫ y, Δ φ (x - y) * u y :=
+  sorry
+
+/-- **Lebesgue differentiation** for `L¹_loc(E)`: `u * η_r(x) → u(x)` as `r → 0⁺` for a.e. `x`. -/
+theorem ae_tendsto_mollify_of_locallyIntegrable [Nontrivial E] {u : E → ℝ}
+    (hu : LocallyIntegrable u) :
+    ∀ᵐ x, Tendsto (fun r ↦ mollify r u x) (𝓝[>] 0) (𝓝 (u x)) :=
+  sorry
+
+/-- **Lebesgue differentiation** for `L¹_loc(Ω)`, `Ω` open: `u * η_r(x) → u(x)` as `r → 0⁺` for
+a.e. `x ∈ Ω`. -/
+theorem ae_tendsto_mollify [Nontrivial E] {Ω : Set E} (hΩ : IsOpen Ω) {u : E → ℝ}
+    (hu : LocallyIntegrableOn u Ω) :
+    ∀ᵐ x, x ∈ Ω → Tendsto (fun r ↦ mollify r u x) (𝓝[>] 0) (𝓝 (u x)) :=
+  sorry
+
+/-- At a point of continuity, `u * η_r(x) → u(x)` as `r → 0⁺`. -/
+theorem tendsto_mollify_of_continuousAt {u : E → ℝ} {x : E} {ρ : ℝ} (hρ : 0 < ρ)
+    (hu : IntegrableOn u (closedBall x ρ)) (hc : ContinuousAt u x) :
+    Tendsto (fun r ↦ mollify r u x) (𝓝[>] 0) (𝓝 (u x)) :=
+  sorry
+
+/-- `u * η_R` is smooth for `u ∈ L¹_loc(E)`. -/
+theorem contDiff_mollify {u : E → ℝ} (hu : LocallyIntegrable u) {R : ℝ} (hR : 0 < R) :
+    ContDiff ℝ (⊤ : ℕ∞) (mollify R u) :=
+  sorry
+
+/-- `Δ(u * η_R) = u * Δη_R` for `u ∈ L¹_loc(E)`. -/
+theorem laplacian_mollify_of_locallyIntegrable {u : E → ℝ} (hu : LocallyIntegrable u) {R : ℝ}
+    (hR : 0 < R) (x : E) : Δ (mollify R u) x = ∫ y, Δ (mollifier (E := E) R) (x - y) * u y :=
+  sorry
+
+/-- `u * η_R` is smooth near `x` when `B̄(x, R) ⊆ Ω` and `u ∈ L¹_loc(Ω)`, `Ω` open. -/
+theorem contDiffAt_mollify {Ω : Set E} (hΩ : IsOpen Ω) {u : E → ℝ} (hu : LocallyIntegrableOn u Ω)
+    {R : ℝ} (hR : 0 < R) {x : E} (hx : closedBall x R ⊆ Ω) :
+    ContDiffAt ℝ (⊤ : ℕ∞) (mollify R u) x :=
+  sorry
+
+/-- `Δ(u * η_R)(x) = ∫ Δη_R(x − y) u(y) dy` when `B̄(x, R) ⊆ Ω` and `u ∈ L¹_loc(Ω)`, `Ω` open. -/
+theorem laplacian_mollify {Ω : Set E} (hΩ : IsOpen Ω) {u : E → ℝ} (hu : LocallyIntegrableOn u Ω)
+    {R : ℝ} (hR : 0 < R) {x : E} (hx : closedBall x R ⊆ Ω) :
+    Δ (mollify R u) x = ∫ y, Δ (mollifier (E := E) R) (x - y) * u y :=
+  sorry
+
+/-- For `u ∈ L^p(E)`, `1 ≤ p < ∞`: `u * η_R(x) → 0` as `R → ∞` (Hölder:
+`|u * η_R(x)| ≤ ‖η_R‖_{p'} ‖u‖_p = R^{−n/p} ‖η_1‖_{p'} ‖u‖_p`). -/
+theorem tendsto_mollify_atTop_of_memLp [Nontrivial E] {p : ℝ≥0∞} (hp1 : 1 ≤ p) (hp : p ≠ ∞)
+    {u : E → ℝ} (hu : MemLp u p) (x : E) :
+    Tendsto (fun R ↦ mollify R u x) atTop (𝓝 0) :=
+  sorry
+
+end BrOC
+```
+
+### `BrunaOrtegaCerda/Foundations/Fundamental.lean`
+
+```lean
+module
+
+public import BrunaOrtegaCerda.Foundations.Mollifier
+
+/-!
+# The fundamental solution of `Δ` on `E` and its radial regularizations (M01)
+
+See `blueprint/M01_Fundamental.md` §4–§6.
+
+* `radialAvg n p t = ½ ∫₀¹ σ^{n−1} p(tσ²) dσ` solves `4t h' + 2n h = p` on all of `ℝ` and is smooth
+  when `p` is (the radial ODE in the variable `t = ‖x‖²`; smoothness at `t = 0` is free).
+* `fundSol` `= Γ`: `Γ(x) = log‖x‖ / σ₂` (`n = 2`, `σ₂ = 2π`) and `Γ(x) = −‖x‖^{2−n}/((n−2)σ_n)`
+  (`n ≠ 2`); `Γ(0) = 0` (junk value).
+* `fundSolReg ε` `= Γ_ε = G_ε(‖·‖²)` with `G_ε(t) = G(ε²) − ∫_t^{ε²} radialAvg n η_ε`: smooth,
+  `ΔΓ_ε = η_ε`, `Γ_ε = Γ` off `B(0, ε)`, `Γ ≤ Γ_ε ≤ Γ(ε·)` on `B(0, ε)`, nondecreasing in `ε`, and
+  the master formula `Γ_ε(x) − Γ(x) = σ_n⁻¹ ∫_{‖x‖}^{ε} s^{1−n} (1 − ∫_{B(0,s)} η_ε) ds`.
+* The representation formula `Φ(x) = ∫ Γ(x − y) ΔΦ(y) dy` for `Φ ∈ C²_c(E)`.
+* `‖D^k Γ(x)‖ ≤ C_k ‖x‖^{2−n−k}` for `k ≥ 1` (homogeneity and compactness of the sphere).
+-/
+
+open MeasureTheory Metric Set Filter Module Topology InnerProductSpace
+open scoped ENNReal NNReal Laplacian
+
+@[expose] public noncomputable section
+
+namespace BrOC
+
+/-! ## The radial ODE `4t h' + 2n h = p` -/
+
+/-- `radialAvg n p t = ½ ∫₀¹ σ^{n−1} p(tσ²) dσ`; for `t > 0` it equals
+`½ t^{−n/2} ∫₀^{√t} s^{n−1} p(s²) ds`. -/
+def radialAvg (n : ℕ) (p : ℝ → ℝ) (t : ℝ) : ℝ :=
+  2⁻¹ * ∫ σ in (0 : ℝ)..1, σ ^ (n - 1) * p (t * σ ^ 2)
+
+theorem contDiff_radialAvg (n : ℕ) {p : ℝ → ℝ} {k : ℕ∞} (hp : ContDiff ℝ k p) :
+    ContDiff ℝ k (radialAvg n p) :=
+  sorry
+
+/-- **The radial ODE**: `4t h'(t) + 2n h(t) = p(t)` for every `t ∈ ℝ`. -/
+theorem radialAvg_ode {n : ℕ} (hn : 0 < n) {p : ℝ → ℝ} (hp : ContDiff ℝ 1 p) (t : ℝ) :
+    4 * t * deriv (radialAvg n p) t + 2 * n * radialAvg n p t = p t :=
+  sorry
+
+theorem radialAvg_nonneg (n : ℕ) {p : ℝ → ℝ} (hp : ∀ t, 0 ≤ p t) (t : ℝ) :
+    0 ≤ radialAvg n p t :=
+  sorry
+
+/-- For `t > 0`: `radialAvg n p t = ½ (√t)^{−n} ∫₀^{√t} s^{n−1} p(s²) ds`. -/
+theorem radialAvg_eq_of_pos {n : ℕ} (hn : 0 < n) (p : ℝ → ℝ) {t : ℝ} (ht : 0 < t) :
+    radialAvg n p t = 2⁻¹ * (√t ^ n)⁻¹ * ∫ s in (0 : ℝ)..√t, s ^ (n - 1) * p (s ^ 2) :=
+  sorry
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-! ## The fundamental solution `Γ` -/
+
+variable (E) in
+/-- `Γ` as a function of `t = ‖x‖²`: `G(t) = log t / (2σ₂)` (`n = 2`),
+`G(t) = −t^{1−n/2}/((n − 2)σ_n)` (`n ≠ 2`).  For `t > 0`, `G'(t) = t^{−n/2}/(2σ_n)`. -/
+def fundProfile (t : ℝ) : ℝ :=
+  if finrank ℝ E = 2 then Real.log t / (2 * sphereArea E)
+  else -(t ^ (1 - (finrank ℝ E : ℝ) / 2)) / (((finrank ℝ E : ℝ) - 2) * sphereArea E)
+
+/-- The **fundamental solution** of `Δ` on `E`: `Γ(x) = log ‖x‖ / σ₂` if `n = 2` (`σ₂ = 2π`),
+`Γ(x) = −‖x‖^{2−n} / ((n − 2) σ_n)` otherwise (`n = finrank ℝ E`, `σ_n = sphereArea E`).
+`ΔΓ = δ₀` in the sense of distributions (`integral_fundSol_mul_laplacian`); `Γ(0) = 0`. -/
+def fundSol (x : E) : ℝ :=
+  if finrank ℝ E = 2 then Real.log ‖x‖ / sphereArea E
+  else -(‖x‖ ^ (2 - (finrank ℝ E : ℝ))) / (((finrank ℝ E : ℝ) - 2) * sphereArea E)
+
+theorem fundSol_eq_fundProfile (x : E) : fundSol x = fundProfile E (‖x‖ ^ 2) :=
+  sorry
+
+theorem hasDerivAt_fundProfile {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fundProfile E) ((2 * sphereArea E)⁻¹ * t ^ (-(finrank ℝ E : ℝ) / 2)) t :=
+  sorry
+
+theorem fundSol_of_finrank_eq_two (h : finrank ℝ E = 2) (x : E) :
+    fundSol x = Real.log ‖x‖ / (2 * Real.pi) :=
+  sorry
+
+theorem fundSol_neg (x : E) : fundSol (-x) = fundSol x :=
+  sorry
+
+theorem fundSol_sub_comm (x y : E) : fundSol (x - y) = fundSol (y - x) :=
+  sorry
+
+/-- Homogeneity, `n ≠ 2`: `Γ(c x) = c^{2−n} Γ(x)` for `c > 0`. -/
+theorem fundSol_smul_of_ne_two (h : finrank ℝ E ≠ 2) {c : ℝ} (hc : 0 < c) (x : E) :
+    fundSol (c • x) = c ^ (2 - (finrank ℝ E : ℝ)) * fundSol x :=
+  sorry
+
+/-- Homogeneity, `n = 2`: `Γ(c x) = Γ(x) + log c / (2π)` for `c > 0`, `x ≠ 0`. -/
+theorem fundSol_smul_of_eq_two (h : finrank ℝ E = 2) {c : ℝ} (hc : 0 < c) {x : E} (hx : x ≠ 0) :
+    fundSol (c • x) = fundSol x + Real.log c / (2 * Real.pi) :=
+  sorry
+
+theorem contDiffOn_fundSol : ContDiffOn ℝ (⊤ : ℕ∞) (fundSol (E := E)) {0}ᶜ :=
+  sorry
+
+theorem laplacian_fundSol {x : E} (hx : x ≠ 0) : Δ (fundSol (E := E)) x = 0 :=
+  sorry
+
+theorem harmonicOnNhd_fundSol : HarmonicOnNhd (fundSol (E := E)) {0}ᶜ :=
+  sorry
+
+theorem locallyIntegrable_fundSol [Nontrivial E] : LocallyIntegrable (fundSol (E := E)) :=
+  sorry
+
+/-- `‖DΓ(x)‖ = ‖x‖^{1−n} / σ_n` for `x ≠ 0`. -/
+theorem norm_fderiv_fundSol [Nontrivial E] {x : E} (hx : x ≠ 0) :
+    ‖fderiv ℝ fundSol x‖ = (sphereArea E)⁻¹ * ‖x‖ ^ (1 - (finrank ℝ E : ℝ)) :=
+  sorry
+
+/-- **Derivative bounds**: for `k ≥ 1` there is `C_k` with `‖D^k Γ(x)‖ ≤ C_k ‖x‖^{2−n−k}`,
+`x ≠ 0` (homogeneity of degree `2 − n − k` and compactness of the unit sphere). -/
+theorem exists_norm_iteratedFDeriv_fundSol_le {k : ℕ} (hk : 1 ≤ k) :
+    ∃ C : ℝ, ∀ x : E, x ≠ 0 →
+      ‖iteratedFDeriv ℝ k fundSol x‖ ≤ C * ‖x‖ ^ (2 - (finrank ℝ E : ℝ) - k) :=
+  sorry
+
+/-! ## Ball masses of the mollifier -/
+
+/-- Scaling of the ball masses: `∫_{B(0, εr)} η_ε = ∫_{B(0, r)} η_1`. -/
+theorem integral_ball_mollifier_scale {ε : ℝ} (hε : 0 < ε) (r : ℝ) :
+    ∫ x in ball (0 : E) (ε * r), mollifier ε x = ∫ x in ball (0 : E) r, mollifier 1 x :=
+  sorry
+
+theorem integral_ball_mollifier_nonneg {ε : ℝ} (hε : 0 < ε) (r : ℝ) :
+    0 ≤ ∫ x in ball (0 : E) r, mollifier ε x :=
+  sorry
+
+theorem integral_ball_mollifier_le_one {ε : ℝ} (hε : 0 < ε) (r : ℝ) :
+    ∫ x in ball (0 : E) r, mollifier ε x ≤ 1 :=
+  sorry
+
+theorem integral_ball_mollifier_of_le {ε r : ℝ} (hε : 0 < ε) (hr : ε ≤ r) :
+    ∫ x in ball (0 : E) r, mollifier ε x = 1 :=
+  sorry
+
+/-- The ball mass is nonincreasing in the scale: `ε ≤ ε'` ⇒ `∫_{B(0,r)} η_{ε'} ≤ ∫_{B(0,r)} η_ε`. -/
+theorem integral_ball_mollifier_antitone {ε ε' : ℝ} (hε : 0 < ε) (hεε' : ε ≤ ε') (r : ℝ) :
+    ∫ x in ball (0 : E) r, mollifier ε' x ≤ ∫ x in ball (0 : E) r, mollifier ε x :=
+  sorry
+
+/-- `∫_{B(0,τ)} η_1 < 1` for `τ < 1` (`η_1 > 0` on the annulus `τ ≤ ‖x‖ < 1`). -/
+theorem integral_ball_mollifier_one_lt_one [Nontrivial E] {τ : ℝ} (hτ : τ < 1) :
+    ∫ x in ball (0 : E) τ, mollifier 1 x < 1 :=
+  sorry
+
+/-- `radialAvg n h_ε` in terms of the ball mass: for `t > 0`,
+`radialAvg n h_ε t = (2σ_n)⁻¹ t^{−n/2} ∫_{B(0,√t)} η_ε` (polar coordinates). -/
+theorem radialAvg_mollifierProfile_eq [Nontrivial E] (ε : ℝ) {t : ℝ} (ht : 0 < t) :
+    radialAvg (finrank ℝ E) (mollifierProfile E ε) t =
+      (2 * sphereArea E)⁻¹ * t ^ (-(finrank ℝ E : ℝ) / 2) * ∫ x in ball (0 : E) √t, mollifier ε x :=
+  sorry
+
+/-! ## The regularized fundamental solution `Γ_ε` -/
+
+variable (E) in
+/-- `G_ε(t) = G(ε²) − ∫_t^{ε²} radialAvg n h_ε`, `h_ε = mollifierProfile E ε`. -/
+def fundSolRegProfile (ε t : ℝ) : ℝ :=
+  fundProfile E (ε ^ 2) - ∫ τ in t..ε ^ 2, radialAvg (finrank ℝ E) (mollifierProfile E ε) τ
+
+/-- The **regularized fundamental solution** `Γ_ε(x) = G_ε(‖x‖²)`: smooth, `ΔΓ_ε = η_ε`,
+`Γ_ε = Γ` outside `B(0, ε)`. -/
+def fundSolReg (ε : ℝ) (x : E) : ℝ :=
+  fundSolRegProfile E ε (‖x‖ ^ 2)
+
+theorem contDiff_fundSolRegProfile (ε : ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fundSolRegProfile E ε) :=
+  sorry
+
+theorem deriv_fundSolRegProfile (ε t : ℝ) :
+    deriv (fundSolRegProfile E ε) t = radialAvg (finrank ℝ E) (mollifierProfile E ε) t :=
+  sorry
+
+theorem contDiff_fundSolReg (ε : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (fundSolReg (E := E) ε) :=
+  sorry
+
+/-- `ΔΓ_ε = η_ε`. -/
+theorem laplacian_fundSolReg [Nontrivial E] (ε : ℝ) (x : E) :
+    Δ (fundSolReg (E := E) ε) x = mollifier ε x :=
+  sorry
+
+theorem fundSolReg_neg (ε : ℝ) (x : E) : fundSolReg ε (-x) = fundSolReg ε x :=
+  sorry
+
+/-- **Master formula**: for `x ≠ 0`,
+`Γ_ε(x) − Γ(x) = σ_n⁻¹ ∫_{‖x‖}^{ε} s^{1−n} (1 − ∫_{B(0,s)} η_ε) ds`. -/
+theorem fundSolReg_sub_fundSol_eq [Nontrivial E] {ε : ℝ} (hε : 0 < ε) {x : E} (hx : x ≠ 0) :
+    fundSolReg ε x - fundSol x =
+      (sphereArea E)⁻¹ * ∫ s in ‖x‖..ε,
+        s ^ (1 - (finrank ℝ E : ℝ)) * (1 - ∫ y in ball (0 : E) s, mollifier ε y) :=
+  sorry
+
+/-- `Γ_ε = Γ` outside `B(0, ε)`. -/
+theorem fundSolReg_eq_fundSol [Nontrivial E] {ε : ℝ} (hε : 0 < ε) {x : E} (hx : ε ≤ ‖x‖) :
+    fundSolReg ε x = fundSol x :=
+  sorry
+
+/-- `Γ ≤ Γ_ε` (off the origin). -/
+theorem fundSol_le_fundSolReg [Nontrivial E] {ε : ℝ} (hε : 0 < ε) {x : E} (hx : x ≠ 0) :
+    fundSol x ≤ fundSolReg ε x :=
+  sorry
+
+/-- `Γ_ε ≤ G(ε²)` on `B̄(0, ε)`, `G(ε²)` being the value of `Γ` on the sphere of radius `ε`.
+(Outside `B(0, ε)`, `Γ_ε = Γ ≥ G(ε²)`.) -/
+theorem fundSolReg_le {ε : ℝ} (hε : 0 < ε) {x : E} (hx : ‖x‖ ≤ ε) :
+    fundSolReg ε x ≤ fundProfile E (ε ^ 2) :=
+  sorry
+
+/-- `Γ_ε` is nondecreasing in `ε`. -/
+theorem fundSolReg_mono [Nontrivial E] {ε ε' : ℝ} (hε : 0 < ε) (hεε' : ε ≤ ε') (x : E) :
+    fundSolReg ε x ≤ fundSolReg ε' x :=
+  sorry
+
+/-- Scaling of `Γ_ε − Γ`: `Γ_ε(x) − Γ(x) = ε^{2−n} (Γ_1(x/ε) − Γ(x/ε))`. -/
+theorem fundSolReg_sub_fundSol_smul [Nontrivial E] {ε : ℝ} (hε : 0 < ε) {x : E} (hx : x ≠ 0) :
+    fundSolReg ε x - fundSol x =
+      ε ^ (2 - (finrank ℝ E : ℝ)) * (fundSolReg 1 (ε⁻¹ • x) - fundSol (ε⁻¹ • x)) :=
+  sorry
+
+/-- `‖Γ_ε − Γ‖_{L¹} ≤ ε²` (the integrand vanishes off `B(0, ε)` and is at most `G(ε²) − Γ`
+there, whose integral is `ε²/(2n)`). -/
+theorem integral_abs_fundSolReg_sub_fundSol_le [Nontrivial E] {ε : ℝ} (hε : 0 < ε) :
+    ∫ x : E, |fundSolReg ε x - fundSol x| ≤ ε ^ 2 :=
+  sorry
+
+/-! ## The representation formula -/
+
+/-- `∫ Γ_ε(x − y) ΔΦ(y) dy = (Φ * η_ε)(x)` for `Φ ∈ C²_c` (Green's identity and `ΔΓ_ε = η_ε`). -/
+theorem integral_fundSolReg_mul_laplacian [Nontrivial E] (ε : ℝ) {Φ : E → ℝ}
+    (hΦ : ContDiff ℝ 2 Φ) (hΦc : HasCompactSupport Φ) (x : E) :
+    ∫ y, fundSolReg ε (x - y) * Δ Φ y = mollify ε Φ x :=
+  sorry
+
+/-- **Representation formula** `Φ(x) = ∫ Γ(x − y) ΔΦ(y) dy` for `Φ ∈ C²_c(E)`. -/
+theorem integral_fundSol_mul_laplacian [Nontrivial E] {Φ : E → ℝ} (hΦ : ContDiff ℝ 2 Φ)
+    (hΦc : HasCompactSupport Φ) (x : E) :
+    ∫ y, fundSol (x - y) * Δ Φ y = Φ x :=
+  sorry
+
+end BrOC
+```
+
+<!-- LEAN-STATEMENTS:END -->
 
 ---
 
