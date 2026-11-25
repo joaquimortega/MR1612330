@@ -122,7 +122,7 @@ the correction and who checked it.
 | M00 | `M00_Defs.md` | `Defs.lean`, `Basic.lean` | definitions; sanity lemmas (`bdist` of the disc and ball, `IsC2Domain` of balls, measurability); main statements list | — |
 | M01 | `M01_Fundamental.md` | `Foundations/Radial.lean`, `Foundations/Fundamental.lean` | radial functions on `E` (Laplacian, polar integrals `∫ f(‖x‖)`), radial mollifiers, fundamental solution `Γ`, derivative bounds of `Γ` up to order 3, Green's symmetric identity for `C²_c`, representation `Φ = Γ * ΔΦ` | — |
 | M02 | `M02_WeakLaplacian.md` | `WeakLaplacian.lean`, `MeanValue.lean` | API of `IsWeakLaplacian` (restriction, linearity, mollification `Δ(u * η) = μ * η`), radial test functions `ψ_{r,R}`, the a.e. mean-value inequality; Weyl's lemma on `E` (weakly harmonic `L¹_loc` ⇒ smooth harmonic a.e.) | §§2, 3.3 |
-| M03 | `M03_Maximal.md` | `Harmonic/Maximal.lean`, `Harmonic/Tent.lean` | Hardy–Littlewood maximal theorem in `L^q(E)`, `q > 1`; tents, `C(ν)`, nontangential maximal function, Carleson embedding; `L^p` duality for `ℝ≥0∞` functions | [CMS §6] |
+| M03 | `M03_Maximal.md` | `Harmonic/LayerCake.lean`, `Harmonic/Maximal.lean`, `Harmonic/Tent.lean` | layer cake and `L^p` duality in `ℝ≥0∞`; Hardy–Littlewood maximal theorem in `L^q(E)`, `q > 1`; tents, `C(ν)`, nontangential maximal function, Carleson embedding; `L^p` duality for `ℝ≥0∞` functions | [CMS §6] |
 | M04 | `M04_Theorem21.md` | `Theorem21.lean`, `Lemma32.lean` | Theorem 2.1, Lemma 3.2 | pp. 573–575 |
 | M05 | `M05_Domains.md` | `Domain/Distance.lean`, `Domain/Balls.lean`, `Domain/Boundary.lean`, `Domain/Covering.lean` | `C²` domain ⇒ uniform interior/exterior balls; `δ` (1-Lipschitz, comparability on `B(x, τδ(x))`), reflected point; `∫_{B(x,r)∩Ω} δ^{−s} ≲ r^{n−s}`; Besicovitch families of balls `B(x, τδ(x))` and bounded overlap of `B(x, 3τδ(x))` | pp. 575–576 |
 | M06 | `M06_Section32.md` | `Section32.lean` | §3.2: (b)⇒(c); (b)⟺(c)⟺(d) for `p = 1`; (c)⇒(b) via Lemma 3.2 and Besicovitch | pp. 575–576 |
@@ -145,7 +145,7 @@ M00 ◄─ Mathlib
 M01 ◄─ M00
 M02 ◄─ M01
 M03 ◄─ M00
-M04 ◄─ M01 M03
+M04 ◄─ M03
 M05 ◄─ M00
 M06 ◄─ M04 M05
 M07 ◄─ M02 M05
