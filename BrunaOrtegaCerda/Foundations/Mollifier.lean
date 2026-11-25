@@ -168,9 +168,29 @@ theorem enorm_mollify_le {R : ℝ} (hR : 0 < R) (u : E → ℝ) (x : E) :
       ENNReal.ofReal ((mollifierMass E)⁻¹ * (R ^ finrank ℝ E)⁻¹) * ∫⁻ y in ball x R, ‖u y‖ₑ :=
   sorry
 
-/-- The mollification as a Mathlib convolution `η_R ⋆ u`. -/
+/-- The mollification as a Mathlib convolution `u ⋆ η_R` (with the bilinear map `(a, b) ↦ a b`). -/
 theorem mollify_eq_convolution (R : ℝ) (u : E → ℝ) :
-    mollify R u = convolution (mollifier R) u (ContinuousLinearMap.lsmul ℝ ℝ) volume :=
+    mollify R u = convolution u (mollifier R) (ContinuousLinearMap.mul ℝ ℝ) volume :=
+  sorry
+
+/-! ### Convolution with a compactly supported kernel: smoothness, derivatives, Laplacian -/
+
+/-- `x ↦ ∫ φ(x − y) u(y) dy` is `C^k` for `u ∈ L¹_loc(E)` and `φ ∈ C^k_c`. -/
+theorem contDiff_integral_kernel_mul {φ u : E → ℝ} {k : ℕ∞} (hφ : ContDiff ℝ k φ)
+    (hφc : HasCompactSupport φ) (hu : LocallyIntegrable u) :
+    ContDiff ℝ k (fun x ↦ ∫ y, φ (x - y) * u y) :=
+  sorry
+
+/-- `∂_v ∫ φ(x − y) u(y) dy = ∫ ∂_vφ(x − y) u(y) dy` for `u ∈ L¹_loc(E)` and `φ ∈ C¹_c`. -/
+theorem fderiv_integral_kernel_mul_apply {φ u : E → ℝ} (hφ : ContDiff ℝ 1 φ)
+    (hφc : HasCompactSupport φ) (hu : LocallyIntegrable u) (x v : E) :
+    fderiv ℝ (fun x ↦ ∫ y, φ (x - y) * u y) x v = ∫ y, fderiv ℝ φ (x - y) v * u y :=
+  sorry
+
+/-- `Δ ∫ φ(x − y) u(y) dy = ∫ Δφ(x − y) u(y) dy` for `u ∈ L¹_loc(E)` and `φ ∈ C²_c`. -/
+theorem laplacian_integral_kernel_mul {φ u : E → ℝ} (hφ : ContDiff ℝ 2 φ)
+    (hφc : HasCompactSupport φ) (hu : LocallyIntegrable u) (x : E) :
+    Δ (fun x ↦ ∫ y, φ (x - y) * u y) x = ∫ y, Δ φ (x - y) * u y :=
   sorry
 
 /-- **Lebesgue differentiation** for `L¹_loc(E)`: `u * η_r(x) → u(x)` as `r → 0⁺` for a.e. `x`. -/

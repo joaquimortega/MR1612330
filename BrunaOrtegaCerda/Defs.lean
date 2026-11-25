@@ -53,7 +53,11 @@ structure IsRadonOn (Ω : Set E) (μ : Measure E) : Prop where
   lt_top_of_isCompact : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞
 
 /-- `Δu = μ` on `Ω` in the sense of distributions: `u` is locally integrable on `Ω` and
-`∫ u ΔΦ = ∫ Φ dμ` for every test function `Φ` on `Ω`. -/
+`∫ u ΔΦ = ∫ Φ dμ` for every test function `Φ` on `Ω`.
+
+The pairing `∫ Φ dμ` is a Bochner integral (`0` when `Φ` is not `μ`-integrable), so the notion is
+meaningful only for `μ` finite on the compact subsets of `Ω`: statements pair it with
+`IsRadonOn Ω μ` (see `blueprint/M00_Defs.md`). -/
 def IsWeakLaplacian (Ω : Set E) (u : E → ℝ) (μ : Measure E) : Prop :=
   LocallyIntegrableOn u Ω ∧
     ∀ Φ : E → ℝ, IsTestFunction Ω Φ → ∫ x, u x * Δ Φ x = ∫ x, Φ x ∂μ

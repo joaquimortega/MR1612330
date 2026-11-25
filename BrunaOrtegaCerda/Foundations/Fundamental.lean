@@ -210,7 +210,7 @@ theorem fundSol_le_fundSolReg [Nontrivial E] {ε : ℝ} (hε : 0 < ε) {x : E} (
 
 /-- `Γ_ε ≤ G(ε²)` on `B̄(0, ε)`, `G(ε²)` being the value of `Γ` on the sphere of radius `ε`.
 (Outside `B(0, ε)`, `Γ_ε = Γ ≥ G(ε²)`.) -/
-theorem fundSolReg_le [Nontrivial E] {ε : ℝ} (hε : 0 < ε) {x : E} (hx : ‖x‖ ≤ ε) :
+theorem fundSolReg_le {ε : ℝ} (hε : 0 < ε) {x : E} (hx : ‖x‖ ≤ ε) :
     fundSolReg ε x ≤ fundProfile E (ε ^ 2) :=
   sorry
 

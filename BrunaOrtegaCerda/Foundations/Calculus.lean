@@ -111,12 +111,12 @@ namespace BrOC
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **Taylor's formula** with a bound `M` on `‖D³f‖` along the segment `[a, b]`:
-`|f(b) − f(a) − Df(a)(b − a) − ½ D²f(a)(b − a, b − a)| ≤ (M / 2) ‖b − a‖³`. -/
+`|f(b) − f(a) − Df(a)(b − a) − ½ D²f(a)(b − a, b − a)| ≤ (M / 6) ‖b − a‖³`. -/
 theorem abs_sub_taylor_two_le {U : Set E} (hU : IsOpen U) {f : E → ℝ} (hf : ContDiffOn ℝ 3 f U)
     {a b : E} (hab : segment ℝ a b ⊆ U) {M : ℝ}
     (hM : ∀ w ∈ segment ℝ a b, ‖iteratedFDeriv ℝ 3 f w‖ ≤ M) :
-    |f b - f a - fderiv ℝ f a (b - a) - 2⁻¹ * iteratedFDeriv ℝ 2 f a ![b - a, b - a]| ≤
-      M / 2 * ‖b - a‖ ^ 3 :=
+    |f b - f a - fderiv ℝ f a (b - a) - 2⁻¹ * iteratedFDeriv ℝ 2 f a (fun _ ↦ b - a)| ≤
+      M / 6 * ‖b - a‖ ^ 3 :=
   sorry
 
 end BrOC
