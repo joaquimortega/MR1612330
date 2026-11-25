@@ -58,6 +58,14 @@ theorem rpow_eq_lintegral_indicator {q : ℝ} (hq : 0 < q) (a : ℝ≥0∞) :
       {t : ℝ | ENNReal.ofReal t < a}.indicator (fun t ↦ ENNReal.ofReal (q * t ^ (q - 1))) t := by
   sorry
 
+/-- The truncated power integral `∫_0^∞ t^{q-1} 1_{t < b} dt = b^q / q` for `b : ℝ≥0∞`, `q > 0`
+(a restatement of `rpow_eq_lintegral_indicator` with the constant `q` pulled out). -/
+theorem lintegral_Ioi_indicator_rpow {q : ℝ} (hq : 0 < q) (b : ℝ≥0∞) :
+    ∫⁻ t in Ioi 0,
+        {t : ℝ | ENNReal.ofReal t < b}.indicator (fun t ↦ ENNReal.ofReal (t ^ (q - 1))) t =
+      ENNReal.ofReal q⁻¹ * b ^ q := by
+  sorry
+
 /-- The layer cake formula for an `ℝ≥0∞`-valued measurable function and the power `q > 0`:
 `∫ f^q dμ = ∫_0^∞ q t^{q-1} μ{f > t} dt`. -/
 theorem lintegral_rpow_eq_lintegral_meas_lt {α : Type*} [MeasurableSpace α] {μ : Measure α}

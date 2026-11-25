@@ -70,13 +70,12 @@ theorem localLift_tent_compl (a : E) (ε : ℝ) (μ : Measure E) :
   sorry
 
 /-- `∫_{(0, r] ∩ (0, ε)} t dt ≤ r² / 2`. -/
-theorem localWeight_Ioc_le (ε : ℝ) {r : ℝ} (hr : 0 ≤ r) :
+theorem localWeight_Ioc_le (ε r : ℝ) :
     localWeight ε (Ioc 0 r) ≤ ENNReal.ofReal (r ^ 2 / 2) := by
   sorry
 
-/-- `∫_0^ε t dt = ε² / 2`. -/
-theorem localWeight_univ {ε : ℝ} (hε : 0 ≤ ε) :
-    localWeight ε univ = ENNReal.ofReal (ε ^ 2 / 2) := by
+/-- `∫_0^ε t dt ≤ ε² / 2` (equality for `ε ≥ 0`). -/
+theorem localWeight_univ_le (ε : ℝ) : localWeight ε univ ≤ ENNReal.ofReal (ε ^ 2 / 2) := by
   sorry
 
 /-- The one-dimensional inequality behind the first display of the proof (corrected, E-16):
@@ -99,6 +98,14 @@ theorem lintegral_closedBall_le_coneIntegral (a : E) (ε : ℝ) (μ : Measure E)
   sorry
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- Each admissible radius gives a bound: `μ(B(x, ρ)) ≤ S(x) ρ^{n−2}` for `0 < ρ ≤ R`, where
+`S = truncMaximal μ R`. -/
+theorem measure_ball_le_truncMaximal (μ : Measure E) (x : E) {R ρ : ℝ} (hρ : 0 < ρ)
+    (hρR : ρ ≤ R) :
+    μ (ball x ρ) ≤ truncMaximal μ R x * ENNReal.ofReal ρ ^ ((finrank ℝ E : ℝ) - 2) := by
+  sorry
+
+omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- The boundary term is controlled by the truncated maximal function (radius `2ε ≤ 5ε`). -/
 theorem boundary_le_truncMaximal {ε : ℝ} (hε : 0 < ε) (μ : Measure E) (x : E) :
     ENNReal.ofReal ε ^ (2 - (finrank ℝ E : ℝ)) * μ (closedBall x ε) ≤
@@ -107,8 +114,8 @@ theorem boundary_le_truncMaximal {ε : ℝ} (hε : 0 < ε) (μ : Measure E) (x :
 
 /-- `C(μ̃) ≲ sup_{r ≤ 5ε} μ(B(x,r)) r^{2−n}` on `B(a, 3ε)` (the paper: "for `|x| ≤ 3ε`,
 `C(μ̃)(x) ≃ …`"; only `≲` holds and is needed). -/
-theorem carlesonFn_localLift_le [Nontrivial E] {ε : ℝ} (hε : 0 < ε) (a : E) (μ : Measure E)
-    {x : E} (hx : x ∈ ball a (3 * ε)) :
+theorem carlesonFn_localLift_le [Nontrivial E] {ε : ℝ} (a : E) (μ : Measure E) {x : E}
+    (hx : x ∈ ball a (3 * ε)) :
     carlesonFn (localLift a ε μ) x ≤
       5 ^ finrank ℝ E / volume (ball (0 : E) 1) * truncMaximal μ (5 * ε) x := by
   sorry
@@ -116,8 +123,8 @@ theorem carlesonFn_localLift_le [Nontrivial E] {ε : ℝ} (hε : 0 < ε) (a : E)
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- If `μ(B(a, 2ε)) = ∞`, the right-hand side of Lemma 3.2 is infinite at every point of
 `B(a, 3ε)` (since `B(a, 2ε) ⊆ B(x, 5ε)`). -/
-theorem truncMaximal_eq_top {ε : ℝ} (hε : 0 < ε) {μ : Measure E} {a x : E}
-    (hx : x ∈ ball a (3 * ε)) (h : μ (ball a (2 * ε)) = ∞) : truncMaximal μ (5 * ε) x = ∞ := by
+theorem truncMaximal_eq_top {ε : ℝ} {μ : Measure E} {a x : E} (hx : x ∈ ball a (3 * ε))
+    (h : μ (ball a (2 * ε)) = ∞) : truncMaximal μ (5 * ε) x = ∞ := by
   sorry
 
 /-- **Lemma 3.2** (p. 575), for an arbitrary centre `a` (the paper: `a = 0`), without the

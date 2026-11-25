@@ -53,6 +53,12 @@ theorem fracMaximal_le_rieszPotential {α : ℝ} (hα : α ≤ finrank ℝ E) (�
     fracMaximal α μ x ≤ rieszPotential α μ x := by
   sorry
 
+omit [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- Each radius gives a bound: `μ(B(x, t)) ≤ μ*_α(x) t^{n−α}`. -/
+theorem measure_ball_le_fracMaximal (α : ℝ) (μ : Measure E) (x : E) {t : ℝ} (ht : 0 < t) :
+    μ (ball x t) ≤ fracMaximal α μ x * ENNReal.ofReal t ^ ((finrank ℝ E : ℝ) - α) := by
+  sorry
+
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The one-dimensional identity behind `T_α μ(x) = (n − α) ∫_0^∞ t^{α−n−1} μ(B(x,t)) dt`:
 `|x − y|^{α−n} = (n − α) ∫_{|x−y|}^∞ t^{α−n−1} dt` (both sides are `∞` when `x = y`). -/
@@ -91,7 +97,7 @@ theorem carlesonFn_rieszLift_le [Nontrivial E] {α : ℝ} (hα : 0 < α) (μ : M
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- If some ball has infinite `μ`-measure, then `μ*_α ≡ ∞`. -/
 theorem fracMaximal_eq_top_of_measure_ball_eq_top {α : ℝ} {μ : Measure E} {x₀ : E} {r₀ : ℝ}
-    (hr₀ : 0 < r₀) (h : μ (ball x₀ r₀) = ∞) (x : E) : fracMaximal α μ x = ∞ := by
+    (h : μ (ball x₀ r₀) = ∞) (x : E) : fracMaximal α μ x = ∞ := by
   sorry
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in

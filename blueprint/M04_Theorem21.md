@@ -10,7 +10,7 @@ proof (p. 573 bottom – p. 574 top), §3.2 up to Lemma 3.2 and its proof (p. 57
 **Depends on.**
 - M00 (`Defs.lean`): `rieszPotential`, `fracMaximal`, `localMaximal`, `bdist`.
 - M03: `Harmonic.{tent, cone, carlesonFn, coneIntegral, tent_ball_subset, tent_subset_pos, measurableSet_cone,
-  measurable_coneIntegral, lintegral_coneIntegral_rpow_le, le_ballMaximal, ennreal_rpow_le_rpow_of_nonpos,
+  measurable_coneIntegral, coneIntegral_prod_withDensity, lintegral_coneIntegral_rpow_le, le_ballMaximal, ennreal_rpow_le_rpow_of_nonpos,
   lintegral_Ioo_rpow, lintegral_Ioi_rpow, lintegral_Ioo_rpow_eq_top}` (and, inside their proofs, the rest of
   M03).
 - Mathlib (checked): `Measure.prod_prod`, `lintegral_prod`, `lintegral_withDensity_eq_lintegral_mul`,
@@ -37,12 +37,13 @@ proof (p. 573 bottom – p. 574 top), §3.2 up to Lemma 3.2 and its proof (p. 57
 **Provides.**
 - Main results (README "Main results"): `BrOC.theorem2_1`, `BrOC.lemma3_2`.
 - For M06/M09: `BrOC.{truncMaximal, localMaximal_eq_truncMaximal}` (`localMaximal Ω λ μ x =
-  truncMaximal μ (λ δ(x)) x` by `rfl`), `BrOC.rieszPotential_lintegral_rpow_le` (quantitative Theorem 2.1),
-  `BrOC.fracMaximal_le_rieszPotential`, `BrOC.sigmaFinite_of_measure_ball_lt_top`.
+  truncMaximal μ (λ δ(x)) x` by `rfl`), `BrOC.measure_ball_le_truncMaximal`,
+  `BrOC.rieszPotential_lintegral_rpow_le` (quantitative Theorem 2.1), `BrOC.fracMaximal_le_rieszPotential`,
+  `BrOC.measure_ball_le_fracMaximal`, `BrOC.sigmaFinite_of_measure_ball_lt_top`.
 - Internal: `rieszWeight`, `rieszLift`, `edist_rpow_eq_lintegral`, `rieszPotential_eq_mul_coneIntegral`,
   `rieszLift_tent_univ_compl`, `rieszWeight_Ioc`, `carlesonFn_rieszLift_le`,
   `fracMaximal_eq_top_of_measure_ball_eq_top`, `localWeight`, `localLift`, `sFinite_localLift`,
-  `localLift_tent_compl`, `localWeight_Ioc_le`, `localWeight_univ`, `ofReal_rpow_two_sub_le`,
+  `localLift_tent_compl`, `localWeight_Ioc_le`, `localWeight_univ_le`, `ofReal_rpow_two_sub_le`,
   `lintegral_closedBall_le_coneIntegral`, `boundary_le_truncMaximal`, `carlesonFn_localLift_le`,
   `truncMaximal_eq_top`, and the `SFinite` instances for `rieszWeight`, `rieszLift`, `localWeight`.
 
@@ -105,16 +106,10 @@ S). The proof is the paper's, with two changes:
   right side is `∞` (`ENNReal.mul_top`).
 
 ### 1.3 `rieszPotential_eq_mul_coneIntegral` (`α < n`; no s-finiteness of `μ` needed)
-Let `w p = ofReal p.2 ^ (−n)`.
-1. `A(μ̃)(x) = ∫⁻ p, (cone x).indicator w p ∂(μ.prod ρ_α)` (`lintegral_indicator (measurableSet_cone x)`)
-   `= ∫⁻ y, ∫⁻ t, (cone x).indicator w (y, t) ∂ρ_α ∂μ` (`lintegral_prod` — it needs only `SFinite ρ_α` — with
-   `Measurable.aemeasurable` of `(measurable w).indicator (measurableSet_cone x)`; `w` is measurable:
-   `(ENNReal.measurable_ofReal.comp measurable_snd).pow_const _`).
-2. Inner integral, `y` fixed, `d = dist x y`: `(cone x).indicator w (y, t) = (Ioi d).indicator (fun t ↦ ofReal t ^ (−n)) t`
-   (`mem_cone`/definition: `(y,t) ∈ cone x ↔ d < t`). By `lintegral_withDensity_eq_lintegral_mul` (density and
-   integrand measurable) it is `∫⁻ t in Ioi 0, ofReal (t^{α−1}) * (Ioi d).indicator (…) t`; by
-   `lintegral_indicator measurableSet_Ioi` and `Measure.restrict_restrict`, with `Ioi d ∩ Ioi 0 = Ioi d`
-   (`Set.Ioi_inter_Ioi`, `max_eq_left hd0`), it is `∫⁻ t in Ioi d, ofReal (t^{α−1}) * ofReal t ^ (−n)`.
+1. `A(μ̃)(x) = ∫⁻ y, ∫⁻ t in Ioi (dist x y) ∩ Ioi 0, ofReal (t^{α−1}) * ofReal t ^ (−n) ∂μ`
+   (`Harmonic.coneIntegral_prod_withDensity μ (Ioi 0) hw x`, `hw : Measurable (fun t ↦ ofReal (t^(α−1)))` by
+   `fun_prop`/`Measurable.ennreal_ofReal`; unfold `rieszLift`, `rieszWeight`).
+2. Inner integral, `y` fixed, `d = dist x y ≥ 0`: `Ioi d ∩ Ioi 0 = Ioi d` (`Set.Ioi_inter_Ioi`, `max_eq_left`).
    For `t > 0`: `ofReal (t^{α−1}) * ofReal t ^ (−n) = ofReal (t^{α−1}) * ofReal (t^{−n})`
    (`ENNReal.ofReal_rpow_of_pos`) `= ofReal (t^{α−1} t^{−n})` (`← ENNReal.ofReal_mul`, `Real.rpow_nonneg`)
    `= ofReal (t^{α−n−1})` (`← Real.rpow_add ht`, `ring_nf` on the exponent) — `setLIntegral_congr_fun measurableSet_Ioi`.
@@ -133,6 +128,11 @@ volume.restrict (Iic 0 ∩ Ioi 0) = volume.restrict ∅ = 0` (`Measure.restrict_
 by `Ioo` (`setLIntegral_congr Ioo_ae_eq_Ioc.symm`), then `Harmonic.lintegral_Ioo_rpow hr (by linarith : −1 < α − 1)`
 and `α − 1 + 1 = α`.
 
+### 1.5a `measure_ball_le_fracMaximal` (`t > 0`)
+`le_iSup₂` (unfold `fracMaximal`) at `t` gives `μ(B(x,t)) ofReal t^{α−n} ≤ μ*_α(x)`; multiply by
+`ofReal t^{n−α}` (`mul_le_mul_right`/`gcongr`) and use `ofReal t^{α−n} ofReal t^{n−α} = ofReal t^0 = 1`
+(`← ENNReal.rpow_add` with `ofReal t ≠ 0, ∞`, `(α − n) + (n − α) = 0`, `ENNReal.rpow_zero`, `mul_one`).
+
 ### 1.6 `carlesonFn_rieszLift_le` (`[Nontrivial E]`, `α > 0`)
 `C(μ̃)(x) ≤ K₁ μ*_α(x)` with `K₁ = ofReal (2^{n−α}/α) / ω`. Unfold `carlesonFn`, `ballMaximal`; `iSup_le` three
 times; fix `c, r` with `x ∈ ball c r` (so `r > 0`). It suffices (`ENNReal.div_le_of_le_mul`) to show
@@ -140,17 +140,14 @@ times; fix `c, r` with `x ∈ ball c r` (so `r > 0`). It suffices (`ENNReal.div_
 1. `μ̃(T̂(B)) ≤ μ̃(B ×ˢ Ioc 0 r)` (`measure_mono`, `Harmonic.tent_ball_subset`) `= μ(B) ofReal (r^α/α)`
    (`Measure.prod_prod`, §1.5).
 2. `μ(B) ≤ μ(B(x, 2r))` (`Metric.ball_subset_ball'`: `r + dist c x ≤ 2r` as `dist c x < r`).
-3. `μ(B(x,2r)) ≤ μ*_α(x) · ofReal (2r)^{n−α}`: `le_iSup₂` at `t = 2r > 0` gives
-   `μ(B(x,2r)) ofReal(2r)^{α−n} ≤ μ*_α(x)`; multiply by `ofReal(2r)^{n−α}` and use
-   `ofReal(2r)^{α−n} ofReal(2r)^{n−α} = ofReal(2r)^0 = 1` (`← ENNReal.rpow_add` with `ofReal (2r) ≠ 0, ∞`,
-   `ENNReal.rpow_zero`).
+3. `μ(B(x,2r)) ≤ μ*_α(x) · ofReal (2r)^{n−α}` (§1.5a with `t = 2r`).
 4. `K₁ μ*_α(x) |B| = μ*_α(x) ofReal (2^{n−α}/α) ofReal (r^n)` (`|B| = ofReal (r^n) ω`, cancel `ω` with
    `ENNReal.div_mul_cancel`). Real identity: `(2r)^{n−α} · r^α/α = 2^{n−α} r^n/α` (`Real.mul_rpow`,
    `← Real.rpow_add hr`, `(n − α) + α = n`, `Real.rpow_natCast`); transport with `ENNReal.ofReal_rpow_of_pos`,
    `ENNReal.ofReal_mul`. Combine 1–4 (`mul_le_mul_right'`).
 
 ### 1.7 `fracMaximal_eq_top_of_measure_ball_eq_top`
-`t := r₀ + dist x₀ x > 0`, `ball x₀ r₀ ⊆ ball x t` (`Metric.ball_subset_ball'`), so `μ(B(x,t)) = ∞`
+First `r₀ > 0`: otherwise `ball x₀ r₀ = ∅` (`Metric.ball_eq_empty`) has measure `0 ≠ ∞`. Then `t := r₀ + dist x₀ x > 0`, `ball x₀ r₀ ⊆ ball x t` (`Metric.ball_subset_ball'`), so `μ(B(x,t)) = ∞`
 (`top_unique`, `measure_mono`); `ofReal t ^ (α − n) ≠ 0` (`ENNReal.rpow_pos (ENNReal.ofReal_pos.2 ht)
 ENNReal.ofReal_ne_top`), so `μ(B(x,t)) ofReal t^{α−n} = ∞` (`ENNReal.top_mul`), and `le_iSup₂` gives
 `μ*_α(x) = ∞` (`top_unique`).
@@ -166,10 +163,10 @@ ENNReal.ofReal_ne_top`), so `μ(B(x,t)) ofReal t^{α−n} = ∞` (`ENNReal.top_m
 2. Obtain `C₀ > 0` from (CMS) (`Harmonic.lintegral_coneIntegral_rpow_le hp`). Put `K₁r := (2^{n−α}/α)/ω.toReal > 0`
    (then `ofReal K₁r = K₁` of §1.6: `ENNReal.ofReal_div_of_pos`, `ENNReal.ofReal_toReal`), and
    **`C := (n − α)^p · C₀ · K₁r^p`** (`> 0`).
-3. Given `μ`. *Case A*: some ball `B(x₀, r₀)`, `r₀ > 0`, has `μ = ∞`. Then `μ*_α ≡ ∞` (§1.7), so
+3. Given `μ`. *Case A*: some ball `B(x₀, r₀)` has `μ = ∞`. Then `μ*_α ≡ ∞` (§1.7), so
    `∫ (μ*_α)^p = ∫ ∞ = ∞ · volume univ = ∞` (`ENNReal.top_rpow_of_pos`, `lintegral_const`, `volume univ ≠ 0`
    because `0 < ω ≤ volume univ`), and the right side is `ofReal C · ∞ = ∞` (`ENNReal.mul_top`, `ofReal C ≠ 0`).
-4. *Case B*: all balls have finite mass. `SigmaFinite μ` (§1.8), hence `SFinite μ̃` (instance). Then
+4. *Case B*: all balls have finite mass (`push_neg`, `lt_top_iff_ne_top`). `SigmaFinite μ` (§1.8), hence `SFinite μ̃` (instance). Then
    `∫ (T_α μ)^p = ∫ (ofReal(n−α) A(μ̃))^p` (§1.3) `= ofReal(n−α)^p ∫ A(μ̃)^p` (`ENNReal.mul_rpow_of_nonneg`,
    `lintegral_const_mul'` with `ENNReal.rpow_ne_top_of_nonneg`)
    `≤ ofReal(n−α)^p ofReal C₀ ∫_E C(μ̃)^p` ((CMS) with `U = univ`, hypothesis §1.4, `Measure.restrict_univ`)
@@ -204,13 +201,13 @@ Lemma 3.2 is `∫⁻ x in ball a (3ε), truncMaximal μ (5ε) x ^ p` (definition
    `compl_inter_self`); `ρ_ε((Ioo 0 ε)ᶜ) = 0` (`withDensity_apply _ measurableSet_Ioo.compl`, then the restricted
    measure `(volume.restrict (Ioo 0 ε)).restrict (Ioo 0 ε)ᶜ = volume.restrict ∅ = 0`).
 
-### 3.4 `localWeight_Ioc_le` (`r ≥ 0`) and `localWeight_univ` (`ε ≥ 0`)
-- `ρ_ε (Ioc 0 r) = ∫⁻ t in Ioc 0 r, ofReal t ∂(volume.restrict (Ioo 0 ε))` (`withDensity_apply _ measurableSet_Ioc`)
+### 3.4 `localWeight_Ioc_le` and `localWeight_univ_le`
+- If `r < 0`, `Ioc 0 r = ∅` and the left side is `0`. Let `r ≥ 0`. `ρ_ε (Ioc 0 r) = ∫⁻ t in Ioc 0 r, ofReal t ∂(volume.restrict (Ioo 0 ε))` (`withDensity_apply _ measurableSet_Ioc`)
   `≤ ∫⁻ t in Ioc 0 r, ofReal t` (`lintegral_mono'` with `Measure.restrict_mono subset_rfl Measure.restrict_le_self`)
   `= ∫⁻ t in Ioo 0 r, ofReal (t ^ (1:ℝ))` (`setLIntegral_congr Ioo_ae_eq_Ioc.symm`, `Real.rpow_one`)
   `= ofReal (r^2/2)` (`Harmonic.lintegral_Ioo_rpow hr (by norm_num)`, `1 + 1 = 2`, `Real.rpow_two`/`rpow_natCast`).
-- `ρ_ε univ = ∫⁻ t in Ioo 0 ε, ofReal t` (`withDensity_apply _ MeasurableSet.univ`, `Measure.restrict_univ`)
-  `= ofReal (ε^2/2)` (same computation).
+- `ρ_ε univ = ∫⁻ t in Ioo 0 ε, ofReal t` (`withDensity_apply _ MeasurableSet.univ`, `Measure.restrict_univ`);
+  if `ε ≤ 0` this is `0`; otherwise it is `ofReal (ε^2/2)` (same computation).
 
 ### 3.5 `ofReal_rpow_two_sub_le` (`0 ≤ d ≤ ε`, `m : ℝ`)
 `ofReal d^{2−m} ≤ ofReal(m−2) ∫⁻ t in Ioo d ε, ofReal (t^{1−m}) + ofReal ε^{2−m}`.
@@ -240,14 +237,16 @@ Lemma 3.2 is `∫⁻ x in ball a (3ε), truncMaximal μ (5ε) x ^ p` (definition
    (`setLIntegral_le_lintegral`, `lintegral_const_mul'`) and `∫⁻ y in closedBall x ε, ofReal ε^{2−n} ∂μ' =
    ofReal ε^{2−n} μ'(closedBall x ε) ≤ ofReal ε^{2−n} μ(closedBall x ε)` (`setLIntegral_const`,
    `Measure.restrict_apply_le`).
-4. `∫⁻ y, J(y) ∂μ' = A(μ̃)(x)`: as in §1.3 step 1, `A(μ̃)(x) = ∫⁻ y, ∫⁻ t, (cone x).indicator w (y,t) ∂ρ_ε ∂μ'`
-   (`lintegral_indicator`, `lintegral_prod`). The inner integral is
-   `∫⁻ t in Ioo 0 ε, ofReal t * (Ioi d).indicator (ofReal · ^ (−n)) t` (`lintegral_withDensity_eq_lintegral_mul`)
-   `= ∫⁻ t in Ioo d ε, ofReal t * ofReal t ^ (−n)` (`lintegral_indicator measurableSet_Ioi`,
-   `Measure.restrict_restrict`, `Ioi d ∩ Ioo 0 ε = Ioo d ε` by `Set.Ioi_inter_Ioo`, `max_eq_left`)
-   `= J(y)`: for `t > 0`, `ofReal t * ofReal t ^ (−n) = ofReal t ^ (1 + (−n))` (`ENNReal.rpow_add` with
+4. `∫⁻ y, J(y) ∂μ' = A(μ̃)(x)`: by `Harmonic.coneIntegral_prod_withDensity μ' (Ioo 0 ε)
+   ENNReal.measurable_ofReal x` (unfold `localLift`, `localWeight`),
+   `A(μ̃)(x) = ∫⁻ y, ∫⁻ t in Ioi d ∩ Ioo 0 ε, ofReal t * ofReal t ^ (−n) ∂μ'`, and `Ioi d ∩ Ioo 0 ε = Ioo d ε`
+   (`Set.Ioi_inter_Ioo`, `max_eq_left`, `d ≥ 0`). The integrand is `ofReal (t^{1−n})`: for `t > 0`, `ofReal t * ofReal t ^ (−n) = ofReal t ^ (1 + (−n))` (`ENNReal.rpow_add` with
    `ofReal t ≠ 0, ∞`, `ENNReal.rpow_one`) `= ofReal (t^{1−n})` (`ENNReal.ofReal_rpow_of_pos`, `1 + −n = 1 − n`).
    (For `y` with `dist x y ≥ ε`, `J(y) = 0`, consistent with step 3 having enlarged the domain.)
+
+### 3.6a `measure_ball_le_truncMaximal` (`0 < ρ ≤ R`)
+As §1.5a: `le_iSup₂` at `r = ρ ∈ Ioc 0 R` gives `μ(B(x,ρ)) ofReal ρ^{2−n} ≤ S(x)`; multiply by `ofReal ρ^{n−2}` and
+cancel (`← ENNReal.rpow_add`, `ENNReal.rpow_zero`).
 
 ### 3.7 `boundary_le_truncMaximal` (`ε > 0`)
 `μ(closedBall x ε) ≤ μ(ball x (2ε))` (`Metric.closedBall_subset_ball`, `ε < 2ε`); `le_iSup₂` at `r = 2ε ∈ Ioc 0 (5ε)`
@@ -257,12 +256,11 @@ gives `μ(B(x,2ε)) ofReal(2ε)^{2−n} ≤ truncMaximal μ (5ε) x`. Real ident
 `ofReal ε^{2−n} μ(B̄(x,ε)) ≤ ofReal(2^{n−2}) · (μ(B(x,2ε)) ofReal(2ε)^{2−n}) ≤ ofReal(2^{n−2}) truncMaximal μ (5ε) x`
 (`mul_le_mul'`, `mul_comm`, `mul_assoc`).
 
-### 3.8 `carlesonFn_localLift_le` (`[Nontrivial E]`, `ε > 0`, `x ∈ ball a (3ε)`)
+### 3.8 `carlesonFn_localLift_le` (`[Nontrivial E]`, `x ∈ ball a (3ε)`; then `ε > 0` since `0 ≤ dist x a < 3ε`)
 `C(μ̃)(x) ≤ K₃ S(x)` with `K₃ = 5ⁿ/ω`, `S = truncMaximal μ (5ε)`. As in §1.6: `iSup_le` (three times), fix
 `c, r`, `x ∈ B = ball c r` (`r > 0`), and show `μ̃(T̂(B)) ≤ 5ⁿ S(x) ofReal (r^n)` (`= K₃ S(x) |B|` after cancelling
 `ω`), then `ENNReal.div_le_of_le_mul`.
-A preliminary: for `0 < ρ ≤ 5ε`, `μ(B(x, ρ)) ≤ S(x) ofReal(ρ)^{n−2}` (`le_iSup₂` and the cancellation
-`ofReal ρ^{2−n} ofReal ρ^{n−2} = 1` as in §1.6 step 3).
+Preliminary (§3.6a with `R = 5ε`): for `0 < ρ ≤ 5ε`, `μ(B(x, ρ)) ≤ S(x) ofReal(ρ)^{n−2}`.
 - *Case `r ≤ ε`.* `μ̃(T̂(B)) ≤ μ̃(B ×ˢ Ioc 0 r)` (`Harmonic.tent_ball_subset`) `= μ'(B) ρ_ε(Ioc 0 r)`
   (`Measure.prod_prod`) `≤ μ(B) ofReal(r²/2)` (`Measure.restrict_apply_le`, §3.4) `≤ μ(B(x, 2r)) ofReal(r²/2)`
   (`Metric.ball_subset_ball'`) `≤ S(x) ofReal(2r)^{n−2} ofReal(r²/2)` (preliminary with `ρ = 2r ≤ 2ε ≤ 5ε`)
@@ -270,13 +268,13 @@ A preliminary: for `0 < ρ ≤ 5ε`, `μ(B(x, ρ)) ≤ S(x) ofReal(ρ)^{n−2}` 
   `Real.rpow_natCast`) `≤ S(x) 5ⁿ ofReal (r^n)` (`2^{n−2}/2 ≤ 2^n ≤ 5ⁿ`: `Real.rpow_le_rpow_of_exponent_le`,
   `pow_le_pow_left₀`).
 - *Case `r > ε`.* `μ̃(T̂(B)) ≤ μ̃ univ = μ'(univ) ρ_ε(univ)` (`measure_mono (subset_univ _)`,
-  `← Set.univ_prod_univ`, `Measure.prod_prod`) `= μ(B(a,2ε)) ofReal(ε²/2)` (`Measure.restrict_apply_univ`,
-  §3.4) `≤ μ(B(x, 5ε)) ofReal(ε²/2)` (`Metric.ball_subset_ball'`: `2ε + dist a x ≤ 5ε` as `dist a x < 3ε`)
+  `← Set.univ_prod_univ`, `Measure.prod_prod`) `≤ μ(B(a,2ε)) ofReal(ε²/2)` (`Measure.restrict_apply_univ`,
+  §3.4 `localWeight_univ_le`) `≤ μ(B(x, 5ε)) ofReal(ε²/2)` (`Metric.ball_subset_ball'`: `2ε + dist a x ≤ 5ε` as `dist a x < 3ε`)
   `≤ S(x) ofReal(5ε)^{n−2} ofReal(ε²/2)` (preliminary with `ρ = 5ε`) `= S(x) ofReal (5^{n−2} ε^n/2)`
   `≤ S(x) 5ⁿ ofReal (r^n)` (`5^{n−2}/2 ≤ 5ⁿ`, `ε^n ≤ r^n`).
 (The `n − 2 < 0` case `n = 1` is covered: all bases are positive reals.)
 
-### 3.9 `truncMaximal_eq_top` (`ε > 0`, `x ∈ ball a (3ε)`, `μ(B(a,2ε)) = ∞`)
+### 3.9 `truncMaximal_eq_top` (`x ∈ ball a (3ε)`, so `ε > 0`; `μ(B(a,2ε)) = ∞`)
 `ball a (2ε) ⊆ ball x (5ε)` (`Metric.ball_subset_ball'`), so `μ(B(x, 5ε)) = ∞`; `ofReal(5ε)^{2−n} ≠ 0`
 (`ENNReal.rpow_pos`); `le_iSup₂` at `r = 5ε ∈ Ioc 0 (5ε)`, `ENNReal.top_mul`, `top_unique`.
 
@@ -374,6 +372,12 @@ theorem fracMaximal_le_rieszPotential {α : ℝ} (hα : α ≤ finrank ℝ E) (�
     fracMaximal α μ x ≤ rieszPotential α μ x := by
   sorry
 
+omit [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- Each radius gives a bound: `μ(B(x, t)) ≤ μ*_α(x) t^{n−α}`. -/
+theorem measure_ball_le_fracMaximal (α : ℝ) (μ : Measure E) (x : E) {t : ℝ} (ht : 0 < t) :
+    μ (ball x t) ≤ fracMaximal α μ x * ENNReal.ofReal t ^ ((finrank ℝ E : ℝ) - α) := by
+  sorry
+
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The one-dimensional identity behind `T_α μ(x) = (n − α) ∫_0^∞ t^{α−n−1} μ(B(x,t)) dt`:
 `|x − y|^{α−n} = (n − α) ∫_{|x−y|}^∞ t^{α−n−1} dt` (both sides are `∞` when `x = y`). -/
@@ -412,7 +416,7 @@ theorem carlesonFn_rieszLift_le [Nontrivial E] {α : ℝ} (hα : 0 < α) (μ : M
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- If some ball has infinite `μ`-measure, then `μ*_α ≡ ∞`. -/
 theorem fracMaximal_eq_top_of_measure_ball_eq_top {α : ℝ} {μ : Measure E} {x₀ : E} {r₀ : ℝ}
-    (hr₀ : 0 < r₀) (h : μ (ball x₀ r₀) = ∞) (x : E) : fracMaximal α μ x = ∞ := by
+    (h : μ (ball x₀ r₀) = ∞) (x : E) : fracMaximal α μ x = ∞ := by
   sorry
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
@@ -515,13 +519,12 @@ theorem localLift_tent_compl (a : E) (ε : ℝ) (μ : Measure E) :
   sorry
 
 /-- `∫_{(0, r] ∩ (0, ε)} t dt ≤ r² / 2`. -/
-theorem localWeight_Ioc_le (ε : ℝ) {r : ℝ} (hr : 0 ≤ r) :
+theorem localWeight_Ioc_le (ε r : ℝ) :
     localWeight ε (Ioc 0 r) ≤ ENNReal.ofReal (r ^ 2 / 2) := by
   sorry
 
-/-- `∫_0^ε t dt = ε² / 2`. -/
-theorem localWeight_univ {ε : ℝ} (hε : 0 ≤ ε) :
-    localWeight ε univ = ENNReal.ofReal (ε ^ 2 / 2) := by
+/-- `∫_0^ε t dt ≤ ε² / 2` (equality for `ε ≥ 0`). -/
+theorem localWeight_univ_le (ε : ℝ) : localWeight ε univ ≤ ENNReal.ofReal (ε ^ 2 / 2) := by
   sorry
 
 /-- The one-dimensional inequality behind the first display of the proof (corrected, E-16):
@@ -544,6 +547,14 @@ theorem lintegral_closedBall_le_coneIntegral (a : E) (ε : ℝ) (μ : Measure E)
   sorry
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
+/-- Each admissible radius gives a bound: `μ(B(x, ρ)) ≤ S(x) ρ^{n−2}` for `0 < ρ ≤ R`, where
+`S = truncMaximal μ R`. -/
+theorem measure_ball_le_truncMaximal (μ : Measure E) (x : E) {R ρ : ℝ} (hρ : 0 < ρ)
+    (hρR : ρ ≤ R) :
+    μ (ball x ρ) ≤ truncMaximal μ R x * ENNReal.ofReal ρ ^ ((finrank ℝ E : ℝ) - 2) := by
+  sorry
+
+omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- The boundary term is controlled by the truncated maximal function (radius `2ε ≤ 5ε`). -/
 theorem boundary_le_truncMaximal {ε : ℝ} (hε : 0 < ε) (μ : Measure E) (x : E) :
     ENNReal.ofReal ε ^ (2 - (finrank ℝ E : ℝ)) * μ (closedBall x ε) ≤
@@ -552,8 +563,8 @@ theorem boundary_le_truncMaximal {ε : ℝ} (hε : 0 < ε) (μ : Measure E) (x :
 
 /-- `C(μ̃) ≲ sup_{r ≤ 5ε} μ(B(x,r)) r^{2−n}` on `B(a, 3ε)` (the paper: "for `|x| ≤ 3ε`,
 `C(μ̃)(x) ≃ …`"; only `≲` holds and is needed). -/
-theorem carlesonFn_localLift_le [Nontrivial E] {ε : ℝ} (hε : 0 < ε) (a : E) (μ : Measure E)
-    {x : E} (hx : x ∈ ball a (3 * ε)) :
+theorem carlesonFn_localLift_le [Nontrivial E] {ε : ℝ} (a : E) (μ : Measure E) {x : E}
+    (hx : x ∈ ball a (3 * ε)) :
     carlesonFn (localLift a ε μ) x ≤
       5 ^ finrank ℝ E / volume (ball (0 : E) 1) * truncMaximal μ (5 * ε) x := by
   sorry
@@ -561,8 +572,8 @@ theorem carlesonFn_localLift_le [Nontrivial E] {ε : ℝ} (hε : 0 < ε) (a : E)
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- If `μ(B(a, 2ε)) = ∞`, the right-hand side of Lemma 3.2 is infinite at every point of
 `B(a, 3ε)` (since `B(a, 2ε) ⊆ B(x, 5ε)`). -/
-theorem truncMaximal_eq_top {ε : ℝ} (hε : 0 < ε) {μ : Measure E} {a x : E}
-    (hx : x ∈ ball a (3 * ε)) (h : μ (ball a (2 * ε)) = ∞) : truncMaximal μ (5 * ε) x = ∞ := by
+theorem truncMaximal_eq_top {ε : ℝ} {μ : Measure E} {a x : E} (hx : x ∈ ball a (3 * ε))
+    (h : μ (ball a (2 * ε)) = ∞) : truncMaximal μ (5 * ε) x = ∞ := by
   sorry
 
 /-- **Lemma 3.2** (p. 575), for an arbitrary centre `a` (the paper: `a = 0`), without the
@@ -595,45 +606,45 @@ Every item was checked against the render of the printed PDF (pages 4–6) and t
    (Newtonian potentials, `α = 2`).
 2. **S — Theorem 2.1 for every positive Borel measure.** If `μ(B) = ∞` for some ball then `μ*_α ≡ ∞` and
    `T_α μ ≥ μ*_α`, so both sides fail; otherwise `μ` is σ-finite. No local finiteness is assumed in `theorem2_1`.
-3. **T — two different `c_n`.** p. 573, TeX l. 133 and l. 143–145: `u(x) = c_n ∫ |x−y|^{2−n} dμ` (Newtonian
+3. **T — two different `c_n`.** p. 573, TeX l. 128 and l. 143–145: `u(x) = c_n ∫ |x−y|^{2−n} dμ` (Newtonian
    constant) and, two displays later, `μ*_α(x) = sup_t μ(B(x,t))/|B(x,t)|^{1−α/n} = c_n sup_t t^{α−n} μ(B(x,t))`,
    where now `c_n = ω_n^{α/n−1}` (it depends on `α`). Same symbol, different constants; harmless. `fracMaximal`
    (Defs) is the second form without `c_n`, for which "`μ*_α` is pointwise dominated by `T_α μ`" holds with
    constant `1` (`fracMaximal_le_rieszPotential`).
-4. **G (clarification) — `C(μ̃) ∼ μ*_α`.** p. 574, TeX l. 180–182: "In our case `μ̃(Q(B)) ≃ μ(B)|B|^{α/n}`, whence
+4. **G (clarification) — `C(μ̃) ∼ μ*_α`.** p. 574, TeX l. 179–181: "In our case `μ̃(Q(B)) ≃ μ(B)|B|^{α/n}`, whence
    `C(μ̃)(x) ∼ μ*_α(x)`." `C` is an *uncentered* supremum and `μ*_α` a centered one; the step needs
    `μ(B(c,r)) ≤ μ(B(x,2r))` for `x ∈ B(c,r)`. Explicitly `C(μ̃)(x) ≤ 2^{n−α}/(α ω_n) μ*_α(x)`
    (`carlesonFn_rieszLift_le`; with tents, `T̂(B(c,r)) ⊆ B(c,r) × (0,r]`, `∫_0^r t^{α−1}dt = r^α/α`). Only `≲`
    is used.
-5. **E-16 (already in `SOURCE_DIFFERENCES.md`), confirmed**, with the treatment used here. p. 575, TeX l. 254–263.
+5. **E-16 (already in `SOURCE_DIFFERENCES.md`), confirmed**, with the treatment used here. p. 575, TeX l. 252–263.
    `∫_{|x−y|≤ε} |x−y|^{2−n} dμ = (n−2)∫_0^ε t^{1−n}μ(B(x,t))dt + ε^{2−n}μ(B̄(x,ε))`; "the previous integral
    equals `∫_{Γ(x)} t^{−n} dμ̃`" lacks the factor `n − 2` and has `dμ̃(x,t)` for `dμ̃(y,t)`; moreover, for `x ∈ B(0,ε)`
    the identity `∫_0^ε t^{1−n} μ(B(x,t)) dt = A(μ̃)(x)` holds because `B(x,t) ⊆ B(0,2ε)` for `t < ε` (so the cut-off
    `1_{B(0,2ε)}` does not matter). The boundary term is absorbed: `ε^{2−n}μ(B̄(x,ε)) ≤ 2^{n−2} sup_{r≤5ε}
    μ(B(x,r))r^{2−n}` (`r = 2ε`; `boundary_le_truncMaximal`). Formalized as an inequality
    (`lintegral_closedBall_le_coneIntegral`), valid for all `n` (for `n ≤ 2` the cone term is not needed).
-6. **S — Lemma 3.2 without "`μ` on `B(0, 8ε)`".** p. 575, TeX l. 241. The left side of (1) only involves
+6. **S — Lemma 3.2 without "`μ` on `B(0, 8ε)`".** p. 575, TeX l. 242. The left side of (1) only involves
    `μ|_{B(0,2ε)}` (`|x| < ε`, `|x − y| ≤ ε` ⇒ `|y| < 2ε`) and the right side is monotone in `μ`; so (1) holds for
    every positive measure (also trivially for `ε ≤ 0` and in dimension `0`). The radius `8ε` plays no role. Lean:
    `lemma3_2` has no support, sign or dimension hypothesis, and an arbitrary centre `a`.
-7. **S — the tail estimate is unnecessary.** p. 575, TeX l. 270–278 ("For `|x| > 3ε`, `C(μ̃)(x) ≲
+7. **S — the tail estimate is unnecessary.** p. 575, TeX l. 272–281 ("For `|x| > 3ε`, `C(μ̃)(x) ≲
    μ(B(0,2ε))ε²/|x|ⁿ` …"). `μ̃` lives on `B(0,2ε) × (0,ε)`, which lies in the tent over `B(0,3ε)`
    (`B(y,t) ⊆ B(0, 2ε + ε)`); for such `ν`, `‖A(ν)‖_{L^p(ℝⁿ)} ≲ ‖C(ν)‖_{L^p(B(0,3ε))}` (M03, localized `A`–`C`
    estimate: the nontangential maximal function of `F·1_{T̂(U)}` vanishes off `U`). This explains the radii
    `2ε`, `ε`, `3ε` of the paper. (The printed tail estimate is correct: `∫_{|x|≥3ε} (μ(B(0,2ε))ε²|x|^{−n})^p dx ≃
    ε^{n−p(n−2)} μ(B(0,2ε))^p` since `np > n`.)
-8. **E (harmless) — "`≃`" should be "`≲`".** p. 575, TeX l. 265–268: "for `|x| ≤ 3ε`, `C(μ̃)(x) ≃
+8. **E (harmless) — "`≃`" should be "`≲`".** p. 575, TeX l. 267–270: "for `|x| ≤ 3ε`, `C(μ̃)(x) ≃
    sup_{r≤5ε} μ(B(x,r))/r^{n−2}`". The lower bound fails: `μ = δ_{x₀}` with `|x₀| = 5ε/2` gives `μ̃ = 0` (the
    cut-off `1_{B(0,2ε)}` kills `x₀`), so `C(μ̃) ≡ 0`, while at `x = x₀` (`|x₀| ≤ 3ε`) the supremum is
    `≥ μ(B(x₀,r)) r^{2−n} = r^{2−n} > 0`. Only `≲` holds, and only `≲` is used (`carlesonFn_localLift_le`, constant
    `5ⁿ/ω_n`; the proof splits windows of radius `r ≤ ε` (use `B(c,r) ⊆ B(x,2r)`, `2r ≤ 5ε`) and `r > ε` (use
    `B(0,2ε) ⊆ B(x,5ε)` for `|x| < 3ε`)).
-9. **G (minor) — "which is also bounded by the right hand side".** p. 575, TeX l. 277–278. Missing step: for
+9. **G (minor) — "which is also bounded by the right hand side".** p. 575, TeX l. 281. Missing step: for
    `|x| < 3ε`, `B(0,2ε) ⊆ B(x,5ε)`, hence `μ(B(0,2ε)) ≤ (5ε)^{n−2} sup_{r≤5ε} μ(B(x,r)) r^{2−n}`; raising to the
    power `p` and integrating over `B(0,3ε)` gives `ε^{n−p(n−2)} μ(B(0,2ε))^p ≤ 5^{p(n−2)}/(3ⁿ ω_n) · RHS`. This is
    where `5ε = 3ε + 2ε` is used. (Not needed in our route, see item 7, but the same inclusion is used in
    `carlesonFn_localLift_le` and `truncMaximal_eq_top`.) The printed radii `ε, 2ε, 3ε, 5ε` are consistent.
-10. **T (notation).** p. 575, (1): `dA(x)` denotes Lebesgue measure on `ℝⁿ` (elsewhere `dA` is area measure on
+10. **T (notation).** p. 575, (1), TeX l. 245–246: `dA(x)` denotes Lebesgue measure on `ℝⁿ` (elsewhere `dA` is area measure on
     the disc). Harmless.
 
 ## 7. Requests

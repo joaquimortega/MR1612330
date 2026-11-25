@@ -129,10 +129,19 @@ theorem measurable_coneIntegral (ν : Measure (E × ℝ)) [SFinite ν] :
     Measurable (coneIntegral ν) := by
   sorry
 
+omit [FiniteDimensional ℝ E] in
+/-- The cone integral of a product measure `μ ⊗ w(t) dt|_s`: for each `y`, the `t`-integral runs
+over `{t ∈ s : t > |x − y|}`. -/
+theorem coneIntegral_prod_withDensity (μ : Measure E) (s : Set ℝ) {w : ℝ → ℝ≥0∞}
+    (hw : Measurable w) (x : E) :
+    coneIntegral (μ.prod ((volume.restrict s).withDensity w)) x =
+      ∫⁻ y, (∫⁻ t in Ioi (dist x y) ∩ s, w t * ENNReal.ofReal t ^ (-(finrank ℝ E : ℝ))) ∂μ := by
+  sorry
+
 /-! ## §7. The tent estimate -/
 
-/-- One ball: `ν(T̂(5B)) ≤ 5ⁿ ∫_B C(ν)`. -/
-theorem measure_tent_five_le (ν : Measure (E × ℝ)) (c : E) {r : ℝ} (hr : 0 < r) :
+/-- One ball: `ν(T̂(5B)) ≤ 5ⁿ ∫_B C(ν)` (both sides vanish if `r ≤ 0`). -/
+theorem measure_tent_five_le (ν : Measure (E × ℝ)) (c : E) (r : ℝ) :
     ν (tent (ball c (5 * r))) ≤ 5 ^ finrank ℝ E * ∫⁻ x in ball c r, carlesonFn ν x := by
   sorry
 

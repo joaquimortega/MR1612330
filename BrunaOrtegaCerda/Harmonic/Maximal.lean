@@ -78,6 +78,15 @@ theorem hlMaximal_le_of_le {g : E → ℝ≥0∞} {s : ℝ≥0∞} (hg : ∀ y, 
 
 /-! ## §5. The maximal theorem -/
 
+/-- The Vitali covering lemma in measure form: a family of balls with bounded radii has a countable
+disjoint subfamily whose total volume is at least `5⁻ⁿ` times the volume of the union. -/
+theorem exists_disjoint_volume_biUnion_le {ι : Type*} (t : Set ι) (c : ι → E) (r : ι → ℝ)
+    (R : ℝ) (hr : ∀ i ∈ t, 0 < r i) (hR : ∀ i ∈ t, r i ≤ R) :
+    ∃ u ⊆ t, u.Countable ∧ u.PairwiseDisjoint (fun i ↦ ball (c i) (r i)) ∧
+      volume (⋃ i ∈ t, ball (c i) (r i)) ≤
+        5 ^ finrank ℝ E * ∑' i : u, volume (ball (c i) (r i)) := by
+  sorry
+
 /-- **Weak type `(1, 1)`** of the uncentered maximal function, by the Vitali covering lemma:
 `s · |{M g > s}| ≤ 5ⁿ ∫ g`. -/
 theorem mul_volume_lt_hlMaximal_le [Nontrivial E] (g : E → ℝ≥0∞) (s : ℝ≥0∞) :
@@ -87,7 +96,7 @@ theorem mul_volume_lt_hlMaximal_le [Nontrivial E] (g : E → ℝ≥0∞) (s : �
 /-- The splitting step of the Marcinkiewicz argument: the level set `{M g > s}` is controlled by
 the part of `g` above `s / 2`. -/
 theorem mul_volume_lt_hlMaximal_le_indicator [Nontrivial E] {g : E → ℝ≥0∞} (hg : Measurable g)
-    {s : ℝ} (hs : 0 < s) :
+    (s : ℝ) :
     ENNReal.ofReal s * volume {x | ENNReal.ofReal s < hlMaximal g x} ≤
       2 * 5 ^ finrank ℝ E * ∫⁻ y, {y | ENNReal.ofReal s < 2 * g y}.indicator g y := by
   sorry

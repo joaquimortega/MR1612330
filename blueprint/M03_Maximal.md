@@ -21,7 +21,8 @@ the proof of Lemma 3.2.
 
 **Depends on.**
 - M00: nothing (only the import, see above).
-- Mathlib (all names checked with `#check` in this Mathlib, v4.36.0):
+- Mathlib (all names checked with `#check` in this Mathlib, v4.36.0; `mul_le_mul_left'`/`mul_le_mul_right'`
+  no longer exist — use `gcongr`, `mul_le_mul'`, or the unprimed `mul_le_mul_left`/`mul_le_mul_right`):
   `Vitali.exists_disjoint_subfamily_covering_enlargement_ball`, `Set.PairwiseDisjoint.countable_of_isOpen`,
   `measure_biUnion_le`, `lintegral_biUnion`, `Monotone.measure_iUnion` (continuity from below for arbitrary
   sets), `Measure.addHaar_ball_of_pos`, `Metric.measure_ball_pos`, `measure_ball_lt_top`,
@@ -44,7 +45,8 @@ the proof of Lemma 3.2.
   `ENNReal.top_rpow_of_pos`, `ENNReal.zero_rpow_of_neg`, `ENNReal.ofReal_lt_iff_lt_toReal`,
   `ENNReal.ofReal_toReal`, `ENNReal.ofReal_mul`, `ENNReal.ofReal_pow`, `ENNReal.ofReal_ofNat`,
   `ENNReal.lt_div_iff_mul_lt`, `ENNReal.le_div_iff_mul_le`, `ENNReal.div_le_of_le_mul`,
-  `ENNReal.mul_le_mul_iff_left`, `ENNReal.add_div`, `ENNReal.sub_half`, `ENNReal.sub_lt_of_lt_add`,
+  `ENNReal.mul_le_mul_iff_left`, `ENNReal.mul_le_iff_le_inv`, `ENNReal.mul_div_cancel`, `ENNReal.add_div`,
+  `ENNReal.sub_half`, `ENNReal.half_le_self`, `ENNReal.sub_lt_of_lt_add`, `ENNReal.ofReal_inv_of_pos`,
   `ENNReal.zero_div`, `ENNReal.tsum_mul_left`, `ENNReal.tsum_le_tsum`, `ENNReal.iSup_natCast`, `Real.rpow_add`,
   `Real.rpow_natCast`, `Real.mul_rpow`, `Real.zero_rpow`, `Real.rpow_nonneg`, `le_self_pow₀`, `lt_iSup_iff`,
   `iSup_pos`, `iSup_neg`, `Set.indicator_le_self`, `Set.indicator_mul_right`, `Set.support_indicator_subset`,
@@ -53,15 +55,16 @@ the proof of Lemma 3.2.
 
 **Provides** (used by M04, and available to M06/M09 for any other maximal-function argument):
 `BrOC.Harmonic.{ennreal_rpow_le_rpow_of_nonpos, lintegral_Ioo_rpow, lintegral_Ioi_rpow,
-lintegral_Ioo_rpow_eq_top, rpow_eq_lintegral_indicator, lintegral_rpow_eq_lintegral_meas_lt,
-lintegral_rpow_le_of_forall_lintegral_mul_le}` (LayerCake);
+lintegral_Ioo_rpow_eq_top, rpow_eq_lintegral_indicator, lintegral_Ioi_indicator_rpow,
+lintegral_rpow_eq_lintegral_meas_lt, lintegral_rpow_le_of_forall_lintegral_mul_le}` (LayerCake);
 `BrOC.Harmonic.{ballMaximal, hlMaximal, le_ballMaximal, lowerSemicontinuous_ballMaximal,
 measurable_ballMaximal, measurable_hlMaximal, le_hlMaximal, hlMaximal_add_le, hlMaximal_le_of_le,
-mul_volume_lt_hlMaximal_le, mul_volume_lt_hlMaximal_le_indicator, lintegral_hlMaximal_rpow_le}` (Maximal);
+exists_disjoint_volume_biUnion_le, mul_volume_lt_hlMaximal_le, mul_volume_lt_hlMaximal_le_indicator, lintegral_hlMaximal_rpow_le}` (Maximal);
 `BrOC.Harmonic.{cone, tent, nontangential, carlesonFn, ballAverage, coneIntegral, mem_cone_iff_mem_ball,
 tent_subset_pos, tent_mono, lowerSemicontinuous_nontangential, measurableSet_cone, measurableSet_tent,
 measurable_nontangential, tent_ball_subset, measurable_carlesonFn, measure_tent_ball_le,
-measurable_ballAverage, nontangential_ballAverage_le, measurable_coneIntegral, measure_tent_five_le,
+measurable_ballAverage, nontangential_ballAverage_le, measurable_coneIntegral,
+coneIntegral_prod_withDensity, measure_tent_five_le,
 measure_tent_le_of_le, measure_tent_le, lintegral_le_carlesonFn_mul_nontangential,
 lintegral_coneIntegral_mul, lintegral_coneIntegral_mul_le, lintegral_coneIntegral_rpow_le}` (Tent).
 
@@ -167,6 +170,13 @@ so by `lintegral_indicator` and `Measure.restrict_restrict` the right side is `�
    (pointwise, `Set.indicator_apply`) `= w t * μ {x | ofReal t < f x}` (`lintegral_indicator_const`, the set
    being measurable by `measurableSet_lt measurable_const hf`).
 
+### 2.3 `lintegral_Ioi_indicator_rpow` (`q > 0`, `b : ℝ≥0∞`)
+`∫⁻ t in Ioi 0, 1_{ofReal t < b} ofReal (t^{q−1}) = ofReal q⁻¹ · b^q`. From §2.1:
+`b^q = ∫⁻ t in Ioi 0, 1_{…} ofReal (q t^{q−1})`; pointwise `1_{…} ofReal (q t^{q−1}) = ofReal q · 1_{…} ofReal (t^{q−1})`
+(`ENNReal.ofReal_mul hq.le`, `Set.indicator_const_mul`/`Set.indicator_apply`), so `b^q = ofReal q · I`
+(`lintegral_const_mul'`, `ofReal q ≠ ∞`), hence `I = (ofReal q)⁻¹ b^q` (`ENNReal.eq_inv_mul_iff`-type cancellation,
+`ofReal q ≠ 0, ∞`) and `(ofReal q)⁻¹ = ofReal q⁻¹` (`ENNReal.ofReal_inv_of_pos hq`).
+
 ## 3. `L^p` duality (`LayerCake.lean`)
 
 ### 3.1 `lintegral_rpow_le_of_forall_lintegral_mul_le`
@@ -186,7 +196,7 @@ Facts: `1 < p` (`hpq.lt`), `1 < q` (`hpq.symm.lt`), `(p-1) q = p` (`hpq.sub_one_
    `lintegral_indicator_const`).
 3. *Test function.* `g_k := h_k ^ (p - 1)` (measurable, `Measurable.pow_const`). `g_k ^ q = h_k ^ ((p-1) q) = h_k ^ p`
    (`← ENNReal.rpow_mul`), so `∫ g_k^q = a_k < ∞`. Pointwise `h * g_k ≥ h_k * h_k^{p-1} = h_k^p`
-   (`mul_le_mul_right'` with `h_k ≤ h`; `ENNReal.rpow_add_of_nonneg 1 (p-1)` and `ENNReal.rpow_one`).
+   (`gcongr` with `h_k ≤ h`; `ENNReal.rpow_add_of_nonneg 1 (p-1)` and `ENNReal.rpow_one`).
    So `a_k ≤ ∫ h g_k ≤ K a_k^{1/q}` by `H`.
 4. *Cancel.* If `a_k = 0`, `a_k^{1/p} = 0 ≤ K` (`ENNReal.zero_rpow_of_pos`). Otherwise `0 < a_k < ∞` and
    `a_k = a_k^{1/p} · a_k^{1/q}` (`← ENNReal.rpow_add _ _ ha0 hatop`, `1/p + 1/q = 1`, `rpow_one`); so
@@ -225,6 +235,17 @@ For `x ∈ ball c r`: `∫_B g ≤ ∫_B s = s * |B|` (`lintegral_mono`, `setLIn
 
 ## 5. The maximal theorem (`Maximal.lean`)
 
+### 5.0 `exists_disjoint_volume_biUnion_le` (Vitali, measure form; no `Nontrivial E` needed)
+Family `(c i, r i)_{i ∈ t}` with `0 < r i ≤ R`. Conclusion: `∃ u ⊆ t` countable, with pairwise disjoint balls,
+and `|⋃_{i∈t} B(c i, r i)| ≤ 5ⁿ ∑'_{i : u} |B(c i, r i)|`.
+1. `Vitali.exists_disjoint_subfamily_covering_enlargement_ball t c r R hR 5 (by norm_num)` gives `u ⊆ t`, the
+   disjointness, and `∀ a ∈ t, ∃ b ∈ u, ball (c a) (r a) ⊆ ball (c b) (5 * r b)`.
+2. `u` is countable: `hdisj.countable_of_isOpen (fun _ _ ↦ isOpen_ball) (fun i hi ↦ nonempty_ball.2 (hr i (hut hi)))`
+   (`Set.PairwiseDisjoint.countable_of_isOpen`, `SeparableSpace E` is automatic).
+3. `⋃_{i∈t} B_i ⊆ ⋃_{b∈u} B(c b, 5 r b)` (`iUnion₂_subset`), so `|⋃ B_i| ≤ ∑'_{b : u} |B(c b, 5 r b)|`
+   (`measure_mono`, `measure_biUnion_le volume hu`) `= ∑'_{b : u} 5ⁿ |B_b|` (§0, `r b > 0`)
+   `= 5ⁿ ∑' |B_b|` (`ENNReal.tsum_mul_left`).
+
 ### 5.1 `mul_volume_lt_hlMaximal_le` (weak type (1,1); `[Nontrivial E]`; no measurability of `g`)
 `s * volume {x | s < M g x} ≤ 5ⁿ ∫ g`, for every `s : ℝ≥0∞`.
 1. Trivial cases. `s = 0`: left side `0`. `s = ∞`: the set is empty (`not_top_lt`), left side `∞ * 0 = 0`.
@@ -237,28 +258,26 @@ For `x ∈ ball c r`: `∫_B g ≤ ∫_B s = s * |B|` (`lintegral_mono`, `setLIn
 3. *Radii are bounded.* `|B_x| = ofReal (rr x ^ n) * ω < I / s`, so `rr x ^ n < K₀ := (I/s).toReal / ω.toReal`
    (`ENNReal.toReal` conversions; `I/s < ∞`). If `rr x ≥ 1` then `rr x ≤ rr x ^ n` (`le_self_pow₀`, `n ≥ 1` by
    `Module.finrank_pos`). Hence `rr x ≤ R := max 1 K₀` for all `x ∈ S`.
-4. *Vitali.* `Vitali.exists_disjoint_subfamily_covering_enlargement_ball S cc rr R hR 5 (by norm_num)` gives
-   `u ⊆ S`, `u.PairwiseDisjoint (fun a ↦ ball (cc a) (rr a))` and `∀ a ∈ S, ∃ b ∈ u, B_a ⊆ ball (cc b) (5 * rr b)`.
-   `u` is countable: `hdisj.countable_of_isOpen (fun _ _ ↦ isOpen_ball) (fun a ha ↦ nonempty_ball.2 …)`.
-5. `S ⊆ ⋃ b ∈ u, ball (cc b) (5 * rr b)` (each `a ∈ S` is in `B_a`). So
-   `|S| ≤ ∑' b : u, |ball (cc b) (5 rr b)|` (`measure_mono`, `measure_biUnion_le volume hu`)
-   `= ∑' b : u, 5ⁿ |B_b|` (§0) `≤ ∑' b : u, 5ⁿ s⁻¹ ∫_{B_b} g` (step 2: `|B_b| ≤ s⁻¹ ∫_{B_b} g`, via
-   `ENNReal.le_inv_mul_iff`/`ENNReal.mul_le_iff_le_inv`; `ENNReal.tsum_le_tsum`)
+4. *Vitali* (§5.0 with `t = S`, `c = cc`, `r = rr`): `u ⊆ S` countable, disjoint balls `B_b`, and
+   `|⋃_{a∈S} B_a| ≤ 5ⁿ ∑'_{b : u} |B_b|`.
+5. `S ⊆ ⋃_{a∈S} B_a` (each `a ∈ S` is in `B_a`). So `|S| ≤ 5ⁿ ∑'_{b : u} |B_b|`
+   `≤ 5ⁿ ∑'_{b : u} s⁻¹ ∫_{B_b} g` (step 2: `s |B_b| ≤ ∫_{B_b} g`, i.e. `|B_b| ≤ s⁻¹ ∫_{B_b} g` by
+   `ENNReal.mul_le_iff_le_inv`; `ENNReal.tsum_le_tsum`)
    `= 5ⁿ s⁻¹ ∫_{⋃_{b∈u} B_b} g` (`ENNReal.tsum_mul_left`, `lintegral_biUnion hu (fun _ _ ↦ measurableSet_ball) hdisj`)
    `≤ 5ⁿ s⁻¹ I` (`setLIntegral_le_lintegral`).
 6. Multiply by `s` (`s * s⁻¹ = 1`, `ENNReal.mul_inv_cancel` with `s ≠ 0, ∞`).
 
-### 5.2 `mul_volume_lt_hlMaximal_le_indicator` (`[Nontrivial E]`, `g` measurable, `s > 0` real)
-`ofReal s * |{ofReal s < M g}| ≤ 2 · 5ⁿ ∫ 1_{ofReal s < 2g} g`.
-Let `σ = ofReal s ∈ (0, ∞)`, `A = {y | σ < 2 * g y}` (measurable: `measurableSet_lt measurable_const
+### 5.2 `mul_volume_lt_hlMaximal_le_indicator` (`[Nontrivial E]`, `g` measurable, `s : ℝ`)
+`ofReal s * |{ofReal s < M g}| ≤ 2 · 5ⁿ ∫ 1_{ofReal s < 2g} g`. If `s ≤ 0`, `ofReal s = 0`
+(`ENNReal.ofReal_of_nonpos`) and the left side is `0`. Let `s > 0`, `σ = ofReal s ∈ (0, ∞)`, `A = {y | σ < 2 * g y}` (measurable: `measurableSet_lt measurable_const
 (measurable_const.mul hg)`), `g₁ = A.indicator g`, `g₂ = Aᶜ.indicator g`.
 1. `g = g₁ + g₂` (`Set.indicator_self_add_compl`), `g₁` measurable (`hg.indicator hA`).
 2. `g₂ ≤ σ/2`: on `Aᶜ`, `2 g y ≤ σ`, so `g y ≤ σ/2` (`ENNReal.le_div_iff_mul_le`, `mul_comm`); off `Aᶜ` it is
    `0`. Hence `M g₂ ≤ σ/2` (§4.4) and `M g ≤ M g₁ + σ/2` (§4.3).
-3. If `σ < M g x` then `σ/2 < M g₁ x`: from `σ < M g₁ x + σ/2`, `ENNReal.sub_lt_of_lt_add (half_le_self)` gives
+3. If `σ < M g x` then `σ/2 < M g₁ x`: from `σ < M g₁ x + σ/2`, `ENNReal.sub_lt_of_lt_add ENNReal.half_le_self` gives
    `σ − σ/2 < M g₁ x` and `σ − σ/2 = σ/2` (`ENNReal.sub_half`, `σ ≠ ∞`).
 4. So `σ |{σ < M g}| ≤ σ |{σ/2 < M g₁}| = 2 · ((σ/2) |{σ/2 < M g₁}|) ≤ 2 · 5ⁿ ∫ g₁` (`measure_mono`;
-   `ENNReal.mul_div_cancel'`-type identity `2 * (σ/2) = σ`; §5.1 at level `σ/2`).
+   `2 * (σ/2) = σ` by `ENNReal.mul_div_cancel` (`2 ≠ 0, ∞`); §5.1 at level `σ/2`).
 
 ### 5.3 `lintegral_hlMaximal_rpow_le` (`[Nontrivial E]`, `1 < q`, `g` measurable)
 `∫ (M g)^q ≤ ofReal (2^q 5ⁿ q/(q−1)) ∫ g^q`.
@@ -273,13 +292,13 @@ Let `σ = ofReal s ∈ (0, ∞)`, `A = {y | σ < 2 * g y}` (measurable: `measura
    `(t, y) ↦ ofReal (q t^{q−2}) * Φ(t, y)` is measurable on `ℝ × E`: `{(t, y) | ofReal t < 2 g y}` is measurable by
    `measurableSet_lt`, then `Measurable.indicator`, `Measurable.mul`).
 4. For fixed `y`: `Φ(t, y) = g y * 1_{ofReal t < 2 g y}`; pull `g y` out (`lintegral_const_mul` with a measurable
-   function of `t`) and compute with §2.1 at exponent `q − 1 > 0`:
-   `∫⁻ t in Ioi 0, 1_{ofReal t < 2 g y} ofReal (q t^{q−2}) = ofReal (q/(q−1)) · (2 g y)^{q−1}`
-   (`ofReal (q t^{q−2}) = ofReal (q/(q−1)) * ofReal ((q−1) t^{(q−1)−1})`, `lintegral_const_mul'`, then
-   `rpow_eq_lintegral_indicator (sub_pos.2 hq) (2 * g y)` read backwards; `(q − 1) − 1 = q − 2` by `ring`).
+   function of `t`) and compute with §2.3 at exponent `q − 1 > 0`:
+   `∫⁻ t in Ioi 0, 1_{ofReal t < 2 g y} ofReal (q t^{q−2}) = ofReal q · ofReal (q−1)⁻¹ · (2 g y)^{q−1}`
+   (`ofReal (q t^{q−2}) = ofReal q * ofReal (t^{(q−1)−1})`, `lintegral_const_mul'`, then
+   `lintegral_Ioi_indicator_rpow (sub_pos.2 hq) (2 * g y)`; `(q − 1) − 1 = q − 2` by `ring`).
 5. `g y · (2 g y)^{q−1} = 2^{q−1} g y^q` (`ENNReal.mul_rpow_of_nonneg _ _ (q−1 ≥ 0)`,
    `ENNReal.rpow_add_of_nonneg 1 (q−1)`, `ENNReal.rpow_one`, `1 + (q − 1) = q`).
-6. Total constant: `2 · 5ⁿ · ofReal (q/(q−1)) · 2^{q−1} = ofReal (2^q 5ⁿ q/(q−1))`
+6. Total constant: `2 · 5ⁿ · ofReal q · ofReal (q−1)⁻¹ · 2^{q−1} = ofReal (2^q 5ⁿ q/(q−1))`
    (`2 · 2^{q−1} = 2^q`: `ENNReal.rpow_add` or compute in `ℝ` and use `ENNReal.ofReal_mul`,
    `ENNReal.ofReal_rpow_of_pos`, `ENNReal.ofReal_pow`). Equality in steps 1–5, `≤` only in step 2.
 
@@ -293,14 +312,19 @@ Definitions (verbatim in §10): `cone x = {p | dist x p.1 < p.2}`, `tent U = {p 
 `coneIntegral ν x = ∫⁻ p in cone x, ofReal p.2 ^ (-(n : ℝ)) ∂ν`.
 
 ### 6.1 Elementary facts
-- `mem_cone_iff_mem_ball`: both sides are `dist x p.1 < p.2` (`Metric.mem_ball`). `Iff.rfl` up to `mem_ball`.
+- `mem_cone_iff_mem_ball`: both sides are `dist x p.1 < p.2` (`Metric.mem_ball`); `Iff.rfl` after unfolding
+  `cone` and `mem_ball`.
 - `tent_subset_pos`: first component of the defining conjunction. `tent_mono`: `Subset.trans`.
 - `measurableSet_cone`: `cone x` is open (`isOpen_lt (continuous_const.dist continuous_fst) continuous_snd`),
-  so measurable (`IsOpen.measurableSet`; `OpensMeasurableSpace (E × ℝ)` holds since `ℝ` is second countable).
+  so measurable (`IsOpen.measurableSet`; `OpensMeasurableSpace (E × ℝ)` holds since `ℝ` is second countable, no
+  `FiniteDimensional` needed — tested: `exact (isOpen_lt (continuous_const.dist continuous_fst)
+  continuous_snd).measurableSet` compiles under the section binders).
 - `measurableSet_tent`: `tent U = {p | 0 < p.2} ∩ ⋂ z ∈ Uᶜ, {p | p.2 ≤ dist z p.1}`. Indeed `ball p.1 p.2 ⊆ U`
   iff no `z ∉ U` has `dist z p.1 < p.2` (`Metric.mem_ball`, `not_lt`). The first set is open, the second closed
   (`isClosed_biInter fun z _ ↦ isClosed_le continuous_snd (continuous_const.dist continuous_fst)`); both are
-  measurable (`IsOpen.measurableSet`, `IsClosed.measurableSet`).
+  measurable (`IsOpen.measurableSet`, `IsClosed.measurableSet`). (Tested in a scratch file under the section
+  binders: the set equality by `ext p; simp only [tent, mem_inter_iff, mem_iInter, mem_compl_iff]` and two
+  `by_contra` arguments, then `(isOpen_lt continuous_const continuous_snd).measurableSet.inter …`.)
 - `tent_ball_subset` (`[Nontrivial E]`): for `p ∈ tent (ball c r)`: `p.1 ∈ ball p.1 p.2 ⊆ ball c r`
   (`mem_ball_self`), and `2 p.2 = diam (ball p.1 p.2) ≤ diam (ball c r) ≤ 2 r` (`Metric.diam_ball_eq`,
   `Metric.diam_mono _ isBounded_ball`, `Metric.diam_ball`; for `r < 0` the inclusion `ball p.1 p.2 ⊆ ball c r = ∅`
@@ -324,8 +348,9 @@ Definitions (verbatim in §10): `cone x = {p | dist x p.1 < p.2}`, `tent U = {p 
 
 ## 7. The tent estimate (`Tent.lean`)
 
-### 7.1 `measure_tent_five_le`: `ν(T̂(B(c, 5r))) ≤ 5ⁿ ∫_{B(c,r)} C(ν)`, `r > 0`.
-For `x ∈ ball c r ⊆ ball c (5r)`: `ν(T̂(5B)) ≤ |5B| C(ν)(x) = 5ⁿ |B| C(ν)(x)` (`measure_tent_ball_le`, §0).
+### 7.1 `measure_tent_five_le`: `ν(T̂(B(c, 5r))) ≤ 5ⁿ ∫_{B(c,r)} C(ν)`.
+If `r ≤ 0`: `ball c (5r) = ∅` and `tent ∅ = ∅` (a ball of positive radius is nonempty), so the left side is `0`.
+Let `r > 0`. For `x ∈ ball c r ⊆ ball c (5r)`: `ν(T̂(5B)) ≤ |5B| C(ν)(x) = 5ⁿ |B| C(ν)(x)` (`measure_tent_ball_le`, §0).
 Integrate over `B = ball c r`: `ν(T̂(5B)) * |B| = ∫⁻ x in B, ν(T̂(5B))` (`setLIntegral_const`)
 `≤ ∫⁻ x in B, 5ⁿ |B| C(ν) x` (`setLIntegral_mono' measurableSet_ball`) `= (5ⁿ ∫_B C(ν)) * |B|`
 (`lintegral_const_mul'`, `5ⁿ |B| ≠ ∞`; commute). Cancel `|B| ∈ (0, ∞)` with `ENNReal.mul_le_mul_iff_left`.
@@ -366,6 +391,35 @@ No measurability of `C(ν)` is needed (`lintegral_biUnion` holds for any `f`).
 
 ## 9. The `A`–`C` estimate (`Tent.lean`)
 
+### 9.0 `coneIntegral_prod_withDensity` (`w` measurable; no s-finiteness of `μ`, no measurability of `s`)
+`A(μ ⊗ (w · volume|_s))(x) = ∫⁻ y, ∫⁻ t in Ioi (dist x y) ∩ s, w t · ofReal t^{−n} ∂μ`. Used by M04 for both
+lifts. Tested proof (compiles in a scratch file):
+```lean
+  have hm : Measurable fun p : E × ℝ ↦ ENNReal.ofReal p.2 ^ (-(finrank ℝ E : ℝ)) :=
+    (ENNReal.measurable_ofReal.comp measurable_snd).pow_const _
+  unfold coneIntegral
+  rw [← lintegral_indicator (measurableSet_cone x),
+    lintegral_prod _ ((hm.indicator (measurableSet_cone x)).aemeasurable)]
+  congr 1
+  ext y
+  have hm2 : Measurable fun t : ℝ ↦ (Ioi (dist x y)).indicator
+      (fun t ↦ ENNReal.ofReal t ^ (-(finrank ℝ E : ℝ))) t :=
+    ((ENNReal.measurable_ofReal).pow_const _).indicator measurableSet_Ioi
+  have : (fun t : ℝ ↦ (cone x).indicator
+      (fun p : E × ℝ ↦ ENNReal.ofReal p.2 ^ (-(finrank ℝ E : ℝ))) (y, t)) =
+      fun t ↦ (Ioi (dist x y)).indicator (fun t ↦ ENNReal.ofReal t ^ (-(finrank ℝ E : ℝ))) t := by
+    ext t
+    simp only [indicator, cone, mem_setOf_eq, mem_Ioi]
+  rw [this, lintegral_withDensity_eq_lintegral_mul _ hw hm2]
+  simp only [Pi.mul_apply]
+  rw [← Measure.restrict_restrict measurableSet_Ioi, ← lintegral_indicator measurableSet_Ioi]
+  congr 1
+  ext t
+  simp only [indicator]
+  split_ifs <;> simp
+```
+(`mem_setOf_eq` is deprecated in favour of `mem_ofPred_eq`: replace it to avoid the deprecation warning.)
+
 ### 9.1 `lintegral_coneIntegral_mul` (`[SFinite ν]`, `g` measurable): `∫ A(ν) g = ω ∫ avg g dν`.
 Let `w p = ofReal p.2 ^ (-n)`.
 1. `A(ν)(x) = ∫⁻ p, (ball p.1 p.2).indicator (fun _ ↦ w p) x ∂ν` (`lintegral_indicator (measurableSet_cone x)`,
@@ -396,7 +450,7 @@ Let `w p = ofReal p.2 ^ (-n)`.
 5. `∫ C(ν) · U.indicator (M g) = ∫ U.indicator (C(ν) · M g)` (`Set.indicator_mul_right`)
    `= ∫⁻ x in U, U.indicator (C(ν) · M g) x` (`setLIntegral_eq_of_support_subset`, support in `U`)
    `≤ ∫⁻ x in U, C(ν) x * M g x` (`lintegral_mono`, `Set.indicator_le_self`). No measurability of `U` needed.
-6. Combine with §9.1 and reassociate (`mul_assoc`, `mul_le_mul_left'`).
+6. Combine with §9.1 and reassociate (`mul_assoc`, `gcongr`).
 
 ### 9.3 `lintegral_coneIntegral_rpow_le` (`[Nontrivial E]`, `1 < p`)
 Let `q = p.conjExponent` (`hpq := Real.HolderConjugate.conjExponent hp`; `1 < q` by `hpq.symm.lt`,
@@ -485,6 +539,14 @@ theorem lintegral_Ioo_rpow_eq_top {b s : ℝ} (hb : 0 < b) (hs : s ≤ -1) :
 theorem rpow_eq_lintegral_indicator {q : ℝ} (hq : 0 < q) (a : ℝ≥0∞) :
     a ^ q = ∫⁻ t in Ioi 0,
       {t : ℝ | ENNReal.ofReal t < a}.indicator (fun t ↦ ENNReal.ofReal (q * t ^ (q - 1))) t := by
+  sorry
+
+/-- The truncated power integral `∫_0^∞ t^{q-1} 1_{t < b} dt = b^q / q` for `b : ℝ≥0∞`, `q > 0`
+(a restatement of `rpow_eq_lintegral_indicator` with the constant `q` pulled out). -/
+theorem lintegral_Ioi_indicator_rpow {q : ℝ} (hq : 0 < q) (b : ℝ≥0∞) :
+    ∫⁻ t in Ioi 0,
+        {t : ℝ | ENNReal.ofReal t < b}.indicator (fun t ↦ ENNReal.ofReal (t ^ (q - 1))) t =
+      ENNReal.ofReal q⁻¹ * b ^ q := by
   sorry
 
 /-- The layer cake formula for an `ℝ≥0∞`-valued measurable function and the power `q > 0`:
@@ -594,6 +656,15 @@ theorem hlMaximal_le_of_le {g : E → ℝ≥0∞} {s : ℝ≥0∞} (hg : ∀ y, 
 
 /-! ## §5. The maximal theorem -/
 
+/-- The Vitali covering lemma in measure form: a family of balls with bounded radii has a countable
+disjoint subfamily whose total volume is at least `5⁻ⁿ` times the volume of the union. -/
+theorem exists_disjoint_volume_biUnion_le {ι : Type*} (t : Set ι) (c : ι → E) (r : ι → ℝ)
+    (R : ℝ) (hr : ∀ i ∈ t, 0 < r i) (hR : ∀ i ∈ t, r i ≤ R) :
+    ∃ u ⊆ t, u.Countable ∧ u.PairwiseDisjoint (fun i ↦ ball (c i) (r i)) ∧
+      volume (⋃ i ∈ t, ball (c i) (r i)) ≤
+        5 ^ finrank ℝ E * ∑' i : u, volume (ball (c i) (r i)) := by
+  sorry
+
 /-- **Weak type `(1, 1)`** of the uncentered maximal function, by the Vitali covering lemma:
 `s · |{M g > s}| ≤ 5ⁿ ∫ g`. -/
 theorem mul_volume_lt_hlMaximal_le [Nontrivial E] (g : E → ℝ≥0∞) (s : ℝ≥0∞) :
@@ -603,7 +674,7 @@ theorem mul_volume_lt_hlMaximal_le [Nontrivial E] (g : E → ℝ≥0∞) (s : �
 /-- The splitting step of the Marcinkiewicz argument: the level set `{M g > s}` is controlled by
 the part of `g` above `s / 2`. -/
 theorem mul_volume_lt_hlMaximal_le_indicator [Nontrivial E] {g : E → ℝ≥0∞} (hg : Measurable g)
-    {s : ℝ} (hs : 0 < s) :
+    (s : ℝ) :
     ENNReal.ofReal s * volume {x | ENNReal.ofReal s < hlMaximal g x} ≤
       2 * 5 ^ finrank ℝ E * ∫⁻ y, {y | ENNReal.ofReal s < 2 * g y}.indicator g y := by
   sorry
@@ -753,10 +824,19 @@ theorem measurable_coneIntegral (ν : Measure (E × ℝ)) [SFinite ν] :
     Measurable (coneIntegral ν) := by
   sorry
 
+omit [FiniteDimensional ℝ E] in
+/-- The cone integral of a product measure `μ ⊗ w(t) dt|_s`: for each `y`, the `t`-integral runs
+over `{t ∈ s : t > |x − y|}`. -/
+theorem coneIntegral_prod_withDensity (μ : Measure E) (s : Set ℝ) {w : ℝ → ℝ≥0∞}
+    (hw : Measurable w) (x : E) :
+    coneIntegral (μ.prod ((volume.restrict s).withDensity w)) x =
+      ∫⁻ y, (∫⁻ t in Ioi (dist x y) ∩ s, w t * ENNReal.ofReal t ^ (-(finrank ℝ E : ℝ))) ∂μ := by
+  sorry
+
 /-! ## §7. The tent estimate -/
 
-/-- One ball: `ν(T̂(5B)) ≤ 5ⁿ ∫_B C(ν)`. -/
-theorem measure_tent_five_le (ν : Measure (E × ℝ)) (c : E) {r : ℝ} (hr : 0 < r) :
+/-- One ball: `ν(T̂(5B)) ≤ 5ⁿ ∫_B C(ν)` (both sides vanish if `r ≤ 0`). -/
+theorem measure_tent_five_le (ν : Measure (E × ℝ)) (c : E) (r : ℝ) :
     ν (tent (ball c (5 * r))) ≤ 5 ^ finrank ℝ E * ∫⁻ x in ball c r, carlesonFn ν x := by
   sorry
 
@@ -814,15 +894,15 @@ end BrOC.Harmonic
 
 ## 11. NOTEBOOK candidates
 
-All concern p. 574 (TeX l. 165–182) and p. 575 (TeX l. 254–278), where [CMS, §6] is cited.
+All concern p. 574 (TeX l. 171–181) and p. 575 (TeX l. 265–267), where [CMS, §6] is cited.
 
-- **D (route).** p. 574, l. 172–175: "By [CMS, §6], `A(μ̃)` belongs to `L^p(ℝⁿ)`, `1 < p`, simultaneously with
+- **D (route).** p. 574, l. 171–173 (and p. 575, l. 265–267): "By [CMS, §6], `A(μ̃)` belongs to `L^p(ℝⁿ)`, `1 < p`, simultaneously with
   `C(μ̃)`." The cited result is not in Mathlib; we prove the direction `∫ A(ν)^p ≤ C ∫ C(ν)^p` for every
   s-finite positive `ν` on `ℝⁿ × (0, ∞)`, `1 < p < ∞` (`lintegral_coneIntegral_rpow_le`), by Vitali, the tent
   estimate `ν(T̂(O)) ≤ 5ⁿ ∫_O C(ν)`, the Carleson embedding, the Hardy–Littlewood maximal theorem in `L^{p'}` and
   duality. The converse direction is not needed (for the measures `μ̃` of the paper it is the trivial bound
   `μ*_α ≤ T_α μ`).
-- **D (definition).** p. 574, l. 176–179: `C(μ̃)(x) = sup{μ̃(Q(B))/|B| : x ∈ B}` with `Q(B)` the Carleson window.
+- **D (definition).** p. 574, l. 175–179: `C(μ̃)(x) = sup{μ̃(Q(B))/|B| : x ∈ B}` with `Q(B)` the Carleson window.
   We use the tent `T̂(B) = {(y,t) : B(y,t) ⊆ B}` (`carlesonFn`); `T̂(B(c,r)) ⊆ B(c,r) × (0, r] = Q(B)`
   (`tent_ball_subset`), so our `C` is pointwise smaller and the inequality we prove is stronger. The paper
   itself notes that its `A`, `C` differ from those of [CMS].
