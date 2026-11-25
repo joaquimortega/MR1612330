@@ -186,3 +186,22 @@ M17 ◄─ M12 M15
 - The `p = 1` remark at the end of §4.1 about `ℙ₀`, `𝕂₀`: the kernels are only described through cited
   estimates ([And], [Pas]); the conclusion is a case of Theorem 3.1 (`p = 1`).
 - The remarks citing H. Shapiro ([Sha]) and the extensions to elliptic operators mentioned in §1.
+
+## 5. Pinned main statements (all modules target these exact forms)
+
+```lean
+theorem theorem3_1 (hn : 2 ≤ finrank ℝ E) {Ω : Set E} (hΩ : IsC2Domain Ω) {μ : Measure E}
+    (hμ : IsRadonOn Ω μ) {p : ℝ} (hp : 1 ≤ p) :
+    List.TFAE
+      [∃ u : E → ℝ, MemLp u (ENNReal.ofReal p) (volume.restrict Ω) ∧ IsWeakLaplacian Ω u μ,
+       ∃ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ x in Ω, localPotential Ω lam μ x ^ p < ∞,
+       ∃ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p < ∞,
+       ∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ x in Ω, localPotential Ω lam μ x ^ p < ∞,
+       ∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p < ∞]
+
+theorem theorem3_1_one (hn : 2 ≤ finrank ℝ E) {Ω : Set E} (hΩ : IsC2Domain Ω) {μ : Measure E}
+    (hμ : IsRadonOn Ω μ) :
+    (∃ u : E → ℝ, MemLp u 1 (volume.restrict Ω) ∧ IsWeakLaplacian Ω u μ) ↔
+      ∫⁻ x, ENNReal.ofReal (bdist Ω x ^ 2) ∂μ < ∞
+```
+(Hypotheses may only be dropped, never added, during review.)
