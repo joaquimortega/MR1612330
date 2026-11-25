@@ -1,3 +1,6 @@
-module
-
-public import BrunaOrtegaCerda.Defs
+-- Root of the library `BrunaOrtegaCerda` (plain file: it imports both module and plain files).
+import BrunaOrtegaCerda.Defs
+import BrunaOrtegaCerda.Domain.Distance
+import BrunaOrtegaCerda.Domain.Balls
+import BrunaOrtegaCerda.Domain.Boundary
+import BrunaOrtegaCerda.Domain.Covering

@@ -109,8 +109,11 @@ the correction and who checked it.
    freeze without approval); no `axiom`, no `native_decide`, no `set_option … false` for linters; external
    results not in Mathlib must be proved (or listed in §4), never assumed. Prefer `ℝ≥0∞` and `lintegral` in
    statements; avoid `ENNReal` subtraction.
-9. **Files.** Every Lean file starts with the copyright header of `Defs.lean`, then `module` (only `Defs.lean`
-   must be a module; other files may be plain) and a module docstring; at most 1500 lines per file.
+9. **Files.** Every Lean file starts with the copyright header of `Defs.lean` and a module docstring; at most
+   1500 lines per file. `Defs.lean` must be a `module`. Other files may be modules (`module`, `public import`,
+   `@[expose] public noncomputable section`) or plain files, but **a module can only import modules**: a file that
+   imports a plain file (e.g. most of the vendored `OrtegaCerdaMultipliers/`) must be plain. The root
+   `BrunaOrtegaCerda.lean` is a plain file importing everything.
 
 ## 3. Modules
 
@@ -121,7 +124,7 @@ the correction and who checked it.
 | M02 | `M02_WeakLaplacian.md` | `WeakLaplacian.lean`, `MeanValue.lean` | API of `IsWeakLaplacian` (restriction, linearity, mollification `Δ(u * η) = μ * η`), radial test functions `ψ_{r,R}`, the a.e. mean-value inequality; Weyl's lemma on `E` (weakly harmonic `L¹_loc` ⇒ smooth harmonic a.e.) | §§2, 3.3 |
 | M03 | `M03_Maximal.md` | `Harmonic/Maximal.lean`, `Harmonic/Tent.lean` | Hardy–Littlewood maximal theorem in `L^q(E)`, `q > 1`; tents, `C(ν)`, nontangential maximal function, Carleson embedding; `L^p` duality for `ℝ≥0∞` functions | [CMS §6] |
 | M04 | `M04_Theorem21.md` | `Theorem21.lean`, `Lemma32.lean` | Theorem 2.1, Lemma 3.2 | pp. 573–575 |
-| M05 | `M05_Domains.md` | `Domain/Balls.lean`, `Domain/Distance.lean`, `Domain/Covering.lean` | `C²` domain ⇒ uniform interior/exterior balls; `δ` (1-Lipschitz, comparability on `B(x, τδ(x))`), reflected point; `∫_{B(x,r)∩Ω} δ^{−s} ≲ r^{n−s}`; Besicovitch families of balls `B(x, τδ(x))` and bounded overlap of `B(x, 3τδ(x))` | pp. 575–576 |
+| M05 | `M05_Domains.md` | `Domain/Distance.lean`, `Domain/Balls.lean`, `Domain/Boundary.lean`, `Domain/Covering.lean` | `C²` domain ⇒ uniform interior/exterior balls; `δ` (1-Lipschitz, comparability on `B(x, τδ(x))`), reflected point; `∫_{B(x,r)∩Ω} δ^{−s} ≲ r^{n−s}`; Besicovitch families of balls `B(x, τδ(x))` and bounded overlap of `B(x, 3τδ(x))` | pp. 575–576 |
 | M06 | `M06_Section32.md` | `Section32.lean` | §3.2: (b)⇒(c); (b)⟺(c)⟺(d) for `p = 1`; (c)⇒(b) via Lemma 3.2 and Besicovitch | pp. 575–576 |
 | M07 | `M07_Section33.md` | `Section33.lean` | §3.3: (a)⇒(b) for every `λ ∈ (0, 1)` | pp. 576–577 |
 | M08 | `M08_Kernel.md` | `Kernel.lean`, `Theorem33.lean`, `Theorem34.lean` | the kernel `k(x, y)`, Theorem 3.3, Theorem 3.4 (weighted Schur), solution operators `S f`, `S μ` | pp. 577–580 |
