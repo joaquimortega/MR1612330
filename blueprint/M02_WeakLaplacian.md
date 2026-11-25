@@ -225,6 +225,18 @@ This uses `setIntegral_eq_integral_of_forall_compl_eq_zero` (no measurability ne
 - Green's identity gives `∫ u ΔΦ = ∫ Δu Φ = 0` (`integral_congr_ae`: the integrand is `0` on `Ω` and off `Ω`).
 - Local integrability as above. Conclude with `isWeakLaplacian_zero_iff`.
 
+**`harmonicOnNhd_of_isWeakLaplacian_zero`** (`Ω` open, `u ∈ C²(Ω)`, weakly harmonic).
+- For a test function `Φ`: `∫ Φ • Δu = ∫ Δu Φ = ∫ u ΔΦ = 0` (`integral_mul_laplacian_of_contDiffOn`, `h.2`,
+  `integral_zero_measure`, `smul_eq_mul`, `mul_comm`).
+- `Δu` is continuous on `Ω` (`continuousOn_laplacian`), so it is locally integrable on `Ω`
+  (`ContinuousOn.locallyIntegrableOn hΩ.measurableSet`).
+- `IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero hΩ` gives `Δu = 0` a.e. on `Ω`. For a smooth compactly
+  supported `g` with `tsupport ⊆ Ω`, `g` is a test function.
+- `Measure.eqOn_open_of_ae_eq` (both sides continuous on `Ω`) gives `Δu = 0` on `Ω`.
+- For `x ∈ Ω`, `HarmonicAt u x`:
+  - `ContDiffAt ℝ 2 u x`, from `hu.contDiffAt (hΩ.mem_nhds hx)`;
+  - `Δu =ᶠ[𝓝 x] 0`, since `Ω ∈ 𝓝 x`.
+
 ## 4. Mollified solutions
 
 **`isOpen_setOf_closedBall_subset`.** `Metric.isOpen_iff`. Let `closedBall x R ⊆ Ω`.
@@ -291,6 +303,19 @@ whatever the integrability: the Bochner integral of a nonnegative function is `�
 
 `meanValueKernel R z := ⨆ r ∈ Ioc 0 R, ofReal (ψ_{r,R} z)`.
 
+**`ofReal_twoRadiiKernel_le_meanValueKernel`.** `le_iSup₂ (f := …) r ⟨hr, hrR⟩`.
+
+**`iSup_ofReal_twoRadiiKernel_eq`** (`R > 0`). Let `r_k := R/(k+1) ∈ (0, R]`.
+- `≤`: each term is bounded by the previous lemma.
+- `≥` (`iSup₂_le`): for `r ∈ (0, R]`, choose `k` with `R/(k+1) ≤ r` (`exists_nat_gt (R/r)`); then
+  `ψ_{r,R}(z) ≤ ψ_{r_k,R}(z)` by `twoRadiiKernel_anti`.
+
+**`le_twoRadiiKernel_zero`** (`r > 0`).
+- Let `e` be a unit vector (`Nontrivial E`, `NormedSpace.sphere_nonempty`) and `z_k := (r/(k+1)) • e`, so that
+  `z_k ≠ 0`, `‖z_k‖ ≤ r` and `z_k → 0`.
+- `ψ_{r,R}` is continuous (`contDiff_twoRadiiKernel`), so `ψ_{r,R}(z_k) → ψ_{r,R}(0)`.
+- Conclude with `ge_of_tendsto'`.
+
 **`meanValueKernel_of_ne`** (`R > 0`, `z ≠ 0`).
 - *Upper bound.* For every `r ∈ (0, R]`, `ψ_{r,R}(z) ≤ Γ_R(z) − Γ(z)`, since `Γ ≤ Γ_r` (`fundSol_le_fundSolReg`).
 - *Attained.* At `r₀ := min R ‖z‖ ∈ (0, R]`, `ψ_{r₀,R}(z) = Γ_R(z) − Γ(z)` (`twoRadiiKernel_eq_of_le`).
@@ -342,7 +367,7 @@ and `z` with `‖z‖ < τR`.
   - `integral_Ioc_eq_integral_Ioo`, `intervalIntegral.integral_of_le`;
   - `ENNReal.ofReal_mul`.
 
-*Case `z = 0`.* For each `r ∈ (0, τR)`:
+*Case `z = 0`.* For each `r ∈ (0, τR)`, using the helper `le_twoRadiiKernel_zero`:
 - `ψ_{r,R}` is continuous, and for `0 < ‖z'‖ ≤ r` we have
   `ψ_{r,R}(z') = Γ_R(z') − Γ(z') ≥ c ∫_{‖z'‖}^{τR} s^{1−n} ≥ c ∫_r^{τR} s^{1−n}` (case 1 and `twoRadiiKernel_eq_of_le`).
 - Letting `z' → 0` along `k⁻¹ • e` (`Nontrivial`) gives `ψ_{r,R}(0) ≥ c ∫_r^{τR} s^{1−n} ds`.
@@ -386,7 +411,7 @@ For `z = 0`:
 - Filter upwards in this set. Let `x` be such a point and let `R > 0` with `closedBall x R ⊆ Ω`. Then
   `x ∈ interior Ω`, since `ball x R ⊆ Ω` is open (`interior_maximal`, `mem_ball_self`).
 
-*Sequence.*
+*Sequence* (helper `iSup_ofReal_twoRadiiKernel_eq`).
 - Let `r_k := R/(k+1)`. Then `r_k ∈ (0, R]`, `r_k → 0⁺` (`tendsto_nhdsWithin_iff`), and `r_k` is antitone.
 - Put `F_k(y) := ofReal(ψ_{r_k,R}(x − y))`. It is monotone in `k` (`twoRadiiKernel_anti`) and measurable (continuous).
 - `⨆_k F_k(y) = meanValueKernel R (x − y)`:
@@ -456,7 +481,7 @@ radius; `choose!`). Define `v x := mollify (r x) u x`.
   limit `u x` equals `v x` (`tendsto_nhds_unique` with an eventually constant function).
 - Convert with `ae_restrict_iff' hΩ.measurableSet`.
 
-(iv) *Harmonicity.*
+(iv) *Harmonicity* (this is the helper `harmonicOnNhd_of_isWeakLaplacian_zero` of §3, applied to `v`).
 - `IsWeakLaplacian Ω v 0` (`h.congr_ae`, from (iii)).
 - For a test function `Φ`: `∫ Φ • Δv = ∫ v ΔΦ = 0` (`integral_mul_laplacian_of_contDiffOn`, `mul_comm`).
 - `IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero hΩ` (with `Δ v` locally integrable on `Ω`, being continuous
@@ -700,6 +725,12 @@ theorem isWeakLaplacian_zero_of_harmonicOnNhd (hΩ : IsOpen Ω) (hu : HarmonicOn
     IsWeakLaplacian Ω u 0 :=
   sorry
 
+/-- A `C²` weakly harmonic function on an open set is harmonic (`∫ Δu Φ = ∫ u ΔΦ = 0` for all
+test functions, and `Δu` is continuous). -/
+theorem harmonicOnNhd_of_isWeakLaplacian_zero (hΩ : IsOpen Ω) (hu : ContDiffOn ℝ 2 u Ω)
+    (h : IsWeakLaplacian Ω u 0) : HarmonicOnNhd u Ω :=
+  sorry
+
 /-! ## Mollified solutions -/
 
 /-- `Δ(u * η_R)(x) = ∫ η_R(x − y) dμ(y)` when `Δu = μ` weakly on the open set `Ω` and
@@ -840,6 +871,22 @@ theorem IsWeakLaplacian.mollify_eq_of_zero [Nontrivial E] (h : IsWeakLaplacian �
 (`meanValueKernel_zero`). -/
 def meanValueKernel (R : ℝ) (z : E) : ℝ≥0∞ :=
   ⨆ r ∈ Ioc 0 R, ENNReal.ofReal (twoRadiiKernel r R z)
+
+theorem ofReal_twoRadiiKernel_le_meanValueKernel {r R : ℝ} (hr : 0 < r) (hrR : r ≤ R) (z : E) :
+    ENNReal.ofReal (twoRadiiKernel r R z) ≤ meanValueKernel R z :=
+  sorry
+
+/-- The supremum defining `ψ_{0,R}` is attained along `r_k = R/(k+1)`. -/
+theorem iSup_ofReal_twoRadiiKernel_eq [Nontrivial E] {R : ℝ} (hR : 0 < R) (z : E) :
+    ⨆ k : ℕ, ENNReal.ofReal (twoRadiiKernel (R / (k + 1)) R z) = meanValueKernel R z :=
+  sorry
+
+/-- Value at the origin by continuity: if `a ≤ ψ_{r,R}(z)` whenever `0 < ‖z‖ ≤ r`, then
+`a ≤ ψ_{r,R}(0)`. -/
+theorem le_twoRadiiKernel_zero [Nontrivial E] {r R a : ℝ} (hr : 0 < r)
+    (h : ∀ z : E, z ≠ 0 → ‖z‖ ≤ r → a ≤ twoRadiiKernel r R z) :
+    a ≤ twoRadiiKernel r R (0 : E) :=
+  sorry
 
 theorem meanValueKernel_of_ne [Nontrivial E] {R : ℝ} (hR : 0 < R) {z : E} (hz : z ≠ 0) :
     meanValueKernel R z = ENNReal.ofReal (fundSolReg R z - fundSol z) :=

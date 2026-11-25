@@ -113,6 +113,22 @@ theorem IsWeakLaplacian.mollify_eq_of_zero [Nontrivial E] (h : IsWeakLaplacian �
 def meanValueKernel (R : ℝ) (z : E) : ℝ≥0∞ :=
   ⨆ r ∈ Ioc 0 R, ENNReal.ofReal (twoRadiiKernel r R z)
 
+theorem ofReal_twoRadiiKernel_le_meanValueKernel {r R : ℝ} (hr : 0 < r) (hrR : r ≤ R) (z : E) :
+    ENNReal.ofReal (twoRadiiKernel r R z) ≤ meanValueKernel R z :=
+  sorry
+
+/-- The supremum defining `ψ_{0,R}` is attained along `r_k = R/(k+1)`. -/
+theorem iSup_ofReal_twoRadiiKernel_eq [Nontrivial E] {R : ℝ} (hR : 0 < R) (z : E) :
+    ⨆ k : ℕ, ENNReal.ofReal (twoRadiiKernel (R / (k + 1)) R z) = meanValueKernel R z :=
+  sorry
+
+/-- Value at the origin by continuity: if `a ≤ ψ_{r,R}(z)` whenever `0 < ‖z‖ ≤ r`, then
+`a ≤ ψ_{r,R}(0)`. -/
+theorem le_twoRadiiKernel_zero [Nontrivial E] {r R a : ℝ} (hr : 0 < r)
+    (h : ∀ z : E, z ≠ 0 → ‖z‖ ≤ r → a ≤ twoRadiiKernel r R z) :
+    a ≤ twoRadiiKernel r R (0 : E) :=
+  sorry
+
 theorem meanValueKernel_of_ne [Nontrivial E] {R : ℝ} (hR : 0 < R) {z : E} (hz : z ≠ 0) :
     meanValueKernel R z = ENNReal.ofReal (fundSolReg R z - fundSol z) :=
   sorry

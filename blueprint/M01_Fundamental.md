@@ -126,6 +126,12 @@ and with the constant `u := v`.
 
 Consequently `Δ g x = ∑ i, fderiv ℝ (∂_{b i} g) x (b i)` (`laplacian_eq_iteratedFDeriv_orthonormalBasis`).
 
+In the scaffold:
+- (B) is the helper `iteratedFDeriv_two_apply_same`. It is stated for `E` a normed space, in the last section of
+  `Calculus.lean`.
+- Its consequence is `laplacian_eq_sum_fderiv_fderiv`, stated for any orthonormal basis.
+- Both are used in §§1.5, 1.6, 1.8 and 3.4.
+
 ### 1.1 `laplacian_eq_zero_of_notMem_tsupport`, `tsupport_laplacian_subset`, `hasCompactSupport_laplacian`
 
 - If `x ∉ tsupport f`, then `f =ᶠ[𝓝 x] 0` (`notMem_tsupport_iff_eventuallyEq`). Hence
@@ -212,6 +218,8 @@ Hypotheses: `U` is open, `f` is `C²` on `U`, `Φ ∈ C²(E)` has compact suppor
 
 Fix `v`. Apply Mathlib's `integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable` (volume is an add-Haar measure)
 twice.
+
+Steps 1–2 together are the helper `integral_mul_fderiv_fderiv_eq` (one direction `v`).
 
 **Step 1.** `∫ f · ∂_v(∂_vΦ) = − ∫ ∂_v f · ∂_vΦ`. Use the Mathlib lemma with its `f := f` and `g := ∂_vΦ`.
 Side conditions:
@@ -614,7 +622,7 @@ Write `G := fundProfile E`, so that `Γ = G ∘ ‖·‖²`.
    and this equals `c^k • iteratedFDeriv ℝ k fundSol (c y)`
    (`ContinuousMultilinearMap.compContinuousLinearMap` of a scalar map; `map_smul_univ`).
 3. Hence `‖D^kΓ(c y)‖ = c^{a−k} ‖D^kΓ(y)‖ = c^{2−n−k} ‖D^kΓ(y)‖`. In both cases `a = 2 − n` for this purpose:
-   for `n = 2`, `a = 0 = 2 − n`.
+   for `n = 2`, `a = 0 = 2 − n`. Steps 1–3 form the helper `norm_iteratedFDeriv_fundSol_smul`.
 4. **Compactness.** `y ↦ ‖iteratedFDeriv ℝ k fundSol y‖` is continuous on `{0}ᶜ`
    (`contDiffOn_fundSol.continuousOn_iteratedFDerivWithin` on an open set, which equals `iteratedFDeriv`).
    It is therefore bounded on the compact `sphere 0 1 ⊆ {0}ᶜ` by some `C`
@@ -862,7 +870,22 @@ theorem laplacian_mul {f g : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (hg 
       f x * Δ g x + 2 * inner ℝ (gradient f x) (gradient g x) + g x * Δ f x :=
   sorry
 
+/-- `Δg(x) = ∑ᵢ ∂_{bᵢ}(∂_{bᵢ} g)(x)` for any orthonormal basis `b` and `g` `C²` at `x`. -/
+theorem laplacian_eq_sum_fderiv_fderiv {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
+    {g : E → ℝ} {x : E} (hg : ContDiffAt ℝ 2 g x) :
+    Δ g x = ∑ i, fderiv ℝ (fun y ↦ fderiv ℝ g y (b i)) x (b i) :=
+  sorry
+
 /-! ## Green's symmetric identity -/
+
+/-- Green's identity in one direction `v`: `∫ f ∂_v∂_vΦ = ∫ ∂_v∂_v f Φ` (two integrations by
+parts), for `f ∈ C²(U)`, `Φ ∈ C²_c` with `tsupport Φ ⊆ U`. -/
+theorem integral_mul_fderiv_fderiv_eq [MeasurableSpace E] [BorelSpace E] {U : Set E}
+    (hU : IsOpen U) {f Φ : E → ℝ} (hf : ContDiffOn ℝ 2 f U) (hΦ : ContDiff ℝ 2 Φ)
+    (hΦc : HasCompactSupport Φ) (hΦU : tsupport Φ ⊆ U) (v : E) :
+    ∫ x, f x * fderiv ℝ (fun y ↦ fderiv ℝ Φ y v) x v =
+      ∫ x, fderiv ℝ (fun y ↦ fderiv ℝ f y v) x v * Φ x :=
+  sorry
 
 /-- **Green's symmetric identity.** If `f` is `C²` on an open set `U` and `Φ` is `C²` with compact
 support inside `U`, then `∫ f ΔΦ = ∫ Δf Φ` (both integrands are integrable). -/
@@ -881,11 +904,16 @@ theorem integrable_mul_of_continuousOn [MeasurableSpace E] [BorelSpace E] {U : S
 
 end BrOC
 
-/-! ## Taylor's formula of order two -/
+/-! ## Second directional derivatives; Taylor's formula of order two -/
 
 namespace BrOC
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Second derivative on the diagonal: `D²g(x)(v, v) = ∂_v(∂_v g)(x)` for `g` `C²` at `x`. -/
+theorem iteratedFDeriv_two_apply_same {g : E → ℝ} {x : E} (hg : ContDiffAt ℝ 2 g x) (v : E) :
+    iteratedFDeriv ℝ 2 g x ![v, v] = fderiv ℝ (fun y ↦ fderiv ℝ g y v) x v :=
+  sorry
 
 /-- **Taylor's formula** with a bound `M` on `‖D³f‖` along the segment `[a, b]`:
 `|f(b) − f(a) − Df(a)(b − a) − ½ D²f(a)(b − a, b − a)| ≤ (M / 6) ‖b − a‖³`. -/
@@ -1375,6 +1403,14 @@ theorem locallyIntegrable_fundSol [Nontrivial E] : LocallyIntegrable (fundSol (E
 /-- `‖DΓ(x)‖ = ‖x‖^{1−n} / σ_n` for `x ≠ 0`. -/
 theorem norm_fderiv_fundSol [Nontrivial E] {x : E} (hx : x ≠ 0) :
     ‖fderiv ℝ fundSol x‖ = (sphereArea E)⁻¹ * ‖x‖ ^ (1 - (finrank ℝ E : ℝ)) :=
+  sorry
+
+/-- Homogeneity of the derivatives of `Γ`: `‖D^kΓ(c y)‖ = c^{2−n−k} ‖D^kΓ(y)‖` for `k ≥ 1`,
+`c > 0`, `y ≠ 0` (for `n = 2` the additive constant `log c / 2π` disappears since `k ≥ 1`). -/
+theorem norm_iteratedFDeriv_fundSol_smul {k : ℕ} (hk : 1 ≤ k) {c : ℝ} (hc : 0 < c) {y : E}
+    (hy : y ≠ 0) :
+    ‖iteratedFDeriv ℝ k fundSol (c • y)‖ =
+      c ^ (2 - (finrank ℝ E : ℝ) - k) * ‖iteratedFDeriv ℝ k fundSol y‖ :=
   sorry
 
 /-- **Derivative bounds**: for `k ≥ 1` there is `C_k` with `‖D^k Γ(x)‖ ≤ C_k ‖x‖^{2−n−k}`,

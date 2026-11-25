@@ -118,6 +118,14 @@ theorem norm_fderiv_fundSol [Nontrivial E] {x : E} (hx : x ≠ 0) :
     ‖fderiv ℝ fundSol x‖ = (sphereArea E)⁻¹ * ‖x‖ ^ (1 - (finrank ℝ E : ℝ)) :=
   sorry
 
+/-- Homogeneity of the derivatives of `Γ`: `‖D^kΓ(c y)‖ = c^{2−n−k} ‖D^kΓ(y)‖` for `k ≥ 1`,
+`c > 0`, `y ≠ 0` (for `n = 2` the additive constant `log c / 2π` disappears since `k ≥ 1`). -/
+theorem norm_iteratedFDeriv_fundSol_smul {k : ℕ} (hk : 1 ≤ k) {c : ℝ} (hc : 0 < c) {y : E}
+    (hy : y ≠ 0) :
+    ‖iteratedFDeriv ℝ k fundSol (c • y)‖ =
+      c ^ (2 - (finrank ℝ E : ℝ) - k) * ‖iteratedFDeriv ℝ k fundSol y‖ :=
+  sorry
+
 /-- **Derivative bounds**: for `k ≥ 1` there is `C_k` with `‖D^k Γ(x)‖ ≤ C_k ‖x‖^{2−n−k}`,
 `x ≠ 0` (homogeneity of degree `2 − n − k` and compactness of the unit sphere). -/
 theorem exists_norm_iteratedFDeriv_fundSol_le {k : ℕ} (hk : 1 ≤ k) :

@@ -89,7 +89,22 @@ theorem laplacian_mul {f g : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (hg 
       f x * Δ g x + 2 * inner ℝ (gradient f x) (gradient g x) + g x * Δ f x :=
   sorry
 
+/-- `Δg(x) = ∑ᵢ ∂_{bᵢ}(∂_{bᵢ} g)(x)` for any orthonormal basis `b` and `g` `C²` at `x`. -/
+theorem laplacian_eq_sum_fderiv_fderiv {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
+    {g : E → ℝ} {x : E} (hg : ContDiffAt ℝ 2 g x) :
+    Δ g x = ∑ i, fderiv ℝ (fun y ↦ fderiv ℝ g y (b i)) x (b i) :=
+  sorry
+
 /-! ## Green's symmetric identity -/
+
+/-- Green's identity in one direction `v`: `∫ f ∂_v∂_vΦ = ∫ ∂_v∂_v f Φ` (two integrations by
+parts), for `f ∈ C²(U)`, `Φ ∈ C²_c` with `tsupport Φ ⊆ U`. -/
+theorem integral_mul_fderiv_fderiv_eq [MeasurableSpace E] [BorelSpace E] {U : Set E}
+    (hU : IsOpen U) {f Φ : E → ℝ} (hf : ContDiffOn ℝ 2 f U) (hΦ : ContDiff ℝ 2 Φ)
+    (hΦc : HasCompactSupport Φ) (hΦU : tsupport Φ ⊆ U) (v : E) :
+    ∫ x, f x * fderiv ℝ (fun y ↦ fderiv ℝ Φ y v) x v =
+      ∫ x, fderiv ℝ (fun y ↦ fderiv ℝ f y v) x v * Φ x :=
+  sorry
 
 /-- **Green's symmetric identity.** If `f` is `C²` on an open set `U` and `Φ` is `C²` with compact
 support inside `U`, then `∫ f ΔΦ = ∫ Δf Φ` (both integrands are integrable). -/
@@ -108,11 +123,16 @@ theorem integrable_mul_of_continuousOn [MeasurableSpace E] [BorelSpace E] {U : S
 
 end BrOC
 
-/-! ## Taylor's formula of order two -/
+/-! ## Second directional derivatives; Taylor's formula of order two -/
 
 namespace BrOC
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Second derivative on the diagonal: `D²g(x)(v, v) = ∂_v(∂_v g)(x)` for `g` `C²` at `x`. -/
+theorem iteratedFDeriv_two_apply_same {g : E → ℝ} {x : E} (hg : ContDiffAt ℝ 2 g x) (v : E) :
+    iteratedFDeriv ℝ 2 g x ![v, v] = fderiv ℝ (fun y ↦ fderiv ℝ g y v) x v :=
+  sorry
 
 /-- **Taylor's formula** with a bound `M` on `‖D³f‖` along the segment `[a, b]`:
 `|f(b) − f(a) − Df(a)(b − a) − ½ D²f(a)(b − a, b − a)| ≤ (M / 6) ‖b − a‖³`. -/

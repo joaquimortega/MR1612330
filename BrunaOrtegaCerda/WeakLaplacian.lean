@@ -179,6 +179,12 @@ theorem isWeakLaplacian_zero_of_harmonicOnNhd (hΩ : IsOpen Ω) (hu : HarmonicOn
     IsWeakLaplacian Ω u 0 :=
   sorry
 
+/-- A `C²` weakly harmonic function on an open set is harmonic (`∫ Δu Φ = ∫ u ΔΦ = 0` for all
+test functions, and `Δu` is continuous). -/
+theorem harmonicOnNhd_of_isWeakLaplacian_zero (hΩ : IsOpen Ω) (hu : ContDiffOn ℝ 2 u Ω)
+    (h : IsWeakLaplacian Ω u 0) : HarmonicOnNhd u Ω :=
+  sorry
+
 /-! ## Mollified solutions -/
 
 /-- `Δ(u * η_R)(x) = ∫ η_R(x − y) dμ(y)` when `Δu = μ` weakly on the open set `Ω` and
