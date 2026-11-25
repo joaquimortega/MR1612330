@@ -8,7 +8,7 @@ section`, left open to the end of the file), so the statements, appended before 
 `end BrOC`, land inside the public section and the challenge is again a valid module.
 
 Every theorem in comparator/statements.lean must exist with the *same name and statement* in the
-project (namespace `MMO`); Solution.lean just imports the project.
+project (namespace `BrOC`); Solution.lean just imports the project.
 Run from the repository root:  python3 scripts/make_challenge.py
 """
 import json, re, pathlib
