@@ -154,9 +154,9 @@ theorem integral_biharmonicGreen_mul_bilaplacian {η : ℂ} (hη : η ∈ disc) 
 
 /-! ## §7 Energy -/
 
-/-- `‖K(·, ζ)‖_{L²(𝔻)}` is bounded for `|ζ| ≤ r < 1`. -/
-theorem exists_eLpNorm_discKernel_le {r : ℝ} (hr : r < 1) :
-    ∃ C : ℝ, ∀ ζ : ℂ, ‖ζ‖ ≤ r →
+/-- `‖K(·, ζ)‖_{L²(𝔻)}` is bounded uniformly in `ζ ∈ 𝔻`. -/
+theorem exists_eLpNorm_discKernel_le :
+    ∃ C : ℝ, ∀ ζ ∈ disc,
       eLpNorm (fun z ↦ discKernel z ζ) 2 (volume.restrict disc) ≤ ENNReal.ofReal C := by
   sorry
 

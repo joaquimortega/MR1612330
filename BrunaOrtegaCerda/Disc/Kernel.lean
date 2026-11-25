@@ -82,6 +82,11 @@ theorem integrableOn_discKernel_left {ζ : ℂ} (hζ : ζ ∈ disc) :
     IntegrableOn (fun z ↦ discKernel z ζ) disc := by
   sorry
 
+/-- `K(z, ·) ∈ L¹(𝔻)` for `z ∈ 𝔻` (it is bounded by `C_z (1 + |log |ζ − z||)` on `𝔻`). -/
+theorem integrableOn_discKernel_right {z : ℂ} (hz : z ∈ disc) :
+    IntegrableOn (discKernel z) disc := by
+  sorry
+
 /-- `Δ K(·, ζ) = δ_ζ` on `𝔻` in the sense of `IsWeakLaplacian`. -/
 theorem isWeakLaplacian_discKernel {ζ : ℂ} (hζ : ζ ∈ disc) :
     IsWeakLaplacian disc (fun z ↦ discKernel z ζ) (Measure.dirac ζ) := by

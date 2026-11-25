@@ -40,6 +40,16 @@ theorem localMaximal_disc_eq {lam : ℝ} (hlam : 0 < lam) (μ : Measure ℂ) {z 
     (hz : z ∈ disc) : localMaximal disc lam μ z = μ (ball z (lam * (1 - ‖z‖))) := by
   sorry
 
+/-- `w ↦ μ(D(w, r(w)))` is lower semicontinuous for continuous `r` (open balls). -/
+theorem lowerSemicontinuous_measure_ball {r : ℂ → ℝ} (hr : Continuous r) (μ : Measure ℂ) :
+    LowerSemicontinuous fun w ↦ μ (ball w (r w)) := by
+  sorry
+
+/-- `μ*_λ` is a.e.-measurable on `𝔻` (it agrees there with `w ↦ μ(D(w, λ(1 − |w|)))`). -/
+theorem aemeasurable_localMaximal_disc {lam : ℝ} (hlam : 0 < lam) (μ : Measure ℂ) :
+    AEMeasurable (localMaximal disc lam μ) (volume.restrict disc) := by
+  sorry
+
 /-- `μ*_λ` is monotone in `λ`. -/
 theorem localMaximal_mono {lam lam' : ℝ} (h : lam ≤ lam') (μ : Measure ℂ) (z : ℂ) :
     localMaximal disc lam μ z ≤ localMaximal disc lam' μ z := by
