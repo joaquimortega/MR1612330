@@ -1,0 +1,14 @@
+.lake/
+*.olean
+/build
+
+# Source papers are kept locally only (copyright).
+literature/
+*.pdf
+
+# Corrected paper: only its PDF is committed; sources, red-marked version and audits stay local.
+fixed/*
+!fixed/bruna_ortega_fixed.pdf
+
+# Scratch files
+scratch/

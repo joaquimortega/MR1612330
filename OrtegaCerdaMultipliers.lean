@@ -1,0 +1,20 @@
+-- Vendored subset of the OC library (see OrtegaCerdaMultipliers/VENDORED.md).
+import OrtegaCerdaMultipliers.Defs
+import OrtegaCerdaMultipliers.Foundations.Basic
+import OrtegaCerdaMultipliers.Foundations.DiscGeometry
+import OrtegaCerdaMultipliers.Foundations.Hyperbolic
+import OrtegaCerdaMultipliers.Foundations.HyperbolicExtra
+import OrtegaCerdaMultipliers.Foundations.LocalEstimates
+import OrtegaCerdaMultipliers.Foundations.Polar
+import OrtegaCerdaMultipliers.Foundations.Pompeiu
+import OrtegaCerdaMultipliers.Foundations.Separated
+import OrtegaCerdaMultipliers.Foundations.Weyl
+import OrtegaCerdaMultipliers.Foundations.Wirtinger
+import OrtegaCerdaMultipliers.LogModulus
+import OrtegaCerdaMultipliers.LogModulusWeak
+import OrtegaCerdaMultipliers.ModelKernels
+import OrtegaCerdaMultipliers.Potential.Fundamental
+import OrtegaCerdaMultipliers.Potential.GlobalKernels
+import OrtegaCerdaMultipliers.Potential.Local
+import OrtegaCerdaMultipliers.Potential.Radial
+import OrtegaCerdaMultipliers.Potential.Weyl

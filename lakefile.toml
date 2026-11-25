@@ -1,0 +1,34 @@
+name = "BrunaOrtegaCerda"
+version = "0.1.0"
+defaultTargets = ["BrunaOrtegaCerda"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# Vendored subset of the library of the companion projects (Ortega-Cerdà 2002, MR1949832, as ported
+# to v4.36.0 and linted in MR2006561, commit 9090708): 2D potential theory (log kernel, Weyl's lemma
+# for Δ, local potentials), log-modulus, polar coordinates, disc geometry, Schur test.
+# See OrtegaCerdaMultipliers/VENDORED.md.
+[[lean_lib]]
+name = "OrtegaCerdaMultipliers"
+
+[[lean_lib]]
+name = "BrunaOrtegaCerda"
+[lean_lib.leanOptions]
+weak.linter.mathlibStandardSet = true
+weak.linter.unusedVariables.analyzeTactics = true
+weak.linter.style.longFile = 1500
+
+# Self-contained statements file and its solution, checked by `comparator` (see comparator/).
+[[lean_lib]]
+name = "BrOCChallenge"
+
+[[lean_lib]]
+name = "BrOCSolution"
