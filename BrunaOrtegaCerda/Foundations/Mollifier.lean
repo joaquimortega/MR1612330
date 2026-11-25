@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Foundations.Radial
+module
+
+public import BrunaOrtegaCerda.Foundations.Radial
 
 /-!
 # Radial mollifiers on `E` (M01)
@@ -29,7 +31,7 @@ and `Δ(u * η_R) = u * Δη_R` where `B(x, R) ⊆ Ω`, and `u * η_R(x) → 0` 
 open MeasureTheory Metric Set Filter Module Topology
 open scoped ENNReal NNReal Laplacian
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace BrOC
 

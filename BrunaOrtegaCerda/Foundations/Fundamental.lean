@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Foundations.Mollifier
+module
+
+public import BrunaOrtegaCerda.Foundations.Mollifier
 
 /-!
 # The fundamental solution of `Δ` on `E` and its radial regularizations (M01)
@@ -24,7 +26,7 @@ See `blueprint/M01_Fundamental.md` §4–§6.
 open MeasureTheory Metric Set Filter Module Topology InnerProductSpace
 open scoped ENNReal NNReal Laplacian
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace BrOC
 

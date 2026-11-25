@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Basic
+module
+
+public import BrunaOrtegaCerda.Basic
 
 /-!
 # Laplacian calculus on `E`, Green's symmetric identity, Taylor's formula (M01)
@@ -25,6 +27,8 @@ orthonormal basis.  Here:
 
 open MeasureTheory Metric Set Filter Module Topology InnerProductSpace
 open scoped ENNReal NNReal Laplacian ContDiff
+
+@[expose] public noncomputable section
 
 namespace BrOC
 

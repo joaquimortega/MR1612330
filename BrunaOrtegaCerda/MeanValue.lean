@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.WeakLaplacian
+module
+
+public import BrunaOrtegaCerda.WeakLaplacian
 
 /-!
 # The mean-value identity and inequality for `Δu = μ`; Weyl's lemma; Liouville (M02)
@@ -30,7 +32,7 @@ paper (§3.3, p. 576) by radial test functions (README §2.7).
 open MeasureTheory Metric Set Filter Module Topology InnerProductSpace
 open scoped ENNReal NNReal Laplacian
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace BrOC
 

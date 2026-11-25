@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Foundations.Calculus
+module
+
+public import BrunaOrtegaCerda.Foundations.Calculus
 
 /-!
 # Radial integrals on `E` (M01)
@@ -22,7 +24,7 @@ See `blueprint/M01_Fundamental.md` §2.
 open MeasureTheory Metric Set Filter Module Topology
 open scoped ENNReal NNReal
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace BrOC
 

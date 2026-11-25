@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Foundations.Fundamental
+module
+
+public import BrunaOrtegaCerda.Foundations.Fundamental
 
 /-!
 # Test functions and the weak Laplacian: API (M02)
@@ -29,7 +31,7 @@ pairing to be a true integral carries the hypothesis
 open MeasureTheory Metric Set Filter Module Topology InnerProductSpace
 open scoped ENNReal NNReal Laplacian
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace BrOC
 

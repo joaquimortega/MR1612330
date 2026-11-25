@@ -3,16 +3,19 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Defs
+module
+
+public import BrunaOrtegaCerda.Defs
 
 /-!
 # Sanity lemmas for the statement-level definitions (M00)
 
 See `blueprint/M00_Defs.md`.
 
-* `bdist`: nonnegative, `1`-Lipschitz, positive on an open proper subset, `ball x (bdist Ω x) ⊆ Ω`,
-  `closedBall x r ⊆ Ω` for `r < bdist Ω x`, explicit values on balls and on the disc.
-* `IsC2Domain`: open, bounded, `Ωᶜ` nonempty; balls (hence the disc) are `C²` domains.
+* `bdist`: `closedBall x r ⊆ Ω` for `r < bdist Ω x`; explicit values on balls and on the disc.
+  (Lipschitz continuity, positivity, comparability of `δ`: M05, `Domain/Distance.lean`.)
+* `IsC2Domain`: balls (hence the disc) are `C²` domains.  (`IsC2Domain.isOpen`, `.isBounded`,
+  `.ne_univ`: M05, `Domain/Balls.lean`.)
 * `IsRadonOn`: `μ`-a.e. point lies in `Ω`, `σ`-finiteness on open sets, closed balls inside `Ω`
   have finite measure, restriction, sums.
 * Lower semicontinuity (hence measurability, for an arbitrary measure `μ`) of `rieszPotential`,
@@ -23,53 +26,20 @@ See `blueprint/M00_Defs.md`.
 open MeasureTheory Metric Set Filter Module Topology
 open scoped ENNReal NNReal
 
+@[expose] public noncomputable section
+
 namespace BrOC
 
 /-! ## The boundary distance `bdist` -/
 
 section bdist
 
-variable {E : Type*} [NormedAddCommGroup E] {Ω : Set E} {x y : E} {r : ℝ}
+variable {E : Type*} [NormedAddCommGroup E] {Ω : Set E} {x : E} {r : ℝ}
 
-theorem bdist_nonneg (Ω : Set E) (x : E) : 0 ≤ bdist Ω x :=
-  sorry
-
-/-- `δ = bdist Ω` is `1`-Lipschitz. -/
-theorem lipschitzWith_bdist (Ω : Set E) : LipschitzWith 1 (bdist Ω) :=
-  sorry
-
-theorem continuous_bdist (Ω : Set E) : Continuous (bdist Ω) :=
-  sorry
-
-/-- `|δ(x) − δ(y)| ≤ |x − y|`. -/
-theorem abs_bdist_sub_bdist_le (Ω : Set E) (x y : E) : |bdist Ω x - bdist Ω y| ≤ dist x y :=
-  sorry
-
-theorem bdist_le_dist_of_notMem (hy : y ∉ Ω) : bdist Ω x ≤ dist x y :=
-  sorry
-
-theorem bdist_eq_zero_of_notMem (hx : x ∉ Ω) : bdist Ω x = 0 :=
-  sorry
-
-/-- `δ(x) > 0` at the points of an open set with nonempty complement.  (For `Ω = univ`,
-`bdist univ = 0`.) -/
-theorem bdist_pos (hΩ : IsOpen Ω) (hne : Ωᶜ.Nonempty) (hx : x ∈ Ω) : 0 < bdist Ω x :=
-  sorry
-
-theorem ball_bdist_subset (Ω : Set E) (x : E) : ball x (bdist Ω x) ⊆ Ω :=
-  sorry
-
-/-- A closed ball of radius `r < δ(x)` around `x` lies in `Ω` (no hypothesis on `Ω`). -/
+/-- A closed ball of radius `r < δ(x)` around `x` lies in `Ω` (no hypothesis on `Ω`).
+(The general facts on `bdist` — Lipschitz, positivity, comparability — are in M05,
+`Domain/Distance.lean`.) -/
 theorem closedBall_subset_of_lt_bdist (h : r < bdist Ω x) : closedBall x r ⊆ Ω :=
-  sorry
-
-theorem mem_of_bdist_pos (h : 0 < bdist Ω x) : x ∈ Ω :=
-  sorry
-
-/-- `δ(y) ≤ δ(x) + |x − y|` and `δ(y) ≥ δ(x) − |x − y|`: on `B(x, τ δ(x))`, `δ` is comparable to
-`δ(x)`. -/
-theorem bdist_mem_Icc_of_mem_ball {τ : ℝ} (hy : y ∈ ball x (τ * bdist Ω x)) :
-    bdist Ω y ∈ Icc ((1 - τ) * bdist Ω x) ((1 + τ) * bdist Ω x) :=
   sorry
 
 end bdist
@@ -98,21 +68,7 @@ theorem bdist_disc {z : ℂ} (hz : z ∈ disc) : bdist disc z = 1 - ‖z‖ :=
 
 section C2
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {Ω : Set E}
-
-theorem IsC2Domain.isOpen (h : IsC2Domain Ω) : IsOpen Ω :=
-  sorry
-
-theorem IsC2Domain.isBounded (h : IsC2Domain Ω) : Bornology.IsBounded Ω :=
-  h.1
-
-/-- A bounded set of a nontrivial space has nonempty complement. -/
-theorem IsC2Domain.compl_nonempty [Nontrivial E] (h : IsC2Domain Ω) : Ωᶜ.Nonempty :=
-  sorry
-
-theorem IsC2Domain.bdist_pos [Nontrivial E] (h : IsC2Domain Ω) {x : E} (hx : x ∈ Ω) :
-    0 < bdist Ω x :=
-  sorry
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- A ball is a `C²` domain, with defining function `ρ(x) = ‖x − c‖² − r²`. -/
 theorem isC2Domain_ball (c : E) {r : ℝ} (hr : 0 < r) : IsC2Domain (ball c r) :=
