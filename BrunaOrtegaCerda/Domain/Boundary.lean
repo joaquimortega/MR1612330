@@ -1,0 +1,123 @@
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
+import BrunaOrtegaCerda.Domain.Balls
+
+/-!
+# M05 — Integrability of `δ^{−s}` near the boundary
+
+See `blueprint/M05_Domains.md`, §4.
+
+For a domain with the uniform two-sided ball condition (in particular a bounded `C²` domain) and
+`0 ≤ s < 1`,
+`∫_{B(x, r) ∩ Ω} δ(y)^{−s} dy ≤ C r^{n−s}` for all `x ∈ E`, `r > 0`.
+This is the estimate behind the Schur test with weights `δ^{−a}` used for Theorem 3.4 (M08); the
+paper uses instead tubular coordinates and Hardy's inequality (p. 580).
+
+Route: a packing argument (`HasUniformBalls.card_le_of_separated`: a `t`-separated subset of
+`∂Ω ∩ B̄(x₀, r)` has `≲ (r/t)^{n−1}` points, because the disjoint balls `B(ξ − (kt/4)ν, t/8)`,
+`1 ≤ k ≤ 4r/t`, along the inner normal segments fill `B(x₀, 3r)`), the tube estimate
+`|{y ∈ B(x₀, r) ∩ Ω : δ(y) ≤ t}| ≲ t r^{n−1}`, and a dyadic decomposition in the values of `δ`.
+Two dyadic corollaries (`lintegral_compl_ball_le_of_ball`, `lintegral_ball_le_of_ball`) give
+the tail and kernel integrals used in the Schur test.
+-/
+
+open MeasureTheory Metric Set Filter Module
+open scoped ENNReal NNReal Topology
+
+noncomputable section
+
+namespace BrOC
+
+/-- A finite maximal `t`-separated subset of a compact set: its points are pairwise at distance
+`≥ t` and the balls of radius `2t` around them cover the set. -/
+theorem exists_finset_separated_cover {X : Type*} [MetricSpace X] {S : Set X} (hS : IsCompact S)
+    {t : ℝ} (ht : 0 < t) :
+    ∃ F : Finset X, ↑F ⊆ S ∧ (F : Set X).Pairwise (fun a b ↦ t ≤ dist a b) ∧
+      S ⊆ ⋃ ξ ∈ F, ball ξ (2 * t) := by
+  sorry
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  {Ω : Set E}
+
+/-- **Packing.** Under the uniform ball condition with radius `R`, if `0 < t ≤ r ≤ R/4`, a
+`t`-separated finite subset of `∂Ω ∩ B̄(x₀, r)` has at most `24ⁿ (r/t)^{n−1}` points. -/
+theorem HasUniformBalls.card_le_of_separated [Nontrivial E] {R : ℝ} (hΩo : IsOpen Ω)
+    (hb : HasUniformBalls Ω R) {x₀ : E} {r t : ℝ} (ht : 0 < t) (htr : t ≤ r) (hrR : r ≤ R / 4)
+    {F : Finset E} (hF : ↑F ⊆ frontier Ω ∩ closedBall x₀ r)
+    (hsep : (F : Set E).Pairwise fun a b ↦ t ≤ dist a b) :
+    (F.card : ℝ) ≤ 24 ^ finrank ℝ E * (r / t) ^ (finrank ℝ E - 1) := by
+  sorry
+
+variable [MeasurableSpace E] [BorelSpace E]
+
+/-- **Tube estimate.** `|{y ∈ B(x₀, r) ∩ Ω : δ(y) ≤ t}| ≤ C t r^{n−1}` for `0 < t ≤ r ≤ R/8`. -/
+theorem HasUniformBalls.volume_tube_le [Nontrivial E] {R : ℝ} (hΩo : IsOpen Ω) (hne : Ω ≠ univ)
+    (hb : HasUniformBalls Ω R) :
+    ∃ C : ℝ, ∀ (x₀ : E) (r t : ℝ), 0 < t → t ≤ r → r ≤ R / 8 →
+      volume (ball x₀ r ∩ {y | y ∈ Ω ∧ bdist Ω y ≤ t}) ≤
+        ENNReal.ofReal (C * t * r ^ (finrank ℝ E - 1)) := by
+  sorry
+
+/-- **Boundary integrability** under the uniform ball condition: for `0 ≤ s < 1`,
+`∫_{B(x₀, r) ∩ Ω} δ^{−s} ≤ C r^{n−s}` for all `x₀ ∈ E`, `r > 0`. -/
+theorem HasUniformBalls.lintegral_bdist_rpow_neg_le [Nontrivial E] {R : ℝ} (hΩo : IsOpen Ω)
+    (hΩb : Bornology.IsBounded Ω) (hR : 0 < R) (hb : HasUniformBalls Ω R) {s : ℝ} (hs0 : 0 ≤ s)
+    (hs1 : s < 1) :
+    ∃ C : ℝ, ∀ (x₀ : E) (r : ℝ), 0 < r →
+      ∫⁻ y in ball x₀ r ∩ Ω, ENNReal.ofReal (bdist Ω y) ^ (-s) ≤
+        ENNReal.ofReal (C * r ^ ((finrank ℝ E : ℝ) - s)) := by
+  sorry
+
+/-- **Boundary integrability for `C²` domains**: for `0 ≤ s < 1` there is `C` with
+`∫_{B(x₀, r) ∩ Ω} δ(y)^{−s} dy ≤ C r^{n−s}` for all `x₀ ∈ E`, `r > 0`. -/
+theorem IsC2Domain.lintegral_bdist_rpow_neg_le [Nontrivial E] (hΩ : IsC2Domain Ω) {s : ℝ}
+    (hs0 : 0 ≤ s) (hs1 : s < 1) :
+    ∃ C : ℝ, ∀ (x₀ : E) (r : ℝ), 0 < r →
+      ∫⁻ y in ball x₀ r ∩ Ω, ENNReal.ofReal (bdist Ω y) ^ (-s) ≤
+        ENNReal.ofReal (C * r ^ ((finrank ℝ E : ℝ) - s)) := by
+  sorry
+
+/-! ### Dyadic consequences (tail and kernel integrals for the Schur test) -/
+
+/-- **Tail integral.** If `∫_{B(x, r) ∩ A} w ≤ C r^a` for all balls, `β > 0` and `a + β > 0`, then
+`∫_{A ∖ B(x, ρ)} |x − y|^{−(a+β)} w(y) dy ≤ C' ρ^{−β}`. -/
+theorem lintegral_compl_ball_le_of_ball {A : Set E} {w : E → ℝ≥0∞}
+    (hw : AEMeasurable w (volume.restrict A)) {C a β : ℝ} (hβ : 0 < β) (haβ : 0 < a + β)
+    (hball : ∀ (x : E) (r : ℝ), 0 < r → ∫⁻ y in ball x r ∩ A, w y ≤ ENNReal.ofReal (C * r ^ a)) :
+    ∃ C' : ℝ, ∀ (x : E) (ρ : ℝ), 0 < ρ →
+      ∫⁻ y in A \ ball x ρ, edist x y ^ (-(a + β)) * w y ≤ ENNReal.ofReal (C' * ρ ^ (-β)) := by
+  sorry
+
+/-- **Kernel integral on a ball.** If `∫_{B(x, r) ∩ A} w ≤ C r^a` for all balls and `0 ≤ κ < a`,
+then `∫_{B(x, ρ) ∩ A} |x − y|^{−κ} w(y) dy ≤ C' ρ^{a−κ}`. -/
+theorem lintegral_ball_le_of_ball [Nontrivial E] {A : Set E} {w : E → ℝ≥0∞}
+    (hw : AEMeasurable w (volume.restrict A)) {C a κ : ℝ} (hκ : 0 ≤ κ) (hκa : κ < a)
+    (hball : ∀ (x : E) (r : ℝ), 0 < r → ∫⁻ y in ball x r ∩ A, w y ≤ ENNReal.ofReal (C * r ^ a)) :
+    ∃ C' : ℝ, ∀ (x : E) (ρ : ℝ), 0 < ρ →
+      ∫⁻ y in ball x ρ ∩ A, edist x y ^ (-κ) * w y ≤ ENNReal.ofReal (C' * ρ ^ (a - κ)) := by
+  sorry
+
+/-- Tail integral with the weight `δ^{−s}` (`0 ≤ s < 1`, `β > 0`):
+`∫_{Ω ∖ B(x, ρ)} |x − y|^{−n−β} δ(y)^{−s} dy ≤ C ρ^{−β−s}`. -/
+theorem IsC2Domain.lintegral_compl_ball_le [Nontrivial E] (hΩ : IsC2Domain Ω) {s β : ℝ}
+    (hs0 : 0 ≤ s) (hs1 : s < 1) (hβ : 0 < β) :
+    ∃ C : ℝ, ∀ (x : E) (ρ : ℝ), 0 < ρ →
+      ∫⁻ y in Ω \ ball x ρ,
+          edist x y ^ (-((finrank ℝ E : ℝ) + β)) * ENNReal.ofReal (bdist Ω y) ^ (-s) ≤
+        ENNReal.ofReal (C * ρ ^ (-(β + s))) := by
+  sorry
+
+/-- Kernel integral with the weight `δ^{−s}` (`0 ≤ s < 1`, `s < γ ≤ n`):
+`∫_{B(x, ρ) ∩ Ω} |x − y|^{γ−n} δ(y)^{−s} dy ≤ C ρ^{γ−s}`. -/
+theorem IsC2Domain.lintegral_ball_edist_le [Nontrivial E] (hΩ : IsC2Domain Ω) {s γ : ℝ}
+    (hs0 : 0 ≤ s) (hs1 : s < 1) (hsγ : s < γ) (hγn : γ ≤ finrank ℝ E) :
+    ∃ C : ℝ, ∀ (x : E) (ρ : ℝ), 0 < ρ →
+      ∫⁻ y in ball x ρ ∩ Ω,
+          edist x y ^ (γ - finrank ℝ E) * ENNReal.ofReal (bdist Ω y) ^ (-s) ≤
+        ENNReal.ofReal (C * ρ ^ (γ - s)) := by
+  sorry
+
+end BrOC
