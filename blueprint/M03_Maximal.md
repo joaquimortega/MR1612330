@@ -242,7 +242,7 @@ and `|⋃_{i∈t} B(c i, r i)| ≤ 5ⁿ ∑'_{i : u} |B(c i, r i)|`.
    disjointness, and `∀ a ∈ t, ∃ b ∈ u, ball (c a) (r a) ⊆ ball (c b) (5 * r b)`.
 2. `u` is countable: `hdisj.countable_of_isOpen (fun _ _ ↦ isOpen_ball) (fun i hi ↦ nonempty_ball.2 (hr i (hut hi)))`
    (`Set.PairwiseDisjoint.countable_of_isOpen`, `SeparableSpace E` is automatic).
-3. `⋃_{i∈t} B_i ⊆ ⋃_{b∈u} B(c b, 5 r b)` (`iUnion₂_subset`), so `|⋃ B_i| ≤ ∑'_{b : u} |B(c b, 5 r b)|`
+3. `⋃_{i∈t} B_i ⊆ ⋃_{b∈u} B(c b, 5 r b)` (`Set.iUnion₂_subset`), so `|⋃ B_i| ≤ ∑'_{b : u} |B(c b, 5 r b)|`
    (`measure_mono`, `measure_biUnion_le volume hu`) `= ∑'_{b : u} 5ⁿ |B_b|` (§0, `r b > 0`)
    `= 5ⁿ ∑' |B_b|` (`ENNReal.tsum_mul_left`).
 
