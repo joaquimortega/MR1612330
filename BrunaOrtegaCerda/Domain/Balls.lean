@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Domain.Distance
+module
+
+public import BrunaOrtegaCerda.Domain.Distance
 
 /-!
 # M05 — Bounded `C²` domains: uniform interior and exterior balls, the reflected point
@@ -29,7 +31,7 @@ normal segments `ξ − hν` have `δ = h`, and the reflected point `z = 2p(x) �
 open MeasureTheory Metric Set Filter Module
 open scoped ENNReal NNReal Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace BrOC
 
@@ -85,6 +87,17 @@ theorem HasUniformBalls.dist_le_two_mul {R : ℝ} (hΩo : IsOpen Ω) (hR : 0 < R
 `0 ≤ h ≤ R`, then `δ(ξ − hν) = h`. -/
 theorem bdist_sub_smul {ξ ν : E} {R h : ℝ} (hΩo : IsOpen Ω) (hξ : ξ ∈ frontier Ω) (hν : ‖ν‖ = 1)
     (hin : ball (ξ - R • ν) R ⊆ Ω) (hh : 0 ≤ h) (hhR : h ≤ R) : bdist Ω (ξ - h • ν) = h := by
+  sorry
+
+/-- The two balls at one boundary point, given the gradient direction: if `ρ(ξ) = 0`,
+`Dρ(ξ) h = G ⟪ν, h⟫` with `‖ν‖ = 1`, the Taylor remainder at `ξ` is at most `M |y − ξ|²` on
+`B̄(ξ, 1)`, `M ≥ 0`, `R ≤ 1/2` and `2MR < G`, then `B(ξ − Rν, R) ⊆ {ρ < 0}` and
+`B(ξ + Rν, R) ∩ {ρ < 0} = ∅`. -/
+theorem balls_of_inner_taylor {ρ : E → ℝ} {ξ ν : E} {M G R : ℝ} (hM : 0 ≤ M) (hR1 : R ≤ 1 / 2)
+    (hRG : 2 * M * R < G) (hν : ‖ν‖ = 1) (hρξ : ρ ξ = 0)
+    (hD : ∀ h, fderiv ℝ ρ ξ h = G * inner ℝ ν h)
+    (htaylor : ∀ y, dist y ξ ≤ 1 → |ρ y - ρ ξ - fderiv ℝ ρ ξ (y - ξ)| ≤ M * ‖y - ξ‖ ^ 2) :
+    ball (ξ - R • ν) R ⊆ {x | ρ x < 0} ∧ Disjoint (ball (ξ + R • ν) R) {x | ρ x < 0} := by
   sorry
 
 section FiniteDimensional

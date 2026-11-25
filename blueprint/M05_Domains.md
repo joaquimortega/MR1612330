@@ -38,18 +38,23 @@ Import graph: `Defs ← Distance ← Balls ← Boundary`, `Distance ← Covering
   `ball_subset_of_le_one`, `bdist_pos_iff`, `bdist_pos`, `bdist_comparable`,
   `ball_subset_ball_of_dist_lt`, `setOf_dist_lt_subset_ball`, `setOf_le_bdist_subset`,
   `bdist_le_diam`, `isCompact_setOf_le_bdist`, `exists_mem_frontier_dist_eq_bdist`, `nearestPt`,
-  `nearestPt_mem_frontier`, `dist_nearestPt`.
+  `nearestPt_mem_frontier`, `dist_nearestPt`, `card_mul_pow_le_of_pairwiseDisjoint` (packing by
+  volume).
 - `Balls.lean`: `HasUniformBalls`, `HasUniformBalls.mono`, `IsC2Domain.isOpen`,
   `IsC2Domain.isBounded`, `IsC2Domain.ne_univ`, `IsC2Domain.isCompact_closure`,
   `IsC2Domain.exists_hasUniformBalls`, `sub_eq_bdist_smul_of_disjoint`,
   `HasUniformBalls.dist_le_two_mul`, `bdist_sub_smul`, `HasUniformBalls.lipschitzOnWith_nearestPt`,
   `HasUniformBalls.exists_reflection`, `IsC2Domain.exists_reflection` (helpers:
-  `exists_pos_le_of_isCompact`, `exists_taylor_bound`, `uniformBalls_of_taylor`).
+  `exists_pos_le_of_isCompact`, `exists_taylor_bound`, `balls_of_inner_taylor`,
+  `uniformBalls_of_taylor`).
 - `Boundary.lean`: `IsC2Domain.lintegral_bdist_rpow_neg_le`, `IsC2Domain.lintegral_compl_ball_le`,
   `IsC2Domain.lintegral_ball_edist_le`, the generic dyadic lemmas
   `lintegral_compl_ball_le_of_ball`, `lintegral_ball_le_of_ball`, and
   `HasUniformBalls.volume_tube_le`, `HasUniformBalls.lintegral_bdist_rpow_neg_le`
-  (helpers: `exists_finset_separated_cover`, `HasUniformBalls.card_le_of_separated`).
+  (helpers: `ofReal_rpow_neg_le_tsum_Iic`, `ofReal_rpow_neg_le_tsum_Iio`,
+  `tsum_ofReal_mul_geometric`, `exists_finset_separated_cover`,
+  `HasUniformBalls.dist_lt_of_mem_ball_sub_smul`, `HasUniformBalls.card_le_of_separated`,
+  `HasUniformBalls.lintegral_bdist_rpow_neg_le_of_le`).
 - `Covering.lean`: `BesicovitchFamilies` (structure), `exists_besicovitchFamilies`,
   `BesicovitchFamilies.pairwiseDisjoint_ball`, `BesicovitchFamilies.lintegral_le`,
   `BesicovitchFamilies.lintegral_le_of_forall_ball`, `tsum_indicator_ball_le`,
@@ -99,6 +104,27 @@ coordinates. Everything is derived from one elementary geometric property:
    `B(x, τδ(x))` covering `Ω` (`BesicovitchFamilies`), bounded overlap of the enlarged balls
    `B(x, κτδ(x))` inside one family (`((κ+1)(1+κτ)/(1−κτ))ⁿ`; the paper has `κ = 3`), and the
    resulting local-to-global inequality `BesicovitchFamilies.lintegral_le_of_forall_ball`.
+
+**Design choices (deviations from the task list, with reasons).**
+- The ball condition is stated with an *existential* unit vector `ν` rather than
+  `ν = ∇ρ(ξ)/|∇ρ(ξ)|`: no user needs the gradient form (the reflected point, the packing argument
+  and the covering only use `‖ν‖ = 1` and the two balls), the defining function `ρ` is
+  existentially bound inside `IsC2Domain` (so a statement mentioning `∇ρ` would have to re-quantify
+  over `ρ`), and the existential form is preserved under shrinking the radius
+  (`HasUniformBalls.mono`) and is directly checkable for model domains (e.g. the unit ball with
+  `R = 1`). Tangency (3.1) shows that the normal at a closest point is in any case forced:
+  `ν = (p − x)/δ(x)`.
+- `frontier Ω ⊆ {ρ = 0}` is used only inside the proof of `IsC2Domain.exists_hasUniformBalls`
+  (one line, `frontier_lt_subset_eq`), for the same reason (`ρ` is not available outside).
+- The reflected point is provided as a **measurable function** `z : E → E` (not only pointwise
+  existence) because M08 integrates the kernel `k(x, y)` built from `z(x)` in `x` (Fubini).
+- The boundary estimate is proved for **every** `s ∈ [0, 1)` and every centre `x ∈ E`, `r > 0`,
+  with the tube exponent `θ = 1`.
+- The covering is packaged as a structure `BesicovitchFamilies` plus a ready-made
+  local-to-global inequality, which is the form in which M06 uses it.
+- All four files are `module`s (`@[expose] public noncomputable section`), so that both `module`
+  and plain files (in particular the `module` root `BrunaOrtegaCerda.lean`) can import them: a
+  `module` cannot import a plain file (checked: "cannot import non-`module` … from `module`").
 
 **Hypothesis conventions.** Lemmas about `δ` are stated for arbitrary sets (or open sets
 `Ω ≠ univ`) to keep hypotheses minimal; users with `hΩ : IsC2Domain Ω` and `[Nontrivial E]` pass
@@ -153,7 +179,7 @@ All of §1.1–1.3 holds for every set `Ω` in a normed group, with `δ(x) = inf
   B(x, bδ(x)) ⊆ B(y, (a + b)/(1 − a) · δ(y))`.
   Let `w ∈ B(x, bδ(x))`, i.e. `dist w x < bδ(x)`. Since `0 ≤ dist x y < aδ(x)` and
   `0 ≤ dist w x < bδ(x)`, we have `aδ(x) > 0`, `bδ(x) > 0`; with `δ(x) ≥ 0` this forces
-  `δ(x) > 0`, `a > 0`, `b > 0` (`pos_of_mul_pos...` / `nlinarith`). By `bdist_comparable` with
+  `δ(x) > 0`, `a > 0`, `b > 0` (`nlinarith` from `0 ≤ dist`, `0 ≤ δ(x)`). By `bdist_comparable` with
   `τ = a` (using `h.le`): `(1 − a)δ(x) ≤ δ(y)`, so `δ(x) ≤ δ(y)/(1 − a)` (`1 − a > 0`). Then
   `dist w y ≤ dist w x + dist x y < (a + b)δ(x) ≤ (a + b)/(1 − a) · δ(y)` (multiply
   `δ(x) ≤ δ(y)/(1−a)` by `a + b > 0`). Use `div_mul_eq_mul_div`, `le_div_iff₀`.
@@ -191,6 +217,30 @@ All of §1.1–1.3 holds for every set `Ω` in a normed group, with `δ(x) = inf
   (`isClosed_le continuous_const (continuous_bdist Ω)`) and bounded (contained in `Ω` by
   `setOf_le_bdist_subset`, `hΩb.subset`); `Metric.isCompact_of_isClosed_isBounded` (`E` is proper:
   `FiniteDimensional.proper_real`).
+
+### 1.6 `card_mul_pow_le_of_pairwiseDisjoint` (packing by volume; section `[InnerProductSpace ℝ E] [FiniteDimensional ℝ E]`)
+
+Statement: `I : Finset ι`, balls `B(c i, r i)`, `ρ ≤ r i` (`ρ > 0`), pairwise disjoint on `I`, all
+contained in `B(y, P)` (`P ≥ 0`) ⇒ `(#I : ℝ) · ρⁿ ≤ Pⁿ`.
+
+Proof. Inside the proof `letI : MeasurableSpace E := borel E; haveI : BorelSpace E := ⟨rfl⟩`
+(then `volume` is the Lebesgue measure of the inner product space, an add-Haar measure).
+1. If `I = ∅`: `0 ≤ Pⁿ` (`pow_nonneg hP`).
+2. Otherwise pick `i ∈ I`; `c i ∈ B(c i, r i) ⊆ B(y, P)` (radius `r i ≥ ρ > 0`), so `P > 0`.
+3. `V := volume (ball (0:E) 1)`, `0 < V < ∞` (`measure_ball_pos`, `measure_ball_lt_top`).
+   For `t > 0`, `volume (ball x t) = ofReal (tⁿ) * V` (`Measure.addHaar_ball_of_pos`).
+4. `∑_{i∈I} volume (B(c i, r i)) = volume (⋃_{i∈I} B(c i, r i))` (`measure_biUnion_finset hdisj`,
+   `measurableSet_ball`) `≤ volume (B(y, P))` (`measure_mono`, `Set.iUnion₂_subset hsub`).
+   Each term is `≥ volume (B(c i, ρ)) = ofReal(ρⁿ) V` (`measure_mono`, `ball_subset_ball`).
+   Hence `#I · ofReal(ρⁿ) · V ≤ ofReal(Pⁿ) · V` (`Finset.sum_le_sum`, `Finset.sum_const`,
+   `nsmul_eq_mul`).
+5. Cancel `V` (`ENNReal.mul_le_mul_iff_right` / `ENNReal.mul_le_mul_iff_left`, which cancel a factor
+   `≠ 0, ≠ ⊤`; check which side the factor is on), write
+   `#I · ofReal(ρⁿ) = ofReal(#I · ρⁿ)` (`ENNReal.ofReal_mul`, `ENNReal.ofReal_natCast`), and
+   conclude with `ENNReal.ofReal_le_ofReal_iff (pow_nonneg hP _)`.
+
+Used in 4.2 (equal radii `t/8`, `P = 3r`) and 5.3 (radii `τδ(x) ≥ τδ(y)/(1+κτ)`,
+`P = (κ+1)τδ(y)/(1−κτ)`).
 
 ---
 
@@ -254,31 +304,38 @@ Proof.
 
 (The constant is `M` rather than `M/2`; this only changes `R`.)
 
-### 2.5 `uniformBalls_of_taylor` (helper: the two balls at one point)
+### 2.5 `balls_of_inner_taylor` (helper, no finite dimension) and `uniformBalls_of_taylor` (helper)
 
-Hypotheses: `0 ≤ M`, `0 ≤ R ≤ 1/2`, `2MR < m`, `ρ(ξ) = 0`, `m ≤ ‖Dρ(ξ)‖`, Taylor bound
+**`balls_of_inner_taylor`.** Hypotheses: `0 ≤ M`, `R ≤ 1/2`, `2MR < G`, `‖ν‖ = 1`, `ρ(ξ) = 0`,
+`Dρ(ξ) h = G ⟪ν, h⟫` for all `h` (`hD`), Taylor bound
 `|ρ(y) − ρ(ξ) − Dρ(ξ)(y − ξ)| ≤ M‖y − ξ‖²` for `dist y ξ ≤ 1`.
-Conclusion: `∃ ν, ‖ν‖ = 1 ∧ B(ξ − Rν, R) ⊆ {ρ < 0} ∧ Disjoint (B(ξ + Rν, R)) {ρ < 0}`.
-
-Proof.
-1. `0 ≤ 2MR < m ≤ ‖Dρ(ξ)‖`, so `Dρ(ξ) ≠ 0`. Let
-   `g := (InnerProductSpace.toDual ℝ E).symm (fderiv ℝ ρ ξ)` (needs `CompleteSpace E`:
-   `haveI := FiniteDimensional.completeSpace ℝ E`). Then `⟪g, h⟫ = Dρ(ξ) h` for all `h`
-   (`InnerProductSpace.toDual_symm_apply`) and `‖g‖ = ‖Dρ(ξ)‖ ≥ m > 0`
-   (`LinearIsometryEquiv.norm_map`). Put `G := ‖g‖`, `ν := G⁻¹ • g`; `‖ν‖ = 1`,
-   `Dρ(ξ) h = G ⟪ν, h⟫` (`inner_smul_left`, `real_inner_comm`).
-2. *Interior ball.* Let `y ∈ B(ξ − Rν, R)`; `w := y − (ξ − Rν)`, `‖w‖ < R`; `h := y − ξ = w − Rν`.
+Conclusion: `B(ξ − Rν, R) ⊆ {ρ < 0} ∧ Disjoint (B(ξ + Rν, R)) {ρ < 0}`.
+(If `R ≤ 0` both balls are empty; the computation below uses only a point of the ball.)
+1. *Interior ball.* Let `y ∈ B(ξ − Rν, R)`; `w := y − (ξ − Rν)`, `‖w‖ < R`; `h := y − ξ = w − Rν`.
    - `‖h‖ ≤ ‖w‖ + R < 2R ≤ 1`, so the Taylor bound applies (`dist y ξ = ‖h‖`).
    - `a := R − ⟪ν, w⟫ > 0` since `|⟪ν, w⟫| ≤ ‖ν‖‖w‖ = ‖w‖ < R` (`abs_real_inner_le_norm`).
-   - `Dρ(ξ)h = G(⟪ν, w⟫ − R) = −G a`.
-   - `‖h‖² = ‖w‖² − 2R⟪w, ν⟫ + R² < 2R a` (`norm_sub_sq_real`, `inner_smul_right`, `‖ν‖ = 1`,
-     `‖w‖² < R²`).
+   - `Dρ(ξ)h = G(⟪ν, w⟫ − R) = −G a` (`hD`, `inner_sub_right`, `inner_smul_right`,
+     `real_inner_self_eq_norm_sq`, `‖ν‖ = 1`).
+   - `‖h‖² = ‖w‖² − 2R⟪w, ν⟫ + R² < 2R a` (`norm_sub_sq_real`, `inner_smul_right`,
+     `real_inner_comm`, `‖w‖² < R²`).
    - `ρ(y) = ρ(y) − ρ(ξ) ≤ Dρ(ξ)h + M‖h‖² ≤ −G a + 2MR a = −a (G − 2MR) < 0`
-     (`abs_le`, `M ≥ 0` so `M‖h‖² ≤ M·2Ra`; `G ≥ m > 2MR`, `a > 0`). `nlinarith` with these facts.
-3. *Exterior ball.* Let `y ∈ B(ξ + Rν, R)`; `w := y − (ξ + Rν)`, `h := y − ξ = w + Rν`,
+     (`abs_le`; `M ≥ 0` gives `M‖h‖² ≤ M·2Ra`; `G > 2MR`, `a > 0`). `nlinarith` with these facts.
+2. *Exterior ball.* Let `y ∈ B(ξ + Rν, R)`; `w := y − (ξ + Rν)`, `h := y − ξ = w + Rν`,
    `a := R + ⟪ν, w⟫ > 0`, `Dρ(ξ)h = G a`, `‖h‖² = ‖w‖² + 2R⟪w,ν⟫ + R² < 2Ra` (`norm_add_sq_real`).
    `ρ(y) ≥ Dρ(ξ)h − M‖h‖² ≥ G a − 2MR a > 0`, so `y ∉ {ρ < 0}`. Conclude with
    `Set.disjoint_left`.
+
+**`uniformBalls_of_taylor`** (`[FiniteDimensional ℝ E]`). Hypotheses: `0 ≤ M`, `0 ≤ R ≤ 1/2`,
+`2MR < m`, `ρ(ξ) = 0`, `m ≤ ‖Dρ(ξ)‖`, Taylor bound. Conclusion:
+`∃ ν, ‖ν‖ = 1 ∧ B(ξ − Rν, R) ⊆ {ρ < 0} ∧ Disjoint (B(ξ + Rν, R)) {ρ < 0}`.
+1. `0 ≤ 2MR < m ≤ ‖Dρ(ξ)‖` (uses `0 ≤ R`, `0 ≤ M`), so `Dρ(ξ) ≠ 0`. Let
+   `g := (InnerProductSpace.toDual ℝ E).symm (fderiv ℝ ρ ξ)` (needs `CompleteSpace E`:
+   `haveI := FiniteDimensional.completeSpace ℝ E`). Then `⟪g, h⟫ = Dρ(ξ) h` for all `h`
+   (`InnerProductSpace.toDual_symm_apply`) and `G := ‖g‖ = ‖Dρ(ξ)‖ ≥ m`
+   (`LinearIsometryEquiv.norm_map`), `G > 0`.
+2. `ν := G⁻¹ • g`: `‖ν‖ = 1` (`norm_smul`, `inv_mul_cancel₀`) and
+   `Dρ(ξ) h = ⟪g, h⟫ = G ⟪ν, h⟫` (`inner_smul_left`, `G • ν = g`).
+3. Apply `balls_of_inner_taylor` (`2MR < m ≤ G`).
 
 ### 2.6 `IsC2Domain.exists_hasUniformBalls` (main result of part A)
 
@@ -293,8 +350,8 @@ Proof. `obtain ⟨hb, ρ, hρ, hΩρ, hgrad⟩ := hΩ` (keep `hΩ` for `hΩ.isCo
 5. `R := min (1/2) (m / (4 * (M + 1)))`. Then `R > 0`, `R ≤ 1/2`, and
    `2MR ≤ 2M · m/(4(M+1)) = (m/2)·M/(M+1) < m` (since `M/(M+1) < 1`, `m > 0`; `field_simp`,
    `nlinarith`).
-6. For `ξ ∈ frontier Ω`: `uniformBalls_of_taylor` (with `ρ ξ = 0` from 1) gives `ν`; rewrite
-   `{x | ρ x < 0} = Ω` (`hΩρ`).
+6. For `ξ ∈ frontier Ω`: `uniformBalls_of_taylor` (with `ρ ξ = 0` from 1, `0 ≤ R`) gives `ν`;
+   rewrite `{x | ρ x < 0} = Ω` (`hΩρ`).
 
 ---
 
@@ -400,10 +457,32 @@ the inequality for points `x` close to `∂Ω`").
 
 ## 4. `Domain/Boundary.lean`: integrability of `δ^{−s}` near the boundary
 
-Section variables `[NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]`, from
-4.3 on also `[MeasurableSpace E] [BorelSpace E]`. `|B₁| := volume (ball (0:E) 1)`; for `r > 0`,
+The real-variable helpers of 4.0 and the metric helper 4.1 come first (no `E`); then section
+variables `[NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]`, and from 4.3
+on also `[MeasurableSpace E] [BorelSpace E]`. `|B₁| := volume (ball (0:E) 1)`; for `r > 0`,
 `volume (ball x r) = ENNReal.ofReal (r ^ n) * |B₁|` (`Measure.addHaar_ball_of_pos`), and
 `0 < |B₁| < ∞` (`measure_ball_pos`, `measure_ball_lt_top`).
+
+### 4.0 Dyadic pointwise bounds and the geometric series
+
+- `ofReal_rpow_neg_le_tsum_Iic (hκ : 0 ≤ κ) (hd : 0 < d) (hdr : d ≤ r)`:
+  `ofReal d ^ (−κ) ≤ ∑' k, ofReal((2⁻¹^(k+1) r)^(−κ)) · (Iic (2⁻¹^k r)).indicator 1 d`.
+  Proof: `exists_nat_pow_near_of_lt_one` (its conclusion is `y ^ (n + 1) < x ∧ x ≤ y ^ n`) with
+  `x = d/r ∈ (0, 1]` (`div_pos`, `div_le_one`) and `y = 2⁻¹` gives `k` with
+  `2⁻¹^(k+1) r < d ≤ 2⁻¹^k r` (`lt_div_iff₀`, `div_le_iff₀`). Then the `k`-th indicator is `1`
+  (`Set.indicator_of_mem`, `Set.mem_Iic`) and, since `−κ ≤ 0` and `0 < 2⁻¹^(k+1) r ≤ d`,
+  `d^(−κ) ≤ (2⁻¹^(k+1) r)^(−κ)` (`Real.rpow_le_rpow_of_nonpos`). So
+  `ofReal d ^ (−κ) = ofReal (d^(−κ))` (`ENNReal.ofReal_rpow_of_pos hd`) `≤` the `k`-th term
+  (`mul_one`, `ENNReal.ofReal_le_ofReal`) `≤` the sum (`ENNReal.le_tsum k`).
+- `ofReal_rpow_neg_le_tsum_Iio (hγ : 0 ≤ γ) (hρ : 0 < ρ) (hρd : ρ ≤ d)`:
+  `ofReal d ^ (−γ) ≤ ∑' k, ofReal((2^k ρ)^(−γ)) · (Iio (2^(k+1) ρ)).indicator 1 d`.
+  Proof: `exists_nat_pow_near` (conclusion `y ^ n ≤ x ∧ x < y ^ (n + 1)`) with `x = d/ρ ≥ 1`,
+  `y = 2` gives `k` with `2^k ρ ≤ d < 2^(k+1) ρ`; then as above.
+- `tsum_ofReal_mul_geometric (hA : 0 ≤ A) (hq0 : 0 ≤ q) (hq1 : q < 1)`:
+  `∑' k, ofReal (A qᵏ) = ofReal (A/(1 − q))`.
+  Proof: `(ENNReal.ofReal_tsum_of_nonneg (fun k ↦ mul_nonneg hA (pow_nonneg hq0 k))
+  ((summable_geometric_of_lt_one hq0 hq1).mul_left A)).symm`, then `tsum_mul_left`,
+  `tsum_geometric_of_lt_one hq0 hq1`, `div_eq_mul_inv`.
 
 ### 4.1 `exists_finset_separated_cover` (generic helper, any metric space)
 
@@ -426,44 +505,50 @@ Proof (greedy).
 (Alternative: Mathlib's `Metric.maximalSeparatedSet`/`packingNumber` in
 `Topology/MetricSpace/CoveringNumbers.lean`; the greedy proof is shorter here.)
 
+### 4.2a `HasUniformBalls.dist_lt_of_mem_ball_sub_smul` (balls on different normal segments)
+
+Statement: `Ω` open, `HasUniformBalls Ω R`, `ξ, ξ' ∈ ∂Ω`, unit `ν, ν'` with
+`B(ξ − Rν, R) ⊆ Ω`, `B(ξ' − Rν', R) ⊆ Ω`, `ε ≤ h ≤ R/4`, `ε ≤ h' ≤ R/4`,
+`y ∈ B(ξ − hν, ε) ∩ B(ξ' − h'ν', ε)` ⇒ `dist ξ ξ' < 4ε`.
+
+Proof. `ε > 0` (`y` is in a ball of radius `ε`), so `0 < ε ≤ h` and `R ≥ 4h > 0`. Let
+`w := ξ − hν`.
+1. `δ(w) = h` (`bdist_sub_smul hΩo hξ hν hin h.nonneg (h ≤ R)`), and
+   `dist w ξ = ‖hν‖ = h` (`dist_eq_norm`, `norm_smul`, `abs_of_pos`), so `dist w ξ = δ(w)`;
+   `δ(w) = h ≤ R/4 ≤ R/2`.
+2. `dist y w < ε ≤ h = δ(w)`, so `y ∈ Ω` (`Metric.ball_infDist_compl_subset`), and
+   `δ(y) ≤ δ(w) + dist w y < 2h ≤ R/2` (`bdist_le_bdist_add_dist`).
+3. `Ω ≠ univ` (since `ξ ∈ ∂Ω` and `Ω` open, `ξ ∉ Ω`), so `y` has a closest boundary point `a`
+   (`exists_mem_frontier_dist_eq_bdist`). `HasUniformBalls.dist_le_two_mul` (with `x = y`, `p = a`,
+   `x' = w`, `p' = ξ`) gives `dist a ξ ≤ 2 dist y w < 2ε`.
+4. The same with `w' := ξ' − h'ν'`: `dist a ξ' < 2ε`. Triangle inequality: `dist ξ ξ' < 4ε`.
+
 ### 4.2 `HasUniformBalls.card_le_of_separated` (packing; `[Nontrivial E]`)
 
 Statement: `Ω` open, `HasUniformBalls Ω R`, `0 < t ≤ r ≤ R/4`, `F` finite,
 `↑F ⊆ ∂Ω ∩ B̄(x₀, r)`, `F` `t`-separated (`t ≤ dist a b` for `a ≠ b`) ⇒
 `card F ≤ 24ⁿ (r/t)^{n−1}`.
 
-Proof. Inside the proof: `letI : MeasurableSpace E := borel E; haveI : BorelSpace E := ⟨rfl⟩`.
-Note `R ≥ 4r ≥ 4t > 0`; `n ≥ 1` (`Module.finrank_pos`).
+Proof. `R ≥ 4r ≥ 4t > 0`; `n ≥ 1` (`Module.finrank_pos`).
 1. *Normals.* `choose! ν hν using hb` gives `ν : E → E` with, for `ξ ∈ ∂Ω`: `‖ν ξ‖ = 1`,
-   `B(ξ − R ν ξ, R) ⊆ Ω`, `Disjoint (B(ξ + R ν ξ, R)) Ω`.
+   `B(ξ − R ν ξ, R) ⊆ Ω` (the exterior part is not needed here).
 2. *Heights.* `K := ⌊4r/t⌋₊`. For `k ∈ range K` put `h_k := (k + 1) t/4`; then
-   `t/4 ≤ h_k ≤ K t/4 ≤ r` (`Nat.floor_le`, `k + 1 ≤ K`), in particular `h_k ≤ R/4`. And
-   `K ≥ 3r/t`: `4r/t < K + 1` (`Nat.lt_floor_add_one`) and `r/t ≥ 1`.
-3. *Balls.* For `(ξ, k) ∈ I := F ×ˢ range K`: `c(ξ, k) := ξ − h_k • ν ξ`,
-   `B(ξ, k) := B(c(ξ, k), t/8)`.
-   (a) `B(ξ, k) ⊆ B(x₀, 3r)`: `dist c x₀ ≤ dist c ξ + dist ξ x₀ ≤ h_k + r ≤ 2r`, and
-       `2r + t/8 ≤ 3r` (`ball_subset_ball'`).
-   (b) Pairwise disjoint on `I`. Let `(ξ, k) ≠ (ξ', k')`.
+   `t/8 < t/4 ≤ h_k ≤ K t/4 ≤ r ≤ R/4` (`Nat.floor_le`, `k + 1 ≤ K`). And `K ≥ 3r/t`:
+   `4r/t < K + 1` (`Nat.lt_floor_add_one`) and `r/t ≥ 1`.
+3. *Balls.* Index finset `I := F ×ˢ range K`; centres `c (ξ, k) := ξ − h_k • ν ξ`; all radii `t/8`.
+   (a) `B(c(ξ,k), t/8) ⊆ B(x₀, 3r)`: `dist c x₀ ≤ dist c ξ + dist ξ x₀ ≤ h_k + r ≤ 2r`, and
+       `t/8 + 2r ≤ 3r` (`ball_subset_ball'`).
+   (b) Pairwise disjoint on `I`. Let `(ξ, k) ≠ (ξ', k')` in `I`.
        - If `ξ = ξ'`, then `k ≠ k'` and `dist c(ξ,k) c(ξ,k') = |h_k − h_{k'}| = |k − k'| t/4 ≥ t/4`
-         (`norm_smul`, `‖ν ξ‖ = 1`, `Nat.cast` and `|k − k'| ≥ 1`), so `ball_disjoint_ball`
+         (`norm_smul`, `‖ν ξ‖ = 1`, `Nat.cast`, `1 ≤ |k − k'|`), so `ball_disjoint_ball`
          (`t/8 + t/8 ≤ dist`).
-       - If `ξ ≠ ξ'`: suppose `y ∈ B(ξ, k) ∩ B(ξ', k')`. Let `w := c(ξ, k)`. By 3.3,
-         `δ(w) = h_k` and `dist w ξ = h_k = δ(w)` (ξ is a closest boundary point of `w`);
-         `δ(w) ≤ R/4 ≤ R/2`. `dist y w < t/8 < h_k = δ(w)`, so `y ∈ Ω`
-         (`Metric.ball_infDist_compl_subset`) and `δ(y) ≤ δ(w) + t/8 ≤ R/4 + R/32 ≤ R/2`
-         (`bdist_le_bdist_add_dist`). `Ω ≠ univ` (because `ξ ∈ ∂Ω ⊆ Ωᶜ`), so `y` has a closest
-         boundary point `a` (`exists_mem_frontier_dist_eq_bdist`). By 3.2 (with `x = y`, `p = a`,
-         `x' = w`, `p' = ξ`): `dist a ξ ≤ 2 dist y w < t/4`. Likewise `dist a ξ' < t/4`. Hence
-         `dist ξ ξ' < t/2 < t`, contradicting separation.
-   (c) `volume (B(ξ, k)) = ofReal ((t/8)ⁿ) |B₁|`.
-4. *Volume count.* `measure_biUnion_finset` (measurable balls, (b)) and (a), (c):
-   `card F · K · ofReal((t/8)ⁿ) |B₁| = volume (⋃_{I} B(ξ,k)) ≤ volume (B(x₀, 3r)) =
-   ofReal((3r)ⁿ) |B₁|` (`Finset.card_product`, `Finset.card_range`, `Finset.sum_const`).
-   Cancel `|B₁| ∈ (0, ∞)` (`ENNReal.mul_le_mul_right`) and pass to reals (`ENNReal.ofReal_le_ofReal_iff`
-   after writing the left side as `ofReal (card F * K * (t/8)ⁿ)`):
-   `card F · K · (t/8)ⁿ ≤ (3r)ⁿ`.
-5. With `K ≥ 3r/t`: `card F ≤ (3r)ⁿ 8ⁿ t/(3r tⁿ) = 3^{n−1} 8ⁿ (r/t)^{n−1} ≤ 24ⁿ (r/t)^{n−1}`
-   (write `n = (n − 1) + 1`, `pow_succ`, `div_pow`; `3^{n−1} ≤ 3ⁿ`).
+       - If `ξ ≠ ξ'`: if some `y` lay in both balls, 4.2a (with `ε = t/8 ≤ h_k, h_{k'} ≤ R/4`) would
+         give `dist ξ ξ' < t/2 < t`, contradicting the separation. (`Set.disjoint_left`.)
+4. *Volume count.* `card_mul_pow_le_of_pairwiseDisjoint` (1.6) with `ρ = t/8`, `P = 3r`:
+   `card I · (t/8)ⁿ ≤ (3r)ⁿ`, and `card I = card F · K` (`Finset.card_product`, `Finset.card_range`).
+5. With `K ≥ 3r/t > 0`: `card F ≤ (3r)ⁿ 8ⁿ /(K tⁿ) ≤ (3r)ⁿ 8ⁿ t/(3r tⁿ) = 3^{n−1} 8ⁿ (r/t)^{n−1}
+   ≤ 24ⁿ (r/t)^{n−1}` (write `n = (n − 1) + 1`, `pow_succ`, `div_pow`; `3^{n−1} ≤ 3ⁿ`;
+   `le_div_iff₀`).
 
 ### 4.3 `HasUniformBalls.volume_tube_le` (tube estimate; `[Nontrivial E]`)
 
@@ -485,55 +570,61 @@ Proof. `C := 144ⁿ · |B₁|.toReal` (any `C ≥ 24ⁿ 2^{n−1} 3ⁿ |B₁|` w
    (`24ⁿ 2^{n−1} 3ⁿ ≤ 144ⁿ`). Convert `|B₁| = ofReal |B₁|.toReal` (`ENNReal.ofReal_toReal`,
    `measure_ball_lt_top.ne`), `ENNReal.ofReal_mul`, `ENNReal.ofReal_natCast`.
 
-(The set uses `δ(y) ≤ t` rather than `< t` so that the dyadic decomposition of 4.4 can use
+(The set uses `δ(y) ≤ t` rather than `< t` so that the dyadic decomposition of 4.4a can use
 `exists_nat_pow_near_of_lt_one` directly.)
+
+### 4.4a `HasUniformBalls.lintegral_bdist_rpow_neg_le_of_le` (small balls; `[Nontrivial E]`)
+
+Statement: `Ω` open, `Ω ≠ univ`, `HasUniformBalls Ω R`, `0 ≤ s < 1` ⇒ `∃ C, ∀ x₀ r, 0 < r →
+r ≤ R/8 → ∫⁻ y in B(x₀, r) ∩ Ω, ofReal (δ(y))^(−s) ≤ ofReal (C r^{n−s})`.
+
+Proof. `C₀` from 4.3, `C₀' := max C₀ 0`, `q := 2^{s−1} = 2⁻¹ · 2^s ∈ (0, 1)`
+(`Real.rpow_lt_one_of_one_lt_of_neg`, `s − 1 < 0`), and
+`C := |B₁|.toReal + 2^s C₀' /(1 − q)`. Fix `x₀`, `0 < r ≤ R/8`.
+1. *Pointwise bound* for `y ∈ Ω` (so `δ(y) > 0`, `bdist_pos hΩo hne`):
+   `ofReal(δ y)^(−s) ≤ ofReal(r^{−s}) + ∑' k, ofReal((2⁻¹^(k+1) r)^{−s}) ·
+   {z | δ z ≤ 2⁻¹^k r}.indicator 1 y`.
+   - If `δ(y) > r`: `δ(y)^{−s} ≤ r^{−s}` (`Real.rpow_le_rpow_of_nonpos`, `−s ≤ 0`), then
+     `le_add_right` (after `ENNReal.ofReal_rpow_of_pos`).
+   - If `δ(y) ≤ r`: 4.0 (`ofReal_rpow_neg_le_tsum_Iic hs0 hδ hδr`), then `le_add_left`;
+     the indicators agree: `{z | δ z ≤ c}.indicator 1 y = (Iic c).indicator 1 (δ y)`
+     (`Set.indicator_apply`, `Set.mem_setOf_eq`, `Set.mem_Iic`).
+2. *Integrate* over `B(x₀, r) ∩ Ω` (measurable: `measurableSet_ball.inter hΩo.measurableSet`):
+   `setLIntegral_mono'` with step 1, then `lintegral_add_left` (constant function, measurable),
+   `lintegral_tsum` (each term `const * indicator` of the closed set `{δ ≤ c}`, measurable by
+   `measurableSet_le (measurable_bdist Ω) measurable_const`, so `AEMeasurable`),
+   `lintegral_const_mul`, `lintegral_indicator_one`/`lintegral_indicator_const` with
+   `Measure.restrict_apply`:
+   `∫ ≤ ofReal(r^{−s}) · volume(B(x₀, r) ∩ Ω) + ∑' k ofReal((2⁻¹^(k+1) r)^{−s}) ·
+   volume ({δ ≤ 2⁻¹^k r} ∩ (B(x₀, r) ∩ Ω))`.
+3. *First term* `≤ ofReal(r^{−s}) · ofReal(rⁿ) |B₁| = ofReal(|B₁|.toReal · r^{n−s})`
+   (`measure_mono` to `B(x₀, r)`, `Measure.addHaar_ball_of_pos`, `Real.rpow_natCast`,
+   `Real.rpow_add`, `ENNReal.ofReal_toReal`).
+4. *Sum.* The sets equal `B(x₀, r) ∩ {y | y ∈ Ω ∧ δ y ≤ 2⁻¹^k r}`; 4.3 with `t = 2⁻¹^k r ∈ (0, r]`
+   gives `volume ≤ ofReal(C₀' 2⁻¹^k r · r^{n−1}) = ofReal(C₀' 2⁻¹^k rⁿ)`; and
+   `(2⁻¹^(k+1) r)^{−s} · 2⁻¹^k rⁿ = 2^s r^{n−s} qᵏ` (`Real.mul_rpow`, `Real.inv_rpow`,
+   `Real.rpow_natCast`, `← Real.rpow_mul_natCast`/`Real.rpow_add`). So the sum is
+   `≤ ∑' k, ofReal(2^s C₀' r^{n−s} · qᵏ) = ofReal(2^s C₀' r^{n−s}/(1 − q))`
+   (`ENNReal.tsum_le_tsum`, `ENNReal.ofReal_mul`, 4.0 `tsum_ofReal_mul_geometric`).
+5. Add (`ENNReal.ofReal_add`, both nonnegative) and factor `r^{n−s}`.
 
 ### 4.4 `HasUniformBalls.lintegral_bdist_rpow_neg_le` (`[Nontrivial E]`)
 
 Statement: `Ω` open and bounded, `0 < R`, `HasUniformBalls Ω R`, `0 ≤ s < 1` ⇒
 `∃ C, ∀ x₀ r, 0 < r → ∫⁻ y in B(x₀, r) ∩ Ω, ofReal (δ(y))^(−s) ≤ ofReal (C r^{n−s})`.
 
-Proof. `hne : Ω ≠ univ` from boundedness (`NormedSpace.unbounded_univ`). `C₀` from 4.3,
-`C₀' := max C₀ 0`, `r₁ := R/8 > 0`, `q := 2^{s−1} ∈ (0, 1)` (`Real.rpow_lt_one_of_one_lt_of_neg`).
-
-*Step 1 (small balls, `0 < r ≤ r₁`).* Claim:
-`∫⁻ y in B(x₀, r) ∩ Ω, ofReal(δ y)^(−s) ≤ ofReal (C₁ r^{n−s})`,
-`C₁ := |B₁|.toReal + 2^s C₀' (1 − q)⁻¹`.
-1. Pointwise, for `y ∈ Ω` (so `δ(y) > 0`, `bdist_pos`):
-   `ofReal(δ y)^(−s) ≤ ofReal(r^{−s}) + ∑' k, ofReal((2^{−(k+1)} r)^{−s}) ·
-   {z | δ z ≤ 2^{−k} r}.indicator 1 y`.
-   - If `δ(y) > r`: `δ(y)^{−s} ≤ r^{−s}` (`Real.rpow_le_rpow_of_nonpos`, `−s ≤ 0`), first term
-     (`le_add_right`).
-   - If `δ(y) ≤ r`: `exists_nat_pow_near_of_lt_one` with `x = δ(y)/r ∈ (0, 1]`, `y = 1/2` gives
-     `k` with `(1/2)^{k+1} < δ(y)/r ≤ (1/2)^k`; then `δ(y) ≤ 2^{−k} r` (indicator is `1`) and
-     `δ(y)^{−s} ≤ (2^{−(k+1)} r)^{−s}`; bound the sum below by its `k`-th term
-     (`ENNReal.le_tsum`).
-   Use `ENNReal.ofReal_rpow_of_pos` to move between `ofReal(δ)^(−s)` and `ofReal(δ^{−s})`.
-2. Integrate over `μ := volume.restrict (B(x₀, r) ∩ Ω)` with `setLIntegral_mono`-type monotonicity
-   on `Ω` (`setLIntegral_mono'` with `measurableSet_ball.inter hΩo.measurableSet`), then
-   `lintegral_add_left` (constant), `lintegral_tsum` (each term is `const * indicator` of the
-   closed set `{δ ≤ c}`, measurable by `measurableSet_le (measurable_bdist Ω) measurable_const`),
-   `lintegral_const_mul`, `lintegral_indicator_one`-style (`lintegral_indicator_const`,
-   `Measure.restrict_apply`):
-   `∫ ≤ ofReal(r^{−s}) · volume(B(x₀, r)) + ∑' k ofReal((2^{−(k+1)} r)^{−s}) ·
-   volume (B(x₀, r) ∩ {y ∈ Ω, δ y ≤ 2^{−k} r})`.
-3. First term `= ofReal(r^{−s} rⁿ)|B₁| = ofReal(|B₁|.toReal r^{n−s})` (`Real.rpow_natCast`,
-   `Real.rpow_add`). In the sum, 4.3 with `t = 2^{−k} r ∈ (0, r]` (`r ≤ r₁ = R/8`) gives
-   `volume(...) ≤ ofReal(C₀' 2^{−k} r · r^{n−1}) = ofReal(C₀' 2^{−k} rⁿ)`, and
-   `(2^{−(k+1)} r)^{−s} · 2^{−k} rⁿ = 2^s r^{n−s} (2^{s−1})^k = 2^s r^{n−s} q^k`
-   (`Real.mul_rpow`, `Real.rpow_neg`, `Real.rpow_natCast`, `Real.rpow_mul`).
-   So the sum is `≤ ∑' k ofReal(2^s C₀' r^{n−s}) · ofReal(q)^k = ofReal(2^s C₀' r^{n−s}) (1 − ofReal q)⁻¹`
-   (`ENNReal.tsum_mul_left`, `ENNReal.ofReal_pow`, `ENNReal.tsum_geometric`), and
-   `(1 − ofReal q)⁻¹ = ofReal((1 − q)⁻¹)` (`ENNReal.ofReal_one`, `ENNReal.ofReal_sub`,
-   `ENNReal.ofReal_inv_of_pos`). Sum the two bounds (`ENNReal.ofReal_add`).
-
-*Step 2 (all balls).* `closure Ω` is compact; `finite_cover_balls_of_compact` gives a finite `T`
-with `Ω ⊆ ⋃_{c ∈ T} B(c, r₁)`; `J := T.ncard` (or `hT.toFinset.card`). Then
-`∫_Ω δ^{−s} ≤ ∑_{c ∈ T} ∫_{B(c, r₁)∩Ω} δ^{−s} ≤ J · C₁ r₁^{n−s}` (`lintegral_mono_set`,
-`lintegral_biUnion_le`-type bound via `lintegral_iUnion_le` on the finite subtype, Step 1).
-Put `C := C₁ · max 1 J` (note `C₁ ≥ 0`). For `r ≤ r₁` use Step 1 (`C₁ ≤ C`). For `r > r₁`:
-`∫_{B(x₀,r)∩Ω} ≤ ∫_Ω ≤ J C₁ r₁^{n−s} ≤ C r^{n−s}` (`Real.rpow_le_rpow`, exponent `n − s ≥ 0`
-because `s < 1 ≤ n`).
+Proof. `hne : Ω ≠ univ` from boundedness (`NormedSpace.unbounded_univ`). `C₁` from 4.4a,
+`C₁' := max C₁ 0`, `r₁ := R/8 > 0`.
+1. `closure Ω` is compact (`hΩb.isCompact_closure`); `finite_cover_balls_of_compact` gives a finite
+   `T` with `closure Ω ⊆ ⋃_{c ∈ T} B(c, r₁)`; `J := hT.toFinset.card`.
+2. `∫⁻_Ω ofReal(δ)^(−s) ≤ ∑_{c ∈ T} ∫⁻_{B(c, r₁) ∩ Ω} ofReal(δ)^(−s) ≤ J · C₁' r₁^{n−s}`:
+   `Ω = ⋃_{c ∈ T} (B(c, r₁) ∩ Ω)` up to inclusion (`subset_closure`), `lintegral_mono_set`,
+   the bound `∫⁻_{⋃ c ∈ T, B(c,r₁) ∩ Ω} ≤ ∑_{c ∈ T} ∫⁻_{B(c,r₁) ∩ Ω}` (rewrite the union as
+   `⋃ c : ↥T, …` by `Set.biUnion_eq_iUnion`, then `lintegral_iUnion_le` on the finite, hence
+   countable, subtype `↥T`, and `tsum_fintype`), then 4.4a with `r = r₁` for each `c`.
+3. `C := C₁' · max 1 J`. For `r ≤ r₁`: 4.4a and `C₁' ≤ C`. For `r > r₁`:
+   `∫_{B(x₀,r)∩Ω} ≤ ∫_Ω ≤ J C₁' r₁^{n−s} ≤ C r^{n−s}` (`lintegral_mono_set inter_subset_right`;
+   `Real.rpow_le_rpow` with exponent `n − s ≥ 0` because `s < 1 ≤ n`).
 
 ### 4.5 `IsC2Domain.lintegral_bdist_rpow_neg_le` (`[Nontrivial E]`)
 
@@ -553,7 +644,8 @@ Proof. `C⁺ := max C 0`, `C' := C⁺ 2^a (1 − 2^{−β})⁻¹`.
    (`edist_dist`, `ENNReal.ofReal_rpow_of_pos`, `ENNReal.le_tsum`).
 2. `A` need not be measurable, so work on `volume.restrict A` with indicators of balls (which
    are measurable): `∫⁻ y in A \ B(x, ρ), f = ∫⁻ y in A, (B(x, ρ)ᶜ).indicator f`
-   (`Set.diff_eq`, `Measure.restrict_restrict measurableSet_ball.compl`, `lintegral_indicator`).
+   (`Set.sdiff_eq` — `A \ B = A ∩ Bᶜ` — and `Set.inter_comm`,
+   `Measure.restrict_restrict measurableSet_ball.compl`, `lintegral_indicator`).
    By 1, `(B(x,ρ)ᶜ).indicator (edist x · ^ (−(a+β)) * w) y ≤ ∑' k, ofReal((2^kρ)^{−(a+β)}) ·
    (B(x, 2^{k+1}ρ)).indicator w y` for **every** `y` (both sides `0`-compatible on `B(x,ρ)`).
    `lintegral_mono`, then `lintegral_tsum` (terms `AEMeasurable` for `volume.restrict A`:
@@ -562,7 +654,10 @@ Proof. `C⁺ := max C 0`, `C' := C⁺ 2^a (1 − 2^{−β})⁻¹`.
    `∫ ≤ ∑' k, ofReal((2^k ρ)^{−(a+β)}) ∫⁻ y in B(x, 2^{k+1}ρ) ∩ A, w`.
 3. Hypothesis: `∫⁻_{B(x,2^{k+1}ρ)∩A} w ≤ ofReal(C⁺ (2^{k+1} ρ)^a)`, and
    `(2^k ρ)^{−(a+β)} (2^{k+1} ρ)^a = 2^a ρ^{−β} (2^{−β})^k`. Geometric series with ratio
-   `2^{−β} < 1` as in 4.4.
+   `2^{−β} < 1`: `tsum_ofReal_mul_geometric` (4.0).
+   Pointwise bound of step 1: `ofReal_rpow_neg_le_tsum_Iio` (4.0) with `γ = a + β`, `d = dist x y`,
+   after `edist_dist`; the indicator `(Iio c).indicator 1 (dist x y) = (B(x, c)).indicator 1 y`
+   (`Metric.mem_ball`, `dist_comm`).
 
 ### 4.7 `lintegral_ball_le_of_ball` (generic kernel lemma; `[Nontrivial E]`)
 
@@ -580,7 +675,11 @@ Proof. `C' := C⁺ 2^{a+κ} (1 − 2^{κ−a})⁻¹`.
    `d^{−κ} ≤ (2^{−(k+1)} ρ)^{−κ}` (`−κ ≤ 0`) and `y ∈ B(x, 2^{1−k} ρ)` (since `d ≤ 2^{−k}ρ <
    2^{1−k}ρ`). So `edist x y^(−κ) ≤ ∑' k, ofReal((2^{−(k+1)}ρ)^{−κ}) · B(x, 2^{1−k}ρ).indicator 1 y`.
 3. As in 4.6: `∫ ≤ ∑' k ofReal((2^{−(k+1)}ρ)^{−κ}) ofReal(C⁺ (2^{1−k}ρ)^a)` and
-   `(2^{−(k+1)}ρ)^{−κ} (2^{1−k}ρ)^a = 2^{a+κ} ρ^{a−κ} (2^{κ−a})^k`, ratio `2^{κ−a} < 1`.
+   `(2^{−(k+1)}ρ)^{−κ} (2^{1−k}ρ)^a = 2^{a+κ} ρ^{a−κ} (2^{κ−a})^k`, ratio `2^{κ−a} < 1`
+   (`tsum_ofReal_mul_geometric`).
+   Pointwise bound of step 2: `ofReal_rpow_neg_le_tsum_Iic` (4.0) with `r = ρ`, `d = dist x y`;
+   `{d ≤ 2⁻¹^k ρ}` is contained in `B(x, 2 · 2⁻¹^k ρ)` (`Metric.mem_ball`, `2⁻¹^k ρ > 0`), so
+   the indicator of `Iic` is bounded by that of the ball (`Set.indicator_le_indicator_of_subset`).
 
 ### 4.8 `IsC2Domain.lintegral_compl_ball_le`, `IsC2Domain.lintegral_ball_edist_le` (`[Nontrivial E]`)
 
@@ -622,7 +721,7 @@ Proof.
    `r x := τ δ(x)`, `rpos` from 1 and `τ > 0`, `r_bound := τ · diam Ω`, `r_le` from
    `bdist_le_diam hΩb` (`mul_le_mul_of_nonneg_left`).
 3. `obtain ⟨N, τ₀, hτ₀, hN⟩ := HasBesicovitchCovering.no_satelliteConfig (α := E)` (instance for
-   finite-dimensional normed spaces, `Besicovitch.instHasBesicovitchCovering`), then
+   finite-dimensional normed spaces, `Besicovitch.instHasBesicovitchCovering` in `BesicovitchVectorSpace.lean`), then
    `Besicovitch.exist_disjoint_covering_families hτ₀ hN q` gives `s : Fin N → Set ↥Ω` with
    `(s i).PairwiseDisjoint (fun j ↦ closedBall j.1 (τδ j.1))` and
    `range q.c ⊆ ⋃ i, ⋃ j ∈ s i, ball j.1 (τδ j.1)`.
@@ -643,23 +742,24 @@ Statement: `τ > 0`, `κτ < 1`, `S` with the balls `B(x, τδ(x))`, `x ∈ S`, 
 for every `y`, `∑' x : S, (B(x, κτδ(x))).indicator 1 y ≤ ofReal (Nκ)`,
 `Nκ := ((κ+1)(1+κτ)/(1−κτ))ⁿ`.
 
-Proof. Inside the proof `letI : MeasurableSpace E := borel E; haveI : BorelSpace E := ⟨rfl⟩`.
+Proof.
 1. `ENNReal.tsum_eq_iSup_sum` and `iSup_le`: it suffices that for every `T : Finset S`,
-   `∑_{x ∈ T} indicator = card T' ≤ ofReal Nκ`, where `T' := T.filter (y ∈ B(x, κτδ(x)))`
-   (`Finset.sum_boole`-style: `Set.indicator_apply`, `Finset.sum_ite`, `Finset.sum_const`).
-   If `T' = ∅` the sum is `0`.
-2. For `x ∈ T'`: `dist y x < κτδ(x)`; as `dist ≥ 0`, `κτδ(x) > 0`, so `δ(x) > 0` and `κ > 0`.
-   `bdist_comparable` (with `dist x y ≤ κτ δ(x)`): `(1 − κτ)δ(x) ≤ δ(y) ≤ (1 + κτ)δ(x)`; so
-   `δ(y) > 0`, `δ(x) ≤ δ(y)/(1−κτ)`, `δ(x) ≥ δ(y)/(1+κτ)`.
-3. `B(x, τδ(x)) ⊆ B(y, ρ_y)`, `ρ_y := (κ+1)τ δ(y)/(1 − κτ)`: for `w` in the ball,
-   `dist w y ≤ dist w x + dist x y < τδ(x) + κτδ(x) = (κ+1)τδ(x) ≤ ρ_y`.
-4. Volumes: `volume (B(x, τδ(x))) = ofReal((τδ(x))ⁿ)|B₁| ≥ ofReal((τδ(y)/(1+κτ))ⁿ)|B₁|`
-   (`pow_le_pow_left₀`). The balls `B(x, τδ(x))`, `x ∈ T'`, are pairwise disjoint (from `hS`,
-   via `Subtype.val` injective on `T'`; use `Finset.map (Embedding.subtype _)` or work with the
-   image finset `T'.map ⟨Subtype.val, Subtype.val_injective⟩`), so by `measure_biUnion_finset` and
-   3: `card T' · ofReal((τδ(y)/(1+κτ))ⁿ)|B₁| ≤ volume (B(y, ρ_y)) = ofReal(ρ_yⁿ)|B₁|`.
-5. Cancel `|B₁|` and `(τδ(y)/(1+κτ))ⁿ > 0`: `card T' ≤ (ρ_y (1+κτ)/(τδ(y)))ⁿ = Nκ` (`div_pow`,
-   `field_simp`), then `Nat.cast_le`/`ENNReal.ofReal_natCast`.
+   `∑_{x ∈ T} indicator = card T' ≤ ofReal Nκ`, where `T' := T.filter (fun x ↦ y ∈ B(x, κτδ(x)))`
+   (`Set.indicator_apply`, `Finset.sum_ite`, `Finset.sum_const_zero`, `Finset.sum_const`,
+   `nsmul_one`). If `T' = ∅` the sum is `0`.
+2. Otherwise fix some `x₁ ∈ T'`. For `x ∈ T'`: `dist y x < κτδ(x)`; as `dist ≥ 0`, `κτδ(x) > 0`,
+   so `δ(x) > 0` and `κ > 0`. `bdist_comparable` (with `dist x y ≤ κτ δ(x)`):
+   `(1 − κτ)δ(x) ≤ δ(y) ≤ (1 + κτ)δ(x)`; so `δ(y) > 0`, `δ(x) ≤ δ(y)/(1−κτ)`,
+   `δ(x) ≥ δ(y)/(1+κτ)`.
+3. `B(x, τδ(x)) ⊆ B(y, P)`, `P := (κ+1)τ δ(y)/(1 − κτ)`: for `w` in the ball,
+   `dist w y ≤ dist w x + dist x y < τδ(x) + κτδ(x) = (κ+1)τδ(x) ≤ P`.
+4. Apply `card_mul_pow_le_of_pairwiseDisjoint` (1.6) to `I := T'` (index type `↥S`),
+   `c := Subtype.val`, `r x := τδ(x)`, `ρ := τδ(y)/(1+κτ) > 0` (`ρ ≤ r x` by 2), `P` as in 3
+   (`P ≥ 0`); disjointness from `hS` (`Set.PairwiseDisjoint` on `S` transported to `↑T' ⊆ univ`
+   of `↥S` via `Subtype.val_injective`: for `a ≠ b` in `T'`, `a.1 ≠ b.1`). Get
+   `card T' · ρⁿ ≤ Pⁿ`.
+5. Divide by `ρⁿ > 0`: `card T' ≤ (P/ρ)ⁿ = Nκ` (`div_pow`, `field_simp`), then
+   `ENNReal.ofReal_natCast` and `ENNReal.ofReal_le_ofReal`.
 
 Check against the paper (p. 576, `κ = 3`): `m = (1 − 3τ)⁻¹` satisfies
 `m⁻¹δ(y) ≤ δ(x) ≤ mδ(y)` (since `(1+3τ)⁻¹ ≥ 1 − 3τ`); `B_x ⊆ B(y, 4τδ(x)) ⊆ B(y, 4τmδ(y)) ⊆
@@ -711,6 +811,10 @@ Proof. By 5.5, `∫_Ω F ≤ ∑_i ∑'_{x} ∫_{B_x} F ≤ ∑_i ∑'_x C ∫_{
 ---
 
 ## 6. Lean statements (verbatim from the scaffold)
+
+Each file starts with the copyright header, `module`, `public import …`, the module docstring,
+`open MeasureTheory Metric Set Filter Module`, `open scoped ENNReal NNReal Topology` and
+`@[expose] public noncomputable section`; the rest is copied below.
 
 ### `BrunaOrtegaCerda/Domain/Distance.lean`
 
@@ -820,6 +924,24 @@ theorem dist_nearestPt (hne : Ω ≠ univ) {x : E} (hx : x ∈ Ω) :
 
 end FiniteDimensional
 
+/-! ### Packing by volume -/
+
+section Packing
+
+variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- **Packing by volume.** If finitely many pairwise disjoint balls `B(cᵢ, rᵢ)`, `i ∈ I`, with
+radii `rᵢ ≥ ρ > 0`, lie in `B(y, P)` (`P ≥ 0`), then `#I · ρⁿ ≤ Pⁿ`. (The statement does not
+involve a measure; the proof compares Lebesgue measures.) -/
+theorem card_mul_pow_le_of_pairwiseDisjoint {ι : Type*} {I : Finset ι} {c : ι → E} {r : ι → ℝ}
+    {y : E} {ρ P : ℝ} (hρ : 0 < ρ) (hP : 0 ≤ P) (hr : ∀ i ∈ I, ρ ≤ r i)
+    (hdisj : (I : Set ι).PairwiseDisjoint fun i ↦ ball (c i) (r i))
+    (hsub : ∀ i ∈ I, ball (c i) (r i) ⊆ ball y P) :
+    (I.card : ℝ) * ρ ^ finrank ℝ E ≤ P ^ finrank ℝ E := by
+  sorry
+
+end Packing
+
 end BrOC
 ```
 
@@ -880,6 +1002,17 @@ theorem HasUniformBalls.dist_le_two_mul {R : ℝ} (hΩo : IsOpen Ω) (hR : 0 < R
 `0 ≤ h ≤ R`, then `δ(ξ − hν) = h`. -/
 theorem bdist_sub_smul {ξ ν : E} {R h : ℝ} (hΩo : IsOpen Ω) (hξ : ξ ∈ frontier Ω) (hν : ‖ν‖ = 1)
     (hin : ball (ξ - R • ν) R ⊆ Ω) (hh : 0 ≤ h) (hhR : h ≤ R) : bdist Ω (ξ - h • ν) = h := by
+  sorry
+
+/-- The two balls at one boundary point, given the gradient direction: if `ρ(ξ) = 0`,
+`Dρ(ξ) h = G ⟪ν, h⟫` with `‖ν‖ = 1`, the Taylor remainder at `ξ` is at most `M |y − ξ|²` on
+`B̄(ξ, 1)`, `M ≥ 0`, `R ≤ 1/2` and `2MR < G`, then `B(ξ − Rν, R) ⊆ {ρ < 0}` and
+`B(ξ + Rν, R) ∩ {ρ < 0} = ∅`. -/
+theorem balls_of_inner_taylor {ρ : E → ℝ} {ξ ν : E} {M G R : ℝ} (hM : 0 ≤ M) (hR1 : R ≤ 1 / 2)
+    (hRG : 2 * M * R < G) (hν : ‖ν‖ = 1) (hρξ : ρ ξ = 0)
+    (hD : ∀ h, fderiv ℝ ρ ξ h = G * inner ℝ ν h)
+    (htaylor : ∀ y, dist y ξ ≤ 1 → |ρ y - ρ ξ - fderiv ℝ ρ ξ (y - ξ)| ≤ M * ‖y - ξ‖ ^ 2) :
+    ball (ξ - R • ν) R ⊆ {x | ρ x < 0} ∧ Disjoint (ball (ξ + R • ν) R) {x | ρ x < 0} := by
   sorry
 
 section FiniteDimensional
@@ -957,8 +1090,42 @@ theorem exists_finset_separated_cover {X : Type*} [MetricSpace X] {S : Set X} (h
       S ⊆ ⋃ ξ ∈ F, ball ξ (2 * t) := by
   sorry
 
+/-! ### Dyadic pointwise bounds and geometric sums -/
+
+/-- Dyadic bound for small values: if `0 < d ≤ r` and `κ ≥ 0`, then
+`d^{−κ} ≤ ∑ₖ (2^{−(k+1)} r)^{−κ} 1_{d ≤ 2^{−k} r}`. -/
+theorem ofReal_rpow_neg_le_tsum_Iic {κ r d : ℝ} (hκ : 0 ≤ κ) (hd : 0 < d) (hdr : d ≤ r) :
+    ENNReal.ofReal d ^ (-κ) ≤
+      ∑' k : ℕ, ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-κ)) *
+        (Set.Iic ((2 : ℝ)⁻¹ ^ k * r)).indicator (1 : ℝ → ℝ≥0∞) d := by
+  sorry
+
+/-- Dyadic bound for large values: if `0 < ρ ≤ d` and `γ ≥ 0`, then
+`d^{−γ} ≤ ∑ₖ (2^k ρ)^{−γ} 1_{d < 2^{k+1} ρ}`. -/
+theorem ofReal_rpow_neg_le_tsum_Iio {γ ρ d : ℝ} (hγ : 0 ≤ γ) (hρ : 0 < ρ) (hρd : ρ ≤ d) :
+    ENNReal.ofReal d ^ (-γ) ≤
+      ∑' k : ℕ, ENNReal.ofReal (((2 : ℝ) ^ k * ρ) ^ (-γ)) *
+        (Set.Iio ((2 : ℝ) ^ (k + 1) * ρ)).indicator (1 : ℝ → ℝ≥0∞) d := by
+  sorry
+
+/-- The geometric series in `ℝ≥0∞`: `∑ₖ A qᵏ = A/(1 − q)` for `A ≥ 0`, `0 ≤ q < 1`. -/
+theorem tsum_ofReal_mul_geometric {A q : ℝ} (hA : 0 ≤ A) (hq0 : 0 ≤ q) (hq1 : q < 1) :
+    ∑' k : ℕ, ENNReal.ofReal (A * q ^ k) = ENNReal.ofReal (A / (1 - q)) := by
+  sorry
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {Ω : Set E}
+
+/-- Balls on inner normal segments of different boundary points: if `y` lies in
+`B(ξ − hν, ε)` and in `B(ξ' − h'ν', ε)` (normals with interior balls of radius `R`,
+`ε ≤ h, h' ≤ R/4`), then `|ξ − ξ'| < 4ε`. -/
+theorem HasUniformBalls.dist_lt_of_mem_ball_sub_smul {R : ℝ} (hΩo : IsOpen Ω)
+    (hb : HasUniformBalls Ω R) {ξ ξ' ν ν' y : E} {h h' ε : ℝ} (hξ : ξ ∈ frontier Ω)
+    (hξ' : ξ' ∈ frontier Ω) (hν : ‖ν‖ = 1) (hν' : ‖ν'‖ = 1) (hin : ball (ξ - R • ν) R ⊆ Ω)
+    (hin' : ball (ξ' - R • ν') R ⊆ Ω) (hεh : ε ≤ h) (hεh' : ε ≤ h') (hhR : h ≤ R / 4)
+    (hh'R : h' ≤ R / 4) (hy : y ∈ ball (ξ - h • ν) ε) (hy' : y ∈ ball (ξ' - h' • ν') ε) :
+    dist ξ ξ' < 4 * ε := by
+  sorry
 
 /-- **Packing.** Under the uniform ball condition with radius `R`, if `0 < t ≤ r ≤ R/4`, a
 `t`-separated finite subset of `∂Ω ∩ B̄(x₀, r)` has at most `24ⁿ (r/t)^{n−1}` points. -/
@@ -977,6 +1144,16 @@ theorem HasUniformBalls.volume_tube_le [Nontrivial E] {R : ℝ} (hΩo : IsOpen �
     ∃ C : ℝ, ∀ (x₀ : E) (r t : ℝ), 0 < t → t ≤ r → r ≤ R / 8 →
       volume (ball x₀ r ∩ {y | y ∈ Ω ∧ bdist Ω y ≤ t}) ≤
         ENNReal.ofReal (C * t * r ^ (finrank ℝ E - 1)) := by
+  sorry
+
+/-- Boundary integrability on small balls (`r ≤ R/8`), from the tube estimate by a dyadic
+decomposition in the values of `δ`. -/
+theorem HasUniformBalls.lintegral_bdist_rpow_neg_le_of_le [Nontrivial E] {R : ℝ}
+    (hΩo : IsOpen Ω) (hne : Ω ≠ univ) (hb : HasUniformBalls Ω R) {s : ℝ} (hs0 : 0 ≤ s)
+    (hs1 : s < 1) :
+    ∃ C : ℝ, ∀ (x₀ : E) (r : ℝ), 0 < r → r ≤ R / 8 →
+      ∫⁻ y in ball x₀ r ∩ Ω, ENNReal.ofReal (bdist Ω y) ^ (-s) ≤
+        ENNReal.ofReal (C * r ^ ((finrank ℝ E : ℝ) - s)) := by
   sorry
 
 /-- **Boundary integrability** under the uniform ball condition: for `0 ≤ s < 1`,
@@ -1161,9 +1338,14 @@ end BrOC
 
 ## 8. Requests
 
-1. **README §3 (M05 row):** the module has a fourth file `Domain/Boundary.lean` (packing, tube
-   estimate, boundary integrability and its dyadic corollaries; ~400 lines expected). The root file
-   `BrunaOrtegaCerda.lean` should import all four `Domain/*` files (the root owner decides).
+1. **README §3 (M05 row) and root file:** the module has a fourth file `Domain/Boundary.lean`
+   (packing, tube estimate, boundary integrability and its dyadic corollaries). The root file
+   `BrunaOrtegaCerda.lean` should import all four `Domain/*` files (the root owner decides). The
+   four files are `module`s with `public import` and `@[expose] public noncomputable section`;
+   checked: the current `module` root can `public import` them, and a plain file can `import` them
+   (and unfold `nearestPt`). Note for all modules: a `module` file cannot import a plain file
+   ("cannot import non-`module` … from `module`"), so if the root stays a `module`, every file it
+   imports must be a `module` (README §2.9 says other files "may be plain").
 2. **M00 (`Basic.lean`):** please do not declare the general `bdist` lemmas provided here
    (`BrOC.lipschitzWith_bdist`, `BrOC.continuous_bdist`, `BrOC.measurable_bdist`,
    `BrOC.bdist_nonneg`, `BrOC.bdist_pos`, `BrOC.bdist_pos_iff`, `BrOC.bdist_comparable`,

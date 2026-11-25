@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Domain.Distance
+module
+
+public import BrunaOrtegaCerda.Domain.Distance
 
 /-!
 # M05 — Besicovitch families of the balls `B(x, τδ(x))` and bounded overlap
@@ -23,7 +25,7 @@ into a global estimate on `Ω` (the argument of p. 576 with `κ = 3`).
 open MeasureTheory Metric Set Filter Module
 open scoped ENNReal NNReal Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace BrOC
 

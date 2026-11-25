@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Defs
+module
+
+public import BrunaOrtegaCerda.Defs
 
 /-!
 # M05 — The distance to the boundary `δ = bdist Ω`
@@ -23,12 +25,13 @@ in §§3.2–3.5 of the paper, compactness of `{δ ≥ ε}`, and existence of a 
   `|x − y| < aδ(x)` (the inclusions `B(x, τδ(x)) ⊆ B(y, εδ(y))` of p. 580).
 * `BrOC.isCompact_setOf_le_bdist`: `{δ ≥ ε}` is a compact subset of `Ω` (`ε > 0`).
 * `BrOC.nearestPt`: a closest point of `frontier Ω`.
+* `BrOC.card_mul_pow_le_of_pairwiseDisjoint`: counting disjoint balls by volume.
 -/
 
 open MeasureTheory Metric Set Filter Module
 open scoped ENNReal NNReal Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace BrOC
 
@@ -134,5 +137,23 @@ theorem dist_nearestPt (hne : Ω ≠ univ) {x : E} (hx : x ∈ Ω) :
   sorry
 
 end FiniteDimensional
+
+/-! ### Packing by volume -/
+
+section Packing
+
+variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- **Packing by volume.** If finitely many pairwise disjoint balls `B(cᵢ, rᵢ)`, `i ∈ I`, with
+radii `rᵢ ≥ ρ > 0`, lie in `B(y, P)` (`P ≥ 0`), then `#I · ρⁿ ≤ Pⁿ`. (The statement does not
+involve a measure; the proof compares Lebesgue measures.) -/
+theorem card_mul_pow_le_of_pairwiseDisjoint {ι : Type*} {I : Finset ι} {c : ι → E} {r : ι → ℝ}
+    {y : E} {ρ P : ℝ} (hρ : 0 < ρ) (hP : 0 ≤ P) (hr : ∀ i ∈ I, ρ ≤ r i)
+    (hdisj : (I : Set ι).PairwiseDisjoint fun i ↦ ball (c i) (r i))
+    (hsub : ∀ i ∈ I, ball (c i) (r i) ⊆ ball y P) :
+    (I.card : ℝ) * ρ ^ finrank ℝ E ≤ P ^ finrank ℝ E := by
+  sorry
+
+end Packing
 
 end BrOC

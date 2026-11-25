@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Domain.Balls
+module
+
+public import BrunaOrtegaCerda.Domain.Balls
 
 /-!
 # M05 — Integrability of `δ^{−s}` near the boundary
@@ -27,7 +29,7 @@ the tail and kernel integrals used in the Schur test.
 open MeasureTheory Metric Set Filter Module
 open scoped ENNReal NNReal Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace BrOC
 
@@ -39,8 +41,42 @@ theorem exists_finset_separated_cover {X : Type*} [MetricSpace X] {S : Set X} (h
       S ⊆ ⋃ ξ ∈ F, ball ξ (2 * t) := by
   sorry
 
+/-! ### Dyadic pointwise bounds and geometric sums -/
+
+/-- Dyadic bound for small values: if `0 < d ≤ r` and `κ ≥ 0`, then
+`d^{−κ} ≤ ∑ₖ (2^{−(k+1)} r)^{−κ} 1_{d ≤ 2^{−k} r}`. -/
+theorem ofReal_rpow_neg_le_tsum_Iic {κ r d : ℝ} (hκ : 0 ≤ κ) (hd : 0 < d) (hdr : d ≤ r) :
+    ENNReal.ofReal d ^ (-κ) ≤
+      ∑' k : ℕ, ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-κ)) *
+        (Set.Iic ((2 : ℝ)⁻¹ ^ k * r)).indicator (1 : ℝ → ℝ≥0∞) d := by
+  sorry
+
+/-- Dyadic bound for large values: if `0 < ρ ≤ d` and `γ ≥ 0`, then
+`d^{−γ} ≤ ∑ₖ (2^k ρ)^{−γ} 1_{d < 2^{k+1} ρ}`. -/
+theorem ofReal_rpow_neg_le_tsum_Iio {γ ρ d : ℝ} (hγ : 0 ≤ γ) (hρ : 0 < ρ) (hρd : ρ ≤ d) :
+    ENNReal.ofReal d ^ (-γ) ≤
+      ∑' k : ℕ, ENNReal.ofReal (((2 : ℝ) ^ k * ρ) ^ (-γ)) *
+        (Set.Iio ((2 : ℝ) ^ (k + 1) * ρ)).indicator (1 : ℝ → ℝ≥0∞) d := by
+  sorry
+
+/-- The geometric series in `ℝ≥0∞`: `∑ₖ A qᵏ = A/(1 − q)` for `A ≥ 0`, `0 ≤ q < 1`. -/
+theorem tsum_ofReal_mul_geometric {A q : ℝ} (hA : 0 ≤ A) (hq0 : 0 ≤ q) (hq1 : q < 1) :
+    ∑' k : ℕ, ENNReal.ofReal (A * q ^ k) = ENNReal.ofReal (A / (1 - q)) := by
+  sorry
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {Ω : Set E}
+
+/-- Balls on inner normal segments of different boundary points: if `y` lies in
+`B(ξ − hν, ε)` and in `B(ξ' − h'ν', ε)` (normals with interior balls of radius `R`,
+`ε ≤ h, h' ≤ R/4`), then `|ξ − ξ'| < 4ε`. -/
+theorem HasUniformBalls.dist_lt_of_mem_ball_sub_smul {R : ℝ} (hΩo : IsOpen Ω)
+    (hb : HasUniformBalls Ω R) {ξ ξ' ν ν' y : E} {h h' ε : ℝ} (hξ : ξ ∈ frontier Ω)
+    (hξ' : ξ' ∈ frontier Ω) (hν : ‖ν‖ = 1) (hν' : ‖ν'‖ = 1) (hin : ball (ξ - R • ν) R ⊆ Ω)
+    (hin' : ball (ξ' - R • ν') R ⊆ Ω) (hεh : ε ≤ h) (hεh' : ε ≤ h') (hhR : h ≤ R / 4)
+    (hh'R : h' ≤ R / 4) (hy : y ∈ ball (ξ - h • ν) ε) (hy' : y ∈ ball (ξ' - h' • ν') ε) :
+    dist ξ ξ' < 4 * ε := by
+  sorry
 
 /-- **Packing.** Under the uniform ball condition with radius `R`, if `0 < t ≤ r ≤ R/4`, a
 `t`-separated finite subset of `∂Ω ∩ B̄(x₀, r)` has at most `24ⁿ (r/t)^{n−1}` points. -/
@@ -59,6 +95,16 @@ theorem HasUniformBalls.volume_tube_le [Nontrivial E] {R : ℝ} (hΩo : IsOpen �
     ∃ C : ℝ, ∀ (x₀ : E) (r t : ℝ), 0 < t → t ≤ r → r ≤ R / 8 →
       volume (ball x₀ r ∩ {y | y ∈ Ω ∧ bdist Ω y ≤ t}) ≤
         ENNReal.ofReal (C * t * r ^ (finrank ℝ E - 1)) := by
+  sorry
+
+/-- Boundary integrability on small balls (`r ≤ R/8`), from the tube estimate by a dyadic
+decomposition in the values of `δ`. -/
+theorem HasUniformBalls.lintegral_bdist_rpow_neg_le_of_le [Nontrivial E] {R : ℝ}
+    (hΩo : IsOpen Ω) (hne : Ω ≠ univ) (hb : HasUniformBalls Ω R) {s : ℝ} (hs0 : 0 ≤ s)
+    (hs1 : s < 1) :
+    ∃ C : ℝ, ∀ (x₀ : E) (r : ℝ), 0 < r → r ≤ R / 8 →
+      ∫⁻ y in ball x₀ r ∩ Ω, ENNReal.ofReal (bdist Ω y) ^ (-s) ≤
+        ENNReal.ofReal (C * r ^ ((finrank ℝ E : ℝ) - s)) := by
   sorry
 
 /-- **Boundary integrability** under the uniform ball condition: for `0 ≤ s < 1`,
