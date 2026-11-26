@@ -273,11 +273,13 @@ R − R'` (`norm_smul`, `‖ν‖ = 1`, `R − R' ≥ 0`), so `R' + dist(...) = 
 - `isCompact_closure [FiniteDimensional ℝ E]`: `hΩ.1.isCompact_closure` (bounded sets of a proper
   space have compact closure: `Bornology.IsBounded.isCompact_closure`).
 
-### 2.3 `exists_pos_le_of_isCompact` (generic helper)
+### 2.3 `exists_pos_le_of_isCompact` (generic helper; removed in the quality pass)
 
 `K` compact, `g` continuous on `K`, `g > 0` on `K` ⇒ `∃ m > 0, ∀ x ∈ K, m ≤ g x`.
 If `K = ∅` take `m = 1`. Otherwise `IsCompact.exists_isMinOn hK hne hg` gives `x₀ ∈ K` with
 `g x₀ ≤ g x` for `x ∈ K` (`IsMinOn`); take `m = g x₀ > 0`.
+(This is Mathlib's `IsCompact.exists_forall_le'`; the helper was removed and its callers use the
+Mathlib lemma, NOTEBOOK I-06.)
 
 ### 2.4 `exists_taylor_bound` (helper)
 
@@ -347,7 +349,7 @@ Proof. `obtain ⟨hb, ρ, hρ, hΩρ, hgrad⟩ := hΩ` (keep `hΩ` for `hΩ.isCo
 1. `frontier Ω ⊆ {ρ = 0}`: `hΩρ ▸ frontier_lt_subset_eq hρ.continuous continuous_const`.
 2. `K := frontier Ω` is compact: `hΩ.isCompact_closure.of_isClosed_subset isClosed_frontier
    frontier_subset_closure`.
-3. `m`: apply `exists_pos_le_of_isCompact` to `K` and `g x := ‖fderiv ℝ ρ x‖`, continuous by
+3. `m`: apply `exists_pos_le_of_isCompact` (Mathlib's `IsCompact.exists_forall_le'`) to `K` and `g x := ‖fderiv ℝ ρ x‖`, continuous by
    `(hρ.continuous_fderiv (by norm_num)).norm`; positive on `K` by 1 and `hgrad`
    (`norm_pos_iff`). Get `m > 0` with `m ≤ ‖Dρ(ξ)‖` on `∂Ω`.
 4. `M ≥ 0` from `exists_taylor_bound hρ hK`.
@@ -956,12 +958,6 @@ end BrOC
 
 ```lean
 namespace BrOC
-
-/-- A continuous function that is positive on a compact set has a positive lower bound there. -/
-theorem exists_pos_le_of_isCompact {X : Type*} [TopologicalSpace X] {K : Set X}
-    (hK : IsCompact K) {g : X → ℝ} (hg : ContinuousOn g K) (hpos : ∀ x ∈ K, 0 < g x) :
-    ∃ m, 0 < m ∧ ∀ x ∈ K, m ≤ g x := by
-  sorry
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {Ω : Set E}
 

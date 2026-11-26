@@ -1741,3 +1741,12 @@ printed text wherever the print is right. Here "Printed" cannot be quoted from t
   linter of `#lint` flags it.
 - *Change (quality pass).* The instance argument is dropped (statement strengthened); its only caller is
   unchanged. Found by `#lint in BrunaOrtegaCerda` in the final quality pass.
+
+### I-06. `exists_pos_le_of_isCompact` (M05, `Domain/Balls.lean`): duplicate of a Mathlib lemma
+
+- *Problem.* The frozen generic helper (a function continuous and positive on a compact set has a positive lower
+  bound there) is Mathlib's `IsCompact.exists_forall_le'` with the same hypotheses and conclusion.
+- *Change (quality pass, Q1).* The helper is removed; its two callers (`IsC2Domain.exists_hasUniformBalls` in
+  `Domain/Balls.lean`, `exists_isCompact_approx_support` in `Section35Kernel.lean`) use
+  `IsCompact.exists_forall_le'`. Found by a library search over the project lemmas whose statements use only
+  Mathlib notions.

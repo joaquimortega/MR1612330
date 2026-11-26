@@ -807,7 +807,7 @@ compact subset of `Ω` (`δ(y) ≥ min_K δ/(1 + τ)`). -/
 theorem exists_isCompact_approx_support [Nontrivial E] (hΩ : IsC2Domain Ω) {τ : ℝ} (hτ0 : 0 ≤ τ)
     {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
     ∃ L : Set E, IsCompact L ∧ L ⊆ Ω ∧ ∀ y ∈ Ω, ∀ x ∈ K, dist x y ≤ τ * bdist Ω y → y ∈ L := by
-  obtain ⟨m, hm, hmle⟩ := exists_pos_le_of_isCompact hK (continuous_bdist Ω).continuousOn
+  obtain ⟨m, hm, hmle⟩ := hK.exists_forall_le' (continuous_bdist Ω).continuousOn
     (fun x hx => bdist_pos hΩ.isOpen hΩ.ne_univ (hKΩ hx))
   have hε : 0 < m / (1 + τ) := by positivity
   refine ⟨{y | m / (1 + τ) ≤ bdist Ω y}, isCompact_setOf_le_bdist hΩ.isBounded hε,
