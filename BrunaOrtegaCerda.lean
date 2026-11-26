@@ -51,6 +51,7 @@ import BrunaOrtegaCerda.Zeros.Theorem51
 import BrunaOrtegaCerda.Kernel
 import BrunaOrtegaCerda.Theorem33
 import BrunaOrtegaCerda.Theorem34
+import BrunaOrtegaCerda.Section35Kernel
 import BrunaOrtegaCerda.Section35
 import BrunaOrtegaCerda.Theorem31
 
