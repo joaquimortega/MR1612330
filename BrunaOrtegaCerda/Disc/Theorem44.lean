@@ -10,15 +10,15 @@ import OrtegaCerdaMultipliers.Foundations.Polar
 /-!
 # Theorem 4.4: Toeplitz operators, Berezin symbols and Carleson measures (M14, §4.3, p. 585)
 
-See `blueprint/M14_Theorem44.md`, §§5–8.  For `ν` a positive measure on `𝔻`, finite on compact
+See `blueprint/M14_Theorem44.md`, §§6–11.  For `ν` a positive measure on `𝔻`, finite on compact
 subsets of `𝔻` (the paper assumes `ν` finite; each condition below forces `ν(𝔻) < ∞`), with
 `ν_λ(z) = (1 − |z|)^{−2} ν(D(z, λ(1 − |z|)))` (`bergmanRatio`) and
 `μ_ν = (1 − |z|²)^{−2} ν` (`weightedMeasure`):
 
 * (a)∃λ ⟺ (a)∀λ ⟺ (b) for `1 ≤ p < ∞` (Theorem 3.1 for `Ω = 𝔻`, `μ = μ_ν`, and
   `μ_ν(D(z, λ(1 − |z|))) ≍_λ ν_λ(z)`);
-* (a) ⟺ (e) for `1 < p < ∞` (`ν_λ ≤ 81 ν̃` pointwise; `ν̃ ≤ 4 u₂[μ_ν]` and M13's
-  `lintegral_u2_le`, i.e. Lemma 4.1);
+* (e) ⇒ (a) for every `p ≥ 1` (`ν_λ ≤ 81 ν̃` pointwise) and (a) ⇒ (e) for `1 < p < ∞`
+  (`ν̃ ≤ 4 u₂[μ_ν]` and M13's `lintegral_u2_le`, i.e. Lemma 4.1);
 * (a) ⇒ (c) for `1 ≤ p < ∞` (sub-mean value property of `|f|`, Tonelli, Hölder);
 * (a) ⇏ (e) for `p = 1`: an explicit finite measure (`berezinCounterexample`).
 
@@ -101,6 +101,13 @@ theorem bergmanRatio_le_berezin {lam : ℝ} (hlam : lam ≤ 1) (ν : Measure ℂ
     (hz : z ∈ disc) : bergmanRatio ν lam z ≤ 81 * berezin ν z := by
   sorry
 
+/-- **(e) ⇒ (a)** for every `p ≥ 0` (in particular `p = 1`, where (a) ⇏ (e)): integrate
+`bergmanRatio_le_berezin`. -/
+theorem theorem4_4_ea {p : ℝ} (hp : 0 ≤ p) {ν : Measure ℂ}
+    (he : ∫⁻ z in disc, berezin ν z ^ p < ∞) :
+    ∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ z in disc, bergmanRatio ν lam z ^ p < ∞ := by
+  sorry
+
 /-- **(a) ⇒ (e), pointwise**: `ν̃(z) ≤ 4 ∫_𝔻 (1 − |ζ|²)²/|1 − ζ̄ z|² dμ_ν(ζ)` (the `u₂` of
 Theorem 4.2 for `μ_ν`). -/
 theorem berezin_le_u2 (ν : Measure ℂ) {z : ℂ} (hz : z ∈ disc) :
@@ -143,11 +150,6 @@ theorem lintegral_bergmanRatio_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) (
 theorem measure_disc_lt_top_of_bergmanRatio {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) {p : ℝ}
     (hp : 1 ≤ p) {ν : Measure ℂ} (h : ∫⁻ z in disc, bergmanRatio ν lam z ^ p < ∞) :
     ν disc < ∞ := by
-  sorry
-
-/-- For `f` holomorphic on `𝔻`, `|f(z)| ≤ ‖f‖_{L^∞(𝔻)}` at every `z ∈ 𝔻`. -/
-theorem enorm_le_eLpNormEssSup {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f disc) {z : ℂ}
-    (hz : z ∈ disc) : ‖f z‖ₑ ≤ eLpNormEssSup f (volume.restrict disc) := by
   sorry
 
 /-- **Theorem 4.4, (a) ⇒ (c)**, `1 ≤ p < ∞`, `q` the conjugate exponent (`q = ∞` for `p = 1`):
@@ -207,7 +209,8 @@ theorem theorem4_4_e_one_counterexample :
 `(a_λ)`: `z ↦ (1 − |z|)^{−2} ν(D(z, λ(1 − |z|)))` belongs to `L^p(𝔻)`. Then
 * `(a_λ)` for some `λ ∈ (0, 1)`, `(a_λ)` for all `λ ∈ (0, 1)`, and (b) "there is `u ∈ L^p(𝔻)`
   with `(1 − |z|²)² Δu = ν`" are equivalent;
-* for `1 < p`, they are equivalent to (e) `ν̃ ∈ L^p(𝔻)`;
+* (e) `ν̃ ∈ L^p(𝔻)` implies them, and for `1 < p` they are equivalent to (e) (for `p = 1`,
+  (a) ⇏ (e): `theorem4_4_e_one_counterexample`);
 * they imply (c): `ν` is a Carleson measure for the Bergman space `L^q_a(𝔻)`,
   `1/p + 1/q = 1`. -/
 theorem theorem4_4 {p : ℝ} (hp : 1 ≤ p) {ν : Measure ℂ}
@@ -220,6 +223,9 @@ theorem theorem4_4 {p : ℝ} (hp : 1 ≤ p) {ν : Measure ℂ}
          ∃ u : ℂ → ℝ, MemLp u (ENNReal.ofReal p) (volume.restrict disc) ∧
            IsWeakLaplacian disc u
              ((ν.restrict disc).withDensity fun z ↦ (ENNReal.ofReal ((1 - ‖z‖ ^ 2) ^ 2))⁻¹)] ∧
+      ((∫⁻ z in disc, berezin ν z ^ p < ∞) →
+        ∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ z in disc,
+          (ν (ball z (lam * (1 - ‖z‖))) / ENNReal.ofReal ((1 - ‖z‖) ^ 2)) ^ p < ∞) ∧
       (1 < p →
         ((∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ z in disc,
             (ν (ball z (lam * (1 - ‖z‖))) / ENNReal.ofReal ((1 - ‖z‖) ^ 2)) ^ p < ∞) ↔

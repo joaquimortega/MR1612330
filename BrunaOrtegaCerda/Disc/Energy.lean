@@ -13,7 +13,8 @@ See `blueprint/M13_Section42.md`, §5.
 
 * `energy_identity`: if `Δu = μ` has an `L²(𝔻)` solution, then `∬ G dμ dμ < ∞` and
   `∫_𝔻 𝕂[μ]² dA = ∬ H dμ dμ = ∬ G dμ dμ` (truncation, Fatou, and the pairing
-  `∫ K(·, η) u = ∫ G(η, ·) dμ` of `Disc/Biharmonic.lean`).
+  `∫ K(·, η) u = ∫ G(η, ·) dμ` of `Disc/Biharmonic.lean`); `energy_identity_lintegral`: the same
+  identity in `[0, ∞]` under `∫_𝔻 (1 − |ζ|²)² dμ < ∞` only.
 * `l2_criterion`: `Δu = μ` has an `L²(𝔻)` solution iff
   `∬ (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄ η|² dμ dμ < ∞`.
 * `l2_criterion_localMaximal`: this is equivalent to `μ*_λ ∈ L²(𝔻)`, `0 < λ < 1`.
@@ -51,10 +52,18 @@ theorem energy_restrict_closedBall {μ : Measure ℂ}
         ∫ ζ in closedBall (0 : ℂ) r, ∫ η in closedBall (0 : ℂ) r, biharmonicGreen ζ η ∂μ ∂μ := by
   sorry
 
-/-- `∬ G dμ dμ < ∞` implies `∫_𝔻 (1 − |ζ|²)² dμ < ∞` (if `μ|𝔻 ≠ 0`, use `G(ζ, η) ≳ (1 − |ζ|²)²`
-for `η` in a disc `|η| ≤ r₀` of positive mass). -/
+/-- `∬ (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄ η|² dμ dμ < ∞` forces `μ` to be finite on compact subsets of
+`𝔻` (the integrand is `≥ (1 − r²)⁴/4` on `closedBall 0 r × closedBall 0 r`). -/
+theorem measure_lt_top_of_energy {μ : Measure ℂ}
+    (hA : ∫⁻ ζ in disc, ∫⁻ η in disc,
+        ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2 * (1 - ‖η‖ ^ 2) ^ 2 / ‖1 - conj ζ * η‖ ^ 2) ∂μ ∂μ < ∞) :
+    ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞ := by
+  sorry
+
+/-- `∬ G dμ dμ < ∞` implies `∫_𝔻 (1 − |ζ|²)² dμ < ∞` (`μ` is locally finite on `𝔻` by
+`measure_lt_top_of_energy`, as `A ≤ 32π G`; if `μ|𝔻 ≠ 0`, use `G(ζ, η) ≳ (1 − |ζ|²)²` for `η` in a
+disc `|η| ≤ r₀` of positive mass). -/
 theorem lintegral_one_sub_sq_lt_top_of_energy {μ : Measure ℂ}
-    (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞)
     (hG : ∫⁻ ζ in disc, ∫⁻ η in disc, ENNReal.ofReal (biharmonicGreen ζ η) ∂μ ∂μ < ∞) :
     ∫⁻ ζ in disc, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂μ < ∞ := by
   sorry
@@ -67,10 +76,9 @@ theorem ae_tendsto_discSolution_restrict {μ : Measure ℂ}
         atTop (𝓝 (discSolution μ z)) := by
   sorry
 
-/-- If `∬ G dμ dμ < ∞` (`μ` locally finite on `𝔻`), then `𝕂[μ] ∈ L²(𝔻)` solves `Δu = μ`
-(truncation and Fatou). -/
+/-- If `∬ G dμ dμ < ∞`, then `𝕂[μ] ∈ L²(𝔻)` solves `Δu = μ` (truncation and Fatou; `μ` is
+locally finite on `𝔻` by `measure_lt_top_of_energy`). -/
 theorem memLp_discSolution_of_energy {μ : Measure ℂ}
-    (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞)
     (hG : ∫⁻ ζ in disc, ∫⁻ η in disc, ENNReal.ofReal (biharmonicGreen ζ η) ∂μ ∂μ < ∞) :
     MemLp (discSolution μ) 2 (volume.restrict disc) ∧ IsWeakLaplacian disc (discSolution μ) μ ∧
       ∫ z in disc, discSolution μ z ^ 2 ≤
@@ -98,6 +106,15 @@ theorem energy_identity {μ : Measure ℂ}
           ∫ ζ in disc, ∫ η in disc, biharmonicGreen ζ η ∂μ ∂μ := by
   sorry
 
+/-- **The energy identity in `[0, ∞]`** (p. 584, `∫ 𝕂[μ]² dA = ∬ H dμ dμ` with no `L²` hypothesis):
+if `∫_𝔻 (1 − |ζ|²)² dμ < ∞` (so that `𝕂[μ]` is defined a.e.), then
+`∫_𝔻 |𝕂[μ]|² dA = ∬ G dμ dμ` in `[0, ∞]`. -/
+theorem energy_identity_lintegral {μ : Measure ℂ}
+    (hfin : ∫⁻ ζ in disc, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂μ < ∞) :
+    ∫⁻ z in disc, ‖discSolution μ z‖ₑ ^ 2 =
+      ∫⁻ ζ in disc, ∫⁻ η in disc, ENNReal.ofReal (biharmonicGreen ζ η) ∂μ ∂μ := by
+  sorry
+
 /-- **The `L²` criterion** (p. 584): `Δu = μ` has a solution `u ∈ L²(𝔻)` iff
 `∬ (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄ η|² dμ(ζ) dμ(η) < ∞`. -/
 theorem l2_criterion {μ : Measure ℂ} (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞) :
@@ -105,14 +122,6 @@ theorem l2_criterion {μ : Measure ℂ} (hμ : ∀ K : Set ℂ, IsCompact K → 
       ∫⁻ ζ in disc, ∫⁻ η in disc,
           ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2 * (1 - ‖η‖ ^ 2) ^ 2 / ‖1 - conj ζ * η‖ ^ 2) ∂μ ∂μ <
         ∞ := by
-  sorry
-
-/-- `∬ (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄ η|² dμ dμ < ∞` forces `μ` to be finite on compact subsets of
-`𝔻` (the integrand is `≥ (1 − r²)⁴/4` on `closedBall 0 r × closedBall 0 r`). -/
-theorem measure_lt_top_of_energy {μ : Measure ℂ}
-    (hA : ∫⁻ ζ in disc, ∫⁻ η in disc,
-        ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2 * (1 - ‖η‖ ^ 2) ^ 2 / ‖1 - conj ζ * η‖ ^ 2) ∂μ ∂μ < ∞) :
-    ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞ := by
   sorry
 
 /-- **Geometric bound** (proof of `l2_criterion_localMaximal`): for `0 < λ < 1` and `ζ, η ∈ 𝔻`,

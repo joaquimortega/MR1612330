@@ -14,16 +14,15 @@ See `blueprint/M15_Theorem51.md`, §3.  "If `Z = {a_n}` has no accumulation poin
 `μ = 2π ∑ δ_{a_n}`, the fact that a holomorphic `f` vanishes exactly at `Z` is equivalent to
 `Δ log |f| = μ`."
 
-* `zeroMeasure a = 2π ∑_i δ_{a_i}` and `zeroCount a z = #{i : a_i = z}` (the same bodies as M17's
-  `Stab.diracSum`, `Stab.zeroCount`);
+* `zeroMeasure a = 2π ∑_i δ_{a_i}` and `zeroCount a z = #{i : a_i = z}`;
 * `IsZeroSeqOf.isWeakLaplacian_log_norm`: `Δ log |f| = zeroMeasure a` weakly on `𝔻` if `a` is the
   zero sequence of `f` (local factorization `f = ∏ (z − u)^{d(u)} g` from Mathlib's
   `MeromorphicOn.extract_zeros_poles_log`, and `Δ log |z − u| = 2π δ_u`);
 * `exists_isZeroSeqOf_log_norm_ae_eq`: conversely, if `Δv = zeroMeasure a` weakly on `𝔻`, then
   `v = log |g|` a.e. on `𝔻` for a holomorphic `g` with zero sequence `a` (Weyl's lemma on discs
   `|z| < r < 1`, a representative of `v` continuous off the points `a_i` glued from the local forms,
-  and the vendored `OC.exists_analytic_norm_eq_exp_of_isWeakLogModulus`).  Statement and route as
-  in M17's §7a (request of the coordinator: the converse lives here).
+  and the vendored `OC.exists_analytic_norm_eq_exp_of_isWeakLogModulus`).  This a.e. form (for `v`
+  without a continuous representative) is the one Theorem 5.3 (M17) needs.
 -/
 
 open MeasureTheory Metric Set Filter Complex
@@ -51,7 +50,7 @@ theorem zeroMeasure_apply (a : ι → ℂ) {s : Set ℂ} (hs : MeasurableSet s) 
     zeroMeasure a s = ENNReal.ofReal (2 * Real.pi) * ({i | a i ∈ s}.encard : ℝ≥0∞) := by
   sorry
 
-theorem lintegral_zeroMeasure (a : ι → ℂ) {g : ℂ → ℝ≥0∞} (hg : Measurable g) :
+theorem lintegral_zeroMeasure (a : ι → ℂ) (g : ℂ → ℝ≥0∞) :
     ∫⁻ z, g z ∂(zeroMeasure a) = ENNReal.ofReal (2 * Real.pi) * ∑' i, g (a i) := by
   sorry
 
@@ -65,10 +64,10 @@ theorem zeroMeasure_compl_disc {a : ι → ℂ} (ha : ∀ i, a i ∈ disc) : zer
   sorry
 
 /-- `∫ Φ d(2π ∑ δ_{a_i}) = 2π ∑_{i ∈ F} Φ(a_i)` for a test function `Φ` on `𝔻` and any finite `F`
-containing the indices with `a_i ∈ tsupport Φ`. -/
-theorem integral_zeroMeasure_eq_sum {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite)
-    {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ) {F : Finset ι}
-    (hF : ∀ i, a i ∈ tsupport Φ → i ∈ F) :
+containing the indices with `a_i ∈ tsupport Φ` (`Φ` is integrable because only the finitely many
+terms `i ∈ F` see it). -/
+theorem integral_zeroMeasure_eq_sum {a : ι → ℂ} {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ)
+    {F : Finset ι} (hF : ∀ i, a i ∈ tsupport Φ → i ∈ F) :
     ∫ z, Φ z ∂(zeroMeasure a) = 2 * Real.pi * ∑ i ∈ F, Φ (a i) := by
   sorry
 
