@@ -151,7 +151,7 @@ theorem IsReflection.exists_abs_reflKernel_le_far [Nontrivial E] (hΩ : IsC2Doma
 /-- **Near field, `n ≥ 3`** (p. 578): `|k(x, y)| ≤ C |x − y|^{2−n}` for `y ∈ Ω`, `y ≠ x`,
 `|x − y| < 3δ(x)`, `δ(x) ≤ R₁`. -/
 theorem IsReflection.exists_abs_reflKernel_le_near_of_three_le (hn : 3 ≤ finrank ℝ E)
-    (hΩ : IsC2Domain Ω) (hz : IsReflection Ω R₁ z) :
+    (hz : IsReflection Ω R₁ z) :
     ∃ C : ℝ, ∀ x ∈ Ω, bdist Ω x ≤ R₁ → ∀ y ∈ Ω, y ≠ x → dist x y < 3 * bdist Ω x →
       |reflKernel Ω R₁ z x y| ≤ C * dist x y ^ (2 - (finrank ℝ E : ℝ)) :=
   sorry
@@ -159,15 +159,15 @@ theorem IsReflection.exists_abs_reflKernel_le_near_of_three_le (hn : 3 ≤ finra
 /-- **Near field, `n = 2`** (p. 578): `|k(x, y)| ≤ C (1 + log(3δ(x)/|x − y|))` for `y ∈ Ω`,
 `y ≠ x`, `|x − y| < 3δ(x)`, `δ(x) ≤ R₁`. -/
 theorem IsReflection.exists_abs_reflKernel_le_near_of_two (h2 : finrank ℝ E = 2)
-    (hΩ : IsC2Domain Ω) (hz : IsReflection Ω R₁ z) :
+    (hz : IsReflection Ω R₁ z) :
     ∃ C : ℝ, ∀ x ∈ Ω, bdist Ω x ≤ R₁ → ∀ y ∈ Ω, y ≠ x → dist x y < 3 * bdist Ω x →
       |reflKernel Ω R₁ z x y| ≤ C * (1 + Real.log (3 * bdist Ω x / dist x y)) :=
   sorry
 
 /-- **Interior points** (`δ(x) > R₁`, where `k(x, y) = Γ(x − y)`; p. 578: "it is enough to prove
 the inequality for points `x` close to `∂Ω`"). -/
-theorem exists_abs_reflKernel_le_interior (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Domain Ω)
-    (hR₁ : 0 < R₁) :
+theorem exists_abs_reflKernel_le_interior (hn : 2 ≤ finrank ℝ E)
+    (hΩb : Bornology.IsBounded Ω) (hR₁ : 0 < R₁) :
     ∃ C : ℝ, ∀ x ∈ Ω, R₁ < bdist Ω x → ∀ y ∈ Ω, y ≠ x →
       ENNReal.ofReal |reflKernel Ω R₁ z x y| ≤ ENNReal.ofReal C * kerBound Ω x y :=
   sorry

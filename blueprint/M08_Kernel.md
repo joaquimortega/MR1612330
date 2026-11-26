@@ -234,7 +234,8 @@ Facts used repeatedly (for `x` with `δ := δ(x) > 0`, `r := dist x y`):
 ### 1.7 `IsReflection.exists_abs_reflKernel_le_far`
 
 `C₃` from M01 `exists_norm_iteratedFDeriv_fundSol_le (k := 3)`; `C := (4/3)·3^{n+1}·max C₃ 0`.
-Fix `x ∈ Ω`, `δ := δ(x) > 0` (`bdist_pos`), `δ ≤ R₁`, `y` with `3δ ≤ r := dist x y` (so `r > 0`);
+Fix `x ∈ Ω`, `δ := δ(x) > 0` (`bdist_pos hΩ.isOpen hΩ.ne_univ`; this is the only use of `hΩ` and
+of `[Nontrivial E]`), `δ ≤ R₁`, `y` with `3δ ≤ r := dist x y` (so `r > 0`);
 `c := z x`, `‖x − c‖ = 2δ` (`hz.dist_eq`, `dist_eq_norm`).
 1. `f w := Γ(w − y)`, `U := {y}ᶜ`; `hf : ContDiffOn ℝ 3 f U` from `contDiffOn_fundSol` composed with
    `w ↦ w − y` and `.of_le` (`3 ≤ ⊤`).
@@ -253,8 +254,9 @@ Fix `x ∈ Ω`, `δ := δ(x) > 0` (`bdist_pos`), `δ ≤ R₁`, `y` with `3δ �
 Constants: `c_n = ((n − 2)σ)⁻¹`; `‖DΓ(w)‖ = σ⁻¹‖w‖^{1−n}` (`norm_fderiv_fundSol`); `C₂` from
 `exists_norm_iteratedFDeriv_fundSol_le (k := 2)` (`‖D²Γ(w)‖ ≤ C₂‖w‖^{−n}`).
 `C := c_n + 3^{n−2}(c_n + 2σ⁻¹ + 2 max C₂ 0)`.
-Fix `x ∈ Ω`, `δ ≤ R₁`, `y ∈ Ω`, `y ≠ x`, `r := dist x y < 3δ`; `c := z x`, `ρ := dist c y ≥ δ`
-(`hz.le_dist`), `v := x − c`, `‖v‖ = 2δ`.
+Fix `x ∈ Ω`, `δ ≤ R₁`, `y ∈ Ω`, `y ≠ x`, `r := dist x y < 3δ`; then `δ > r/3 > 0` (no hypothesis on
+`Ω` is needed; `Nontrivial E` follows from `3 ≤ n`, resp. `n = 2`, via `Module.finrank_pos_iff`);
+`c := z x`, `ρ := dist c y ≥ δ` (`hz.le_dist`), `v := x − c`, `‖v‖ = 2δ`.
 1. Triangle inequality: `|k| ≤ |Γ(x − y)| + |Γ(c − y)| + ‖DΓ(c − y)‖‖v‖ + 2⁻¹‖D²Γ(c − y)‖‖v‖²`
    (`ContinuousLinearMap.le_opNorm`; `ContinuousMultilinearMap.le_opNorm` with
    `∏ i : Fin 2, ‖v‖ = ‖v‖²`, `Fin.prod_const`).
@@ -280,9 +282,10 @@ Here `σ = 2π`, `Γ(w) = log‖w‖/2π` (`fundSol_of_finrank_eq_two`), `‖DΓ
 
 ### 1.10 `exists_abs_reflKernel_le_interior` (`δ(x) > R₁`)
 
-Hypotheses `hn`, `hΩ`, `hR₁ : 0 < R₁` (`z` arbitrary). `reflKernel x y = Γ(x − y)` (`if_neg`).
-`D := diam Ω`; for `x, y ∈ Ω`: `r ≤ D` (`Metric.dist_le_diam_of_mem hΩ.isBounded`), `δ(x) ≤ D`
-(`bdist_le_diam`); `y ≠ x` ⇒ `r > 0`. Let `L₁ := |log(3R₁)| + |log(3D)|`, `L₂ := |log(3R₁)| + |log D|`.
+Hypotheses `hn`, `hΩb : Bornology.IsBounded Ω`, `hR₁ : 0 < R₁` (`z` arbitrary; boundedness is
+needed: for unbounded `Ω` the far bound fails as `|x − y| → ∞`). `reflKernel x y = Γ(x − y)`
+(`if_neg`). `D := diam Ω`; for `x, y ∈ Ω`: `r ≤ D` (`Metric.dist_le_diam_of_mem hΩb`), `δ(x) ≤ D`
+(`bdist_le_diam hΩb`); `y ≠ x` ⇒ `r > 0`. Let `L₁ := |log(3R₁)| + |log(3D)|`, `L₂ := |log(3R₁)| + |log D|`.
 Constants (all `≥ 0`): `C_a := √3·c_n` (`n ≥ 3`), `C_b := √3(2 + L₁)/2π` (`n = 2`),
 `C_c := c_n (3R₁)^{2−n} R₁^{−3} D^{n+1}` (`n ≥ 3`), `C_d := L₂ R₁^{−3} D³/2π` (`n = 2`);
 `C := C_a + C_b + C_c + C_d`. By (K1), `kerBound` equals `ofReal` of the displayed real expression.
@@ -299,7 +302,7 @@ Conclude with `ENNReal.ofReal_le_ofReal` and `ENNReal.ofReal_mul`.
 Constants `C_f` (1.7), `C_3` (1.8, used when `n ≥ 3`), `C_2` (1.9, used when `n = 2`), `C_i` (1.10);
 `C := 1 + C_f + √3 C_3 + 2√3 C_2 + C_i > 0`. Fix `x, y ∈ Ω`, `δ := δ(x) > 0`, `r := dist x y`.
 - `y = x`: (K2) gives `kerBound = ∞`, and `ofReal C * ∞ = ∞` (`C > 0`).
-- `δ > R₁`: 1.10.
+- `δ > R₁`: 1.10 (with `hΩ.isBounded`, `hz.pos`).
 - `δ ≤ R₁`, `r ≥ 3δ`: 1.7 and (K1).
 - `δ ≤ R₁`, `r < 3δ`, `y ≠ x`; split `hn.eq_or_lt` (`n = 2` or `3 ≤ n`):
   `n ≥ 3`: `|k| ≤ C_3 r^{2−n} = C_3 r^{1/2} r^{3/2−n} ≤ √3 C_3 δ^{1/2} r^{3/2−n}`;
@@ -633,21 +636,21 @@ theorem IsReflection.exists_abs_reflKernel_le_far [Nontrivial E] (hΩ : IsC2Doma
 /-- **Near field, `n ≥ 3`** (p. 578): `|k(x, y)| ≤ C |x − y|^{2−n}` for `y ∈ Ω`, `y ≠ x`,
 `|x − y| < 3δ(x)`, `δ(x) ≤ R₁`. -/
 theorem IsReflection.exists_abs_reflKernel_le_near_of_three_le (hn : 3 ≤ finrank ℝ E)
-    (hΩ : IsC2Domain Ω) (hz : IsReflection Ω R₁ z) :
+    (hz : IsReflection Ω R₁ z) :
     ∃ C : ℝ, ∀ x ∈ Ω, bdist Ω x ≤ R₁ → ∀ y ∈ Ω, y ≠ x → dist x y < 3 * bdist Ω x →
       |reflKernel Ω R₁ z x y| ≤ C * dist x y ^ (2 - (finrank ℝ E : ℝ)) :=
 
 /-- **Near field, `n = 2`** (p. 578): `|k(x, y)| ≤ C (1 + log(3δ(x)/|x − y|))` for `y ∈ Ω`,
 `y ≠ x`, `|x − y| < 3δ(x)`, `δ(x) ≤ R₁`. -/
 theorem IsReflection.exists_abs_reflKernel_le_near_of_two (h2 : finrank ℝ E = 2)
-    (hΩ : IsC2Domain Ω) (hz : IsReflection Ω R₁ z) :
+    (hz : IsReflection Ω R₁ z) :
     ∃ C : ℝ, ∀ x ∈ Ω, bdist Ω x ≤ R₁ → ∀ y ∈ Ω, y ≠ x → dist x y < 3 * bdist Ω x →
       |reflKernel Ω R₁ z x y| ≤ C * (1 + Real.log (3 * bdist Ω x / dist x y)) :=
 
 /-- **Interior points** (`δ(x) > R₁`, where `k(x, y) = Γ(x − y)`; p. 578: "it is enough to prove
 the inequality for points `x` close to `∂Ω`"). -/
-theorem exists_abs_reflKernel_le_interior (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Domain Ω)
-    (hR₁ : 0 < R₁) :
+theorem exists_abs_reflKernel_le_interior (hn : 2 ≤ finrank ℝ E)
+    (hΩb : Bornology.IsBounded Ω) (hR₁ : 0 < R₁) :
     ∃ C : ℝ, ∀ x ∈ Ω, R₁ < bdist Ω x → ∀ y ∈ Ω, y ≠ x →
       ENNReal.ofReal |reflKernel Ω R₁ z x y| ≤ ENNReal.ofReal C * kerBound Ω x y :=
 
