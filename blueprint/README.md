@@ -205,3 +205,26 @@ theorem theorem3_1_one (hn : 2 ≤ finrank ℝ E) {Ω : Set E} (hΩ : IsC2Domain
       ∫⁻ x, ENNReal.ofReal (bdist Ω x ^ 2) ∂μ < ∞
 ```
 (Hypotheses may only be dropped, never added, during review.)
+
+```lean
+theorem theorem5_1_A {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (ha : ∀ i, a i ∈ disc)
+    (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) :
+    (∃ f : ℂ → ℂ, MemA p f ∧ IsZeroSeqOf f a) ↔ DyadicCondition p a
+
+theorem theorem5_1_W {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (ha : ∀ i, a i ∈ disc)
+    (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) :
+    (∃ f : ℂ → ℂ, MemW p f ∧ IsZeroSeqOf f a) ↔ RadialCondition p a
+
+theorem theorem5_2 {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω') [IsProbabilityMeasure P]
+    {p : ℝ} (hp : 1 ≤ p) (r : ℕ → ℝ) (hr0 : ∀ n, 0 ≤ r n) (hr1 : ∀ n, r n < 1)
+    (hfin : ∀ s < 1, {n | r n ≤ s}.Finite) (h7 : RadialCondition p (fun n ↦ (r n : ℂ)))
+    (θ : ℕ → Ω' → ℝ) (hind : ProbabilityTheory.iIndepFun θ P)
+    (hunif : ∀ n, MeasureTheory.pdf.IsUniform (θ n) (Icc 0 (2 * Real.pi)) P) :
+    ∀ᵐ w ∂P, ∃ f : ℂ → ℂ, MemA p f ∧
+      IsZeroSeqOf f (fun n ↦ (r n : ℂ) * Complex.exp (θ n w * Complex.I))
+
+theorem theorem5_3 {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (s : Set ι) :
+    (∃ f : ℂ → ℂ, MemB p f ∧ IsZeroSeqOf f a) →
+      ∃ g : ℂ → ℂ, MemB p g ∧ IsZeroSeqOf g (fun i : s ↦ a i)
+```
+(Only `hfin`-type hypotheses that the proof really needs may stay; the reviewers check each one.)
