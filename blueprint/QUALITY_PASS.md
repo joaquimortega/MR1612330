@@ -9,7 +9,7 @@ or `have _ := h` / `_h` workarounds in `BrunaOrtegaCerda/` (`grep`); axioms of a
 `longFile = 1500`), `OrtegaCerdaMultipliers`, `BrOCChallenge` and `BrOCSolution`: 0 errors, 0 warnings,
 0 infos (only the 31 intended `sorry` warnings of `BrOCChallenge.lean`); every file has a Mathlib-style
 copyright header and a module docstring; no file is longer than 1500 lines (longest: `Kernel.lean`, 1306);
-Mathlib environment linters (`#lint in BrunaOrtegaCerda`): 0 errors in 1290 declarations (plus 791
+Mathlib environment linters (`#lint in BrunaOrtegaCerda`): 0 errors in 1289 declarations (plus 791
 automatically generated ones); `scripts/check_statements.py scaffold-reviewed .`: OK (only the approved changes
 I-01–I-07); `scripts/make_challenge.py` regenerates `BrOCChallenge.lean` and `comparator/config.json`
 unchanged; `lake comparator`: "Your solution is okay!".
@@ -19,8 +19,9 @@ Quality pass:
 - Q1 Mathlib duplicates: changed — exists_pos_le_of_isCompact was Mathlib's IsCompact.exists_forall_le';
   removed, its two callers use the Mathlib lemma (approved change I-06). Checked by a library search
   (exact?-style, all solutions, Mathlib-only proofs) over the 270 project lemmas whose statements use only
-  Mathlib notions (52 of them through `disc`, unfolded to `ball 0 1`), and by matching statements and
-  conclusions against Mathlib and the vendored library: no other hit. Exact duplicates of the vendored
+  Mathlib notions (52 of them through `disc`, unfolded to `ball 0 1`) and over the pure-Mathlib helpers
+  added by Q5, and by matching statements and conclusions against Mathlib and the vendored library: no
+  other hit within the search budget (`maxHeartbeats 100000` per lemma). Exact duplicates of the vendored
   library are replaced by it (OC.mk_norm_one_sub_conj_mul_comm, OC.volume_ball_complex,
   OC.norm_lt_one_of_mem_disc; see Q2).
 - Q2 project duplicates: changed — reduced to one copy each: |1 − ā b| = |1 − b̄ a| (4 copies, now
@@ -33,13 +34,20 @@ Quality pass:
   Harmonic.lintegral_Ioo_rpow (frozen M03 copy moved to Basic, a module file, so that Foundations/Radial
   drops its private copy; lintegral_Ioi_rpow moved with it and Radial's Ici version now follows from it),
   lintegral_ball_edist_rpow_two_sub (the frozen n ≥ 2 version now follows from the general one, moved to
-  Section32), sigmaFinite_restrict_disc (now sigmaFinite_restrict isOpen_ball), RegKernel's private
-  one_sub_conj_mul_ne_zero (now from OC.one_sub_conj_mul_ne_zero). Kept: BrOC.disc (= OC.𝔻) and
-  contDiff_primitive (= OC.contDiff_integral_of_contDiff): Defs.lean must import only Mathlib, and module
-  files cannot import the vendored (plain) files; the frozen pairs harmonic_Lp_eq_zero /
+  Section32), the power-mean inequality (∫_S f)^p ≤ ν(S)^{p−1} ∫_S f^p (3 copies: M07's frozen
+  lintegral_rpow_le_measure_mul moved to Basic, the frozen Disc.rpow_setLIntegral_le now a one-line
+  corollary, Zeros.rpow_lintegral_le_mul removed), integrable_mul_of_continuousOn (now a corollary of M02's
+  frozen integrable_mul_of_locallyIntegrableOn, moved to Foundations/Calculus), sigmaFinite_restrict_disc
+  (now sigmaFinite_restrict isOpen_ball), RegKernel's private one_sub_conj_mul_ne_zero (now from
+  OC.one_sub_conj_mul_ne_zero). Kept: BrOC.disc (= OC.𝔻) and contDiff_primitive
+  (= OC.contDiff_integral_of_contDiff): Defs.lean must import only Mathlib, and module files cannot import
+  the vendored (plain) files; the frozen pairs harmonic_Lp_eq_zero /
   eq_zero_of_harmonicOnNhd_of_memLp and weakHarmonic_Lp_ae_eq_zero / IsWeakLaplacian.ae_eq_zero_of_memLp
   (ℝ vs ℝ≥0∞ exponents; one is a one-line corollary of the other); Stab.contDiffAt_mobius' and
-  Stab.eventually_differentiableAt_mobius' (stronger than the OC lemmas: only 1 − z̄ζ ≠ 0 is assumed).
+  Stab.eventually_differentiableAt_mobius' (stronger than the OC lemmas: only 1 − z̄ζ ≠ 0 is assumed);
+  Stab.memLp_iff_lintegral_ofReal_rpow_lt_top, memLp_of_lintegral_enorm_rpow_lt_top,
+  Disc.memLp_two_iff_lintegral (three different specializations — g ≥ 0 on 𝔻 / one direction on Ω /
+  p = 2 — of Mathlib's eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top, 2–10 lines each).
   No duplicated instance.
 - Q3 hypotheses: changed — unused instance arguments flagged by #lint dropped from frozen non-main helpers
   (approved changes, scripts/check_statements.py APPROVED and NOTEBOOK): [OpensMeasurableSpace E] of
@@ -58,9 +66,10 @@ Quality pass:
 
 Not applied: Tau Ceti requires every file to be a `module`; here 21 of the 51 files are (among them
 `Defs.lean`, which must be one for the comparator challenge); the other 30 include every file that imports
-the vendored library, which is not a module. No hypothesis of a main theorem was dropped and no main statement or docstring changed
-(they are copied verbatim into `comparator/statements.lean`). The vendored library `OrtegaCerdaMultipliers/` was
-outside the pass (a verbatim copy of the companion projects' library, which had its own pass).
+the vendored library, which is not a module. No hypothesis of a main theorem was dropped and no main
+statement or docstring changed (they are copied verbatim into `comparator/statements.lean`). The vendored
+library `OrtegaCerdaMultipliers/` was outside the pass (a verbatim copy of the companion projects' library,
+which had its own pass).
 
 ### Helper lemmas introduced by the Q5 splits
 
