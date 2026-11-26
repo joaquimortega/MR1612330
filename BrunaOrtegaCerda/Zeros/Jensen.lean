@@ -28,8 +28,6 @@ noncomputable section
 
 namespace BrOC
 
-namespace Zeros
-
 variable {ι : Type*} {f : ℂ → ℂ} {a : ι → ℂ}
 
 /-! ## §1 Zero sequences -/
@@ -49,6 +47,8 @@ theorem IsZeroSeqOf.finite_setOf_eq (h : IsZeroSeqOf f a) {z : ℂ} (hz : z ∈ 
 /-- A zero sequence has finitely many terms in every disc `|z| ≤ r < 1`. -/
 theorem IsZeroSeqOf.finite_norm_le (h : IsZeroSeqOf f a) : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite := by
   sorry
+
+namespace Zeros
 
 /-! ## §2 Jensen's formula -/
 
@@ -83,6 +83,14 @@ theorem lintegral_disc_le_lintegral_circle {g : ℂ → ℝ≥0∞} (hg : Measur
 theorem ae_circle_of_ae_disc {P : ℂ → Prop} (h : ∀ᵐ z ∂(volume.restrict disc), P z) :
     ∀ᵐ r ∂(volume.restrict (Ioo (0 : ℝ) 1)),
       ∀ᵐ t ∂(volume.restrict (Ioc 0 (2 * Real.pi))), P (circleMap 0 r t) := by
+  sorry
+
+/-- **Circle bridge**: for `g ≥ 0` on the circle `|z| = |r|`, circle integrable,
+`ofReal (∫₀^{2π} g(r e^{it}) dt) = ∫⁻_{(0, 2π]} ofReal (g(r e^{it})) dt` (the form of `MemW`). -/
+theorem ofReal_intervalIntegral_eq_lintegral_circle {g : ℂ → ℝ} {r : ℝ}
+    (hg : CircleIntegrable g 0 r) (hg0 : ∀ z ∈ sphere (0 : ℂ) |r|, 0 ≤ g z) :
+    ENNReal.ofReal (∫ t in (0 : ℝ)..2 * Real.pi, g (r * exp (t * I))) =
+      ∫⁻ t in Ioc 0 (2 * Real.pi), ENNReal.ofReal (g (circleMap 0 r t)) := by
   sorry
 
 /-- `ofReal (∫ f) ≤ ∫⁻ ofReal f` for any real `f` (the Bochner integral is `0` if `f` is not

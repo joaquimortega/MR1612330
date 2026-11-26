@@ -23,8 +23,6 @@ noncomputable section
 
 namespace BrOC
 
-namespace Zeros
-
 variable {p : ℝ} {f : ℂ → ℂ}
 
 /-- `𝒜_p ⊂ ℬ_p`. -/
@@ -53,7 +51,5 @@ theorem MemW.memA_one (h : MemW 1 f) : MemA 1 f := by
 /-- **`𝒜_1 = 𝒲_1`** (p. 586). -/
 theorem memA_one_iff_memW_one : MemA 1 f ↔ MemW 1 f := by
   sorry
-
-end Zeros
 
 end BrOC

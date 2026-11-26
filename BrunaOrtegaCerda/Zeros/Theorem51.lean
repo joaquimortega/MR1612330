@@ -89,6 +89,16 @@ theorem exists_memA_of_dyadicCondition {p : ℝ} (hp : 1 ≤ p) {a : ι → ℂ}
 
 /-! ## §3 The class `𝒲_p`: necessity of (7) -/
 
+/-- **Jensen on one annulus** (p. 587, corrected form of the printed "`N(r)(1 − r) ≃ …`"): there
+is `D ≥ 0` with `2^{−k} N_k ≤ 8 ((2π)⁻¹ ∫₀^{2π} log⁺ |f(Re^{it})| dt + D)` for every `k` and every
+`R ∈ [1 − 2^{−k−2}, 1 − 2^{−k−3})`. -/
+theorem exists_annulusCount_le {f : ℂ → ℂ} {a : ι → ℂ} (ha : IsZeroSeqOf f a) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ k : ℕ, ∀ R ∈ Ico (1 - (2 : ℝ)⁻¹ ^ (k + 2)) (1 - (2 : ℝ)⁻¹ ^ (k + 3)),
+      (2 : ℝ≥0∞)⁻¹ ^ k * annulusCount a k ≤
+        ENNReal.ofReal (8 * ((2 * Real.pi)⁻¹ *
+          (∫ t in (0 : ℝ)..2 * Real.pi, Real.posLog ‖f (R * exp (t * I))‖) + D)) := by
+  sorry
+
 /-- **Necessity of (7)** (p. 587), via Jensen's formula. -/
 theorem radialCondition_of_memW {p : ℝ} (hp : 0 ≤ p) {f : ℂ → ℂ} {a : ι → ℂ} (hf : MemW p f)
     (ha : IsZeroSeqOf f a) : RadialCondition p a := by

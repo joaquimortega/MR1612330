@@ -5,10 +5,13 @@
 ((6) ⇒ (7), the equality case, "(7) is the condition on the radii"), journal pp. 586–588 (PDF pp. 17–19),
 TeX ll. 888–1008. Theorem 5.2 and its proof (p. 588 bottom) are M16.
 
-**Lean files** (all plain; `namespace BrOC.Zeros` for internal lemmas):
+**Lean files** (all plain). Namespaces: the dot-notation lemmas `IsZeroSeqOf.*`, `MemA.memB`, `MemB.memW`,
+`MemW.*`, `memW_iff_abs_log`, `memA_one_iff_memW_one`, the definitions `zeroMeasure`, `zeroCount` and the
+converse `exists_isZeroSeqOf_log_norm_ae_eq` live in `BrOC` (so `hf.finite_norm_le`, `hf.memB` work); the
+other internal lemmas in `BrOC.Zeros`.
 - `BrunaOrtegaCerda/Zeros/Jensen.lean` — zero sequences, Jensen's formula on `𝔻`, polar coordinates;
 - `BrunaOrtegaCerda/Zeros/Classes.lean` — `𝒜_p ⊂ ℬ_p ⊂ 𝒲_p`, `|log|` in `𝒲_p`, `𝒜_1 = 𝒲_1`;
-- `BrunaOrtegaCerda/Zeros/LogModulus.lean` — `zeroMeasure`, `Δ log |f| = 2πΣδ`, the converse;
+- `BrunaOrtegaCerda/Zeros/LogModulus.lean` — `zeroMeasure`, `zeroCount`, `Δ log |f| = 2πΣδ`, the converse;
 - `BrunaOrtegaCerda/Zeros/Hardy.lean` — discrete Hardy inequalities, dyadic discretization;
 - `BrunaOrtegaCerda/Zeros/Theorem51.lean` — `theorem5_1_A`, `theorem5_1_W`, the remarks.
 (README planned `Classes`, `LogModulus`, `Theorem51`; `Jensen` and `Hardy` are split off.) Import chain:
@@ -23,7 +26,7 @@ statement.
   `annulusCount`, `DyadicCondition`, `RadialCondition`, `dyadicRegion`, `dyadicAnnulus`, `discKernel`,
   `discSolution`, `localMaximal`, `IsWeakLaplacian`, `IsTestFunction`; `BrOC.isC2Domain_disc`.
 - M02 (`WeakLaplacian.lean`): `IsTestFunction.contDiff`, `.hasCompactSupport`, `.tsupport_subset`,
-  `IsWeakLaplacian.locallyIntegrableOn`, `IsWeakLaplacian.congr_ae`.
+  `IsTestFunction.integrable`, `IsWeakLaplacian.locallyIntegrableOn`, `IsWeakLaplacian.congr_ae`.
 - M09 (pinned, README §5): `BrOC.theorem3_1` (local-finiteness form).
 - M12 (`Disc/*`): `BrOC.Disc.isWeakLaplacian_discSolution`, `harmonicOnNhd_poissonPart`, `poissonPart`,
   `measurable_discKernel`.
@@ -32,9 +35,9 @@ statement.
   `disjoint_dyadicAnnulus`, `dyadicAnnulus_subset_disc`, `one_sub_norm_mem_of_mem_dyadicAnnulus`,
   `exists_mem_dyadicAnnulus`, `zero_notMem_dyadicAnnulus`, `dyadicRegion_subset_dyadicAnnulus`.
 - Vendored `OC`: `OC.lintegral_ball_eq_lintegral_circle`, `OC.norm_circleMap_sub_center`,
-  `OC.lintegral_Ioo_ofReal_id` (`Foundations/Polar.lean`); `OC.zeroProd`, `OC.zeroProd_ne_zero`,
-  `OC.LogModulusBallwise`, `OC.exists_analytic_norm_eq_exp_disc` (`LogModulus.lean`); `OC.weylLaplacian`
-  (`LogModulusWeak.lean`); `OC.locallyIntegrable_log_norm_sub`, `OC.integral_log_norm_sub_mul_laplacian`,
+  `OC.lintegral_Ioo_ofReal_id` (`Foundations/Polar.lean`);
+  `OC.IsWeakLogModulus`, `OC.laplacian_testFunction` (`LogModulus.lean`); `OC.weylLaplacian`, `OC.logKernel`,
+  `OC.exists_analytic_norm_eq_exp_of_isWeakLogModulus` (`LogModulusWeak.lean`); `OC.locallyIntegrable_log_norm_sub`, `OC.integral_log_norm_sub_mul_laplacian`,
   `OC.integral_mul_laplacian_eq_zero_of_harmonicOnNhd` (`Potential/Fundamental.lean`);
   `OC.norm_one_sub_conj_mul_sq_sub`, `OC.norm_one_sub_conj_mul_pos` (`Foundations/DiscGeometry.lean`).
 - Mathlib: Jensen's formula `MeromorphicOn.circleAverage_log_norm` (`Analysis/Complex/JensenFormula.lean`),
@@ -45,14 +48,20 @@ statement.
 
 **Provides.**
 - Main: `BrOC.theorem5_1_A`, `BrOC.theorem5_1_W`.
-- For M16/M17: `BrOC.Zeros.zeroMeasure`, `zeroMult`, `zeroMeasure_apply`, `lintegral_zeroMeasure`,
-  `zeroMeasure_lt_top`, `zeroMeasure_dyadicRegion`, `zeroMeasure_dyadicAnnulus`, `annulusCount_eq_sum`,
-  `dyadicCondition_iff_zeroMeasure`, `isWeakLaplacian_log_norm`, `exists_isZeroSeqOf_of_isWeakLaplacian`,
-  `IsZeroSeqOf.finite_norm_le`, `exists_jensen`, `exists_circleAverage_log_norm_ge`, `MemA.memB`,
-  `MemB.memW`, `memA_one_iff_memW_one`, `radialCondition_of_dyadicCondition`,
+- Requested by M16/M17 (coordinator, 2026-11-26), with these exact names: `BrOC.MemA.memB`,
+  `BrOC.MemB.memW (hp : 1 ≤ p)`, `BrOC.MemW.memA_one`, `BrOC.IsZeroSeqOf.finite_norm_le`,
+  `BrOC.IsZeroSeqOf.isWeakLaplacian_log_norm` (with `BrOC.zeroMeasure`, body identical to M17's
+  `Stab.diracSum`), `BrOC.exists_isZeroSeqOf_log_norm_ae_eq` (the a.e. converse, M17's §7a statement).
+- Also: `BrOC.zeroCount` (= M17's `Stab.zeroCount`), `BrOC.Zeros.zeroMeasure_apply`, `lintegral_zeroMeasure`,
+  `zeroMeasure_lt_top`, `integral_zeroMeasure_eq_sum`, `integral_zeroMeasure_eq_finsum`,
+  `exists_harmonicOnNhd_ae_eq`, `eqOn_harmonic_add_sum_log`, `exists_continuousOn_ae_eq` (M17's 7a.2–7a.7),
+  `zeroMeasure_dyadicRegion`, `zeroMeasure_dyadicAnnulus`, `annulusCount_eq_sum`,
+  `dyadicCondition_iff_zeroMeasure`, `exists_jensen`, `exists_circleAverage_log_norm_ge`,
+  `BrOC.memA_one_iff_memW_one`, `BrOC.MemW.memW_one`, `radialCondition_of_dyadicCondition`,
   `radialCondition_one_of_radialCondition`, `radialCondition_norm_iff`, `radialCondition_radii_of_memB`,
   `dyadicCondition_one_iff_radialCondition_one`, `countable_of_finite_norm_le`, `ae_circle_of_ae_disc`,
-  `ofReal_integral_le_lintegral_ofReal`.
+  `ofReal_intervalIntegral_eq_lintegral_circle`, `ofReal_integral_le_lintegral_ofReal`,
+  `rpow_sum_le_mul_sum`, `rpow_tsum_le_mul_tsum`, `hardy_left`, `hardy_right`.
 
 ---
 
@@ -64,15 +73,15 @@ finiteness of `{i | a i = 0}` and the local finiteness of `μ`; (6) and (7) do n
 `hfin` the sequence `a i = 0` for all `i ∈ ℕ` would satisfy (6) and (7) without being a zero sequence). In the
 necessity directions `hfin` follows from `IsZeroSeqOf` (`IsZeroSeqOf.finite_norm_le`).
 
-**Notation.** `μ = zeroMeasure a = 2π ∑_i δ_{a_i}` (`Measure.sum`), `n(z) = zeroMult a z = #{i : a_i = z}`,
+**Notation.** `μ = zeroMeasure a = 2π ∑_i δ_{a_i}` (`Measure.sum`), `n(z) = zeroCount a z = #{i : a_i = z}`,
 `n_{kj} = dyadicCount a k j`, `N_k = annulusCount a k`, `x_k = 2^{−k}N_k`; (6) is
 `∑ 4^{−k}∑_j n_{kj}^p < ∞`, (7) is `∑ 2^{−k(p+1)} N_k^p = ∑ 2^{−k}x_k^p < ∞`. `I_f(r) = ∫₀^{2π} log⁺|f(re^{it})| dt`.
 `circleMap 0 r t = r e^{it}`.
 
 **Routes (NOTEBOOK S/G items).**
 1. *Theorem 5.1 (`𝒜_p`)* — the paper's "restatement of Theorem 3.1 in Subsection 4.4": `Δ log |f| = μ`
-   (`isWeakLaplacian_log_norm`), Theorem 3.1 for `Ω = 𝔻`, `μ = 2πΣδ`, `dyadic_iff` (M14), `μ(T_{kj}) = 2πn_{kj}`,
-   and the converse `exists_isZeroSeqOf_of_isWeakLaplacian` for `⇐`.
+   (`IsZeroSeqOf.isWeakLaplacian_log_norm`), Theorem 3.1 for `Ω = 𝔻`, `μ = 2πΣδ`, `dyadic_iff` (M14),
+   `μ(T_{kj}) = 2πn_{kj}`, and the converse `exists_isZeroSeqOf_log_norm_ae_eq` for `⇐`.
 2. *Necessity of (7)* — Jensen's formula gives only `N(r) log(R/r) ≤ ⨍_{|z|=R} log|f| + const`
    (the printed `N(r)(1−r) ≃ ∫ log(r/|ζ|) dμ` is false as a two-sided estimate, E-17). We apply it with
    `r = 1 − 2^{−k−1}` (so `N(r) ≥ N_k`) and **every** `R` in `I_k = [1 − 2^{−k−2}, 1 − 2^{−k−3})`, where
@@ -86,10 +95,10 @@ necessity directions `hfin` follows from `IsZeroSeqOf` (`IsZeroSeqOf.finite_norm
 4. *Sufficiency of (7), `p = 1`* — the paper's argument fails at `p = 1` (Hardy's inequality for the
    averaging operator is false at `p = 1`, N15-4); but (7) = (6) at `p = 1` and `𝒜_1 ⊂ 𝒲_1`, so it follows
    from the `𝒜_1` case (as the paper's own remark `𝒲_1 = 𝒜_1` suggests).
-5. *The converse of `Δ log|f| = μ`* (only stated in the paper) — Weyl's lemma on each disc `|z| < r < 1`
-   for `u − log|∏(z − ζ)^{n(ζ)}|`, a good representative of `u` glued from these local forms
-   (continuous functions equal a.e. on an open set are equal), and the vendored ball-wise construction
-   `OC.exists_analytic_norm_eq_exp_disc`.
+5. *The converse of `Δ log|f| = μ`* (only stated in the paper) — M17's route (§7a there), adopted here:
+   Weyl's lemma on each disc `|z| < r < 1` for `v − ∑_{|a_i| ≤ r} log|z − a_i|`, a representative of `v`
+   continuous off the points `a_i` glued from these local forms (continuous functions equal a.e. on an open
+   set are equal), and the vendored `OC.exists_analytic_norm_eq_exp_of_isWeakLogModulus`.
 
 ---
 
@@ -150,6 +159,13 @@ Let `N = toMeasurable (volume.restrict disc) {z | ¬P z}`: measurable, `(volume.
 (a.e.-measurable integrand), for a.e. `s ∈ (0,1)`, `ofReal s · ∫⁻_t … = 0`, and `ofReal s ≠ 0`, so
 `∫⁻_t 1_N(circleMap 0 s t) = 0`, i.e. for a.e. `t`, `circleMap 0 s t ∉ N`, hence `P (circleMap 0 s t)`.
 
+### 1.7′ `ofReal_intervalIntegral_eq_lintegral_circle` (circle bridge)
+`f (↑r * exp (↑t * I)) = f (circleMap 0 r t)` (`circleMap`, `zero_add`). `intervalIntegral.integral_of_le
+Real.two_pi_pos.le` turns the interval integral into `∫ t in Ioc 0 (2π)`, `hg` gives `IntegrableOn` there
+(`CircleIntegrable` is `IntervalIntegrable … 0 (2π)`, `intervalIntegrable_iff_integrableOn_Ioc_of_le`), and
+`circleMap 0 r t ∈ sphere 0 |r|` (`circleMap_mem_sphere'`) gives the nonnegativity; conclude with
+`ofReal_integral_eq_lintegral_ofReal`.
+
 ### 1.7 `ofReal_integral_le_lintegral_ofReal`
 If `g` is not integrable, `∫ g = 0` (`integral_undef`) and `ofReal 0 = 0`. Otherwise
 `∫ g ≤ ∫ max g 0` (`integral_mono`, `hg.pos_part`/`Integrable.sup`), `ofReal (∫ max g 0) =
@@ -158,12 +174,10 @@ If `g` is not integrable, `∫ g = 0` (`integral_undef`) and `ofReal 0 = 0`. Oth
 
 ## 2. `Zeros/Classes.lean`
 
-Throughout: for `f` holomorphic on `𝔻` and `r ∈ (0,1)`, `t ↦ log⁺|f(re^{it})|` is continuous
-(`Real.continuous_posLog`, `hf.continuousOn`, the circle lies in `𝔻`), and for `f ≢ 0`,
-`t ↦ log|f(re^{it})|` is interval integrable (`MeromorphicOn.circleIntegrable_log_norm`, `CircleIntegrable`
-is `IntervalIntegrable (fun θ ↦ _ (circleMap c R θ)) volume 0 (2π)`). Hence
-`ofReal (∫_0^{2π} g) = ∫⁻_{(0,2π]} ofReal g` for these nonnegative integrands
-(`intervalIntegral.integral_of_le`, `ofReal_integral_eq_lintegral_ofReal`). Measurability on `𝔻`: use
+Throughout: for `f` holomorphic on `𝔻` and `|r| < 1`, `log⁺|f|` and `|log|f||` are circle integrable on
+`|z| = |r|` (`MeromorphicOn.circleIntegrable_posLog_norm`, `MeromorphicOn.circleIntegrable_log_norm` and
+`CircleIntegrable.abs`; `f` is meromorphic on the sphere, which lies in `𝔻`) and nonnegative, so the
+circle bridge 1.7′ converts `ofReal (∫₀^{2π} …)` into `∫⁻_{(0,2π]} ofReal(…)`. Measurability on `𝔻`: use
 `disc.piecewise f 0` (`ContinuousOn.measurable_piecewise`) or `ContinuousOn.aemeasurable`.
 
 ### 2.1 `MemA.memB`
@@ -209,109 +223,128 @@ So `MemLp (log‖f‖) 1` (`memLp_one_iff_integrable`, `HasFiniteIntegral`). The
 
 ## 3. `Zeros/LogModulus.lean`
 
+`zeroMeasure a` and `zeroCount a` (namespace `BrOC`) have exactly the bodies of M17's `Stab.diracSum`,
+`Stab.zeroCount`, so these agree by `rfl`; §3.4–3.8 follow M17's §7a (route and statements adopted here at
+the coordinator's request, with `diracSum`/`zeroCount` renamed). Throughout,
+`hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite`; a compact `K ⊆ 𝔻` lies in `closedBall 0 r` for some `r < 1`
+(`IsCompact.exists_isMaxOn` for `‖·‖`, or `K = ∅`), so `I_K := {i | a i ∈ K}` is finite. `c = ofReal(2π)`.
+
 ### 3.1 `zeroMeasure_apply`, `lintegral_zeroMeasure`, `zeroMeasure_lt_top`, `zeroMeasure_compl_disc`
-- `Measure.sum_apply _ hs`, `Measure.smul_apply`, `dirac_apply' _ hs`, `ENNReal.tsum_mul_left`, and
-  `∑' i, s.indicator 1 (a i) = encard {i | a i ∈ s}` (`ENNReal.tsum_set_one` after
-  `tsum_subtype`/`Set.indicator`, or `ENNReal.tsum_indicator_const`-type rewriting).
+- `Measure.sum_apply _ hs`, `Measure.smul_apply`, `Measure.dirac_apply' _ hs`, `ENNReal.tsum_mul_left`, and
+  `∑' i, s.indicator 1 (a i) = {i | a i ∈ s}.encard` (`tsum_subtype` backwards and `ENNReal.tsum_set_one`).
 - `lintegral_sum_measure`, `lintegral_smul_measure`, `lintegral_dirac` (`hg`), `ENNReal.tsum_mul_left`.
-- `K` compact in `𝔻` ⇒ `K ⊆ closedBall 0 r`, `r < 1` (`IsCompact.exists_isMaxOn` of `‖·‖`, or empty), so
-  `μ K ≤ μ (closedBall 0 r) = ofReal(2π) · encard {i | ‖a i‖ ≤ r} < ∞` (`measure_mono`,
-  `mem_closedBall_zero_iff`, `Set.Finite.encard_lt_top`, `ENNReal.mul_lt_top`).
-- `{i | a i ∈ discᶜ} = ∅`.
+- `zeroMeasure a K ≤ zeroMeasure a (closedBall 0 r) = c · #{i | ‖a i‖ ≤ r} < ∞` (`measure_mono`,
+  `zeroMeasure_apply` with `measurableSet_closedBall`, `mem_closedBall_zero_iff`, `Set.Finite.encard_lt_top`,
+  `ENNReal.mul_lt_top`).
+- `{i | a i ∈ discᶜ} = ∅` (`Set.encard_empty`).
 
-### 3.2 `integral_zeroMeasure` (`hfin`, `χ` test function on `𝔻`)
-`K = tsupport χ` is compact, `K ⊆ D̄(0, r)`, `r < 1`. `F = (hfin r).image a` as a `Finset ℂ`
-(the points `a i` with `‖a i‖ ≤ r`). The fibres `{i | a i = z}` (`z ∈ F`) are finite, so
-`ncard = encard` (`Set.Finite.cast_ncard_eq`). On measurable sets `s ⊆ D̄(0, r)`,
-`μ s = ∑_{z ∈ F} ofReal(2π) n(z) δ_z(s)` (both sides are `ofReal(2π)·#{i | a i ∈ s}`; `Set.encard` of a
-disjoint union over the fibres), i.e. `μ.restrict (closedBall 0 r) = ∑_{z∈F} (ofReal(2π)·n(z)) • dirac z`
-restricted (`Measure.ext`). Since `χ = 0` off `K ⊆ D̄(0, r)`:
-`∫ χ dμ = ∫_{D̄(0,r)} χ dμ` (`setIntegral_eq_integral_of_forall_compl_eq_zero`, `image_eq_zero_of_notMem_tsupport`)
-`= ∑_{z ∈ F} 2π n(z) χ(z)` (`integral_finset_sum_measure`, `integral_smul_measure`, `integral_dirac`,
-`ENNReal.toReal_ofReal`, `setIntegral_dirac`) `= 2π ∑ᶠ z, n(z) χ(z)`
-(`finsum_eq_sum_of_support_subset`: `n(z)χ(z) ≠ 0` ⇒ `z ∈ K` and `z = a i` ⇒ `z ∈ F`; `Finset.mul_sum`).
+### 3.2 `integral_zeroMeasure_eq_sum` (`hfin`, test function `Φ`, `F ⊇ {i | a i ∈ tsupport Φ}`)
+`Φ` is `zeroMeasure a`-integrable (`hΦ.integrable (zeroMeasure_lt_top hfin)`, M02 `IsTestFunction.integrable`).
+`integral_sum_measure`: `∫Φ dμ = ∑'_i ∫Φ d(c • δ_{a_i}) = ∑'_i 2π Φ(a_i)` (`integral_smul_measure`,
+`integral_dirac`, `ENNReal.toReal_ofReal`). The summand vanishes unless `a_i ∈ support Φ ⊆ tsupport Φ`
+(`subset_tsupport`), hence unless `i ∈ F`: `tsum_eq_sum`, `Finset.mul_sum`.
 
-### 3.3 `locallyIntegrable_log_norm_zeroProd`, `integral_log_norm_zeroProd_mul_laplacian`
-For `z ∉ F`: `log‖∏_{ζ∈F}(z − ζ)^{n(ζ)}‖ = ∑_{ζ∈F} n(ζ) log‖z − ζ‖` (`OC.zeroProd`, `norm_prod`, `norm_pow`,
-`Real.log_prod` with nonzero factors, `Real.log_pow`). Since `F` is finite (null), this holds a.e.
-(`Set.Finite.measure_zero`, `ae_iff`/`measure_mono_null`).
-- Local integrability: `LocallyIntegrable` is stable under finite sums and constant multiples
-  (`LocallyIntegrable.add`, `.const_mul`/`.smul`, `Finset.induction`) and under a.e. equality
-  (`LocallyIntegrable.congr`-type: `locallyIntegrable_congr`); `OC.locallyIntegrable_log_norm_sub ζ`.
-- `∫ log‖P‖ Δχ = ∫ ∑ n(ζ) log‖z − ζ‖ Δχ` (`integral_congr_ae`) `= ∑ n(ζ) ∫ log‖z − ζ‖Δχ`
-  (`integral_finset_sum`, `integral_const_mul`; integrability as in M12 §1.5:
-  `(OC.locallyIntegrable_log_norm_sub ζ).integrable_smul_right_of_hasCompactSupport`-type with the continuous
-  compactly supported `Δχ` (`OC.continuous_laplacian`, `OC.hasCompactSupport_laplacian`))
-  `= ∑ n(ζ) 2πχ(ζ)` (`OC.integral_log_norm_sub_mul_laplacian hχ hc ζ`).
+### 3.3 `integral_zeroMeasure_eq_finsum` (`hfin`, test function `Φ`)
+`K = tsupport Φ` compact `⊆ 𝔻`, `F = (finite I_K).toFinset`. By 3.2,
+`∫Φ dμ = 2π∑_{i∈F} Φ(a_i) = 2π∑_{ζ ∈ F.image a} #{i ∈ F | a_i = ζ}·Φ(ζ)` (`Finset.sum_comp`). For
+`ζ ∈ F.image a ⊆ K`, `{i | a i = ζ} ⊆ I_K`, so `#{i ∈ F | a_i = ζ} = zeroCount a ζ` (`Set.ncard_coe_finset`,
+`Set.ncard_eq_toFinset_card`). `support (ζ ↦ zeroCount a ζ · Φ ζ) ⊆ F.image a` (if `Φ ζ ≠ 0` then `ζ ∈ K`;
+if `zeroCount a ζ ≠ 0` then `{i | a i = ζ}` is nonempty, `Set.nonempty_of_ncard_ne_zero`), so the finsum is
+the finite sum (`finsum_eq_sum_of_support_subset`).
 
-### 3.4 `isWeakLaplacian_log_norm` (`IsZeroSeqOf f a`)
-Fix `R ∈ (0, 1)` and `U = ball 0 R`. Claim: there are a finite `F ⊆ U` and `g` analytic and zero-free on `U`
-with `log‖f‖ =ᵐ[volume.restrict U] ∑_{u ∈ F} n(u) log‖· − u‖ + log‖g‖`, where `n(u) = zeroMult a u`.
-Proof: `f` is meromorphic on `U`, `meromorphicOrderAt f u ≠ ⊤` on `U` (analytic, finite order, 1.1), and the
-divisor `D = MeromorphicOn.divisor f U` has finite support (its support is contained in the zeros of `f` in
-`closedBall 0 R`, finite as in 1.2). `MeromorphicOn.extract_zeros_poles` gives `g` analytic and zero-free on
-`U` with `f =ᶠ[codiscreteWithin U] (∏ᶠ u, (· − u)^{D u}) • g`, and `MeromorphicOn.extract_zeros_poles_log`
-gives `log‖f‖ =ᶠ[codiscreteWithin U] ∑ᶠ u, D u · log‖· − u‖ + log‖g‖`. `ae (volume.restrict U) ≤
-codiscreteWithin U` (`ae_restrict_le_codiscreteWithin isOpen_ball.measurableSet`). For `u ∈ U`,
-`D u = analyticOrderAt f u` (as an integer; `AnalyticOnNhd.divisor_apply`) `= n(u)` (`IsZeroSeqOf`, finite
-fibre, `Set.Finite.cast_ncard_eq`); `F = support of D` (finite) and the finsum is a finite sum.
-- `LocallyIntegrableOn (log‖f‖) 𝔻`: for `z₀ ∈ 𝔻` take `R` with `‖z₀‖ < R < 1`; on `U` the right-hand side is
-  locally integrable (3.3 for the logs; `log‖g‖` continuous on `U` since `g ≠ 0`), so `log‖f‖` is
-  integrable on a neighbourhood of `z₀` (`LocallyIntegrableOn` is local: `locallyIntegrableOn_iff`
-  / `IntegrableAtFilter` at `𝓝[𝔻] z₀`, with `IntegrableOn.congr_fun_ae`).
-- For a test function `χ`, `tsupport χ ⊆ D̄(0, r) ⊆ U = ball 0 R` with `r < R < 1`. Then
-  `∫ log‖f‖ Δχ = ∫ (∑_{u∈F} n(u) log‖· − u‖) Δχ + ∫ log‖g‖ Δχ` (`Δχ = 0` off `U`: `OC.laplacian_eq_zero_of_notMem_tsupport`;
-  the a.e. identity on `U`; `integral_add`). The first is `2π ∑_{u∈F} n(u) χ(u)` (as in 3.3); the second is
-  `0` (`OC.integral_mul_laplacian_eq_zero_of_harmonicOnNhd isOpen_ball` with `log‖g‖` harmonic on `U`:
-  `AnalyticAt.harmonicAt_log_norm`). The right side `∫ χ dμ = 2π ∑ᶠ n(z)χ(z)` (3.2 with
-  `hfin = h.finite_norm_le`) has support in `F ∩ tsupport χ`; equal.
+### 3.4 `volume_range_inter_disc` (`hfin`)
+`range a ∩ 𝔻 ⊆ ⋃_m a '' {i | ‖a i‖ ≤ 1 − 2⁻¹^(m+1)}` (each `‖a i‖ < 1`; `exists_pow_lt_of_lt_one`),
+a countable union of finite sets (`Set.countable_iUnion`, `Set.Finite.countable`, `Set.Finite.image`), hence
+null (`Set.Countable.measure_zero`, `measure_mono_null`).
 
-### 3.5 `exists_harmonic_ae_eq_ball` (`hfin`, `Δu = μ` on `𝔻`, `r < 1`)
-`F = {z ∈ ball 0 r | n(z) ≠ 0}` is finite (`⊆ a '' {i | ‖a i‖ ≤ r}`, `Set.Finite.image`, `Set.Finite.subset`;
-`n(z) ≠ 0` ⇒ `{i | a i = z}` nonempty, `Set.nonempty_of_ncard_ne_zero`); take its `toFinset`.
-`P = OC.zeroProd n F`, `w = u − log‖P‖`. On `U = ball 0 r` (if `r ≤ 0`, `U = ∅` and everything is trivial):
-- `LocallyIntegrableOn w U` (`hu.1.mono_set (ball_subset_ball)`, 3.3 `.locallyIntegrableOn`, `.sub`).
-- For `χ` smooth, compactly supported, `tsupport χ ⊆ U`: `IsTestFunction disc χ`, so
-  `∫ uΔχ = ∫χ dμ = 2π∑ᶠ n(z)χ(z) = 2π∑_{ζ∈F} n(ζ)χ(ζ)` (3.2; support in `F` because `χ(z) ≠ 0 ⇒ z ∈ U`)
-  `= ∫ log‖P‖Δχ` (3.3). So `∫ wΔχ = 0` (`integral_sub` with the integrability of both products).
-- `OC.weylLaplacian U isOpen_ball w` gives `H` harmonic on `U` with `w =ᵐ[volume.restrict U] H`, i.e.
-  `u = H + log‖P‖` a.e. on `U`. (M02's `IsWeakLaplacian.exists_harmonic_ae_eq` also works.)
+### 3.5 `exists_log_norm_ae_eq_ball` (local factorization; `IsZeroSeqOf f a`, `R < 1`)
+If `R ≤ 0`, `ball 0 R = ∅`: take `F = ∅`, `g = 1`. Let `0 < R < 1`, `U = ball 0 R ⊆ 𝔻`. `f` is analytic
+(hence meromorphic) on `U` (`IsZeroSeqOf.analyticOnNhd`), `meromorphicOrderAt f u ≠ ⊤` on `U` (finite analytic
+order, `IsZeroSeqOf.analyticOrderAt_ne_top`, `AnalyticAt.meromorphicOrderAt_eq`), and the divisor
+`D = MeromorphicOn.divisor f U` has finite support: it is contained in the zeros of `f` in `closedBall 0 R`,
+finite as in 1.2. `MeromorphicOn.extract_zeros_poles` gives `g` analytic and zero-free on `U` with
+`f =ᶠ[codiscreteWithin U] (∏ᶠ u, (· − u)^{D u}) • g`, and `MeromorphicOn.extract_zeros_poles_log` gives
+`log‖f‖ =ᶠ[codiscreteWithin U] ∑ᶠ u, D u · log‖· − u‖ + log‖g‖`. Since
+`ae (volume.restrict U) ≤ codiscreteWithin U` (`ae_restrict_le_codiscreteWithin isOpen_ball.measurableSet`),
+the identity holds a.e. on `U`. Take `F = ` the finite support of `D` (`Set.Finite.toFinset`;
+`finsum_eq_sum_of_support_subset`). For `u ∈ F ⊆ U`, `D u = analyticOrderAt f u` (as an integer;
+`MeromorphicOn.AnalyticOnNhd.divisor_apply`-type lemma `AnalyticOnNhd.divisor_apply`) `= zeroCount a u`
+(`IsZeroSeqOf`, finite fibre `IsZeroSeqOf.finite_setOf_eq`, `Set.Finite.cast_ncard_eq`).
 
-### 3.6 `exists_logModulusBallwise`
-Choose, for every `r < 1`, `F_r`, `H_r` from 3.5 (`choose`), and put `g_r = H_r + log‖zeroProd n F_r ·‖`.
-Define `v z = g_{ρ(z)}(z)` for `z ∈ 𝔻`, `ρ(z) = (1 + ‖z‖)/2 ∈ (‖z‖, 1)`, and `v z = u z` otherwise.
-*Key claim.* For `r, s < 1`, `g_r = g_s` on `O = ball 0 (min r s) ∖ S`, `S = {z | n(z) ≠ 0}`.
-`O` is open: `S ∩ closedBall 0 (min r s)` is finite (as in 3.5), hence closed, and
-`O = ball ∖ (S ∩ closedBall)`. `g_r`, `g_s` are continuous on `O`: `H` harmonic ⇒ continuous
-(`HarmonicOnNhd`/`HarmonicAt.contDiffAt` ⇒ `continuousAt`), and `zeroProd n F_r z ≠ 0` for `n(z) = 0`
-(`OC.zeroProd_ne_zero`), so `log‖P‖` is continuous there (`Real.continuousAt_log`, polynomial continuity:
-`OC.zeroProd_analyticAt`). Both equal `u` a.e. on `ball 0 (min r s)`, hence on `O`. By
-`Measure.eqOn_open_of_ae_eq` (Lebesgue measure is `IsOpenPosMeasure`), `EqOn g_r g_s O`.
-*Ball-wise hypothesis.* For `r > 0` with `closedBall 0 r ⊆ 𝔻` (so `r < 1`): take `F = F_r` (contains the
-zeros in `ball 0 r`), `u_r = H_r` (harmonic on `ball 0 r`); for `z ∈ ball 0 r`, `n(z) = 0`:
-`v z = g_{ρ(z)}(z) = g_r(z)` by the claim (`‖z‖ < min (ρ z) r`).
-*`v = u` a.e. on `𝔻`.* `𝔻 = ⋃_m ball 0 (1 − 1/(m + 2))` (`ae_restrict_iUnion_iff`); on `ball 0 r`,
-`v = g_r` off `S` (claim) — `S ∩ 𝔻` is countable (countable union of finite sets), hence null
-(`Set.Countable.measure_zero`) — and `g_r = u` a.e. (3.5).
+### 3.6 `IsZeroSeqOf.isWeakLaplacian_log_norm`
+- `LocallyIntegrableOn (log‖f‖) 𝔻`: for `z₀ ∈ 𝔻` take `R` with `‖z₀‖ < R < 1`; on `U = ball 0 R` the right
+  side of 3.5 is locally integrable (`OC.locallyIntegrable_log_norm_sub u`, finite sums and constant multiples;
+  `log‖g‖` continuous on `U` since `g ≠ 0`), so `log‖f‖` is integrable on a neighbourhood of `z₀`
+  (`IntegrableOn.congr_fun_ae` on `ball z₀ ε ⊆ U`; `LocallyIntegrableOn` via
+  `locallyIntegrableOn_iff`/`IntegrableAtFilter` at `𝓝[𝔻] z₀`).
+- For a test function `χ`: `tsupport χ ⊆ closedBall 0 r ⊆ U = ball 0 R` with `r < R < 1`. Then
+  `∫ log‖f‖ Δχ = ∑_{u∈F} zeroCount a u · ∫ log‖z − u‖ Δχ + ∫ log‖g‖ Δχ` (`Δχ = 0` off `tsupport χ ⊆ U`:
+  `OC.laplacian_eq_zero_of_notMem_tsupport`; the a.e. identity of 3.5 on `U`, `integral_congr_ae` after
+  `setIntegral_eq_integral_of_forall_compl_eq_zero`; `integral_add`, `integral_finset_sum` with the
+  integrability of `log‖· − u‖ Δχ` as in M12 §1.5). The logs give `2π∑_{u∈F} zeroCount a u · χ(u)`
+  (`OC.integral_log_norm_sub_mul_laplacian`); the last integral is `0`
+  (`OC.integral_mul_laplacian_eq_zero_of_harmonicOnNhd isOpen_ball` with `log‖g‖` harmonic on `U`:
+  `AnalyticAt.harmonicAt_log_norm`). The right side is `∫χ dμ = 2π∑ᶠ zeroCount a z · χ(z)` (3.3 with
+  `hf.finite_norm_le`), whose support lies in `F ∩ tsupport χ` (zeros of `f` in `U` are in `F`); equal.
 
-### 3.7 `exists_isZeroSeqOf_of_isWeakLaplacian` (`ha`, `hfin`, `Δu = μ`)
-`v` from 3.6; `OC.exists_analytic_norm_eq_exp_disc hv` (`OC.𝔻` is `ball 0 1`, defeq to `disc`) gives `h`
-analytic on `𝔻` with `‖h z‖ = exp (v z)` when `n(z) = 0`, and `analyticOrderAt h z = n(z)` on `𝔻`.
-`IsZeroSeqOf h a`: `AnalyticOnNhd.differentiableOn`; nonvanishing at any `z ∈ 𝔻 ∖ S` (exists: `S ∩ 𝔻` is
-countable and `𝔻` is not, `Set.Countable.dense_compl`/`exists_mem_open` as in `OC.exists_analytic_norm_eq_exp`),
-since `exp > 0`; `ha`; `analyticOrderAt h z = (n(z) : ℕ∞) = encard {i | a i = z}` (finite fibre:
-`⊆ {i | ‖a i‖ ≤ ‖z‖}`; `Set.Finite.cast_ncard_eq`). Finally `log‖h z‖ = v z` off `S` (`Real.log_exp`), so
-`log‖h‖ =ᵐ v =ᵐ u` on `𝔻` (`S` null).
+### 3.7 `exists_harmonicOnNhd_ae_eq` (`hfin`, `Δv = μ`, `r < 1`, `F = {i | ‖a i‖ ≤ r}`)
+(M17 7a.5.) Let `L z = ∑_{i∈F} log‖z − a_i‖`, `w = v − L`.
+- `LocallyIntegrableOn w (ball 0 r)`: `hv.1.mono_set` (`ball 0 r ⊆ 𝔻`) minus the locally integrable `L`
+  (`OC.logKernel (a i)`.1, `LocallyIntegrable.sum`-type, `.locallyIntegrableOn`).
+- For `χ` smooth with compact support, `tsupport χ ⊆ ball 0 r`: `χ` is a test function on `𝔻`, so
+  `∫ vΔχ = ∫χ dμ = 2π∑_{i∈F} χ(a_i)` (`hv.2`, 3.2: if `a_i ∈ tsupport χ ⊆ ball 0 r` then `i ∈ F`), and
+  `∫ log‖· − a_i‖Δχ = 2πχ(a_i)` (`OC.logKernel (a i)`.2). Integrability as in `OC.IsWeakLogModulus.ballwise`
+  (`LocallyIntegrable.integrable_smul_right_of_hasCompactSupport`, `OC.laplacian_testFunction`). Hence
+  `∫ wΔχ = 0` (`integral_sub`, `integral_finset_sum`, `Finset.mul_sum`).
+- `OC.weylLaplacian (ball 0 r) isOpen_ball w` gives `h` harmonic on `ball 0 r` with `w = h` a.e.; rearrange.
+
+### 3.8 `eqOn_harmonic_add_sum_log`
+(M17 7a.6.) `U := ball 0 r ∖ ((F ∪ G).image a)` is open (finite set closed: `Set.Finite.isClosed`,
+`IsOpen.sdiff`) and `ball 0 r ∖ range a ⊆ U`. Both functions are continuous on `U`: harmonic functions are
+continuous (`HarmonicAt` gives `ContDiffAt ℝ 2`, `.continuousAt`), and `log‖z − a_i‖` is continuous at
+`z ≠ a_i` (`ContinuousAt.log`, `norm_ne_zero_iff`, `sub_ne_zero`). Both are a.e. equal to `v` on `U`
+(`ae_restrict_of_ae_restrict_of_subset diff_subset`), so `Measure.eqOn_open_of_ae_eq` gives equality on `U`.
+
+### 3.9 `exists_continuousOn_ae_eq` (gluing)
+(M17 7a.7.) Radii `r_m = 1 − 2⁻¹^(m+1) ∈ [1/2, 1)`, `F_m = (hfin r_m _).toFinset`,
+`L_m = ∑_{i∈F_m} log‖· − a_i‖`, `h_m` from 3.7 (`choose`). For `z ∈ 𝔻` let `m(z) = Nat.find (∃ m, ‖z‖ < r_m)`;
+`w z = if z ∈ disc then h_{m(z)} z + L_{m(z)} z else v z`.
+1. *Consistency.* For `z ∈ 𝔻 ∖ range a` and every `m` with `‖z‖ < r_m`: `w z = h_m z + L_m z` (3.8 on
+   `ball 0 r_{m(z)}` with `h_m` restricted: `HarmonicOnNhd.mono`, `ae_restrict_of_ae_restrict_of_subset`;
+   `Nat.find_min'`).
+2. *Continuity.* For `z ∈ 𝔻 ∖ range a`, `m = m(z)`, `V = ball 0 r_m ∖ (F_m.image a)` is an open neighbourhood
+   of `z` contained in `𝔻 ∖ range a`, on which `w = h_m + L_m` (step 1), continuous as in 3.8; so `w` is
+   continuous at `z` (`Filter.EventuallyEq.continuousAt`), hence `ContinuousOn w (disc ∖ range a)`.
+3. *A.e. equality.* `range a ∩ 𝔻` is null (3.4); on each `ball 0 r_m`, `w = h_m + L_m = v` a.e. (step 1,
+   3.7); `disc = ⋃_m ball 0 r_m`, `ae_restrict_iUnion_iff`.
+(The definition of `m(z)` and step 1 may be split off as private helpers.)
+
+### 3.10 `exists_isZeroSeqOf_log_norm_ae_eq` (`ha`, `hfin`, `Δv = μ`)
+(M17 7a.8.) `w` from 3.9, `n = zeroCount a`. For `ζ ∈ 𝔻`, `{i | a i = ζ}` is finite, so
+`n ζ ≠ 0 ↔ ζ ∈ range a` (`Set.ncard_pos`); hence `disc ∖ support n = disc ∖ range a`.
+1. `OC.IsWeakLogModulus disc n w`: `finite_support` (for compact `K ⊆ 𝔻`, `K ∩ support n ⊆ a '' I_K`);
+   `locallyIntegrableOn` (`(hv.congr_ae hw.symm).1`, M02 `IsWeakLaplacian.congr_ae`); `continuousOn` (3.9);
+   `laplacian_eq` (`∫ wΔχ = ∫χ dμ = 2π∑ᶠ n ζ · χ ζ`, `(hv.congr_ae _).2` and 3.3).
+2. `OC.exists_analytic_norm_eq_exp_of_isWeakLogModulus (c := 0)` (with `hΩ z hz := ⟨(1 + ‖z‖)/2, …⟩`)
+   gives `g` analytic on `𝔻`, `‖g z‖ = exp(w z)` when `n z = 0`, `analyticOrderAt g z = n z` on `𝔻`.
+3. `IsZeroSeqOf g a`: `AnalyticOnNhd.differentiableOn`; a nonzero value at some `z ∈ closedBall 0 (1/2)`
+   with `n z = 0` (`closedBall 0 (1/2) ∩ support n` is finite, `closedBall 0 (1/2)` is infinite:
+   `Set.infinite_of_mem_nhds`); `ha`; `(n z : ℕ∞) = {i | a i = z}.encard` (`Set.Finite.cast_ncard_eq`).
+4. `log‖g z‖ = w z` on `𝔻 ∖ range a` (`Real.log_exp`), `range a ∩ 𝔻` null (3.4), `w = v` a.e.
 
 ## 4. `Zeros/Hardy.lean`
 
-### 4.0 A weighted power-mean inequality (used twice)
-For `p ≥ 1`, a finite set `s`, `b_k ∈ (0, ∞)` with `∑_{s} b_k ≤ B < ∞`, and `y_k ∈ [0, ∞]`:
-`(∑_s y_k)^p ≤ B^{p−1} ∑_s b_k^{1−p} y_k^p`. Proof: with `B' = ∑_s b_k`, weights `w_k = b_k/B'` (sum `1`) and
-`z_k = y_k B'/b_k`, `ENNReal.rpow_arith_mean_le_arith_mean_rpow` gives `(∑ w_k z_k)^p ≤ ∑ w_k z_k^p`, i.e.
-`(∑ y)^p ≤ B'^{p−1}∑ b^{1−p}y^p`, and `B'^{p−1} ≤ B^{p−1}`. (State it as a private helper if convenient.)
-For infinite sums apply it to `Finset.range N` and take `⨆ N` (`ENNReal.tsum_eq_iSup_nat`,
-`ENNReal.rpow_le_rpow`, monotone convergence of the right side).
+### 4.0 `rpow_sum_le_mul_sum`, `rpow_tsum_le_mul_tsum` (weighted power mean)
+For `p ≥ 1`, a finite set `s`, `b_k ∈ (0, ∞)` with `∑_{s} b_k ≤ B`, and `y_k ∈ [0, ∞]`:
+`(∑_s y_k)^p ≤ B^{p−1} ∑_s b_k^{1−p} y_k^p`. If `s = ∅` both sides vanish (`ENNReal.zero_rpow_of_pos` for
+`p > 0`). Otherwise `B' = ∑_s b_k ∈ (0, ∞)`, weights `w_k = b_k/B'` (`∑ w_k = 1`, `ENNReal.sum_div`,
+`ENNReal.div_self`) and `z_k = y_k B'/b_k`: `ENNReal.rpow_arith_mean_le_arith_mean_rpow s w z hw hp` gives
+`(∑ w_k z_k)^p ≤ ∑ w_k z_k^p`, i.e. `(∑ y)^p ≤ B'^{p−1}∑ b^{1−p}y^p` (`ENNReal.mul_rpow_of_nonneg`,
+`ENNReal.div_rpow_of_nonneg`, `ENNReal.rpow_sub`, simplification `b/B' · (y B'/b)^p = B'^{p−1} b^{1−p} y^p`),
+and `B'^{p−1} ≤ B^{p−1}` (`ENNReal.rpow_le_rpow`, `p − 1 ≥ 0`). Series: apply the finite form to
+`Finset.range N` with `B` (`ENNReal.sum_le_tsum`), bound the right side by the full series, and take `⨆ N`
+on the left (`ENNReal.tsum_eq_iSup_nat`, `ENNReal.iSup_rpow`-type: `x ↦ x^p` is monotone and continuous,
+`ENNReal.continuous_rpow_const`, `Monotone.map_iSup_of_continuousAt`).
 
 ### 4.1 `hardy_left` (`p ≥ 1`)
 `ε = 1/(2p)`, `b_k = 2^{−(m−k)ε}` for `k < m`; `B = ∑_{d≥1} 2^{−dε} = 1/(2^ε − 1)`;
@@ -329,17 +362,21 @@ For infinite sums apply it to `Finset.range N` and take `⨆ N` (`ENNReal.tsum_e
 e.g. `Finset.Nat.sigmaAntidiagonalEquivProd` with `Equiv.tsum_eq` and `ENNReal.tsum_sigma'`).
 `C = B^{p−1}(1 − 2^{−(p−1)/2})^{−1}`. (At `p = 1`, `γ = 1` and the inequality fails, N15-4.)
 
+### 4.3a `tsum_eq_add_tsum_dyadicAnnulus`, `tsum_indicator_dyadicAnnulus_le`, `le_tsum_indicator_dyadicAnnulus`
+Each `ζ` is either `0`, or in exactly one `A_k` (`exists_mem_dyadicAnnulus`, `disjoint_dyadicAnnulus`), or
+outside `𝔻` (where `h = 0`). Pointwise `h(ζ) = 1_{ζ = 0} h(0) + ∑'_k 1_{A_k}(ζ) h(ζ)` (`tsum_eq_single`,
+`zero_notMem_dyadicAnnulus`), so `∑'_i h(a_i) = #{i | a_i = 0}·h(0) + ∑'_k ∑'_i 1_{A_k}(a_i) h(a_i)`
+(`ENNReal.tsum_add`, `ENNReal.tsum_comm`, `∑'_i 1_{a_i = 0} = encard` by `ENNReal.tsum_set_one`,
+`ENNReal.tsum_mul_right`). For the bounds: `1_{A_k}(a_i) h(a_i) ≤ c · 1_{A_k}(a_i)` (resp. `≥`) termwise and
+`∑'_i 1_{A_k}(a_i) = annulusCount a k` (`ENNReal.tsum_mul_left`, `ENNReal.tsum_set_one`).
+
 ### 4.3 `tsum_kernel_le_dyadic` (`r ∈ [1 − 2^{−m}, 1 − 2^{−m−1})`)
-Note `0 ≤ r < 1`. Write `h(ζ) = 1_𝔻(ζ) ofReal((1 − |ζ|²)²/(1 − r²|ζ|²))`. Each `ζ` is either `0`
-(`h = 1`), or in exactly one `A_k` (`exists_mem_dyadicAnnulus`, `disjoint_dyadicAnnulus`), or outside `𝔻`
-(`h = 0`). Pointwise `h(ζ) = 1_{ζ = 0} + ∑'_k 1_{A_k}(ζ) h(ζ)` (`tsum_eq_single`), so
-`∑'_i h(a_i) = #{i | a_i = 0} + ∑'_k ∑'_i 1_{A_k}(a_i) h(a_i)` (`ENNReal.tsum_add`, `ENNReal.tsum_comm`,
-`ENNReal.tsum_set_one`). For `ζ ∈ A_k`, `t = |ζ|`, `δ = 1 − t ∈ [2^{−k−1}, 2^{−k})`:
+Note `0 ≤ r < 1`. `h(ζ) = 1_𝔻(ζ) ofReal((1 − |ζ|²)²/(1 − r²|ζ|²))`, `h(0) = 1`; regroup by 4.3a. For `ζ ∈ A_k`, `t = |ζ|`, `δ = 1 − t ∈ [2^{−k−1}, 2^{−k})`:
 `1 − t² ≤ 2δ`, `1 − r²t² ≥ 1 − rt ≥ max(δ, 1 − r)` (`r ≤ 1`, `t < 1`), and `1 − r > 2^{−m−1}`; hence
 `h(ζ) ≤ 4δ²/max(δ, 1−r) ≤ 4 min(2^{−k}, 2^{m+1−2k})`. Use `4·2^{−k}` for `k < m` and `4·2^{m+1−2k} =
 8·2^{−(k−m)}·2^{−k}` for `k ≥ m` (write `k = m + k'`): `∑'_i 1_{A_k}(a_i)h(a_i) ≤ c_k N_k`
-(`ENNReal.tsum_mul_left`, `annulusCount` = `encard`). Split `∑'_k = ∑_{k<m} + ∑'_{k'} (m + k')`
-(`sum_add_tsum_nat_add`).
+(`tsum_indicator_dyadicAnnulus_le`). Split `∑'_k = ∑_{k<m} + ∑'_{k'} (m + k')`
+(`ENNReal.sum_add_tsum_nat_add`/`sum_add_tsum_nat_add'`).
 
 ## 5. `Zeros/Theorem51.lean` §1–§2 — counting and `𝒜_p`
 
@@ -360,23 +397,23 @@ measurability), then cancel `ofReal(2π) ∉ {0, ∞}` (`ENNReal.mul_right_inj`,
 (`ENNReal.mul_lt_top_iff` / `ENNReal.mul_ne_top`, `ENNReal.lt_top_of_mul_ne_top_right`).
 
 ### 5.4 `dyadicCondition_of_memA` (`1 ≤ p`)
-`u = log‖f‖`, `hu = isWeakLaplacian_log_norm ha`, `hμ = zeroMeasure_lt_top ha.finite_norm_le`,
+`u = log‖f‖`, `hu = ha.isWeakLaplacian_log_norm`, `hμ = zeroMeasure_lt_top ha.finite_norm_le`,
 `T := theorem3_1 (E := ℂ) (by rw [Complex.finrank_real_complex]) isC2Domain_disc hμ hp`.
 `(T.out 0 4).1 ⟨u, hf.2.2, hu⟩ (1/2) ⟨by norm_num, by norm_num⟩ : ∫⁻_𝔻 (μ*_{1/2})^p < ∞`;
 `(dyadic_iff ⟨…⟩ hp hμ).1` gives the dyadic series for `μ`; 5.3.
 
 ### 5.5 `exists_memA_of_dyadicCondition` (`1 ≤ p`, `ha`, `hfin`)
 `hμ = zeroMeasure_lt_top hfin`; 5.3 and `(dyadic_iff (λ := 1/2) … hp hμ).2` give `∫(μ*_{1/2})^p < ∞`;
-`(T.out 2 0).1 ⟨1/2, …, this⟩` gives `u ∈ L^p(𝔻)` with `Δu = μ`; `exists_isZeroSeqOf_of_isWeakLaplacian
-ha hfin hu.2` gives `f` with `IsZeroSeqOf f a` and `log‖f‖ =ᵐ u`; `MemA p f = ⟨hf.1, hf.2.1,
-hu.1.ae_eq hae.symm⟩` (`MemLp.ae_eq`).
+`(T.out 2 0).1 ⟨1/2, …, this⟩` gives `u ∈ L^p(𝔻)` with `Δu = μ`; `exists_isZeroSeqOf_log_norm_ae_eq
+ha hfin hu.2` gives `f` with `IsZeroSeqOf f a` and `log‖f‖ = u` a.e.; `MemA p f = ⟨hf.1, hf.2.1,
+hu.1.ae_eq hae.symm⟩` (`MemLp.ae_eq`, `Filter.EventuallyEq` from the `∀ᵐ` statement).
 
 ### 5.6 `BrOC.theorem5_1_A`
 `⟨fun ⟨f, hf, h⟩ ↦ dyadicCondition_of_memA hp hf h, exists_memA_of_dyadicCondition hp ha hfin⟩`.
 
 ## 6. `Zeros/Theorem51.lean` §3–§4 — `𝒲_p`
 
-### 6.1 `radialCondition_of_memW` (`0 ≤ p`; necessity of (7))
+### 6.1a `exists_annulusCount_le` (Jensen on one annulus)
 `m`, `C` from `exists_jensen ha`; `D = m log 2 + |C| ≥ 0`. For `R ∈ (0,1)`,
 `⨍_{|z|=R} log|f| ≤ ⨍_{|z|=R} log⁺|f| = I_f(R)/(2π)` (`Real.circleAverage_mono` with
 `MeromorphicOn.circleIntegrable_log_norm`, `MeromorphicOn.circleIntegrable_posLog_norm`, `Real.log_le_posLog`
@@ -385,8 +422,12 @@ Fix `k`; `s_k = {i | a i ∈ A_k}` (finite: `⊆ {i | ‖a i‖ ≤ 1 − 2^{−
 `N_k = #s_k`. For `R ∈ I_k = Ico (1 − 2^{−k−2}) (1 − 2^{−k−3})` and `i ∈ s_k`: `0 < ‖a i‖ ≤ 1 − 2^{−k−1} < R`,
 and with `x = 2^{−k−2} ≤ 1/4`: `log(R/‖a i‖) ≥ log((1 − x)/(1 − 2x)) ≥ log(1 + x) ≥ x/(1 + x) ≥ x/2 = 2^{−k−3}`
 (`Real.log_le_log`, `Real.one_sub_inv_le_log_of_pos`). Since `R ≥ 1/2`, `−m log R ≤ m log 2`. Hence
-`2^{−k−3}N_k ≤ I_f(R)/(2π) + D`, i.e. `2^{−k}N_k ≤ 8(I_f(R)/(2π) + D)` for all `R ∈ I_k`. In ENNReal (all
-quantities `≥ 0`; `ENNReal.ofReal_le_ofReal`, `annulusCount = (N_k : ℝ≥0∞)` via `Set.Finite.encard_eq_coe_toFinset_card`):
+`2^{−k−3}N_k ≤ I_f(R)/(2π) + D`, i.e. `2^{−k}N_k ≤ 8(I_f(R)/(2π) + D)` for all `R ∈ I_k`; in ENNReal
+(`ENNReal.ofReal_le_ofReal`, `annulusCount = (N_k : ℝ≥0∞)` via `Set.Finite.encard_eq_coe_toFinset_card`,
+`ENNReal.ofReal_mul`, `ENNReal.ofReal_pow`) this is the statement.
+
+### 6.1 `radialCondition_of_memW` (`0 ≤ p`; necessity of (7))
+`D` from 6.1a. Raising to `p ≥ 0`:
 `(2⁻¹^k N_k)^p ≤ 8^p 2^p (ofReal((2π)⁻¹)^p ofReal(I_f(R))^p + ofReal(D)^p)` (`ENNReal.rpow_le_rpow`,
 `(a+b)^p ≤ 2^p(a^p+b^p)`). Integrate over `I_k` (`volume I_k = ofReal(2^{−k−3})`; `lintegral_mono` and
 `setLIntegral_const` — no measurability needed for `lintegral_mono`), sum over `k` (the `I_k` are
@@ -428,10 +469,11 @@ continuous nonnegative integrand over `Ioc 0 (2π)` is `ofReal` of it (`ofReal_i
 (6.3 with `|r| ≤ 1`; `ENNReal.ofReal_mul`, `(2π)⁻¹ · 2π = 1`).
 
 ### 6.6 `lintegral_one_sub_sq_zeroMeasure_lt_top_iff` (`{i | a i = 0}` finite)
-`∫⁻_𝔻 ofReal((1 − |ζ|²)²) dμ = ofReal(2π)∑'_i 1_𝔻(a_i) ofReal((1 − |a_i|²)²)` (`lintegral_zeroMeasure`
-with `disc.indicator`, `setLIntegral_eq_lintegral_indicator`-type rewriting). Regroup as in 4.3:
+`∫⁻_𝔻 ofReal((1 − |ζ|²)²) dμ = ofReal(2π)∑'_i 1_𝔻(a_i) ofReal((1 − |a_i|²)²)` (`lintegral_indicator`,
+`lintegral_zeroMeasure` with the measurable `disc.indicator …`). Regroup by 4.3a:
 `= ofReal(2π)(#{a_i = 0} + ∑'_k ∑'_i 1_{A_k}(a_i) ofReal((1 − |a_i|²)²))`. On `A_k`,
-`2^{−2k−2} ≤ δ² ≤ (1 − t²)² ≤ 4δ² < 4·2^{−2k}`. So the integral is finite iff `∑ 4^{−k}N_k < ∞`, which is
+`2^{−2k−2} ≤ δ² ≤ (1 − t²)² ≤ 4δ² < 4·2^{−2k}`; `tsum_indicator_dyadicAnnulus_le` and
+`le_tsum_indicator_dyadicAnnulus`. So the integral is finite iff `∑ 4^{−k}N_k < ∞`, which is
 `RadialCondition 1 a` (`(2⁻¹^k)^{(1:ℝ)+1} = 2⁻¹^(2k)`, `ENNReal.rpow_one`, `ENNReal.rpow_natCast`).
 
 ### 6.7 `radialCondition_one_of_radialCondition` (`1 ≤ p`)
@@ -453,9 +495,9 @@ other two by `C ∑_k 2^{−k}x_k^p = C ∑_k (2⁻¹^k)^{p+1}N_k^p < ∞` (as i
 
 ### 6.9 `exists_memW_of_radialCondition` (`1 < p`, `ha`, `hfin`, (7))
 6.7 and 6.6 (`hfin 0`) give `∫⁻_𝔻 ofReal((1 − |ζ|²)²) dμ < ∞`; `u = 𝕂[μ]` satisfies `Δu = μ`
-(`Disc.isWeakLaplacian_discSolution`, M12). 3.7 gives `f` with `IsZeroSeqOf f a`, `log‖f‖ =ᵐ u` on `𝔻`.
+(`Disc.isWeakLaplacian_discSolution`, M12). 3.10 gives `f` with `IsZeroSeqOf f a`, `log‖f‖ = u` a.e. on `𝔻`.
 `MemW p f`: `hf.1`, `hf.2.1`, and by 1.6 (with `P z := log‖f z‖ = u z`), for a.e. `r ∈ (0,1)`:
-`ofReal(I_f(r)) = ∫⁻_{(0,2π]} ofReal(log⁺‖f(circleMap 0 r t)‖) = ∫⁻_t ofReal(log‖f(…)‖)`
+`ofReal(I_f(r)) = ∫⁻_{(0,2π]} ofReal(log⁺‖f(circleMap 0 r t)‖)` (1.7′) = ∫⁻_t ofReal(log‖f(…)‖)`
 (`ENNReal.ofReal (log⁺ x) = ENNReal.ofReal (log x)`: `posLog = max 0 log`, cases on the sign)
 `= ∫⁻_t ofReal(u(circleMap 0 r t))` (`lintegral_congr_ae`). So the `MemW` integrand is a.e. bounded by
 `(∫⁻_t ofReal(𝕂[μ](re^{it})))^p` (`lintegral_mono_ae`), finite by 6.8.
@@ -513,8 +555,6 @@ noncomputable section
 
 namespace BrOC
 
-namespace Zeros
-
 variable {ι : Type*} {f : ℂ → ℂ} {a : ι → ℂ}
 
 /-! ## §1 Zero sequences -/
@@ -530,6 +570,8 @@ theorem IsZeroSeqOf.finite_setOf_eq (h : IsZeroSeqOf f a) {z : ℂ} (hz : z ∈ 
 
 /-- A zero sequence has finitely many terms in every disc `|z| ≤ r < 1`. -/
 theorem IsZeroSeqOf.finite_norm_le (h : IsZeroSeqOf f a) : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite
+
+namespace Zeros
 
 /-! ## §2 Jensen's formula -/
 
@@ -562,6 +604,13 @@ theorem ae_circle_of_ae_disc {P : ℂ → Prop} (h : ∀ᵐ z ∂(volume.restric
     ∀ᵐ r ∂(volume.restrict (Ioo (0 : ℝ) 1)),
       ∀ᵐ t ∂(volume.restrict (Ioc 0 (2 * Real.pi))), P (circleMap 0 r t)
 
+/-- **Circle bridge**: for `g ≥ 0` on the circle `|z| = |r|`, circle integrable,
+`ofReal (∫₀^{2π} g(r e^{it}) dt) = ∫⁻_{(0, 2π]} ofReal (g(r e^{it})) dt` (the form of `MemW`). -/
+theorem ofReal_intervalIntegral_eq_lintegral_circle {g : ℂ → ℝ} {r : ℝ}
+    (hg : CircleIntegrable g 0 r) (hg0 : ∀ z ∈ sphere (0 : ℂ) |r|, 0 ≤ g z) :
+    ENNReal.ofReal (∫ t in (0 : ℝ)..2 * Real.pi, g (r * exp (t * I))) =
+      ∫⁻ t in Ioc 0 (2 * Real.pi), ENNReal.ofReal (g (circleMap 0 r t))
+
 /-- `ofReal (∫ f) ≤ ∫⁻ ofReal f` for any real `f` (the Bochner integral is `0` if `f` is not
 integrable). -/
 theorem ofReal_integral_le_lintegral_ofReal {α : Type*} [MeasurableSpace α] {μ : Measure α}
@@ -581,8 +630,6 @@ open scoped ENNReal NNReal Topology
 noncomputable section
 
 namespace BrOC
-
-namespace Zeros
 
 variable {p : ℝ} {f : ℂ → ℂ}
 
@@ -607,8 +654,6 @@ theorem MemW.memA_one (h : MemW 1 f) : MemA 1 f
 /-- **`𝒜_1 = 𝒲_1`** (p. 586). -/
 theorem memA_one_iff_memW_one : MemA 1 f ↔ MemW 1 f
 
-end Zeros
-
 end BrOC
 ```
 
@@ -622,17 +667,19 @@ noncomputable section
 
 namespace BrOC
 
-namespace Zeros
-
 variable {ι : Type*}
-
-/-- The multiplicity `#{i : a_i = z}` of `z` in the sequence `a` (`0` if infinite). -/
-def zeroMult (a : ι → ℂ) (z : ℂ) : ℕ :=
-  {i | a i = z}.ncard
 
 /-- The measure `μ = 2π ∑_i δ_{a_i}` of §5. -/
 def zeroMeasure (a : ι → ℂ) : Measure ℂ :=
   Measure.sum fun i ↦ ENNReal.ofReal (2 * Real.pi) • Measure.dirac (a i)
+
+/-- The multiplicity `#{i : a_i = z}` of `z` in the sequence `a` (`0` if infinite). -/
+def zeroCount (a : ι → ℂ) (z : ℂ) : ℕ :=
+  {i | a i = z}.ncard
+
+namespace Zeros
+
+/-! ## §1 The measure `2π ∑ δ_{a_i}` -/
 
 theorem zeroMeasure_apply (a : ι → ℂ) {s : Set ℂ} (hs : MeasurableSet s) :
     zeroMeasure a s = ENNReal.ofReal (2 * Real.pi) * ({i | a i ∈ s}.encard : ℝ≥0∞)
@@ -647,50 +694,76 @@ theorem zeroMeasure_lt_top {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ �
 
 theorem zeroMeasure_compl_disc {a : ι → ℂ} (ha : ∀ i, a i ∈ disc) : zeroMeasure a discᶜ = 0
 
-/-- `∫ χ d(2π ∑ δ_{a_i}) = 2π ∑ᶠ_z #{i : a_i = z} χ(z)` for a test function `χ` on `𝔻`. -/
-theorem integral_zeroMeasure {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) {χ : ℂ → ℝ}
-    (hχ : IsTestFunction disc χ) :
-    ∫ z, χ z ∂(zeroMeasure a) = 2 * Real.pi * ∑ᶠ z, (zeroMult a z : ℝ) * χ z
+/-- `∫ Φ d(2π ∑ δ_{a_i}) = 2π ∑_{i ∈ F} Φ(a_i)` for a test function `Φ` on `𝔻` and any finite `F`
+containing the indices with `a_i ∈ tsupport Φ`. -/
+theorem integral_zeroMeasure_eq_sum {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite)
+    {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ) {F : Finset ι}
+    (hF : ∀ i, a i ∈ tsupport Φ → i ∈ F) :
+    ∫ z, Φ z ∂(zeroMeasure a) = 2 * Real.pi * ∑ i ∈ F, Φ (a i)
 
-/-- `log |∏_{ζ ∈ F} (z − ζ)^{n(ζ)}|` is locally integrable on `ℂ`. -/
-theorem locallyIntegrable_log_norm_zeroProd (n : ℂ → ℕ) (F : Finset ℂ) :
-    LocallyIntegrable fun z ↦ Real.log ‖OC.zeroProd n F z‖
+/-- `∫ Φ d(2π ∑ δ_{a_i}) = 2π ∑ᶠ_z #{i : a_i = z} Φ(z)` (the form of `OC.IsWeakLogModulus`). -/
+theorem integral_zeroMeasure_eq_finsum {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite)
+    {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ) :
+    ∫ z, Φ z ∂(zeroMeasure a) = 2 * Real.pi * ∑ᶠ z, (zeroCount a z : ℝ) * Φ z
 
-/-- `Δ log |∏_{ζ ∈ F} (z − ζ)^{n(ζ)}| = 2π ∑_{ζ ∈ F} n(ζ) δ_ζ` (from
-`OC.integral_log_norm_sub_mul_laplacian`). -/
-theorem integral_log_norm_zeroProd_mul_laplacian (n : ℂ → ℕ) (F : Finset ℂ) {χ : ℂ → ℝ}
-    (hχ : ContDiff ℝ 2 χ) (hc : HasCompactSupport χ) :
-    ∫ z, Real.log ‖OC.zeroProd n F z‖ * Δ χ z = 2 * Real.pi * ∑ ζ ∈ F, (n ζ : ℝ) * χ ζ
+/-- The points of a sequence with finitely many terms in each disc `|z| ≤ r < 1` form a Lebesgue
+null set in `𝔻`. -/
+theorem volume_range_inter_disc {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) :
+    volume (range a ∩ disc) = 0
 
-/-- **`Δ log |f| = 2π ∑ δ_{a_i}`** weakly on `𝔻` when `a` is the zero sequence of `f`. -/
-theorem isWeakLaplacian_log_norm {f : ℂ → ℂ} {a : ι → ℂ} (hf : IsZeroSeqOf f a) :
-    IsWeakLaplacian disc (fun z ↦ Real.log ‖f z‖) (zeroMeasure a)
+/-! ## §2 `Δ log |f| = 2π ∑ δ_{a_i}` -/
 
-/-- **Weyl on `|z| < r`.** If `Δu = 2π ∑ δ_{a_i}` on `𝔻` and `r < 1`, then on `D(0, r)`,
-`u = H + log |∏_{ζ ∈ F} (z − ζ)^{#{i : a_i = ζ}}|` a.e., with `H` harmonic and `F` a finite set
-containing the points of `a` in `D(0, r)`. -/
-theorem exists_harmonic_ae_eq_ball {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite)
-    {u : ℂ → ℝ} (hu : IsWeakLaplacian disc u (zeroMeasure a)) {r : ℝ} (hr1 : r < 1) :
-    ∃ F : Finset ℂ, (∀ z ∈ ball (0 : ℂ) r, zeroMult a z ≠ 0 → z ∈ F) ∧
-      ∃ H : ℂ → ℝ, InnerProductSpace.HarmonicOnNhd H (ball (0 : ℂ) r) ∧
-        ∀ᵐ z ∂(volume.restrict (ball (0 : ℂ) r)),
-          u z = H z + Real.log ‖OC.zeroProd (zeroMult a) F z‖
-
-/-- **A good representative.** If `Δu = 2π ∑ δ_{a_i}` on `𝔻`, there is `v = u` a.e. on `𝔻`
-satisfying the ball-wise hypothesis of the vendored `LogModulus` construction. -/
-theorem exists_logModulusBallwise {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite)
-    {u : ℂ → ℝ} (hu : IsWeakLaplacian disc u (zeroMeasure a)) :
-    ∃ v : ℂ → ℝ, OC.LogModulusBallwise disc 0 (zeroMult a) v ∧ v =ᵐ[volume.restrict disc] u
-
-/-- **The converse** (p. 586): if `u ∈ L¹_loc(𝔻)` and `Δu = 2π ∑ δ_{a_i}` weakly on `𝔻`, where
-`a_i ∈ 𝔻` has no accumulation point in `𝔻`, then `u = log |f|` a.e. on `𝔻` for a holomorphic `f`
-whose zero sequence is `a`. -/
-theorem exists_isZeroSeqOf_of_isWeakLaplacian {a : ι → ℂ} (ha : ∀ i, a i ∈ disc)
-    (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) {u : ℂ → ℝ}
-    (hu : IsWeakLaplacian disc u (zeroMeasure a)) :
-    ∃ f : ℂ → ℂ, IsZeroSeqOf f a ∧ (fun z ↦ Real.log ‖f z‖) =ᵐ[volume.restrict disc] u
+/-- **Local factorization.** If `a` is the zero sequence of `f` and `R < 1`, then on `D(0, R)`,
+`log |f| = ∑_{u ∈ F} #{i : a_i = u} log |z − u| + log |g|` a.e., with `F` finite and `g`
+holomorphic and zero-free on `D(0, R)`. -/
+theorem exists_log_norm_ae_eq_ball {f : ℂ → ℂ} {a : ι → ℂ} (hf : IsZeroSeqOf f a) {R : ℝ}
+    (hR : R < 1) :
+    ∃ F : Finset ℂ, ∃ g : ℂ → ℂ, AnalyticOnNhd ℂ g (ball 0 R) ∧ (∀ z ∈ ball (0 : ℂ) R, g z ≠ 0) ∧
+      ∀ᵐ z ∂(volume.restrict (ball (0 : ℂ) R)),
+        Real.log ‖f z‖ = ∑ u ∈ F, (zeroCount a u : ℝ) * Real.log ‖z - u‖ + Real.log ‖g z‖
 
 end Zeros
+
+/-- **`Δ log |f| = 2π ∑ δ_{a_i}`** weakly on `𝔻` when `a` is the zero sequence of `f`. -/
+theorem IsZeroSeqOf.isWeakLaplacian_log_norm {f : ℂ → ℂ} {a : ι → ℂ} (hf : IsZeroSeqOf f a) :
+    IsWeakLaplacian disc (fun z ↦ Real.log ‖f z‖) (zeroMeasure a)
+
+namespace Zeros
+
+/-! ## §3 The converse -/
+
+/-- **Weyl on `|z| < r`.** On `D(0, r)`, `r < 1`, `v − ∑_{|a_i| ≤ r} log |z − a_i|` is a.e. a
+harmonic function. -/
+theorem exists_harmonicOnNhd_ae_eq {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite)
+    {v : ℂ → ℝ} (hv : IsWeakLaplacian disc v (zeroMeasure a)) {r : ℝ} (hr : r < 1) {F : Finset ι}
+    (hF : ∀ i, i ∈ F ↔ ‖a i‖ ≤ r) :
+    ∃ h : ℂ → ℝ, InnerProductSpace.HarmonicOnNhd h (ball 0 r) ∧
+      ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h z + ∑ i ∈ F, Real.log ‖z - a i‖
+
+/-- Two local representatives `h + ∑ log |· − a_i|` of the same `v` agree off the points `a_i`. -/
+theorem eqOn_harmonic_add_sum_log {a : ι → ℂ} {v h₁ h₂ : ℂ → ℝ} {r : ℝ} {F G : Finset ι}
+    (hh₁ : InnerProductSpace.HarmonicOnNhd h₁ (ball 0 r))
+    (hh₂ : InnerProductSpace.HarmonicOnNhd h₂ (ball 0 r))
+    (hv₁ : ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h₁ z + ∑ i ∈ F, Real.log ‖z - a i‖)
+    (hv₂ : ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h₂ z + ∑ i ∈ G, Real.log ‖z - a i‖) :
+    EqOn (fun z ↦ h₁ z + ∑ i ∈ F, Real.log ‖z - a i‖)
+      (fun z ↦ h₂ z + ∑ i ∈ G, Real.log ‖z - a i‖) (ball 0 r \ range a)
+
+/-- **A representative of `v` continuous off the points `a_i`** (gluing the local representatives
+of `exists_harmonicOnNhd_ae_eq`). -/
+theorem exists_continuousOn_ae_eq {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite)
+    {v : ℂ → ℝ} (hv : IsWeakLaplacian disc v (zeroMeasure a)) :
+    ∃ w : ℂ → ℝ, w =ᵐ[volume.restrict disc] v ∧ ContinuousOn w (disc \ range a)
+
+end Zeros
+
+/-- **The converse** (p. 586): if `Δv = 2π ∑ δ_{a_i}` weakly on `𝔻` (in particular
+`v ∈ L¹_loc(𝔻)`), where `a_i ∈ 𝔻` has no accumulation point in `𝔻`, then `v = log |g|` a.e. on `𝔻`
+for a holomorphic `g` whose zero sequence is `a`. -/
+theorem exists_isZeroSeqOf_log_norm_ae_eq {a : ι → ℂ} (ha : ∀ i, a i ∈ disc)
+    (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) {v : ℂ → ℝ}
+    (hv : IsWeakLaplacian disc v (zeroMeasure a)) :
+    ∃ g : ℂ → ℂ, IsZeroSeqOf g a ∧ ∀ᵐ z ∂(volume.restrict disc), Real.log ‖g z‖ = v z
 
 end BrOC
 ```
@@ -707,6 +780,21 @@ namespace BrOC
 
 namespace Zeros
 
+/-! ## §1 A weighted power-mean inequality -/
+
+/-- **Weighted power mean** (Hölder): for `p ≥ 1`, weights `b_i ∈ (0, ∞)` with `∑ b_i ≤ B`,
+`(∑ y_i)^p ≤ B^{p−1} ∑ b_i^{1−p} y_i^p`. -/
+theorem rpow_sum_le_mul_sum {κ : Type*} {p : ℝ} (hp : 1 ≤ p) (s : Finset κ) (b y : κ → ℝ≥0∞)
+    (hb0 : ∀ i ∈ s, b i ≠ 0) (hbtop : ∀ i ∈ s, b i ≠ ⊤) {B : ℝ≥0∞} (hB : ∑ i ∈ s, b i ≤ B) :
+    (∑ i ∈ s, y i) ^ p ≤ B ^ (p - 1) * ∑ i ∈ s, b i ^ (1 - p) * y i ^ p
+
+/-- The same for series over `ℕ`. -/
+theorem rpow_tsum_le_mul_tsum {p : ℝ} (hp : 1 ≤ p) (b y : ℕ → ℝ≥0∞) (hb0 : ∀ i, b i ≠ 0)
+    (hbtop : ∀ i, b i ≠ ⊤) {B : ℝ≥0∞} (hB : ∑' i, b i ≤ B) :
+    (∑' i, y i) ^ p ≤ B ^ (p - 1) * ∑' i, b i ^ (1 - p) * y i ^ p
+
+/-! ## §2 Discrete Hardy inequalities -/
+
 /-- **Discrete Hardy inequality, first form** (`p ≥ 1`). -/
 theorem hardy_left {p : ℝ} (hp : 1 ≤ p) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℕ → ℝ≥0∞,
@@ -718,6 +806,23 @@ theorem hardy_right {p : ℝ} (hp : 1 < p) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℕ → ℝ≥0∞,
       ∑' m : ℕ, (2 : ℝ≥0∞)⁻¹ ^ m * (∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ k * x (m + k)) ^ p ≤
         ENNReal.ofReal C * ∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ k * x k ^ p
+
+/-! ## §3 Regrouping by dyadic annuli -/
+
+/-- **Regrouping** a sum over a sequence by the dyadic annuli (for `h` vanishing off `𝔻`):
+`∑_i h(a_i) = #{i : a_i = 0} h(0) + ∑_k ∑_i 1_{A_k}(a_i) h(a_i)`. -/
+theorem tsum_eq_add_tsum_dyadicAnnulus {ι : Type*} (a : ι → ℂ) {h : ℂ → ℝ≥0∞}
+    (hout : ∀ ζ ∉ disc, h ζ = 0) :
+    ∑' i, h (a i) = ({i | a i = 0}.encard : ℝ≥0∞) * h 0 +
+      ∑' k : ℕ, ∑' i, (dyadicAnnulus k).indicator h (a i)
+
+theorem tsum_indicator_dyadicAnnulus_le {ι : Type*} (a : ι → ℂ) (k : ℕ) {h : ℂ → ℝ≥0∞}
+    {c : ℝ≥0∞} (hc : ∀ ζ ∈ dyadicAnnulus k, h ζ ≤ c) :
+    ∑' i, (dyadicAnnulus k).indicator h (a i) ≤ c * annulusCount a k
+
+theorem le_tsum_indicator_dyadicAnnulus {ι : Type*} (a : ι → ℂ) (k : ℕ) {h : ℂ → ℝ≥0∞}
+    {c : ℝ≥0∞} (hc : ∀ ζ ∈ dyadicAnnulus k, c ≤ h ζ) :
+    c * annulusCount a k ≤ ∑' i, (dyadicAnnulus k).indicator h (a i)
 
 /-- **Dyadic discretization.** For `r ∈ [1 − 2^{−m}, 1 − 2^{−m−1})`,
 `∑_{a_i ∈ 𝔻} (1 − |a_i|²)²/(1 − r²|a_i|²) ≤ #{i : a_i = 0} + 4 ∑_{k<m} 2^{−k} N_k
@@ -786,6 +891,15 @@ theorem exists_memA_of_dyadicCondition {p : ℝ} (hp : 1 ≤ p) {a : ι → ℂ}
     ∃ f : ℂ → ℂ, MemA p f ∧ IsZeroSeqOf f a
 
 /-! ## §3 The class `𝒲_p`: necessity of (7) -/
+
+/-- **Jensen on one annulus** (p. 587, corrected form of the printed "`N(r)(1 − r) ≃ …`"): there
+is `D ≥ 0` with `2^{−k} N_k ≤ 8 ((2π)⁻¹ ∫₀^{2π} log⁺ |f(Re^{it})| dt + D)` for every `k` and every
+`R ∈ [1 − 2^{−k−2}, 1 − 2^{−k−3})`. -/
+theorem exists_annulusCount_le {f : ℂ → ℂ} {a : ι → ℂ} (ha : IsZeroSeqOf f a) :
+    ∃ D : ℝ, 0 ≤ D ∧ ∀ k : ℕ, ∀ R ∈ Ico (1 - (2 : ℝ)⁻¹ ^ (k + 2)) (1 - (2 : ℝ)⁻¹ ^ (k + 3)),
+      (2 : ℝ≥0∞)⁻¹ ^ k * annulusCount a k ≤
+        ENNReal.ofReal (8 * ((2 * Real.pi)⁻¹ *
+          (∫ t in (0 : ℝ)..2 * Real.pi, Real.posLog ‖f (R * exp (t * I))‖) + D))
 
 /-- **Necessity of (7)** (p. 587), via Jensen's formula. -/
 theorem radialCondition_of_memW {p : ℝ} (hp : 0 ≤ p) {f : ℂ → ℂ} {a : ι → ℂ} (hf : MemW p f)
@@ -953,7 +1067,7 @@ All checked against the PDF renders of pp. 586–588 (PDF pp. 17–19) and the T
   `|log|` version needs `∫₀¹ log(1/r)^p dr < ∞` (2.4). Precise statements: `memW_iff_abs_log`,
   `memA_one_iff_memW_one`.
 - **N15-12 (S). "Vanishes exactly at `Z` ⟺ `Δ log|f| = μ`"** (p. 586): formalized in both directions
-  (`isWeakLaplacian_log_norm`, `exists_isZeroSeqOf_of_isWeakLaplacian`); the converse needs `u ∈ L¹_loc` and
+  (`IsZeroSeqOf.isWeakLaplacian_log_norm`, `exists_isZeroSeqOf_log_norm_ae_eq`); the converse needs `u ∈ L¹_loc` and
   gives `log|f| = u` a.e.
 - **N15-13 (S). Theorem 5.1, `𝒜_p` part**, "the restatement of Theorem 3.1 in Subsection 4.4": also uses
   `μ(T_{kj}) = 2π n_{kj}` (constant `(2π)^p` in (6)) and the two directions of `Δ log|f| = μ`.
@@ -962,14 +1076,27 @@ All checked against the PDF renders of pp. 586–588 (PDF pp. 17–19) and the T
 
 ## 10. Requests
 
+- **Coordinator / M16 / M17 (interface, 2026-11-26)**: provided with the requested names, all in namespace
+  `BrOC`: `theorem5_1_A`, `theorem5_1_W` (pinned, unchanged); `MemA.memB`; `MemB.memW (hp : 1 ≤ p)`;
+  `MemW.memA_one`; `IsZeroSeqOf.finite_norm_le`; `IsZeroSeqOf.isWeakLaplacian_log_norm` with
+  `zeroMeasure a := Measure.sum fun i ↦ ENNReal.ofReal (2 * Real.pi) • Measure.dirac (a i)` (literally M17's
+  `Stab.diracSum` body, so `Stab.diracSum a = zeroMeasure a` is `rfl`); `zeroCount` (= `Stab.zeroCount`,
+  same body); the converse `exists_isZeroSeqOf_log_norm_ae_eq` with M17's statement (hypotheses
+  `ha`, `hfin`, `hv`; conclusion `∃ g, IsZeroSeqOf g a ∧ ∀ᵐ z ∂(volume.restrict disc), log ‖g z‖ = v z`) and
+  route; its helpers `Zeros.zeroMeasure_lt_top`, `Zeros.integral_zeroMeasure_eq_sum`,
+  `Zeros.integral_zeroMeasure_eq_finsum`, `Zeros.exists_harmonicOnNhd_ae_eq`, `Zeros.eqOn_harmonic_add_sum_log`,
+  `Zeros.exists_continuousOn_ae_eq` are M17's 7a.2–7a.7 (with `diracSum` → `zeroMeasure`). M17's copies
+  (`Stab.diracSum_lt_top`, `Stab.integral_diracSum_eq_*`, `Stab.exists_harmonicOnNhd_ae_eq`,
+  `Stab.eqOn_harmonic_add_sum_log`, `Stab.exists_continuousOn_ae_eq`, `Stab.exists_isZeroSeqOf_log_norm_ae_eq`)
+  can be deleted at reconciliation; M17's `Stab.diracSum_subtype_le` has no M15 counterpart.
 - **M09**: `dyadicCondition_of_memA` and `exists_memA_of_dyadicCondition` use the pinned `BrOC.theorem3_1`
   (local-finiteness form) for `Ω = disc`, `μ = zeroMeasure a`; the implementation must import
   `BrunaOrtegaCerda.Theorem31`.
 - **Root / README**: add `BrunaOrtegaCerda.Zeros.Jensen`, `.Classes`, `.LogModulus`, `.Hardy`, `.Theorem51`
   to the root; README §3 row M15 lists five files; dependency graph `M15 ◄─ M00 M02 M09 M12 M14 OC(LogModulus,
   Polar)`.
-- **M16**: available: `theorem5_1_A`, `zeroMeasure`, `dyadicCondition_iff_zeroMeasure`,
-  `annulusCount_eq_sum`, `radialCondition_norm_iff`, `radialCondition_radii_of_memB` (the necessity half of
-  "(7) is the exact condition on the radii").
+- **M16**: also available: `zeroMeasure`, `dyadicCondition_iff_zeroMeasure`, `annulusCount_eq_sum`,
+  `radialCondition_norm_iff`, `radialCondition_radii_of_memB` (the necessity half of "(7) is the exact
+  condition on the radii").
 - **M17**: Theorem 5.3 at `p = 1` (E-08): `ℬ_1 = 𝒲_1 = 𝒜_1` follows from `MemA.memB`, `MemB.memW`,
   `memA_one_iff_memW_one`, and the zero sets are `{(7)_{p=1}}` (`theorem5_1_W` at `p = 1`).

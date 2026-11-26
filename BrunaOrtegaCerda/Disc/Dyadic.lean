@@ -104,6 +104,15 @@ theorem norm_sub_le_of_mem_dyadicRegion {k j : ℕ} {w w' : ℂ} (hw : w ∈ dya
     (hw' : w' ∈ dyadicRegion k j) : ‖w - w'‖ ≤ 7 * (2 : ℝ)⁻¹ ^ k := by
   sorry
 
+/-- On the circle of radius `s > 0`, membership in `T_{kj}` is a product condition on `(s, θ)`. -/
+theorem circleMap_mem_dyadicRegion_iff {s θ : ℝ} (hs : 0 < s) (hθ : θ ∈ Ioc 0 (2 * Real.pi))
+    (k j : ℕ) :
+    circleMap 0 s θ ∈ dyadicRegion k j ↔
+      s ∈ Ioc (1 - (2 : ℝ)⁻¹ ^ k) (1 - (2 : ℝ)⁻¹ ^ (k + 1)) ∧
+        θ ∈ Ioc (((j : ℝ) - 1) * (2 * (2 : ℝ)⁻¹ ^ k) * Real.pi)
+          ((j : ℝ) * (2 * (2 : ℝ)⁻¹ ^ k) * Real.pi) := by
+  sorry
+
 /-- The area of a dyadic region (polar coordinates). -/
 theorem volume_dyadicRegion {k j : ℕ} (hj : j ∈ Finset.Icc 1 (2 ^ k)) :
     volume (dyadicRegion k j) = ENNReal.ofReal (Real.pi * (2 : ℝ)⁻¹ ^ k *
@@ -134,6 +143,11 @@ theorem dyadicNbhd_subset_disc {c : ℝ} (hc : c < 1 / 2) (k j : ℕ) : dyadicNb
 /-- `D(w, c(1 − |w|)) ⊆ U` for `w ∈ T_{kj}`. -/
 theorem ball_subset_dyadicNbhd (c : ℝ) {k j : ℕ} {w : ℂ} (hw : w ∈ dyadicRegion k j) :
     ball w (c * (1 - ‖w‖)) ⊆ dyadicNbhd c k j := by
+  sorry
+
+/-- A point of the `c 2^{−k}`-neighbourhood of `T_{kj}`, `c ≤ 1`, has `(1 − |z|)/2 < 2^{−k}`. -/
+theorem half_one_sub_norm_lt_of_mem_dyadicNbhd {c : ℝ} (hc : c ≤ 1) {k j : ℕ} {z : ℂ}
+    (hz : z ∈ dyadicNbhd c k j) : (1 - ‖z‖) / 2 < (2 : ℝ)⁻¹ ^ k := by
   sorry
 
 /-- If `T_{kj}` meets `D(z, λ(1 − |z|))`, then `z` lies in the `(1 − λ)⁻¹ 2^{−k}`-neighbourhood
@@ -167,6 +181,15 @@ theorem tsum_indicator_dyadicNbhd_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1
   sorry
 
 /-! ## §5 The two inequalities -/
+
+/-- **Finite covering.** For `1/2 ≤ |z| < 1`, the disc `D(z, λ(1 − |z|))` is covered by the
+finitely many dyadic regions that meet it. -/
+theorem exists_finset_dyadicRegion_cover {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) {z : ℂ}
+    (hz : z ∈ disc) (hz2 : 1 / 2 ≤ ‖z‖) :
+    ∃ S : Finset (ℕ × ℕ), (∀ kj ∈ S, kj.2 ∈ Finset.Icc 1 (2 ^ kj.1) ∧
+        (dyadicRegion kj.1 kj.2 ∩ ball z (lam * (1 - ‖z‖))).Nonempty) ∧
+      ball z (lam * (1 - ‖z‖)) ⊆ ⋃ kj ∈ S, dyadicRegion kj.1 kj.2 := by
+  sorry
 
 /-- **`(⇐)`, pointwise.** For `1/2 ≤ |z| < 1`,
 `μ*_λ(z)^p ≤ M^{p−1} ∑_{k,j} μ(T_{kj})^p 1_{U'_{kj}}(z)`, `M = 3364/(1 − λ)²`,
@@ -215,7 +238,7 @@ theorem rpow_measure_dyadicRegion_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1
 /-- **`(⇒)`.** `∑_k 2^{−2k} ∑_j μ(T_{kj})^p ≤ C ∫_𝔻 (μ*_λ)^p`. -/
 theorem dyadic_le_lintegral_localMaximal {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) {p : ℝ}
     (hp : 1 ≤ p) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ μ : Measure ℂ, (∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞) →
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ μ : Measure ℂ,
       ∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (2 * k) * ∑ j ∈ Finset.Icc 1 (2 ^ k), μ (dyadicRegion k j) ^ p ≤
         ENNReal.ofReal C * ∫⁻ z in disc, localMaximal disc lam μ z ^ p := by
   sorry

@@ -48,6 +48,13 @@ def bergmanRatio (ν : Measure ℂ) (lam : ℝ) (z : ℂ) : ℝ≥0∞ :=
 def weightedMeasure (ν : Measure ℂ) : Measure ℂ :=
   (ν.restrict disc).withDensity fun z ↦ (ENNReal.ofReal ((1 - ‖z‖ ^ 2) ^ 2))⁻¹
 
+/-- (a) for one `λ` forces `ν` to be finite on compact subsets of `𝔻` (`ν_λ < ∞` a.e. and M13's
+`measure_lt_top_of_ae_localMaximal_lt_top`, since `ν_λ(z) = μ*_λ(z)/(1 − |z|)²` for `μ = ν`). -/
+theorem measure_lt_top_of_bergmanRatio {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) {p : ℝ}
+    (hp : 0 < p) {ν : Measure ℂ} (h : ∫⁻ z in disc, bergmanRatio ν lam z ^ p < ∞) :
+    ∀ K : Set ℂ, IsCompact K → K ⊆ disc → ν K < ∞ := by
+  sorry
+
 /-- `μ_ν` is finite on compact subsets of `𝔻` when `ν` is. -/
 theorem weightedMeasure_lt_top {ν : Measure ℂ}
     (hν : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → ν K < ∞) :
@@ -102,8 +109,7 @@ theorem berezin_le_u2 (ν : Measure ℂ) {z : ℂ} (hz : z ∈ disc) :
   sorry
 
 /-- **Theorem 4.4, (a) ⟺ (e)**, `1 < p < ∞`. -/
-theorem theorem4_4_ae {p : ℝ} (hp : 1 < p) {ν : Measure ℂ}
-    (hν : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → ν K < ∞) :
+theorem theorem4_4_ae {p : ℝ} (hp : 1 < p) {ν : Measure ℂ} :
     (∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ z in disc, bergmanRatio ν lam z ^ p < ∞) ↔
       ∫⁻ z in disc, berezin ν z ^ p < ∞ := by
   sorry
@@ -128,16 +134,15 @@ theorem lintegral_enorm_le_bergmanRatio {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ
 
 /-- `∫_𝔻 ν_λ dA ≤ π(1 + λ)²λ²/(1 − λ)² · ν(𝔻)`, `λ ∈ (0, 1)`: (a) holds for `p = 1` whenever
 `ν(𝔻) < ∞`. -/
-theorem lintegral_bergmanRatio_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) {ν : Measure ℂ}
-    (hν : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → ν K < ∞) :
+theorem lintegral_bergmanRatio_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) (ν : Measure ℂ) :
     ∫⁻ z in disc, bergmanRatio ν lam z ≤
       ENNReal.ofReal (Real.pi * (1 + lam) ^ 2 * lam ^ 2 / (1 - lam) ^ 2) * ν disc := by
   sorry
 
 /-- (a) forces `ν(𝔻) < ∞`: `πλ²/(1 + 2λ)² ν(𝔻) ≤ ∫_𝔻 ν_λ dA` and Hölder. -/
 theorem measure_disc_lt_top_of_bergmanRatio {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) {p : ℝ}
-    (hp : 1 ≤ p) {ν : Measure ℂ} (hν : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → ν K < ∞)
-    (h : ∫⁻ z in disc, bergmanRatio ν lam z ^ p < ∞) : ν disc < ∞ := by
+    (hp : 1 ≤ p) {ν : Measure ℂ} (h : ∫⁻ z in disc, bergmanRatio ν lam z ^ p < ∞) :
+    ν disc < ∞ := by
   sorry
 
 /-- For `f` holomorphic on `𝔻`, `|f(z)| ≤ ‖f‖_{L^∞(𝔻)}` at every `z ∈ 𝔻`. -/
@@ -147,8 +152,7 @@ theorem enorm_le_eLpNormEssSup {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f di
 
 /-- **Theorem 4.4, (a) ⇒ (c)**, `1 ≤ p < ∞`, `q` the conjugate exponent (`q = ∞` for `p = 1`):
 `ν` is a Carleson measure for the Bergman space `L^q_a(𝔻)`. -/
-theorem theorem4_4_ac {p : ℝ} {ν : Measure ℂ}
-    (hν : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → ν K < ∞) {q : ℝ≥0∞}
+theorem theorem4_4_ac {p : ℝ} {ν : Measure ℂ} {q : ℝ≥0∞}
     (hpq : (ENNReal.ofReal p).HolderConjugate q) {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1)
     (ha : ∫⁻ z in disc, bergmanRatio ν lam z ^ p < ∞) :
     ∃ C : ℝ, ∀ f : ℂ → ℂ, DifferentiableOn ℂ f disc →
