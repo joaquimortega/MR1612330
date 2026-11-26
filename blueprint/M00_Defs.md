@@ -84,6 +84,13 @@ So the predicate is meaningful only for measures finite on the compact subsets o
 Instead, every lemma that needs a genuine integral carries `hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞`
 (`= IsRadonOn.lt_top_of_isCompact`), and the statements of §§2–5 pair `IsWeakLaplacian` with `IsRadonOn`.
 
+**Convention (M00 decision, coordinator to confirm for the comparator statements).**
+- Internal lemmas carry the minimal inline hypothesis `hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞`. M01/M02 do
+  this, and M12/M13 adopted the same form independently. A caller with `h : IsRadonOn Ω μ` passes
+  `h.lt_top_of_isCompact`.
+- Main theorems state either `IsRadonOn Ω μ` (README §2.4, the paper's "positive measure on `Ω`") or the inline
+  form. Both exclude the junk case, so both are faithful.
+
 For **M11**, the hypothesis `IsRadonOn univ μ` is *necessary*. Without it, "`u ∈ L^p(ℝ²)`, `Δu = μ` ⇒ `μ = 0`"
 is false, with `u = 0` and `μ = ∞ • δ₀`.
 
@@ -665,5 +672,11 @@ The value is `0` off `Ω`, and also everywhere when `Ω = univ`.
   `BrunaOrtegaCerda.WeakLaplacian` and `BrunaOrtegaCerda.MeanValue` to the root `BrunaOrtegaCerda.lean`, and the
   M01 file list to README §3.
   All seven files are `module`s importing only Mathlib, `Defs` and each other.
+- **M13 (answer to its request).**
+  - `BrOC.bdist_disc` (`Basic.lean`) and the hypothesis-free `BrOC.measurable_localMaximal` are provided here.
+  - M13's local copies `BrOC.Disc.bdist_disc_eq`, `BrOC.Disc.localMaximal_disc_eq` and
+    `BrOC.Disc.aemeasurable_localMaximal_disc` can be proved from them (`.aemeasurable`) or replaced at
+    integration time.
+  - There is no name clash: a joint import of the merged root and `MeanValue` compiles.
 - **M05.** None. The general `bdist` / `IsC2Domain` lemmas are M05's. `Basic.lean` keeps only what M05 does not
   state.
