@@ -26,3 +26,5 @@ import BrunaOrtegaCerda.Section2Maximal
 import BrunaOrtegaCerda.Zeros.Random
 import BrunaOrtegaCerda.Zeros.Stability
 import BrunaOrtegaCerda.Zeros.Theorem53
+import BrunaOrtegaCerda.Section33
+import BrunaOrtegaCerda.Theorem35

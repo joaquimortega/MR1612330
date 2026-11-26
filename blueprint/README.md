@@ -131,7 +131,7 @@ the correction and who checked it.
 | M07 | `M07_Section33.md` | `Section33.lean` | §3.3: (a)⇒(b) for every `λ ∈ (0, 1)` | pp. 576–577 |
 | M08 | `M08_Kernel.md` | `Kernel.lean`, `Theorem33.lean`, `Theorem34.lean` | the kernel `k(x, y)`, Theorem 3.3, Theorem 3.4 (weighted Schur), solution operators `S f`, `S μ` | pp. 577–580 |
 | M09 | `M09_Section35.md` | `Section35.lean`, `Theorem31.lean` | §3.4 (d)⇒(a) for `p = 1`; §3.5 approximate solution, `R(μ)`, `Ψ`, (b)⇒(a) for `p > 1`; Theorem 3.1 assembled (TFAE incl. independence of `λ`); the remark after Theorem 3.4 (`n = 2`) | pp. 577–580 |
-| M10 | `M10_Theorem35.md` | `Ball/Green.lean`, `Theorem35.lean` | Theorem 3.5 for the unit ball of `E` | pp. 580–581 |
+| M10 | `M10_Theorem35.md` | `Ball/Green.lean`, `Ball/Carleson.lean`, `Ball/Potential.lean`, `Ball/Necessity.lean`, `Theorem35.lean` | Theorem 3.5 for the unit ball of `E` | pp. 580–581 |
 | M11 | `M11_Section2.md` | `Section2.lean`, `Section2Maximal.lean` | the claims of §2 before Theorem 2.1: no nonzero subharmonic `L^p` functions on `ℝ²`; on `ℝⁿ` (`n ≥ 3`) they are Newtonian potentials of `μ`, and `p > n/(n − 2)` unless `μ = 0` | pp. 572–573 |
 | M12 | `M12_DiscKernels.md` | `Disc/Calculus.lean`, `Disc/Kernel.lean`, `Disc/Projection.lean`, `Disc/Flat.lean`, `Disc/RegKernel.lean`, `Disc/Decomposition.lean` | §4.1: estimate (5), Forelli–Rudin integrals, Lemma 4.1, `ℙ` bounded on `L^p`, `v = ℙ[v] + 𝕂[Δv]` for `v ∈ L¹(𝔻)` with `Δv ≥ 0`, `𝕂[μ]` solves `Δ = μ`, minimal `L²` norm, "solution in `L^p` iff `𝕂[μ] ∈ L^p`" | pp. 581–583 |
 | M13 | `M13_Section42.md` | `Disc/Theorem42.lean`, `Disc/Biharmonic.lean`, `Disc/Energy.lean` | Theorem 4.2; Lemma 4.3 (biharmonic Green function), `H ≃ …`, the `L²` energy criterion | pp. 582–584 |
@@ -174,6 +174,7 @@ M17 ◄─ M12 M15
 | Theorem 3.1 (d), `p = 1` | `BrOC.theorem3_1_one` |
 | Theorem 3.3, Theorem 3.4 | `BrOC.theorem3_3`, `BrOC.theorem3_4` |
 | Theorem 3.5 (unit ball) | `BrOC.theorem3_5_ball` |
+| §3.6 claims ((3) ⟺ Carleson on the ball; (2) necessary on any open set) | `BrOC.isCarlesonOn_iff_cond3`, `BrOC.exists_cond2_of_bounded` |
 | Lemma 4.1, Theorem 4.2 | `BrOC.lemma4_1`, `BrOC.theorem4_2` |
 | §4.1 decomposition | `BrOC.disc_decomposition` |
 | Lemma 4.3 | `BrOC.lemma4_3` |
@@ -231,3 +232,5 @@ theorem theorem5_3 {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (s : S
       ∃ g : ℂ → ℂ, MemB p g ∧ IsZeroSeqOf g (fun i : s ↦ a i)
 ```
 (Only `hfin`-type hypotheses that the proof really needs may stay; the reviewers check each one.)
+
+`section33` (M07) has no hypothesis `IsOpen Ω` (unused). `theorem3_5_ball` is pinned as in `Theorem35.lean`.
