@@ -23,7 +23,18 @@
   something from scratch, `grep -rn` their `*.lean` files. Reuse by importing the vendored `OC` files, or by
   copying a lemma with a provenance line ("copied from `../MR2006561/…`, commit …, namespace `MMO` → `BrOC`").
 
-## 0. Workflow
+## 0. Workflow and status
+
+**Status (2026-11-26): complete for the scope of §1.** All modules M00–M17 are proved: 51 Lean files
+(29,522 lines) in `BrunaOrtegaCerda/` plus the vendored `OrtegaCerdaMultipliers/` subset (19 files, 8,792 lines).
+There is no `sorry`, `axiom` or `native_decide`, and the build is warning-free (no linter suppressed). The
+31 main statements (§3, "Main results") depend only on `propext`, `Classical.choice` and `Quot.sound`. `lake
+comparator` accepts them against `BrOCChallenge.lean` (`comparator/README.md`, `comparator/last_run.log`). The
+statements were frozen at the tag `scaffold-reviewed` after the reviews `reviews/rv1`–`rv9`. The only changes since
+are the approved ones listed in `scripts/check_statements.py` (NOTEBOOK I-01–I-07), all to helper lemmas; no main
+statement changed. The implementation added `Section35Kernel.lean`, split off `Section35.lean` for the 1500-line
+limit. The final quality pass (`QUALITY_PASS.md`) moved some shared helpers between files (§3, note after the table).
+The code is authoritative where it differs from a module doc.
 
 1. Blueprint: one Markdown file per module (`Mxx_*.md`) with (i) a proof more detailed than the paper's,
    (ii) the Lean statements, copied verbatim from the scaffold, (iii) explicit dependencies (Lean names of
@@ -50,8 +61,8 @@ the correction and who checked it.
   (Schatten classes, [Lue2], [Zhu]) are cited results, not formalized. **Theorem 4.4 is false as printed**
   (`fixed/SOURCE_DIFFERENCES.md` §4, E-02): (d) fails for `ν = dA` (`T_ν = π·Id` is not compact, while (a), (b),
   (c), (e) hold; the Schatten criterion needs the invariant measure `dA/(1−|z|²)²`), and (e) fails for `p = 1`
-  ((a) at `p = 1` says `ν(𝔻) < ∞`, while `‖ν̃‖₁ ≃ ∫ log(1/(1−|w|)) dν(w)`). The `p = 1` counterexample to (a)⇒(e)
-  is formalized (M14).
+  ((a) at `p = 1` says `ν(𝔻) < ∞`, while `‖ν̃‖₁ ≃ ∫ (1 + log(1/(1−|w|))) dν(w)`, NOTEBOOK N-54). The `p = 1`
+  counterexample to (a)⇒(e) is formalized (M14, `theorem4_4_e_one_counterexample`).
 - Everything else in §§2–5, including the unnumbered claims of the text, is in scope.
 
 ## 2. Global design decisions (binding for every module)
@@ -123,7 +134,7 @@ the correction and who checked it.
 
 | # | Doc | Lean files (under `BrunaOrtegaCerda/`) | Content | Paper |
 |---|---|---|---|---|
-| M00 | `M00_Defs.md` | `Defs.lean`, `Basic.lean` | definitions; sanity lemmas (`bdist` of the disc and ball, `IsC2Domain` of balls, measurability); main statements list | — |
+| M00 | `M00_Defs.md` | `Defs.lean`, `Basic.lean` | definitions; sanity lemmas (`bdist` of the disc and ball, `IsC2Domain` of balls, measurability); main statements list; shared helpers (monotonicity in `λ`, `sigmaFinite_restrict`, and, after the quality pass, the power-mean inequality, `lintegral_Ioo_rpow`, `lintegral_Ioi_rpow`, `exists_subset_closedBall_of_subset_disc`) | — |
 | M01 | `M01_Fundamental.md` | `Foundations/Calculus.lean`, `Foundations/Radial.lean`, `Foundations/Mollifier.lean`, `Foundations/Fundamental.lean` | radial functions on `E` (Laplacian, polar integrals `∫ f(‖x‖)`), radial mollifiers, fundamental solution `Γ`, derivative bounds of `Γ` up to order 3, Green's symmetric identity for `C²_c`, representation `Φ = Γ * ΔΦ` | — |
 | M02 | `M02_WeakLaplacian.md` | `WeakLaplacian.lean`, `MeanValue.lean` | API of `IsWeakLaplacian` (restriction, linearity, mollification `Δ(u * η) = μ * η`), radial test functions `ψ_{r,R}`, the a.e. mean-value inequality; Weyl's lemma on `E` (weakly harmonic `L¹_loc` ⇒ smooth harmonic a.e.) | §§2, 3.3 |
 | M03 | `M03_Maximal.md` | `Harmonic/LayerCake.lean`, `Harmonic/Maximal.lean`, `Harmonic/Tent.lean` | layer cake and `L^p` duality in `ℝ≥0∞`; Hardy–Littlewood maximal theorem in `L^q(E)`, `q > 1`; tents, `C(ν)`, nontangential maximal function, Carleson embedding; `L^p` duality for `ℝ≥0∞` functions | [CMS §6] |
@@ -132,15 +143,29 @@ the correction and who checked it.
 | M06 | `M06_Section32.md` | `Section32.lean` | §3.2: (b)⇒(c); (b)⟺(c)⟺(d) for `p = 1`; (c)⇒(b) via Lemma 3.2 and Besicovitch | pp. 575–576 |
 | M07 | `M07_Section33.md` | `Section33.lean` | §3.3: (a)⇒(b) for every `λ ∈ (0, 1)` | pp. 576–577 |
 | M08 | `M08_Kernel.md` | `Kernel.lean`, `Theorem33.lean`, `Theorem34.lean` | the kernel `k(x, y)`, Theorem 3.3, Theorem 3.4 (weighted Schur), solution operators `S f`, `S μ` | pp. 577–580 |
-| M09 | `M09_Section35.md` | `Section35.lean`, `Theorem31.lean` | §3.4 (d)⇒(a) for `p = 1`; §3.5 approximate solution, `R(μ)`, `Ψ`, (b)⇒(a) for `p > 1`; Theorem 3.1 assembled (TFAE incl. independence of `λ`); the remark after Theorem 3.4 (`n = 2`) | pp. 577–580 |
+| M09 | `M09_Section35.md` | `Section35Kernel.lean`, `Section35.lean`, `Theorem31.lean` | §3.4 (d)⇒(a) for `p = 1`; §3.5 approximate solution, `R(μ)`, `Ψ`, (b)⇒(a) for `1 ≤ p < ∞` (the paper: `p > 1`); Theorem 3.1 assembled (TFAE incl. independence of `λ`); the remark after Theorem 3.4 (`n = 2`) | pp. 577–580 |
 | M10 | `M10_Theorem35.md` | `Ball/Green.lean`, `Ball/Carleson.lean`, `Ball/Potential.lean`, `Ball/Necessity.lean`, `Theorem35.lean` | Theorem 3.5 for the unit ball of `E` | pp. 580–581 |
 | M11 | `M11_Section2.md` | `Section2.lean`, `Section2Maximal.lean` | the claims of §2 before Theorem 2.1: no nonzero subharmonic `L^p` functions on `ℝ²`; on `ℝⁿ` (`n ≥ 3`) they are Newtonian potentials of `μ`, and `p > n/(n − 2)` unless `μ = 0` | pp. 572–573 |
 | M12 | `M12_DiscKernels.md` | `Disc/Calculus.lean`, `Disc/Kernel.lean`, `Disc/Projection.lean`, `Disc/Flat.lean`, `Disc/RegKernel.lean`, `Disc/Decomposition.lean` | §4.1: estimate (5), Forelli–Rudin integrals, Lemma 4.1, `ℙ` bounded on `L^p`, `v = ℙ[v] + 𝕂[Δv]` for `v ∈ L¹(𝔻)` with `Δv ≥ 0`, `𝕂[μ]` solves `Δ = μ`, minimal `L²` norm, "solution in `L^p` iff `𝕂[μ] ∈ L^p`" | pp. 581–583 |
 | M13 | `M13_Section42.md` | `Disc/Theorem42.lean`, `Disc/Biharmonic.lean`, `Disc/Energy.lean` | Theorem 4.2; Lemma 4.3 (biharmonic Green function), `H ≃ …`, the `L²` energy criterion | pp. 582–584 |
-| M14 | `M14_Theorem44.md` | `Disc/Theorem44.lean`, `Disc/Dyadic.lean` | Theorem 4.4 ((a)⟺(b)⟺(e), (a)⇒(c)); §4.4 dyadic form of `μ*_λ ∈ L^p` | pp. 584–585 |
+| M14 | `M14_Theorem44.md` | `Disc/Theorem44.lean`, `Disc/Dyadic.lean` | Theorem 4.4 in corrected form ((a)⟺(b), (e)⇒(a), (a)⇒(e) for `p > 1`, (a)⇒(c)) and the counterexample to (a)⇒(e) at `p = 1`; §4.4 dyadic form of `μ*_λ ∈ L^p` | pp. 584–585 |
 | M15 | `M15_Theorem51.md` | `Zeros/Jensen.lean`, `Zeros/Classes.lean`, `Zeros/LogModulus.lean`, `Zeros/Hardy.lean`, `Zeros/Theorem51.lean` | §5: classes, inclusions `𝒜_p ⊂ ℬ_p ⊂ 𝒲_p`, `𝒜_1 = 𝒲_1`; `Δ log|f| = 2πΣδ` and its converse on `𝔻`; Theorem 5.1; (6) ⇒ (7) (Jensen) | pp. 585–588 |
 | M16 | `M16_Theorem52.md` | `Zeros/Random.lean` | Theorem 5.2 (random zeros); "(7) is the exact condition on the radii" | pp. 588–589 |
 | M17 | `M17_Theorem53.md` | `Zeros/Stability.lean`, `Zeros/Theorem53.lean` | §5.3: hyperbolic stability and subsequences for `𝒜_p`; Theorem 5.3 (`ℬ_p`) | pp. 589–590 |
+
+The table describes the final files (51 under `BrunaOrtegaCerda/`, all imported by the root `BrunaOrtegaCerda.lean`).
+Two kinds of change happened after the freeze, and the module docs still give the original locations:
+- The implementation split `Section35Kernel.lean` (M09) off `Section35.lean`, for the 1500-line limit. It holds the
+  first half of §3.5: the cut-off `unitCut`, the kernels `approxKernel`, `remKernel`, `logKernel`, the localization,
+  and the weak identity `ΔK(μ) = μ + R(μ)`.
+- The quality pass (`QUALITY_PASS.md`, Q2) moved shared helpers:
+  - to `Basic.lean`: `Harmonic.lintegral_Ioo_rpow` and `Harmonic.lintegral_Ioi_rpow` (M03), the power-mean inequality
+    `lintegral_rpow_le_measure_mul` (M07) and `exists_subset_closedBall_of_subset_disc`;
+  - to `Foundations/Calculus.lean`: `integrable_mul_of_locallyIntegrableOn` (M02);
+  - to `Section32.lean`: the general `lintegral_ball_edist_rpow_two_sub`;
+  - to `Disc/RegKernel.lean`: `Disc.integrableOn_mul_harmonicBergmanKernel`.
+
+The module-level graph below is unchanged by these moves (checked against the `import` lines).
 
 ### Dependency graph (direct imports)
 
@@ -181,18 +206,23 @@ M17 ◄─ M12 M14 M15 OC
 | Lemma 4.1, Theorem 4.2 | `BrOC.lemma4_1`, `BrOC.theorem4_2` |
 | §4.1 decomposition | `BrOC.disc_decomposition` |
 | Lemma 4.3 | `BrOC.lemma4_3` |
-| Theorem 4.4 | `BrOC.theorem4_4`; counterexample to (a)⇒(e) at `p = 1`: `BrOC.theorem4_4_e_one_counterexample` |
+| Theorem 4.4 (corrected form, §1) | `BrOC.theorem4_4`; counterexample to (a)⇒(e) at `p = 1`: `BrOC.theorem4_4_e_one_counterexample` |
 | §4.4 | `BrOC.dyadic_iff` |
 | Theorems 5.1, 5.2, 5.3 | `BrOC.theorem5_1_A`, `BrOC.theorem5_1_W`, `BrOC.theorem5_2`, `BrOC.theorem5_3` |
 | §5.1 radii claim, §5.3 claims | `BrOC.radialCondition_iff_exists_memA`, `BrOC.radialCondition_iff_exists_memB`, `BrOC.zeroSeq_A_subtype`, `BrOC.zeroSeq_A_hyperbolic` |
 
 ## 4. Not formalized / open
 
-- Theorem 3.5 for general smooth domains (needs [Swe]); formalized for the unit ball.
-- Theorem 4.4 (c)⇒(a) ([Lue1]) and (d) ([Lue2], [Zhu]).
+The same list, with details, is in NOTEBOOK "Not formalized".
+- **Open:** Theorem 3.5 for general smooth domains. It needs the Green-function and Poisson-kernel estimates of
+  [Swe] (with the correction NOTEBOOK N-34) and the Green decomposition of bounded subharmonic functions, none of
+  which is in Mathlib. It is formalized for the unit ball, together with the equivalence (3) ⟺ Carleson.
+- Theorem 4.4 (c)⇒(a) ([Lue1]) and (d) ([Lue2], [Zhu]) are cited results. (d) is false as printed (NOTEBOOK N-54).
 - The `p = 1` remark at the end of §4.1 about `ℙ₀`, `𝕂₀`: the kernels are only described through cited
   estimates ([And], [Pas]); the conclusion is a case of Theorem 3.1 (`p = 1`).
-- The remarks citing H. Shapiro ([Sha]) and the extensions to elliptic operators mentioned in §1.
+- The remarks citing H. Shapiro ([Sha]), the extensions to measures, distributions and strongly elliptic
+  operators mentioned in §1, and the `i∂∂̄u = θ` generalization of [Ort].
+- The open problem of describing the zero sequences of `ℬ_p` (p. 588). It is a question, not a claim.
 
 ## 5. Pinned main statements (all modules target these exact forms)
 

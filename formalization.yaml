@@ -1,0 +1,449 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for this formalization project.
+
+version: "v0.4"
+
+project:
+  name: "On L^p-solutions of the Laplace equation and zeros of holomorphic functions (Bruna–Ortega-Cerdà 1997)"
+  description: >-
+    A Lean 4 / Mathlib formalization of J. Bruna and J. Ortega-Cerdà, "On L^p-solutions of the
+    Laplace equation and zeros of holomorphic functions", Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4)
+    24 (1997), no. 3, 571–591.
+
+    Setting. μ is a positive measure on a domain Ω ⊆ ℝⁿ; the question is when Δu = μ has a
+    (subharmonic) solution u ∈ L^p(Ω). Here ℝⁿ is any finite-dimensional real inner product space E,
+    n = dim E, and Δu = μ is meant in the sense of distributions.
+
+    Main results (formalized within the scope below):
+      - §2 and Theorem 2.1: on ℝⁿ, n ≥ 3, the subharmonic L^p functions are the Newtonian potentials
+        of their Laplacians; a solution exists iff the Riesz potential T₂μ is in L^p, iff the
+        fractional maximal function μ*₂ is in L^p (1 < p < ∞); none exists on ℝ² unless μ = 0.
+      - Theorem 3.1: on a bounded C² domain, 1 ≤ p < ∞, a solution in L^p(Ω) exists iff the local
+        potential (or the local maximal function) of μ at scale λδ(x) is in L^p, for one or all
+        λ ∈ (0, 1); for p = 1 iff ∫ δ² dμ < ∞. With Lemma 3.2, Theorems 3.3, 3.4 and the remark for n = 2.
+      - Theorem 3.5 (p = ∞) for the unit ball: a bounded solution exists iff δ dμ is a Carleson
+        measure and condition (2) holds; the claims of §3.6.
+      - §4, the disc: the decomposition v = ℙ[v] + 𝕂[Δv], Lemma 4.1, Theorem 4.2, Lemma 4.3 (the
+        biharmonic Green function), Theorem 4.4 in corrected form, the dyadic form of §4.4.
+      - §5, zero sequences of the classes 𝒜_p, ℬ_p, 𝒲_p of holomorphic functions on the disc:
+        Theorems 5.1, 5.2 (random zeros), 5.3, the exact condition on the radii and hyperbolic
+        stability.
+
+    The formalization was directed by one of the authors of the paper (J. Ortega-Cerdà). Errata,
+    gaps and simplifications found in the source are recorded in NOTEBOOK.md; a corrected version of
+    the paper is in fixed/bruna_ortega_fixed.pdf.
+  authors:
+    - "Claude Opus 5.5 (Anthropic), multi-agent run in Claude Code"
+    - "Joaquim Ortega-Cerdà (direction)"
+  responsible_maintainers:
+    - "Joaquim Ortega-Cerdà"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "On L^p-solutions of the Laplace equation and zeros of holomorphic functions"
+    authors:
+      - "Joaquim Bruna"
+      - "Joaquim Ortega-Cerdà"
+    id: "Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) 24 (1997), no. 3, 571–591; MR1612330; numdam ASNSP_1997_4_24_3_571_0"
+    type: "article"
+    location: "§2 (claims and Theorem 2.1), §3 (Theorem 3.1, Lemma 3.2, Theorems 3.3–3.5, the remark after Theorem 3.4, §3.6), §4 (Lemma 4.1, the decomposition of §4.1, Theorem 4.2, Lemma 4.3, Theorem 4.4, §4.4), §5 (Theorems 5.1–5.3 and the claims of §§5.1–5.3)"
+    relationship: "formalizes"
+    note: >-
+      The printed version (Numdam scan) is authoritative; the authors' AMS-TeX file was used for
+      quotations and as the base of the corrected version. A page-by-page comparison found two
+      mathematical differences (both TeX slips, right in print) and four citation differences.
+      Errata, gaps and simplifications are recorded in NOTEBOOK.md (103 entries); a corrected
+      version of the paper is in fixed/bruna_ortega_fixed.pdf (its TeX source and the version with
+      the changes marked are kept locally).
+    author_endorsement: "participated"
+  - title: "Some new function spaces and their application to harmonic analysis"
+    authors:
+      - "Ronald R. Coifman"
+      - "Yves Meyer"
+      - "Elias M. Stein"
+    id: "J. Funct. Anal. 62 (1985), 304–335 (cited as [CMS])"
+    type: "article"
+    location: "§6 (A(μ̃) ∈ L^p iff C(μ̃) ∈ L^p), used in Theorem 2.1 and Lemma 3.2"
+    relationship: "background"
+    note: >-
+      Not assumed: the direction used is proved (Hardy–Littlewood maximal theorem via Vitali,
+      tent estimate, Carleson embedding, duality; blueprint M03, NOTEBOOK N-91).
+    author_endorsement: "n/a"
+  - title: "Singular integrals and differentiability properties of functions"
+    authors:
+      - "Elias M. Stein"
+    id: "Princeton University Press, 1970 (cited as [Ste])"
+    type: "book"
+    location: "‖∇²Φ‖_q ≃ ‖ΔΦ‖_q (Calderón–Zygmund), used in the proof of Theorem 3.4"
+    relationship: "background"
+    note: >-
+      Not used: Theorem 3.4 is proved by a weighted Schur test with an explicit kernel (NOTEBOOK
+      N-96), with no Calderón–Zygmund theory.
+    author_endorsement: "n/a"
+  - title: "Positivity for a strongly coupled elliptic system"
+    authors:
+      - "Guido Sweers"
+    id: "J. Geom. Anal. 4 (1994), 121–142 (cited as [Swe])"
+    type: "article"
+    location: "Green-function and Poisson-kernel estimates for smooth domains, §3.6, used for Theorem 3.5"
+    relationship: "background"
+    note: >-
+      Not formalized. Theorem 3.5 is formalized for the unit ball, where the Green function is
+      explicit; Theorem 3.5 for general smooth domains is left open (NOTEBOOK "Not formalized").
+    author_endorsement: "n/a"
+  - title: "Multipliers of Bergman spaces into Lebesgue spaces"
+    authors:
+      - "Daniel Luecking"
+    id: "Proc. Edinburgh Math. Soc. (2) 29 (1986), 125–131 (cited as [Lue1])"
+    type: "article"
+    location: "Theorem 4.4, (c) ⇒ (a)"
+    relationship: "background"
+    note: "Cited result, not formalized."
+    author_endorsement: "n/a"
+  - title: "Trace ideal criteria for Toeplitz operators"
+    authors:
+      - "Daniel Luecking"
+    id: "J. Funct. Anal. 73 (1987), 345–368 (cited as [Lue2])"
+    type: "article"
+    location: "Theorem 4.4 (d) (Schatten classes of Toeplitz operators)"
+    relationship: "background"
+    note: >-
+      Not formalized. (d) is false as printed (NOTEBOOK N-54: it fails for ν = dA; the Schatten
+      criterion needs the invariant measure dA/(1−|z|²)²).
+    author_endorsement: "n/a"
+  - title: "Operator theory in function spaces"
+    authors:
+      - "Kehe Zhu"
+    id: "Marcel Dekker, New York, 1990 (cited as [Zhu])"
+    type: "book"
+    location: "Theorem 4.4 (d)"
+    relationship: "background"
+    note: "Not formalized (see [Lue2])."
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/joaquimortega/MR2006561"
+    relationship: "builds-on"
+    note: >-
+      Marco–Massaneda–Ortega-Cerdà (2003), Lean formalization; same workflow and conventions. A
+      subset of its library OrtegaCerdaMultipliers (2D potential theory, Weyl's lemma for Δ,
+      log-modulus, polar coordinates, disc and hyperbolic geometry, Schur test) is vendored verbatim
+      in OrtegaCerdaMultipliers/ (commit 9090708, see VENDORED.md).
+  - id: "https://github.com/joaquimortega/MR1949832"
+    relationship: "builds-on"
+    note: >-
+      Ortega-Cerdà (2002), Lean formalization: the origin of the vendored OrtegaCerdaMultipliers
+      library (as ported to Lean/Mathlib v4.36.0 in MR2006561).
+
+classification:
+  arxiv: ["math.CV", "math.AP"]
+  msc2020: ["31B10", "31A10", "35J05", "30C15", "30H20"]
+
+status:
+  scope: >-
+    Decided with the author: §§2–3 in general dimension n = dim E ≥ 2; Theorem 3.1, Lemma 3.2 and
+    Theorems 3.3, 3.4 for bounded C² domains; Theorem 3.5 for the unit ball; everything else in §§2–5,
+    including the unnumbered claims of the text. Not formalized: Theorem 3.5 for general smooth domains
+    (needs the estimates of [Swe] and the Green decomposition of bounded subharmonic functions; open),
+    the cited parts (c) ⇒ (a) ([Lue1]) and (d) ([Lue2], [Zhu]) of Theorem 4.4, the p = 1 remark on ℙ₀,
+    𝕂₀ at the end of §4.1 (only described through cited estimates), the remarks citing H. Shapiro and
+    the extensions mentioned in §1 (NOTEBOOK "Not formalized").
+      - Proved: the claims of §2 (also at p = ∞), Theorem 2.1 (0 < α < n, any n), Theorem 3.1
+        (1 ≤ p < ∞, (b) and (c) for some and for all λ, and (d) for p = 1), Lemma 3.2, Theorems 3.3
+        and 3.4, the remark after Theorem 3.4 (n = 2), Theorem 3.5 for the unit ball and the claims of
+        §3.6, Lemma 4.1, the decomposition of §4.1, Theorem 4.2, Lemma 4.3, §4.4, Theorems 5.1, 5.2,
+        5.3 and the claims of §§5.1–5.3.
+      - Proved in corrected form: the kernel K of (4) with 1/4π instead of 1/2π (and the constants of
+        §5.3); Theorem 4.4 as (a) for some λ ⟺ (a) for all λ ⟺ (b) (1 ≤ p < ∞), (e) ⇒ (a) (p ≥ 1),
+        (a) ⇒ (e) (p > 1), (a) ⇒ (c); the printed theorem is false ((d) fails for ν = dA) and a
+        counterexample to (a) ⇒ (e) at p = 1 is formalized; the claims of §2 for p < ∞ (they fail at
+        p = ∞, where the final characterization is proved separately).
+      - 29,522 lines in BrunaOrtegaCerda/ (51 files, 1,289 declarations) plus 8,792 lines vendored
+        from the companion projects (OrtegaCerdaMultipliers/, 19 files); no sorry, no axiom, no
+        native_decide; warning-free build with Lean/Mathlib v4.36.0 and the Mathlib standard linter
+        set (final Tau Ceti quality pass, see README).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "BrOC.theorem2_1"
+      file: "BrunaOrtegaCerda/Theorem21.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.subharmonic_Lp_plane"
+      file: "BrunaOrtegaCerda/Section2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.subharmonic_Lp_newtonian"
+      file: "BrunaOrtegaCerda/Section2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.subharmonic_Lp_of_rieszPotential"
+      file: "BrunaOrtegaCerda/Section2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.exists_subharmonic_Lp_iff"
+      file: "BrunaOrtegaCerda/Section2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.exists_subharmonic_Linfty_iff"
+      file: "BrunaOrtegaCerda/Section2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.exists_subharmonic_Linfty_iff_of_eq_two"
+      file: "BrunaOrtegaCerda/Section2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.lemma3_2"
+      file: "BrunaOrtegaCerda/Lemma32.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.theorem3_1"
+      file: "BrunaOrtegaCerda/Theorem31.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.theorem3_1_one"
+      file: "BrunaOrtegaCerda/Theorem31.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.theorem3_3"
+      file: "BrunaOrtegaCerda/Theorem33.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.theorem3_4"
+      file: "BrunaOrtegaCerda/Theorem34.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.remark3_4"
+      file: "BrunaOrtegaCerda/Theorem31.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.theorem3_5_ball"
+      file: "BrunaOrtegaCerda/Theorem35.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.isCarlesonOn_iff_cond3"
+      file: "BrunaOrtegaCerda/Ball/Carleson.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.exists_cond2_of_bounded"
+      file: "BrunaOrtegaCerda/Ball/Necessity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.lemma4_1"
+      file: "BrunaOrtegaCerda/Disc/Projection.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.disc_decomposition"
+      file: "BrunaOrtegaCerda/Disc/Decomposition.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.theorem4_2"
+      file: "BrunaOrtegaCerda/Disc/Theorem42.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.lemma4_3"
+      file: "BrunaOrtegaCerda/Disc/Biharmonic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.theorem4_4"
+      file: "BrunaOrtegaCerda/Disc/Theorem44.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.theorem4_4_e_one_counterexample"
+      file: "BrunaOrtegaCerda/Disc/Theorem44.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.dyadic_iff"
+      file: "BrunaOrtegaCerda/Disc/Dyadic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.theorem5_1_A"
+      file: "BrunaOrtegaCerda/Zeros/Theorem51.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.theorem5_1_W"
+      file: "BrunaOrtegaCerda/Zeros/Theorem51.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.theorem5_2"
+      file: "BrunaOrtegaCerda/Zeros/Random.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.theorem5_3"
+      file: "BrunaOrtegaCerda/Zeros/Theorem53.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.radialCondition_iff_exists_memA"
+      file: "BrunaOrtegaCerda/Zeros/Random.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.radialCondition_iff_exists_memB"
+      file: "BrunaOrtegaCerda/Zeros/Random.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.zeroSeq_A_subtype"
+      file: "BrunaOrtegaCerda/Zeros/Theorem53.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.zeroSeq_A_hyperbolic"
+      file: "BrunaOrtegaCerda/Zeros/Theorem53.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5", "Claude Sonnet 5.5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        A coordinating Claude Code session (Claude Opus 5.5) delegated work to background subagents,
+        each with shell access to Lean/Lake and the Mathlib sources. Blueprint writers, independent
+        referees, revisers, a notebook compiler and module implementers were separate agents. The
+        blueprint writers and referees ran on Claude Opus 5.5; the implementation agents ran on a
+        cheaper model (the commits of the two implementation tasks that were not squash-merged
+        carry the trailer "Claude Sonnet 5.5"). Each implementation
+        agent worked in its own git worktree sharing the prebuilt Mathlib; the coordinator merged
+        after building and running scripts/check_statements.py (freeze check against the tag
+        scaffold-reviewed). Verification: `lake comparator` (bwrap sandbox).
+      cost:
+        wall_time: "about 18 hours elapsed, from the project skeleton (2026-11-25 23:18 CET) to the merge of the quality pass (2026-11-26 17:01 CET)"
+        hardware: "API-only models; local workstation (16 cores, 31 GB RAM) for Lean builds"
+      prompting_notes: >-
+        The user decided the scope with the coordinator and asked for a blueprint/scaffold separated
+        in modules with detailed proofs, Lean statements and dependencies; review by independent
+        agents; frozen statements; implementation by cheaper agents in git worktrees; linter warnings
+        fixed (not suppressed); comparator; a final quality pass with the Tau Ceti filters;
+        formalization.yaml; a notebook of errata; and a corrected version of the paper, of which only
+        the PDF is committed.
+  spend_usd: "not tracked (subscription usage)"
+  notes: >-
+    Process. Nine blueprint branches in three waves wrote the module docs M00–M17 (a proof more
+    detailed than the paper's, the Lean statements, explicit dependencies) and a compiling scaffold
+    (every statement, proofs sorry) on top of the project skeleton (statement-level definitions in
+    Defs.lean, vendored library). The authors' TeX file was compared with renders of every printed
+    page (fixed/SOURCE_DIFFERENCES.md, kept locally). Eight independent referees reviewed the
+    modules against the page renders (reviews/rv1–rv8), two fix passes applied their findings, and a
+    reconciliation referee (rv9) checked interfaces, imports and the 31 main statements. The
+    statements were then frozen (tag scaffold-reviewed, scripts/check_statements.py).
+    Implementation agents proved the modules in parallel: 26 labelled tasks (T02–T27), each in its
+    own git worktree, and one task for Basic.lean. The comparator check and a final quality pass
+    (Tau Ceti filters: Mathlib and project duplicates, unused hypotheses, section variables, proofs
+    over 100 lines split) followed.
+
+    Statement changes after the freeze (all approved and listed in scripts/check_statements.py,
+    NOTEBOOK I-01–I-07): one frozen helper was false as parsed (the binder of ∫⁻ swallowed a trailing
+    summand; the integral was parenthesised); two unused or unnecessary hypotheses were dropped, and
+    unused instance arguments were dropped from four helpers; one helper that restated a Mathlib
+    lemma was removed. No main
+    statement changed after the freeze.
+
+fidelity:
+  divergences: >-
+    1. "Δu = μ" is distributional (IsWeakLaplacian: u ∈ L¹_loc(Ω), ∫ u ΔΦ = ∫ Φ dμ for test functions
+       Φ ∈ C_c^∞(Ω)); "a subharmonic u ∈ L^p with Δu = μ" is ∃ u ∈ L^p with IsWeakLaplacian Ω u μ.
+       Since μ ≥ 0 such u has a subharmonic representative, and L^p does not see null sets
+       (NOTEBOOK N-84).
+    2. "A positive measure on Ω" is local finiteness on Ω (μ K < ∞ for compact K ⊆ Ω); mass outside Ω
+       is ignored (N-85).
+    3. ℝⁿ is any finite-dimensional real inner product space E, n = dim E; the "smooth bounded domain"
+       of §3 is a bounded C² domain {ρ < 0}, ∇ρ ≠ 0 on {ρ = 0}; δ(x) = dist(x, Ωᶜ) (N-86, N-87).
+    4. Maximal functions and potentials use open balls and are ℝ≥0∞-valued; "f ∈ L^p" for such f is
+       ∫⁻ f^p < ∞ (N-88).
+    5. Theorem 3.5 is formalized for the unit ball only (N-97); Theorem 4.4 in corrected form (N-54),
+       with (b) "(1 − |z|²)²Δu = ν" written as Δu = (1 − |z|²)^{−2}ν (N-100).
+    6. The kernel K of (4) is normalized by 1/4π (the printed 1/2π is wrong for the standard
+       Laplacian, N-38); K(z, z) is a finite junk value, so statements about 𝕂[μ] are a.e. (N-99).
+    7. The classes 𝒜_p, ℬ_p, 𝒲_p exclude f ≡ 0, and log|f| = 𝕂[μ] holds a.e. (N-101); angles of the
+       dyadic regions lie in (0, 2π] (N-102).
+    8. Proof-level changes (blueprint README §2.7): radial test functions ψ_{r,R} with
+       Δψ_{r,R} = η_R − η_r and a mollified Green identity instead of Green functions of balls and
+       pointwise mean values (N-90); the fundamental solution from radial regularizations (N-89);
+       [CMS, §6] proved via the maximal theorem, tents and a Carleson embedding (N-91); Theorems 3.3,
+       3.4 with an explicit reflected kernel and a weighted Schur test, without Calderón–Zygmund
+       theory or Hardy's inequality (N-96); explicit solution operators instead of the duality
+       arguments of §§3.4–3.5 (N-95); the cut-off of §3.5 at scale τδ(y) (N-26); Theorem 3.5 on the
+       ball by the explicit Green function and test functions, without the Riesz decomposition
+       (N-97); §4.1 and §5.3 by a Green identity for functions flat on ∂𝔻, without the orthogonal
+       decomposition and the automorphism argument (N-98, N-103).
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent Claude agents (eight referees, one per group of modules, against the page renders): reviews/rv1–rv8"
+    - "Independent Claude agent (reconciliation of interfaces, imports and the 31 main statements before the freeze): reviews/rv9"
+    - "Claude agent (page-by-page comparison of the authors' TeX file with renders of the printed version)"
+  notes: >-
+    Full referee reports are in reviews/ (rv1–rv9). No referee found a false statement in the
+    scaffold; the major findings were a missing integrability lemma (rv1) and duplicated content
+    between modules (rv5), both fixed before the freeze. During the implementation one frozen helper
+    turned out to be false as parsed (a Lean-precedence slip, not an error of the paper; NOTEBOOK
+    I-01). The errata of the paper are in NOTEBOOK.md, each with its confirmation status; the E and
+    T entries were re-checked on the page renders. A corrected version of the paper is in
+    fixed/bruna_ortega_fixed.pdf (the TeX source and a version with the changes in red are kept
+    locally).

@@ -16,6 +16,7 @@
 | `../scripts/make_challenge.py` | Regenerates `BrOCChallenge.lean` and `config.json` from `Defs.lean` and `statements.lean`. It first checks that every docstring + statement of `statements.lean` occurs verbatim in exactly one file of `BrunaOrtegaCerda/`. |
 | `../BrOCSolution.lean` | `import BrunaOrtegaCerda`: the project proves the theorems with the same names (namespace `BrOC`). |
 | `config.json` | The comparator configuration (31 theorems). |
+| `last_run.log` | The log of the last run. |
 
 Every notion used by a main statement is defined in `Defs.lean` (`IsWeakLaplacian`, `IsTestFunction`, `bdist`,
 `IsC2Domain`, `rieszPotential`, `fracMaximal`, `localMaximal`, `localPotential`, `IsCarlesonOn`, `disc`, `discKernel`,
@@ -64,14 +65,16 @@ Page numbers are those of the printed paper (Ann. Scuola Norm. Sup. Pisa **24** 
 | `BrOC.zeroSeq_A_subtype` | §5.3 (p. 589): subsequences of zero sequences of `𝒜_p(𝔻)` |
 | `BrOC.zeroSeq_A_hyperbolic` | §5.3 (p. 589): hyperbolic stability of the zero sequences of `𝒜_p(𝔻)` |
 
-Not included (not formalized, `blueprint/README.md` §4): Theorem 3.5 for general smooth domains, Theorem 4.4
-(c) ⇒ (a) and (d), and the `p = 1` remark about `ℙ₀`, `𝕂₀` at the end of §4.1.
+Not included (not formalized, `blueprint/README.md` §4): Theorem 3.5 for general smooth domains (open), Theorem
+4.4 (c) ⇒ (a) and (d) (cited results; (d) is false as printed), the `p = 1` remark about `ℙ₀`, `𝕂₀` at the end of
+§4.1, and the remarks and extensions listed there.
 
 ## How to run
 
 From the repository root:
 
 ```sh
+lake exe cache get                     # prebuilt Mathlib
 python3 scripts/make_challenge.py      # (re)generate BrOCChallenge.lean and comparator/config.json
 lake build BrOCChallenge BrOCSolution  # optional: warms the cache
 COMPARATOR_BWRAP=$PWD/scripts/bwrap-pkgs lake comparator --config comparator/config.json
@@ -83,12 +86,14 @@ the project, which would dangle inside the sandbox; `scripts/bwrap-pkgs` is a wr
 read-only bind of the symlink target. Without such a symlink, plain `lake comparator --config comparator/config.json`
 suffices.
 
-**Current state (2026-11-26, scaffold with `sorry` proofs, Lean and Mathlib v4.36.0).** The run builds and exports
-both modules, the statement comparison passes for all 31 theorems (and for every `Defs.lean` definition they use),
-and the run then stops at the axiom check:
+**Result (2026-11-26, Lean v4.36.0, Mathlib v4.36.0): all 31 theorems accepted.** The statement comparison passes
+for all 31 theorems and for every `Defs.lean` definition they use. The axioms are `propext`, `Quot.sound` and
+`Classical.choice`, and the Lean kernel accepts the solution. `last_run.log` is the run committed in `fdce700`,
+right after the last proof was merged. The run was repeated on the final tree after the quality pass (commit
+`5f290a6`), on the same day, with identical output. It ends with:
 
 ```
-error: Illegal axiom detected: 'sorryAx'
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
 ```
-
-Once every proof is complete, the run must end with `Your solution is okay!`.

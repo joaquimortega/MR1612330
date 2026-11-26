@@ -7,12 +7,29 @@ journal's.
 This notebook records what we noticed in the source while formalizing it: mistakes, gaps, clarifications,
 simplifications and deliberate divergences.
 
-**Status (2026-11-26).** The blueprint (`blueprint/M00_*.md` … `blueprint/M17_*.md`) has been reviewed by eight
-independent referee reports (`reviews/rv1`–`rv8`), and the fix passes have applied their findings to the blueprint and
-to the scaffold. The statements are about to be frozen (git tag `scaffold-reviewed`, `scripts/check_statements.py`).
-**The implementation has not started:** every Lean declaration named below is a scaffold statement that compiles, with
-proof `sorry`. The section "Log of issues found during the Lean implementation" at the end is empty and will be filled
-during the implementation phase.
+**Status (2026-11-26).** The formalization is complete for the scope of `blueprint/README.md` §1. What is not
+formalized is listed in the section "Not formalized".
+- *Review and freeze.* Nine independent referee reports reviewed the blueprint (`blueprint/M00_*.md` …
+  `blueprint/M17_*.md`): `reviews/rv1`–`rv8`, one per group of modules, and the reconciliation `rv9`. The fix
+  passes applied their findings to the blueprint and the scaffold. The statements were then frozen (git tag
+  `scaffold-reviewed`, `scripts/check_statements.py`).
+- *Proofs.* The Lean library `BrunaOrtegaCerda` has no `sorry`. Every declaration named below is proved, so the formal
+  proofs confirm the corrected statements of the entries that have a Lean name.
+- *Comparator.* The 31 main results (`comparator/statements.lean`) are checked by `lake comparator` against the
+  self-contained statement file `BrOCChallenge.lean`. The statements are the same, the only axioms are `propext`,
+  `Quot.sound` and `Classical.choice`, and the Lean kernel accepts the solution (`comparator/README.md`; run on the
+  final tree, after the quality pass, on 2026-11-26).
+- *Statement changes after the freeze.* The "Log of issues found during the Lean implementation" at the end (I-01–I-07)
+  records every change. All of them are to helper lemmas, and all are approved (`APPROVED` in
+  `scripts/check_statements.py`):
+  - one helper was false as parsed, because of a Lean-precedence slip in the scaffold, not an error of the paper
+    (I-01);
+  - an unused hypothesis and an unnecessary one were dropped (I-02, I-03);
+  - the final quality pass dropped unused instance arguments from four helpers (I-04, I-05, I-07) and removed a
+    helper that restated a Mathlib lemma (I-06).
+
+  No main statement changed. The implementation phase added no entry about the paper: the I-entries concern the
+  formalization only.
 
 **Verification.** The printed paper is authoritative: the Numdam scan `literature/ASNSP_1997_4_24_3_571_0.pdf`
 (22 PDF pages, PDF page 1 is the Numdam cover, **PDF page N = journal page 569 + N**). Its OCR layer loses every
@@ -45,8 +62,9 @@ parentheses on 220 dpi crops).
   - "render": re-checked by the compiler of this notebook on the PDF render.
   - "Added while compiling": found while compiling this notebook, checked against the TeX and the render, but not by
     a referee.
-- *Lean*: the scaffold declaration(s) that formalize the corrected form (statements compile, proofs `sorry`; names
-  frozen at `scaffold-reviewed`). "—" when there is nothing to formalize.
+- *Lean*: the declaration(s) that formalize the corrected form, all proved (no `sorry`). The names were frozen at
+  `scaffold-reviewed`, and only the approved changes I-01–I-07 were made afterwards. "—" when there is nothing to
+  formalize.
 - *TeX*: the minimal change to `literature/brunadef2.tex` for the corrected version. The file is AMS-TeX
   (`amsppt`: `\Bbb`, `\Cal`, `\proclaim`, `\roster`, `\cite{}`), and the replacements use that syntax. **Line numbers
   refer to the unmodified file.** Old strings are copied verbatim (`old` → `new`; inside an inline string, `\n` marks
