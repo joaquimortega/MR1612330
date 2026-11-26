@@ -819,7 +819,7 @@ theorem lintegral_u1_aux {p ε lam : ℝ} (hp : 1 ≤ p) (hε0 : 0 < ε) (hε1 :
   have hinner : ∀ ζ ∈ disc, ∫⁻ z in disc, V.indicator Gq (z, ζ) ≤
       μ (ball ζ (2 * ε / (1 - ε) * (1 - ‖ζ‖))) ^ (p - 1) *
         ENNReal.ofReal (2 * Real.pi * (1 + 2 * p) ^ p * (ε / (1 - ε)) ^ 2 * (1 - ‖ζ‖) ^ 2) := by
-    intro ζ hζ
+    intro ζ _
     refine le_trans (le_of_eq ?_) (lintegral_inner_u1_le hp hε0 hε1 μ ζ)
     refine lintegral_congr fun z ↦ ?_
     by_cases h : ‖ζ - z‖ < ε * (1 - ‖z‖)
