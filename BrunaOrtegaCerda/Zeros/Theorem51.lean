@@ -144,6 +144,19 @@ theorem radialCondition_one_of_radialCondition {p : ℝ} (hp : 1 ≤ p) {a : ι 
     (h7 : RadialCondition p a) : RadialCondition 1 a := by
   sorry
 
+/-- **Per-radius bound** (step of the sufficiency): for `r ∈ [1 − 2^{−m}, 1 − 2^{−m−1})`,
+`∫₀^{2π} 𝕂[μ](re^{it})⁺ dt ≤ 2π (#{i : a_i = 0} + 4 ∑_{k<m} 2^{−k}N_k
+  + 8 ∑_{k'} 2^{−k'} (2^{−(m+k')} N_{m+k'}))`. -/
+theorem lintegral_circle_discSolution_le_dyadic {a : ι → ℂ} (ha : ∀ i, a i ∈ disc)
+    (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) {m : ℕ} {r : ℝ}
+    (hr : r ∈ Ico (1 - (2 : ℝ)⁻¹ ^ m) (1 - (2 : ℝ)⁻¹ ^ (m + 1))) :
+    ∫⁻ t in Ioc 0 (2 * Real.pi),
+        ENNReal.ofReal (discSolution (zeroMeasure a) (circleMap 0 r t)) ≤
+      ENNReal.ofReal (2 * Real.pi) * (({i | a i = 0}.encard : ℝ≥0∞) +
+        4 * ∑ k ∈ Finset.range m, (2 : ℝ≥0∞)⁻¹ ^ k * annulusCount a k +
+        8 * ∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ k * ((2 : ℝ≥0∞)⁻¹ ^ (m + k) * annulusCount a (m + k))) := by
+  sorry
+
 /-- **The key estimate of the sufficiency** (p. 587), `p > 1`:
 `∫₀¹ (∫₀^{2π} 𝕂[μ](re^{it})⁺ dt)^p dr < ∞` under (7). -/
 theorem lintegral_circle_discSolution_rpow_lt_top {p : ℝ} (hp : 1 < p) {a : ι → ℂ}

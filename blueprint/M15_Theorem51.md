@@ -481,11 +481,16 @@ continuous nonnegative integrand over `Ioc 0 (2π)` is `ofReal` of it (`ofReal_i
 so `4^{−k}N_k = 2^{−k}(2^{−k}N_k) ≤ 2^{−k} + 2^{−k}(2^{−k}N_k)^p = 2^{−k} + 2^{−k(p+1)}N_k^p`; sum
 (`ENNReal.tsum_add`, `ENNReal.tsum_geometric`).
 
+### 6.8a `lintegral_circle_discSolution_le_dyadic` (`ha`, `hfin`, `r ∈ Ico_m`)
+`ι` is countable (5.1), so `μ` is s-finite (`Measure.sum` of finite measures over a countable type;
+`haveI := countable_of_finite_norm_le ha hfin`). `|r| < 1` (`0 ≤ 1 − 2^{−m} ≤ r < 1`). By 6.5,
+`∫⁻_t ofReal(𝕂[μ](re^{it})) ≤ ∫⁻_𝔻 ofReal((1 − |ζ|²)²/(1 − r²|ζ|²)) dμ = ofReal(2π)∑'_i 1_𝔻(a_i) ofReal(…)`
+(`lintegral_indicator`, `lintegral_zeroMeasure` with the measurable `disc.indicator …`), and 4.3 bounds the
+series by `J_m = n₀ + 4S1_m + 8S2_m` (`mul_le_mul_left'`).
+
 ### 6.8 `lintegral_circle_discSolution_rpow_lt_top` (`1 < p`, `ha`, `hfin`, (7))
-`ι` is countable (5.1), so `μ` is s-finite (`Measure.sum` of finite measures over a countable type).
 `n₀ = encard {i | a i = 0} < ∞` (`hfin 0`). For `r ∈ (0,1)` choose `m` with
-`r ∈ Ico(1 − 2^{−m}, 1 − 2^{−m−1})`. By 6.5, `lintegral_zeroMeasure` and 4.3:
-`∫⁻_t ofReal(𝕂[μ](re^{it})) ≤ ofReal(2π) J_m`, `J_m = n₀ + 4S1_m + 8S2_m`,
+`r ∈ Ico(1 − 2^{−m}, 1 − 2^{−m−1})`. By 6.8a, `∫⁻_t ofReal(𝕂[μ](re^{it})) ≤ ofReal(2π) J_m`,
 `S1_m = ∑_{k<m} x_k`, `S2_m = ∑'_{k'} 2^{−k'}x_{m+k'}`. `Ioo 0 1 ⊆ ⋃_m Ico_m` (`exists_mem_dyadicAnnulus`-type
 choice of `m`: the `Ico_m` partition `[0, 1)`), so by `lintegral_mono_set`, `lintegral_iUnion_le` and
 `volume Ico_m = 2^{−m−1}`:
@@ -939,6 +944,18 @@ theorem lintegral_one_sub_sq_zeroMeasure_lt_top_iff (a : ι → ℂ) (hfin0 : {i
 theorem radialCondition_one_of_radialCondition {p : ℝ} (hp : 1 ≤ p) {a : ι → ℂ}
     (h7 : RadialCondition p a) : RadialCondition 1 a
 
+/-- **Per-radius bound** (step of the sufficiency): for `r ∈ [1 − 2^{−m}, 1 − 2^{−m−1})`,
+`∫₀^{2π} 𝕂[μ](re^{it})⁺ dt ≤ 2π (#{i : a_i = 0} + 4 ∑_{k<m} 2^{−k}N_k
+  + 8 ∑_{k'} 2^{−k'} (2^{−(m+k')} N_{m+k'}))`. -/
+theorem lintegral_circle_discSolution_le_dyadic {a : ι → ℂ} (ha : ∀ i, a i ∈ disc)
+    (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) {m : ℕ} {r : ℝ}
+    (hr : r ∈ Ico (1 - (2 : ℝ)⁻¹ ^ m) (1 - (2 : ℝ)⁻¹ ^ (m + 1))) :
+    ∫⁻ t in Ioc 0 (2 * Real.pi),
+        ENNReal.ofReal (discSolution (zeroMeasure a) (circleMap 0 r t)) ≤
+      ENNReal.ofReal (2 * Real.pi) * (({i | a i = 0}.encard : ℝ≥0∞) +
+        4 * ∑ k ∈ Finset.range m, (2 : ℝ≥0∞)⁻¹ ^ k * annulusCount a k +
+        8 * ∑' k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ k * ((2 : ℝ≥0∞)⁻¹ ^ (m + k) * annulusCount a (m + k)))
+
 /-- **The key estimate of the sufficiency** (p. 587), `p > 1`:
 `∫₀¹ (∫₀^{2π} 𝕂[μ](re^{it})⁺ dt)^p dr < ∞` under (7). -/
 theorem lintegral_circle_discSolution_rpow_lt_top {p : ℝ} (hp : 1 < p) {a : ι → ℂ}
@@ -1043,6 +1060,12 @@ All checked against the PDF renders of pp. 586–588 (PDF pp. 17–19) and the T
   The pointwise bound `u⁺ ≲ u₂` itself loses a logarithm at `p = 1`
   (`∫_𝔻 (1 − |ζ|²)²|1 − ζ̄z|^{−2} dA(z) ≍ (1 − |ζ|)² log(1/(1 − |ζ|))`). The case `p = 1` follows instead from
   `(7)_{p=1} = (6)_{p=1}` and `𝒜_1 ⊂ 𝒲_1` (the paper's own `𝒲_1 = 𝒜_1`), as done in 6.11.
+- **N15-14 (S). Route of the sufficiency of (7)** (p. 587, ll. 976–985): instead of the distribution
+  function `N(t)`, the formula `∫₀^{2π}u⁺ ≲ ∫₀^r N + N(r)(1 − r) + (1 − r)^{−1}∫_r^1 N(t)(1 − t)dt` and the
+  continuous Hardy inequality, we discretize at the dyadic radii `r ∈ [1 − 2^{−m}, 1 − 2^{−m−1})`
+  (`tsum_kernel_le_dyadic`, `lintegral_circle_discSolution_le_dyadic`) and prove two discrete Hardy
+  inequalities (`hardy_left`, `p ≥ 1`; `hardy_right`, `p > 1`) for `x_k = 2^{−k}N_k`; (7) reads
+  `∑ 2^{−k}x_k^p < ∞`. This avoids `N(t)`, integration by parts in `t` and measurability issues.
 - **N15-5 (S). Constants in the sufficiency** (p. 587, ll. 966–975): with the corrected `K` (`1/4π`, E-01),
   `𝕂[μ]⁺(z) ≤ (2π)⁻¹ ∫_𝔻 (1 − |ζ|²)²/|1 − ζ̄z|² dμ` (the diagonal `ζ = z` needs `K(z,z) = (1 + |z|²)/(4π)`,
   where "`log s + 1 − s ≤ 0`" does not apply; it still satisfies the bound), and the circle average is exact:
