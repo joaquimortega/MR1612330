@@ -378,8 +378,15 @@ vacuous, and `0 < τ` is available below without being a hypothesis (`pos_of_mul
 - `n = 1`: then `1 − n = 0`, `(ofReal s)^0 = 1` (`ENNReal.rpow_zero`), and the left side is
   `ofReal c · volume (Ioo 0 (τR)) = ofReal (c τR)` (`setLIntegral_const`, `Real.volume_Ioo`, `ENNReal.ofReal_mul`).
   For each `r ∈ (0, τR)`, use the helper `le_twoRadiiKernel_zero`: `ψ_{r,R}` is continuous, and for
-  `0 < ‖z'‖ ≤ r` case 1 and `twoRadiiKernel_eq_of_le` give
-  `ψ_{r,R}(z') = Γ_R(z') − Γ(z') ≥ c ∫_{‖z'‖}^{τR} 1 ds ≥ c (τR − r)`; hence `ψ_{r,R}(0) ≥ c(τR − r)` and
+  `0 < ‖z'‖ ≤ r` (where `Γ_r ≠ Γ` in general, so `twoRadiiKernel_eq_of_le`, which needs `r ≤ ‖z'‖`, does not
+  apply) write `ψ_{r,R}(z') = (Γ_R − Γ)(z') − (Γ_r − Γ)(z')` and use the master formula
+  `fundSolReg_sub_fundSol_eq` for both terms (`z' ≠ 0`, `r, R > 0`):
+  `σ ψ_{r,R}(z') = ∫_{‖z'‖}^{r} s^{1−n}(m_r(s) − m_R(s)) ds + ∫_{r}^{R} s^{1−n}(1 − m_R(s)) ds`
+  (`intervalIntegral.integral_add_adjacent_intervals`, `intervalIntegral.integral_sub`; continuous integrands).
+  The first integral is `≥ 0`, since `m_R(s) ≤ m_r(s)` for `r ≤ R` (`integral_ball_mollifier_antitone`) and
+  `s^{1−n} ≥ 0`; in the second, the part over `[τR, R]` is `≥ 0` and on `[r, τR]` one has
+  `1 − m_R(s) ≥ 1 − m_1(τ)` as in case 1. Hence `ψ_{r,R}(z') ≥ c ∫_r^{τR} s^{1−n} ds`, which is `c (τR − r)` for
+  `n = 1` (the same bound holds for every `n`). So `ψ_{r,R}(0) ≥ c(τR − r)` and
   `meanValueKernel R 0 ≥ ofReal (c(τR − r))` (`ofReal_twoRadiiKernel_le_meanValueKernel`, `r ≤ R`). Letting
   `r → 0⁺` (`ge_of_tendsto` with `ENNReal.continuous_ofReal`, or `le_of_forall_lt` on `ofReal (cτR)`) gives
   `meanValueKernel R 0 ≥ ofReal (c τR)`.
