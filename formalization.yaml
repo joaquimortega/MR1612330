@@ -61,9 +61,9 @@ sources:
     author_endorsement: "participated"
   - title: "Some new function spaces and their application to harmonic analysis"
     authors:
-      - "Ronald R. Coifman"
-      - "Yves Meyer"
-      - "Elias M. Stein"
+      - "R. R. Coifman"
+      - "Y. Meyer"
+      - "E. M. Stein"
     id: "J. Funct. Anal. 62 (1985), 304–335 (cited as [CMS])"
     type: "article"
     location: "§6 (A(μ̃) ∈ L^p iff C(μ̃) ∈ L^p), used in Theorem 2.1 and Lemma 3.2"
@@ -74,7 +74,7 @@ sources:
     author_endorsement: "n/a"
   - title: "Singular integrals and differentiability properties of functions"
     authors:
-      - "Elias M. Stein"
+      - "E. M. Stein"
     id: "Princeton University Press, 1970 (cited as [Ste])"
     type: "book"
     location: "‖∇²Φ‖_q ≃ ‖ΔΦ‖_q (Calderón–Zygmund), used in the proof of Theorem 3.4"
@@ -85,7 +85,7 @@ sources:
     author_endorsement: "n/a"
   - title: "Positivity for a strongly coupled elliptic system"
     authors:
-      - "Guido Sweers"
+      - "G. Sweers"
     id: "J. Geom. Anal. 4 (1994), 121–142 (cited as [Swe])"
     type: "article"
     location: "Green-function and Poisson-kernel estimates for smooth domains, §3.6, used for Theorem 3.5"
@@ -96,7 +96,7 @@ sources:
     author_endorsement: "n/a"
   - title: "Multipliers of Bergman spaces into Lebesgue spaces"
     authors:
-      - "Daniel Luecking"
+      - "D. Luecking"
     id: "Proc. Edinburgh Math. Soc. (2) 29 (1986), 125–131 (cited as [Lue1])"
     type: "article"
     location: "Theorem 4.4, (c) ⇒ (a)"
@@ -105,7 +105,7 @@ sources:
     author_endorsement: "n/a"
   - title: "Trace ideal criteria for Toeplitz operators"
     authors:
-      - "Daniel Luecking"
+      - "D. Luecking"
     id: "J. Funct. Anal. 73 (1987), 345–368 (cited as [Lue2])"
     type: "article"
     location: "Theorem 4.4 (d) (Schatten classes of Toeplitz operators)"
@@ -114,10 +114,10 @@ sources:
       Not formalized. (d) is false as printed (NOTEBOOK N-54: it fails for ν = dA; the Schatten
       criterion needs the invariant measure dA/(1−|z|²)²).
     author_endorsement: "n/a"
-  - title: "Operator theory in function spaces"
+  - title: "Operator theory in the function spaces"
     authors:
-      - "Kehe Zhu"
-    id: "Marcel Dekker, New York, 1990 (cited as [Zhu])"
+      - "K. Zhu"
+    id: "Marcel-Dekker, New York, 1990 (cited as [Zhu]; title as printed, see NOTEBOOK N-83)"
     type: "book"
     location: "Theorem 4.4 (d)"
     relationship: "background"
@@ -365,12 +365,14 @@ automation:
         A coordinating Claude Code session (Claude Opus 5.5) delegated work to background subagents,
         each with shell access to Lean/Lake and the Mathlib sources. Blueprint writers, independent
         referees, revisers, a notebook compiler and module implementers were separate agents. The
-        blueprint writers and referees ran on Claude Opus 5.5; the implementation agents ran on a
-        cheaper model (the commits of the two implementation tasks that were not squash-merged
-        carry the trailer "Claude Sonnet 5.5"). Each implementation
-        agent worked in its own git worktree sharing the prebuilt Mathlib; the coordinator merged
-        after building and running scripts/check_statements.py (freeze check against the tag
-        scaffold-reviewed). Verification: `lake comparator` (bwrap sandbox).
+        implementation agents ran on a cheaper model than the coordinator. The tree records the
+        models only partly: the agent guides prescribe the commit trailer "Claude Opus 5.5", which
+        the squash merges also carry, and only the seven commits of the two implementation tasks
+        that were not squash-merged carry the trailer "Claude Sonnet 5.5". Each implementation
+        agent worked in its own git worktree sharing the prebuilt Mathlib; the coordinator
+        squash-merged each branch (scripts/merge_impl.sh), then built the library and ran
+        scripts/check_statements.py (freeze check against the tag scaffold-reviewed).
+        Verification: `lake comparator` (bwrap sandbox).
       cost:
         wall_time: "about 18 hours elapsed, from the project skeleton (2026-11-25 23:18 CET) to the merge of the quality pass (2026-11-26 17:01 CET)"
         hardware: "API-only models; local workstation (16 cores, 31 GB RAM) for Lean builds"

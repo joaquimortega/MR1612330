@@ -155,7 +155,7 @@ COMPARATOR_BWRAP=$PWD/scripts/bwrap-pkgs lake comparator --config comparator/con
   791 generated automatically); longest file `Kernel.lean`, 1,306 lines.
 - `OrtegaCerdaMultipliers/` (vendored): 19 files, 8,792 lines.
 - `comparator/statements.lean`: 31 main theorems; `BrOCChallenge.lean`: 521 lines.
-- Blueprint: `README.md` and 18 module documents (18,142 lines); 9 referee reports (3,543 lines); `NOTEBOOK.md`:
+- Blueprint: 18 module documents (18,142 lines) besides `README.md`; 9 referee reports (3,543 lines); `NOTEBOOK.md`:
   103 entries, 8 rejected candidates, 7 implementation-log items.
 - History: 164 commits from the project skeleton (2026-11-25 23:18 CET) to the merge of the quality pass
   (2026-11-26 17:01 CET), followed by this documentation.
