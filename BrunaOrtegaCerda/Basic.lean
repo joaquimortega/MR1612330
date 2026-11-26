@@ -26,6 +26,15 @@ See `blueprint/M00_Defs.md`.
 * Lower semicontinuity (hence measurability, for an arbitrary measure `μ`) of `rieszPotential`,
   `fracMaximal`, `localMaximal`, `localPotential`, via a Fatou-type lemma
   `lowerSemicontinuous_lintegral`.
+
+## Implementation notes
+
+* `IsRadonOn.sigmaFinite` and `sigmaFinite_restrict` both go through the new helper
+  `sigmaFinite_of_null_compl` (a measure with `ν Ωᶜ = 0`, finite on compact subsets of the open
+  `Ω`, is `σ`-finite), with the exhaustion of the blueprint.
+* New helpers `lowerSemicontinuous_measure_ball_mul` (`x ↦ μ(B(x, r)) * c`, `c ≠ ∞`) and
+  `exists_lt_measure_ball_mul` (left-continuity step of `lowerSemicontinuous_localMaximal`).
+* `lowerSemicontinuous_localPotential` is proved directly (no indicator-of-open-set lemma).
 -/
 
 open MeasureTheory Metric Set Filter Module Topology
@@ -340,6 +349,45 @@ section Potentials
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
   [OpensMeasurableSpace E]
 
+/-- Left-continuity step: if `a < μ(B(x, r₀)) · r₀^z` with `r₀ > 0`, then `a < μ(B(x, r₁)) · r₁^z`
+for some `0 < r₁ < r₀`. -/
+theorem exists_lt_measure_ball_mul {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
+    (μ : Measure E) (x : E) {r₀ : ℝ} (hr₀ : 0 < r₀) (z : ℝ) {a : ℝ≥0∞}
+    (ha : a < μ (ball x r₀) * ENNReal.ofReal r₀ ^ z) :
+    ∃ r₁ : ℝ, 0 < r₁ ∧ r₁ < r₀ ∧ a < μ (ball x r₁) * ENNReal.ofReal r₁ ^ z := by
+  let s : ℕ → ℝ := fun k => r₀ * (1 - 1 / ((k : ℝ) + 1))
+  have hs : Tendsto s atTop (𝓝 r₀) := by
+    have := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_sub 1
+    simpa [s] using (this.const_mul r₀)
+  have hsm : Monotone s := by
+    intro k l hkl
+    have : 1 / ((l : ℝ) + 1) ≤ 1 / ((k : ℝ) + 1) :=
+      one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right hkl 1)
+    simp only [s]
+    nlinarith
+  have hslt : ∀ k, s k < r₀ := fun k => by
+    simp only [s]
+    have : 0 < 1 / ((k : ℝ) + 1) := by positivity
+    nlinarith
+  have hU : (⋃ k, ball x (s k)) = ball x r₀ := by
+    refine subset_antisymm (iUnion_subset fun k => ball_subset_ball (hslt k).le) fun y hy => ?_
+    obtain ⟨k, hk⟩ := (hs.eventually (lt_mem_nhds (mem_ball.1 hy))).exists
+    exact mem_iUnion.2 ⟨k, mem_ball.2 hk⟩
+  have h1 : Tendsto (fun k => μ (ball x (s k))) atTop (𝓝 (μ (ball x r₀))) := by
+    rw [← hU]
+    exact tendsto_measure_iUnion_atTop fun k l hkl => ball_subset_ball (hsm hkl)
+  have h2 : Tendsto (fun k => ENNReal.ofReal (s k) ^ z) atTop (𝓝 (ENNReal.ofReal r₀ ^ z)) :=
+    (ENNReal.continuous_rpow_const.tendsto _).comp
+      (ENNReal.tendsto_ofReal hs)
+  have hc0 : ENNReal.ofReal r₀ ^ z ≠ 0 :=
+    (ENNReal.rpow_pos (ENNReal.ofReal_pos.2 hr₀) ENNReal.ofReal_ne_top).ne'
+  have hct : ENNReal.ofReal r₀ ^ z ≠ ∞ :=
+    ENNReal.rpow_ne_top_of_ne_zero (ENNReal.ofReal_pos.2 hr₀).ne' ENNReal.ofReal_ne_top
+  have h3 := ENNReal.Tendsto.mul h1 (Or.inr hct) h2 (Or.inl hc0)
+  obtain ⟨k, hk, hk0⟩ := ((h3.eventually (lt_mem_nhds ha)).and
+    (hs.eventually (lt_mem_nhds hr₀))).exists
+  exact ⟨s k, hk0, hslt k, hk⟩
+
 theorem lowerSemicontinuous_rieszPotential (α : ℝ) (μ : Measure E) :
     LowerSemicontinuous (rieszPotential α μ) := by
   refine lowerSemicontinuous_lintegral μ (fun y => ?_) fun x => ?_
@@ -361,8 +409,23 @@ theorem measurable_fracMaximal (α : ℝ) (μ : Measure E) : Measurable (fracMax
   exact (lowerSemicontinuous_fracMaximal α μ).measurable
 
 theorem lowerSemicontinuous_localMaximal (Ω : Set E) (lam : ℝ) (μ : Measure E) :
-    LowerSemicontinuous (localMaximal Ω lam μ) :=
-  sorry
+    LowerSemicontinuous (localMaximal Ω lam μ) := by
+  have hρ : Continuous fun x : E => lam * bdist Ω x :=
+    continuous_const.mul (continuous_infDist_pt _)
+  intro x₀ a ha
+  simp only [localMaximal, lt_iSup_iff] at ha
+  obtain ⟨r₀, hr₀, ha⟩ := ha
+  obtain ⟨r₁, hr₁, hr₁₀, ha₁⟩ := exists_lt_measure_ball_mul μ x₀ hr₀.1
+    (2 - (finrank ℝ E : ℝ)) ha
+  have hc : ENNReal.ofReal r₁ ^ (2 - (finrank ℝ E : ℝ)) ≠ ∞ :=
+    ENNReal.rpow_ne_top_of_ne_zero (ENNReal.ofReal_pos.2 hr₁).ne' ENNReal.ofReal_ne_top
+  have h1 : ∀ᶠ x in 𝓝 x₀, r₁ < lam * bdist Ω x :=
+    hρ.continuousAt.eventually (lt_mem_nhds (hr₁₀.trans_le hr₀.2))
+  have h2 := lowerSemicontinuous_measure_ball_mul μ r₁ hc x₀ a ha₁
+  filter_upwards [h1, h2] with x hx hx'
+  refine lt_of_lt_of_le hx' ?_
+  simp only [localMaximal]
+  exact le_iSup₂_of_le r₁ ⟨hr₁, hx.le⟩ le_rfl
 
 theorem measurable_localMaximal (Ω : Set E) (lam : ℝ) (μ : Measure E) :
     Measurable (localMaximal Ω lam μ) := by
