@@ -50,6 +50,11 @@ theorem IsTestFunction.hasCompactSupport (hΦ : IsTestFunction Ω Φ) : HasCompa
 theorem IsTestFunction.tsupport_subset (hΦ : IsTestFunction Ω Φ) : tsupport Φ ⊆ Ω :=
   hΦ.2.2
 
+theorem IsTestFunction.eq_zero_of_notMem {Φ : E → ℝ} (hΦ : IsTestFunction Ω Φ) {x : E}
+    (hx : x ∉ Ω) :
+    Φ x = 0 :=
+  image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hΦ.2.2 h')
+
 theorem IsTestFunction.mono (hΦ : IsTestFunction Ω Φ) (h : Ω ⊆ Ω') : IsTestFunction Ω' Φ :=
   ⟨hΦ.1, hΦ.2.1, hΦ.2.2.trans h⟩
 
@@ -262,24 +267,71 @@ theorem integral_mul_laplacian_of_contDiffOn (hΩ : IsOpen Ω) (hu : ContDiffOn 
 theorem isWeakLaplacian_of_contDiffOn (hΩ : IsOpen Ω) (hu : ContDiffOn ℝ 2 u Ω)
     (hΔ : ∀ x ∈ Ω, 0 ≤ Δ u x) :
     IsWeakLaplacian Ω u (volume.withDensity (Ω.indicator fun x ↦ ENNReal.ofReal (Δ u x))) :=
-  sorry
+  by
+  classical
+  set f : E → ℝ≥0∞ := Ω.indicator fun x ↦ ENNReal.ofReal (Δ u x) with hf
+  have hcont := continuousOn_laplacian hΩ hu
+  have hmeas : Measurable f := by
+    rw [hf, ← Set.piecewise_eq_indicator]
+    exact (ENNReal.continuous_ofReal.comp_continuousOn hcont).measurable_piecewise
+      continuousOn_const hΩ.measurableSet
+  refine ⟨hu.continuousOn.locallyIntegrableOn hΩ.measurableSet, fun Φ hΦ ↦ ?_⟩
+  rw [integral_withDensity_eq_integral_toReal_smul hmeas (ae_of_all _ fun x ↦ ?_)]
+  · rw [integral_mul_laplacian_of_contDiffOn hΩ hu hΦ]
+    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+    by_cases hx : x ∈ Ω
+    · simp [hf, hx, ENNReal.toReal_ofReal (hΔ x hx)]
+    · simp [hΦ.eq_zero_of_notMem hx]
+  · simp only [hf, indicator]
+    split_ifs <;> simp
 
 /-- The measure `(Δu) dx` of the previous lemma is finite on the compact subsets of `Ω`. -/
 theorem withDensity_laplacian_lt_top (hΩ : IsOpen Ω) (hu : ContDiffOn ℝ 2 u Ω) {K : Set E}
     (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
     volume.withDensity (Ω.indicator fun x ↦ ENNReal.ofReal (Δ u x)) K < ∞ :=
-  sorry
+  by
+  classical
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn ((continuousOn_laplacian hΩ hu).mono hKΩ)
+  calc _ ≤ ∫⁻ x in K, Ω.indicator (fun x ↦ ENNReal.ofReal (Δ u x)) x :=
+        (withDensity_apply _ hK.measurableSet).le
+    _ ≤ ∫⁻ _ in K, ENNReal.ofReal C := by
+        refine setLIntegral_mono measurable_const fun x hx ↦ ?_
+        simp only [indicator, hKΩ hx, ite_true]
+        exact ENNReal.ofReal_le_ofReal ((le_abs_self _).trans (by simpa using hC x hx))
+    _ = ENNReal.ofReal C * volume K := setLIntegral_const _ _
+    _ < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hK.measure_lt_top
 
 /-- A harmonic function on an open set is weakly harmonic there. -/
 theorem isWeakLaplacian_zero_of_harmonicOnNhd (hΩ : IsOpen Ω) (hu : HarmonicOnNhd u Ω) :
     IsWeakLaplacian Ω u 0 :=
-  sorry
+  by
+  have hc2 := hu.contDiffOn
+  rw [isWeakLaplacian_zero_iff]
+  refine ⟨hc2.continuousOn.locallyIntegrableOn hΩ.measurableSet, fun Φ hΦ ↦ ?_⟩
+  rw [integral_mul_laplacian_of_contDiffOn hΩ hc2 hΦ]
+  refine integral_eq_zero_of_ae (ae_of_all _ fun x ↦ ?_)
+  by_cases hx : x ∈ Ω
+  · simp [(hu x hx).2.self_of_nhds]
+  · simp [hΦ.eq_zero_of_notMem hx]
 
 /-- A `C²` weakly harmonic function on an open set is harmonic (`∫ Δu Φ = ∫ u ΔΦ = 0` for all
 test functions, and `Δu` is continuous). -/
 theorem harmonicOnNhd_of_isWeakLaplacian_zero (hΩ : IsOpen Ω) (hu : ContDiffOn ℝ 2 u Ω)
     (h : IsWeakLaplacian Ω u 0) : HarmonicOnNhd u Ω :=
-  sorry
+  by
+  have hcont := continuousOn_laplacian hΩ hu
+  have hae : ∀ᵐ x ∂(volume : Measure E), x ∈ Ω → Δ u x = 0 := by
+    refine hΩ.ae_eq_zero_of_integral_contDiff_smul_eq_zero
+      (hcont.locallyIntegrableOn hΩ.measurableSet) fun g hg hgc hgΩ ↦ ?_
+    have hΦ : IsTestFunction Ω g := ⟨hg, hgc, hgΩ⟩
+    have h1 := h.2 g hΦ
+    rw [integral_zero_measure, integral_mul_laplacian_of_contDiffOn hΩ hu hΦ] at h1
+    simpa [mul_comm] using h1
+  have heq : EqOn (Δ u) 0 Ω :=
+    Measure.eqOn_open_of_ae_eq (μ := volume) ((ae_restrict_iff' hΩ.measurableSet).2 hae) hΩ
+      hcont continuousOn_const
+  intro x hx
+  exact ⟨hu.contDiffAt (hΩ.mem_nhds hx), Filter.eventuallyEq_of_mem (hΩ.mem_nhds hx) heq⟩
 
 /-! ## Mollified solutions -/
 
@@ -288,7 +340,14 @@ theorem harmonicOnNhd_of_isWeakLaplacian_zero (hΩ : IsOpen Ω) (hu : ContDiffOn
 theorem IsWeakLaplacian.laplacian_mollify (hΩ : IsOpen Ω) (h : IsWeakLaplacian Ω u μ) {R : ℝ}
     (hR : 0 < R) {x : E} (hx : closedBall x R ⊆ Ω) :
     Δ (mollify R u) x = ∫ y, mollifier R (x - y) ∂μ :=
-  sorry
+  by
+  rw [BrOC.laplacian_mollify hΩ h.1 hR hx]
+  have hΦ := isTestFunction_comp_sub_left (contDiff_mollifier R)
+    (tsupport_mollifier_subset hR) hx
+  have h1 := h.2 _ hΦ
+  simp_rw [laplacian_comp_sub_left] at h1
+  rw [← h1]
+  simp_rw [mul_comm]
 
 /-- The mollified solution: on `Ω_R = {x | B̄(x, R) ⊆ Ω}`, `u * η_R` is smooth and solves
 `Δ(u * η_R) = (μ * η_R) dx` (here `μ ≥ 0`, so `μ * η_R ≥ 0`). -/
@@ -297,7 +356,19 @@ theorem IsWeakLaplacian.isWeakLaplacian_mollify (hΩ : IsOpen Ω) (h : IsWeakLap
     IsWeakLaplacian {x | closedBall x R ⊆ Ω} (mollify R u)
       (volume.withDensity ({x | closedBall x R ⊆ Ω}.indicator
         fun x ↦ ENNReal.ofReal (∫ y, mollifier R (x - y) ∂μ))) :=
-  sorry
+  by
+  have hopen := isOpen_setOf_closedBall_subset hΩ R
+  have hcd : ContDiffOn ℝ 2 (mollify R u) {x | closedBall x R ⊆ Ω} := fun x hx ↦
+    (contDiffAt_mollify hΩ h.1 hR hx).contDiffWithinAt.of_le (WithTop.coe_le_coe.2 le_top)
+  have hnn : ∀ x ∈ {x | closedBall x R ⊆ Ω}, 0 ≤ Δ (mollify R u) x := fun x hx ↦ by
+    rw [h.laplacian_mollify hΩ hR hx]
+    exact integral_nonneg fun y ↦ mollifier_nonneg hR.le _
+  have hfeq : ({x | closedBall x R ⊆ Ω}.indicator fun x ↦ ENNReal.ofReal (Δ (mollify R u) x)) =
+      {x | closedBall x R ⊆ Ω}.indicator
+        fun x ↦ ENNReal.ofReal (∫ y, mollifier R (x - y) ∂μ) :=
+    Set.indicator_congr fun x hx ↦ by rw [h.laplacian_mollify hΩ hR hx]
+  rw [← hfeq]
+  exact isWeakLaplacian_of_contDiffOn hopen hcd hnn
 
 end Weak
 
