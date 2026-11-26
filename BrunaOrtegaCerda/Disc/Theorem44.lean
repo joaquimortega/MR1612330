@@ -162,9 +162,9 @@ def berezinCounterexample : Measure ℂ :=
   Measure.sum fun k : ℕ ↦
     ((2 : ℝ≥0∞)⁻¹ ^ k) • Measure.dirac (((1 - Real.exp (-(2 : ℝ) ^ k) / 2 : ℝ)) : ℂ)
 
-/-- `∫_𝔻 (1 − |z|²)²/|1 − zρ|⁴ dA(z) ≥ (2/81) log(1/(2(1 − ρ)))` for `1/2 ≤ ρ < 1`
-(integrate over `{x + iy : 1/2 < x < ρ, |y| < 1 − x}`). -/
-theorem lintegral_berezinKernel_ge {ρ : ℝ} (hρ1 : 1 / 2 ≤ ρ) (hρ : ρ < 1) :
+/-- `∫_𝔻 (1 − |z|²)²/|1 − zρ|⁴ dA(z) ≥ (2/81) log(1/(2(1 − ρ)))` for `ρ < 1`
+(trivial for `ρ < 1/2`; otherwise integrate over `{x + iy : 1/2 < x < ρ, |y| < 1 − x}`). -/
+theorem lintegral_berezinKernel_ge {ρ : ℝ} (hρ : ρ < 1) :
     ENNReal.ofReal (2 / 81 * Real.log (1 / (2 * (1 - ρ)))) ≤
       ∫⁻ z in disc, ENNReal.ofReal ((1 - ‖z‖ ^ 2) ^ 2 / ‖1 - z * (ρ : ℂ)‖ ^ 4) := by
   sorry
