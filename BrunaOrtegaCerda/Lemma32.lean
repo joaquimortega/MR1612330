@@ -26,8 +26,8 @@ or any condition on `n` (NOTEBOOK S-entry).  The proof is the paper's: the trunc
 ## Implementation notes
 
 * `ofReal_rpow_two_sub_le`: the frozen statement was false as written (the binder of `∫⁻`
-  extended over `+ ENNReal.ofReal ε ^ (2 - m)`; `m = 3`, `d = ε = 1` gives `1 ≤ 0`).  The integral is
-  now parenthesised (approved change, NOTEBOOK I-01); it is used in
+  extended over `+ ENNReal.ofReal ε ^ (2 - m)`; `m = 3`, `d = ε = 1` gives `1 ≤ 0`).  The
+  integral is now parenthesised (approved change, NOTEBOOK I-01); it is used in
   `lintegral_closedBall_le_coneIntegral`.
 * New helpers: `aux_real`, `ofReal_five`.
 -/
@@ -121,7 +121,8 @@ theorem localWeight_univ_le (ε : ℝ) : localWeight ε univ ≤ ENNReal.ofReal 
 
 /-- The one-dimensional inequality behind the first display of the proof (corrected, E-16):
 for `0 ≤ d ≤ ε`, `d^{2−m} ≤ (m − 2)⁺ ∫_d^ε t^{1−m} dt + ε^{2−m}` (equality for `m > 2`, `d > 0`).
-(The frozen statement lacked the parentheses around the integral; approved change, NOTEBOOK I-01.) -/
+(The frozen statement lacked the parentheses around the integral; approved change,
+NOTEBOOK I-01.) -/
 theorem ofReal_rpow_two_sub_le {m d ε : ℝ} (hd : 0 ≤ d) (hdε : d ≤ ε) :
     ENNReal.ofReal d ^ (2 - m) ≤
       ENNReal.ofReal (m - 2) * (∫⁻ t in Ioo d ε, ENNReal.ofReal (t ^ (1 - m))) +
