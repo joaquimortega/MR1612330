@@ -38,6 +38,18 @@ namespace BrOC
 
 /-! ## Directional derivatives of harmonic functions -/
 
+section Symm
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Symmetry of second derivatives in directional form: `∂_a(∂_u h)(y) = ∂_u(∂_a h)(y)` for `h`
+`C²` at `y`. -/
+theorem fderiv_fderiv_apply_comm {h : E → ℝ} {y : E} (hh : ContDiffAt ℝ 2 h y) (u a : E) :
+    fderiv ℝ (fun y ↦ fderiv ℝ h y u) y a = fderiv ℝ (fun y ↦ fderiv ℝ h y a) y u :=
+  sorry
+
+end Symm
+
 section Harmonic
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -140,6 +152,23 @@ def kerBound (Ω : Set E) (x y : E) : ℝ≥0∞ :=
 theorem measurable_kerBound : Measurable (Function.uncurry (kerBound (E := E) Ω)) :=
   sorry
 
+/-- The far branch of `kerBound` as a real expression (`x ≠ y`). -/
+theorem kerBound_eq_far {x y : E} (h : 3 * bdist Ω x ≤ dist x y) (hxy : 0 < dist x y) :
+    kerBound Ω x y =
+      ENNReal.ofReal (bdist Ω x ^ 3 * dist x y ^ (-((finrank ℝ E : ℝ) + 1))) :=
+  sorry
+
+/-- The near branch of `kerBound` as a real expression (`x ≠ y`). -/
+theorem kerBound_eq_near {x y : E} (h : dist x y < 3 * bdist Ω x) (hxy : 0 < dist x y) :
+    kerBound Ω x y =
+      ENNReal.ofReal (bdist Ω x ^ ((1 : ℝ) / 2) * dist x y ^ ((3 : ℝ) / 2 - finrank ℝ E)) :=
+  sorry
+
+/-- `kerBound Ω x x = ∞` when `δ(x) > 0` and `n ≥ 2` (`0 ^ (3/2 − n) = ∞`). -/
+theorem kerBound_self (hn : 2 ≤ finrank ℝ E) {x : E} (hx : 0 < bdist Ω x) :
+    kerBound Ω x x = ∞ :=
+  sorry
+
 /-- **Far field** (p. 578, Taylor's formula): `|k(x, y)| ≤ C δ(x)³ |x − y|^{−n−1}` for
 `|x − y| ≥ 3δ(x)`, `δ(x) ≤ R₁` (any `y`). -/
 theorem IsReflection.exists_abs_reflKernel_le_far [Nontrivial E] (hΩ : IsC2Domain Ω)
@@ -195,6 +224,20 @@ theorem IsC2Domain.exists_lintegral_kerBound_mul_rpow_le (hn : 2 ≤ finrank ℝ
       ∫⁻ y in Ω, ENNReal.ofReal (bdist Ω x) ^ (-2 : ℝ) * kerBound Ω x y *
           ENNReal.ofReal (bdist Ω y) ^ (-b) ≤
         ENNReal.ofReal A * ENNReal.ofReal (bdist Ω x) ^ (-b) :=
+  sorry
+
+/-- Pointwise majorant for the Schur integral in `x` (`0 ≤ c < 1`, `δ(y) > 0`): on
+`|x − y| < 3δ(x)` one only has `δ(x) > max(|x − y|/3, δ(y)/4)`, hence the split at `|x − y| = δ(y)`;
+on `|x − y| ≥ 3δ(x)` one has `|x − y| ≥ 3δ(y)/4`. -/
+theorem kerBound_mul_rpow_le {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c < 1) {y : E} (hy : 0 < bdist Ω y)
+    (x : E) :
+    ENNReal.ofReal (bdist Ω x) ^ (-2 : ℝ) * kerBound Ω x y * ENNReal.ofReal (bdist Ω x) ^ (-c) ≤
+      (ball y (3 / 4 * bdist Ω y))ᶜ.indicator
+          (fun x ↦ edist x y ^ (-((finrank ℝ E : ℝ) + c))) x +
+        ENNReal.ofReal (4 ^ ((3 : ℝ) / 2 + c) * bdist Ω y ^ (-((3 : ℝ) / 2 + c))) *
+          (ball y (bdist Ω y)).indicator (fun x ↦ edist x y ^ ((3 : ℝ) / 2 - finrank ℝ E)) x +
+        ENNReal.ofReal (3 ^ ((3 : ℝ) / 2 + c)) *
+          (ball y (bdist Ω y))ᶜ.indicator (fun x ↦ edist x y ^ (-((finrank ℝ E : ℝ) + c))) x :=
   sorry
 
 /-- **Schur integral in `x`** (weights `δ(x)^{−c}`, `0 < c < 1`; no boundary estimate needed):

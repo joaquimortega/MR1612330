@@ -4,19 +4,18 @@
 §3.5 (pp. 579–580, l. 448–538); the remark after the proof of Theorem 3.4 (p. 581, l. 570–572).
 
 **Lean files** (both **plain**: they import M08's `Theorem34.lean`, which is plain because of the
-Schur test, see M08 Requests 1).
+Schur test, see M08 Requests 1, and M06's plain `Section32.lean`). Both import `Section32` (M06) and
+`Section33` (M07).
 - `BrunaOrtegaCerda/Section35.lean`: `section34`; the cut-off `unitCut`; the approximate solution
   `approxSol` and remainder `approxRem` (kernels `approxKernel`, `remKernel`); the function `Ψ`
   (`logPotential`, kernel `logKernel`); the weak identity `ΔK(μ) = μ + R(μ)`; pointwise bounds; the
   Hölder–Fubini argument (`n = 2`) and its converse; `section35`.
 - `BrunaOrtegaCerda/Theorem31.lean`: transfer lemmas to `μ|_Ω`; `theorem3_1`, `theorem3_1_one`
-  (pinned, README §5); `remark3_4`. **It does not yet import M06 (`Section32.lean`) and M07
-  (`Section33.lean`)**, which are not in this tree; the proofs are `sorry` and the assembly is
-  described in §10 below.
+  (pinned, README §5); `remark3_4`. The assembly is described in §10 (proofs `sorry`).
 
 **Depends on.**
-- M00: `localPotential`, `localMaximal`, `bdist`, `IsC2Domain`, `IsTestFunction`, `IsWeakLaplacian`,
-  `IsRadonOn`; `Basic.lean`: `IsRadonOn.sigmaFinite`, `measurable_localPotential`.
+- M00: `localPotential`, `localMaximal`, `bdist`, `IsC2Domain`, `IsTestFunction`, `IsWeakLaplacian`;
+  `Basic.lean`: `measurable_localPotential`.
 - M01: `radialCut`, `contDiff_radialCut`, `radialCut_of_le`, `radialCut_of_ge`, `radialCut_nonneg`,
   `radialCut_le_one`, `fundSol`, `fundSol_of_finrank_eq_two`, `fundSol_sub_comm`, `contDiffOn_fundSol`,
   `laplacian_fundSol`, `locallyIntegrable_fundSol`, `norm_fderiv_fundSol`,
@@ -29,18 +28,20 @@ Schur test, see M08 Requests 1).
   `bdist_le_diam`, `measurable_bdist`, `continuous_bdist`, `ball_subset_of_le_one`,
   `ball_subset_ball_of_dist_lt`, `setOf_dist_lt_subset_ball`, `isCompact_setOf_le_bdist`,
   `setOf_le_bdist_subset`, `exists_pos_le_of_isCompact`, `IsC2Domain.isOpen`, `.isBounded`, `.ne_univ`.
-- M06 (for `Theorem31.lean` only; expected signatures in §12): `lintegral_localMaximal_rpow_le_localPotential`,
-  `lintegral_localPotential_rpow_lt_top_of_localMaximal`, `section32_one`.
-- M07 (for `Theorem31.lean` only): `section33`.
+- M06 (`Section32.lean`, merged): `sigmaFinite_restrict`, `localPotential_restrict`,
+  `localMaximal_restrict`, `lintegral_bdist_sq_restrict`, `lintegral_localMaximal_rpow_le_localPotential`,
+  `lintegral_localPotential_rpow_lt_top_of_localMaximal`, `section32_one`, `lintegral_lintegral_ball_swap`
+  (signatures in §10.2).
+- M07 (`Section33.lean`, merged): `lintegral_rpow_le_measure_mul` (Hölder with one factor `1`),
+  `section33`.
 - M08: `IsC2Domain.exists_isReflection`, `measurable_fundSol`, `IsReflection.integrable_solMeasure`,
   `IsReflection.isWeakLaplacian_solMeasure`, `exists_solution_of_memLp`.
 - Mathlib (main): `contDiff_norm_sq`, `laplacian_congr_nhds`, `Filter.EventuallyEq.fderiv_eq`,
   `Continuous.bounded_above_of_compact_support`, `HasCompactSupport.intro`, `isClosed_diagonal`,
   `Measurable.ite`, `Real.measurable_log`, `measurable_fderiv`, `Measure.restrict_apply`,
-  `Measure.restrict_restrict`, `Measure.restrict_le_self`, `lintegral_lintegral_swap`,
+  `Measure.restrict_restrict`, `Measure.restrict_mono`, `lintegral_lintegral_swap`, `lintegral_prod_symm`,
   `Measurable.lintegral_prod_right'`, `integral_integral_swap`, `StronglyMeasurable.integral_prod_right`,
-  `eNorm_integral_le_lintegral_eNorm`, `ENNReal.lintegral_mul_le_Lp_mul_Lq`,
-  `Real.HolderConjugate.conjExponent`, `ENNReal.rpow_le_rpow`, `ENNReal.rpow_add_of_nonneg`,
+  `eNorm_integral_le_lintegral_eNorm`, `ENNReal.rpow_le_rpow`, `ENNReal.rpow_add_of_nonneg`,
   `ENNReal.mul_rpow_of_nonneg`, `ENNReal.rpow_mul`, `ENNReal.ofReal_rpow_of_pos`,
   `ENNReal.ofReal_rpow_of_nonneg`, `setLIntegral_eq_of_support_subset`, `setLIntegral_congr_fun`,
   `setLIntegral_mono'`, `lintegral_const_mul'`, `setIntegral_eq_integral_of_forall_compl_eq_zero`,
@@ -50,9 +51,8 @@ Schur test, see M08 Requests 1).
   `Real.log_nonpos`, `List.TFAE` (`tfae_have`, `tfae_finish`).
 
 **Provides.** `section34`, `section35`, **`theorem3_1`**, **`theorem3_1_one`**, `remark3_4`; for M14/M15
-also `unitCut` (+ lemmas), `localPotential_eq_measure_ball`, `lintegral_rpow_le_measure_rpow_mul`,
-`sigmaFinite_restrict_of_lt_top`, and the transfer lemmas `localPotential_restrict_of_le_one`,
-`localMaximal_restrict_of_le_one`, `lintegral_bdist_sq_restrict`.
+also `unitCut` (+ lemmas), `localPotential_eq_measure_ball`, `mem_ball_of_dist_le_mul_bdist`,
+`setOf_dist_lt_subset_ball_of_dist_lt`, and the `J`-integral lemmas of §8.
 
 **Notation.** As in M08: `n = finrank ℝ E ≥ 2`, `σ = sphereArea E`, `c_n = ((n − 2)σ)⁻¹` (`n ≥ 3`),
 `δ = bdist Ω`, `Γ = fundSol`, `T_λμ = localPotential Ω λ μ`, `μ*_λ = localMaximal Ω λ μ`,
@@ -79,9 +79,9 @@ the compact subsets of `Ω`".
   `τδ(y)` the paper's set `E` becomes exactly `B(y, τδ(y))`).
 - **Conclusion** `u = K(μ) − S(R(μ))` (`S` from M08, replacing the second duality argument of p. 580),
   valid for `1 ≤ p < ∞`.
-- **Theorem 3.1** is assembled from M06 ((b) ⇒ (c); (c) ⇒ (b) via Lemma 3.2; `p = 1`), M07 ((a) ⇒ (b)
-  for all `λ`), `section35` and `section34`, after restricting `μ` to `Ω` (statements only see
-  `μ|_Ω`; M06 assumes `[SFinite μ]`).
+- **Theorem 3.1** is assembled from M06 ((b) ⇒ (c); (c) ⇒ (b) via Lemma 3.2 for `1 ≤ p`; `p = 1`),
+  M07 ((a) ⇒ (b) for all `λ`), `section35` and `section34`; all of them carry the local finiteness
+  hypothesis `hμ`, so no restriction of `μ` is needed.
 - **The remark** is proved in its strongest form: for `n = 2` and every `λ ∈ (0, 1)`,
   `T_λμ ∈ L^p(Ω) ⟺ J(λ) < ∞`.
 
@@ -106,6 +106,14 @@ the compact subsets of `Ω`".
   `gradient ψ w = (toDual ℝ E).symm 0 = 0`; and `Δψ w = Δ(const) w = 0` (`laplacian_congr_nhds`;
   `Δ` of a constant is `0`, e.g. `laplacian_eq_iteratedFDeriv_orthonormalBasis` and
   `iteratedFDeriv_const_of_ne`).
+- `gradient_unitCut_comp`: `fderiv ℝ (fun x ↦ ψ(s⁻¹ • (x − y))) x = (fderiv ℝ ψ (s⁻¹(x − y))).comp
+  (s⁻¹ • ContinuousLinearMap.id)` (`fderiv_comp` with `contDiff_unitCut.differentiable`, the inner map
+  affine: `fderiv_const_smul`, `fderiv_sub_const`, `fderiv_id`), i.e. `s⁻¹ • fderiv ℝ ψ (·)`; apply the
+  linear map `(toDual ℝ E).symm` (`gradient` is `(toDual ℝ E).symm ∘ fderiv`, `map_smul`). Valid for
+  every `s` (for `s = 0` both sides are `0`).
+- `laplacian_unitCut_comp`: M01 `laplacian_comp_sub_right` (`Δ (fun x ↦ h (x − y)) x = Δ h (x − y)`)
+  with `h w := ψ(s⁻¹ • w)`, then M01 `laplacian_comp_smul` (`Δ (fun w ↦ ψ (c • w)) w = c² Δψ (c • w)`);
+  no regularity needed.
 - `exists_unitCut_bound`: `gradient ψ` is continuous (`contDiff_unitCut.continuous_fderiv`, composed
   with the isometry `(toDual ℝ E).symm`), `Δψ` is continuous (M01 `contDiff_laplacian` with `k = 0`);
   both vanish off `closedBall 0 1` (previous item), so they have compact support
@@ -130,9 +138,10 @@ the compact subsets of `Ω`".
   `Measurable.inner`, `.mul`, `.add`, `.sub`.
 - `measurable_logKernel`: `Measurable.ite isClosed_diagonal.measurableSet measurable_const _` with
   `ENNReal.measurable_ofReal.comp (Real.measurable_log.comp (... .div measurable_dist))`.
-- `sigmaFinite_restrict_of_lt_top`: `IsRadonOn Ω (μ.restrict Ω)` (`measure_compl`:
-  `Measure.restrict_apply hΩo.measurableSet.compl`, `compl_inter_self`; `lt_top_of_isCompact`:
-  `(Measure.restrict_le_self : μ.restrict Ω ≤ μ) K` and `hμ`), then M00 `IsRadonOn.sigmaFinite _ hΩo`.
+- `σ`-finiteness of `μ.restrict Ω` (`hμ`, `Ω` open): M06 `sigmaFinite_restrict hΩ.isOpen hμ`
+  (used as `haveI` wherever Tonelli/Fubini or `integral_prod_right` needs `SFinite (μ.restrict Ω)`).
+- `gradient_fundSolLoc_comp`: `fundSolLoc s (x − y) = Γ(x − y) − c`; `fderiv_sub_const`,
+  `fderiv_comp_sub` (both unconditional), then `(toDual ℝ E).symm`.
 
 ## 4. Supports and the Laplacian of the kernel (fixed `y` with `s = τδ(y) > 0`)
 
@@ -149,10 +158,10 @@ the compact subsets of `Ω`".
   `ΔF(x) = f(x)Δg(x) + 2⟪∇f(x), ∇g(x)⟫ + g(x)Δf(x)`, with
   - `Δg(x) = ΔΓ_s(x − y) = ΔΓ(x − y) = 0` (`laplacian_comp_sub_right`, `ContDiffAt.laplacian_sub` with a
     constant, `laplacian_fundSol`);
-  - `∇g(x) = ∇Γ(x − y)` (`fderiv_sub_const`, `fderiv_comp_sub`);
-  - `∇f(x) = −s⁻¹ ∇ψ(s⁻¹(x − y))` (chain rule: `fderiv` of `x' ↦ ψ(s⁻¹ • (x' − y))` at `x` is
-    `s⁻¹ • fderiv ℝ ψ (s⁻¹(x − y))`; `gradient` is linear in the derivative);
-  - `Δf(x) = −s⁻² Δψ(s⁻¹(x − y))` (`laplacian_comp_smul`, `laplacian_comp_sub_right`, `Δ(1 − h) = −Δh`).
+  - `∇g(x) = ∇Γ(x − y)` (`gradient_fundSolLoc_comp`);
+  - `∇f(x) = −s⁻¹ ∇ψ(s⁻¹(x − y))` (`gradient_unitCut_comp`; `fderiv_const_sub` for `1 − ·`);
+  - `Δf(x) = −s⁻² Δψ(s⁻¹(x − y))` (`laplacian_unitCut_comp`; `ContDiffAt.laplacian_sub` with the
+    constant `1`, whose Laplacian is `0`).
   Hence `ΔF(x) = −2s⁻¹⟪∇ψ(·), ∇Γ(x − y)⟫ − s⁻²Δψ(·)Γ_s(x − y) = −remKernel x y`
   (`real_inner_smul_left`, `inner_neg_left`).
 - `integral_approxKernel_mul_laplacian` (`[Nontrivial E]`, `Φ ∈ C²_c(E)`): for all `x`,
@@ -167,12 +176,13 @@ the compact subsets of `Ω`".
 
 ## 5. `integral_approxSol_mul_laplacian` (`ΔK(μ) = μ + R(μ)` weakly)
 
-Hypotheses `[Nontrivial E]`, `hΩ`, `hμ`, `τ > 0`, `Φ` test on `Ω`. `ν := μ.restrict Ω` is `σ`-finite (§3).
-1. **Localization.** `K := tsupport Φ` (compact, `⊆ Ω`); `m > 0` with `m ≤ δ` on `K`
-   (M05 `exists_pos_le_of_isCompact`, `continuous_bdist`, `bdist_pos`; works for `K = ∅`);
-   `L := {y | m/(1 + τ) ≤ δ(y)}` compact `⊆ Ω` (`isCompact_setOf_le_bdist hΩ.isBounded`,
-   `setOf_le_bdist_subset`), `μ L < ∞` (`hμ`). If `y ∈ Ω`, `x ∈ K` and `|x − y| ≤ τδ(y)` then
-   `m ≤ δ(x) ≤ (1 + τ)δ(y)`, so `y ∈ L`. Hence for `y ∈ Ω \ L` and all `x`:
+Hypotheses `[Nontrivial E]`, `hΩ`, `hμ`, `τ > 0`, `Φ` test on `Ω`. `ν := μ.restrict Ω` is `σ`-finite (M06 `sigmaFinite_restrict`).
+1. **Localization** (stated lemma `exists_isCompact_approx_support`). `K := tsupport Φ` (compact,
+   `⊆ Ω`); `m > 0` with `m ≤ δ` on `K` (M05 `exists_pos_le_of_isCompact`, `continuous_bdist`,
+   `bdist_pos`; works for `K = ∅`); `L := {y | m/(1 + τ) ≤ δ(y)}` compact `⊆ Ω`
+   (`isCompact_setOf_le_bdist hΩ.isBounded`, `setOf_le_bdist_subset`). If `y ∈ Ω`, `x ∈ K` and
+   `|x − y| ≤ τδ(y)` then `m ≤ δ(x) ≤ (1 + τ)δ(y)`, so `y ∈ L`; `μ L < ∞` (`hμ`). Hence for
+   `y ∈ Ω \ L` and all `x`:
    `approxKernel(x, y) ΔΦ(x) = 0` and `remKernel(x, y) Φ(x) = 0` (§4 supports, `ΔΦ = Φ = 0` off `K`,
    M01 `laplacian_eq_zero_of_notMem_tsupport`).
 2. **Uniform bounds for `y ∈ L`.** `s(y) ∈ [τm/(1+τ), τD]`, `D := diam Ω` (`bdist_le_diam`). With
@@ -183,13 +193,14 @@ Hypotheses `[Nontrivial E]`, `hΩ`, `hμ`, `τ > 0`, `Φ` test on `Ω`. `ν := �
    M₀ C_r (τm/(1+τ))^{−2} ∫_{B(0, 2τD)} ‖w‖^{2−n} dw =: A₂` (translation invariance,
    `lintegral_ball_edist_rpow`).
 3. **Fubini for `K(μ)`.** `G(x, y) := approxKernel(x, y) ΔΦ(x)` is integrable on `volume.prod ν`
-   (measurable by §3; `∫⁻_y ∫⁻_x ‖G‖ ≤ ofReal A₁ · μ L`). `integral_integral_swap` and
+   (stated lemma `integrable_approxKernel_mul_laplacian`: measurable by §3, `lintegral_prod_symm`,
+   `∫⁻_y ∫⁻_x ‖G‖ ≤ ofReal A₁ · μ L` by steps 1–2). `integral_integral_swap` and
    `integral_mul_const` give `∫ K(μ) ΔΦ = ∫_Ω (∫ approxKernel(x, y)ΔΦ(x) dx) dμ(y)`, and by §4 (`y ∈ Ω`
    ⇒ `s > 0`; `setIntegral_congr_fun`) `= ∫_Ω (Φ(y) + ∫ remKernel(x, y) Φ(x) dx) dμ(y)`
    `= ∫_Ω Φ dμ + ∫_Ω ∫ remKernel(x, y)Φ(x) dx dμ(y)` (`integral_add`; `Φ` is `μ`-integrable by
    `hΦ.integrable hμ`; the second function is bounded by `A₂` on `L` and `0` off `L`).
-4. **Fubini for `R(μ)`.** `H(x, y) := remKernel(x, y) Φ(x)` is integrable on `volume.prod ν` (bound
-   `A₂ μ L`), so `∫_Ω ∫ remKernel Φ dx dμ = ∫ (∫_Ω remKernel(x, y) dμ(y)) Φ(x) dx = ∫ R(μ) Φ =
+4. **Fubini for `R(μ)`.** `H(x, y) := remKernel(x, y) Φ(x)` is integrable on `volume.prod ν` (stated
+   lemma `integrable_remKernel_mul`, bound `A₂ μ L`; uses `hn` through 6.1), so `∫_Ω ∫ remKernel Φ dx dμ = ∫ (∫_Ω remKernel(x, y) dμ(y)) Φ(x) dx = ∫ R(μ) Φ =
    ∫_Ω R(μ) Φ` (`setIntegral_eq_integral_of_forall_compl_eq_zero`, `Φ = 0` off `Ω`).
 5. `∫_Ω Φ dμ = ∫ Φ dμ` (same lemma). ∎
 
@@ -219,10 +230,12 @@ Hypotheses `[Nontrivial E]`, `hΩ`, `hμ`, `τ > 0`, `Φ` test on `Ω`. `ν := �
 
 ## 7. Pointwise bounds of `K(μ)` and `δ² R(μ)`
 
-Common step (**support**): for `y ∈ Ω` (`s = τδ(y) > 0` by `bdist_pos hΩ.isOpen hΩ.ne_univ`) and
-`|x − y| ≤ τδ(y)` with `0 < τ < 1`: `δ(y) ≤ δ(x) + |x − y| ≤ δ(x) + τδ(y)`, so
-`δ(y) ≤ δ(x)/(1 − τ)`, `δ(x) ≥ (1 − τ)δ(y) > 0`, and `|x − y| ≤ τ/(1 − τ)·δ(x) < λδ(x)`, i.e.
-`y ∈ B(x, λδ(x))` (`mem_ball`, `dist_comm`). Also `δ(x) ≤ (1 + τ)δ(y)`.
+Common step (**support**, stated lemma `mem_ball_of_dist_le_mul_bdist`, no hypothesis on `Ω`): for
+`δ(y) > 0` and `|x − y| ≤ τδ(y)` with `0 ≤ τ < 1`, `τ/(1 − τ) < λ`:
+`δ(y) ≤ δ(x) + |x − y| ≤ δ(x) + τδ(y)` (`bdist_le_bdist_add_dist Ω x y`), so `δ(y) ≤ δ(x)/(1 − τ)`,
+`δ(x) ≥ (1 − τ)δ(y) > 0`, and `|x − y| ≤ τ/(1 − τ)·δ(x) < λδ(x)`, i.e. `y ∈ B(x, λδ(x))` (`mem_ball`,
+`dist_comm`); also `δ(x) ≤ δ(y) + |y − x| ≤ (1 + τ)δ(y)` (`bdist_le_bdist_add_dist Ω y x`). For
+`y ∈ Ω`, `δ(y) > 0` by `bdist_pos hΩ.isOpen hΩ.ne_univ`.
 
 - `enorm_approxSol_le_of_three_le`: `‖K(μ)(x)‖ₑ ≤ ∫⁻_Ω ‖approxKernel(x, y)‖ₑ dμ`
   (`eNorm_integral_le_lintegral_eNorm`); for `y ∈ Ω`, `‖approxKernel(x, y)‖ₑ ≤
@@ -237,14 +250,9 @@ Common step (**support**): for `y ∈ Ω` (`s = τδ(y) > 0` by `bdist_pos hΩ.i
 
 ## 8. The Hölder–Fubini argument (`n = 2`) and its converse
 
-### 8.1 `lintegral_rpow_le_measure_rpow_mul`
+### 8.1 Hölder with one factor `1`
 
-`p = 1`: both sides equal `∫⁻_A f` (`ENNReal.rpow_one`, `sub_self`, `ENNReal.rpow_zero`, `one_mul`).
-`p > 1`: `q := Real.conjExponent p`; `ENNReal.lintegral_mul_le_Lp_mul_Lq (ν.restrict A) hpq hf
-aemeasurable_const` with `g = 1`: `∫⁻_A f ≤ (∫⁻_A f^p)^{1/p} · ν(A)^{1/q}` (`ENNReal.one_rpow`,
-`setLIntegral_const`/`lintegral_const`, `Measure.restrict_apply_univ`). Raise to the power `p`
-(`ENNReal.rpow_le_rpow`), `ENNReal.mul_rpow_of_nonneg`, `← ENNReal.rpow_mul`, `(1/p)·p = 1`,
-`(1/q)·p = p − 1`.
+M07's `lintegral_rpow_le_measure_mul ν S hf hp : (∫⁻_S f dν)^p ≤ ν(S)^{p−1} ∫⁻_S f^p dν` (`p ≥ 1`).
 
 ### 8.2 `lintegral_logPotential_rpow_le` (**first step**, p. 579–580)
 
@@ -252,19 +260,24 @@ aemeasurable_const` with `g = 1`: `∫⁻_A f ≤ (∫⁻_A f^p)^{1/p} · ν(A)^
 `A_x := {y | |x − y| < τδ(y)}` (open), `𝒜 := {(x, y) | |x − y| < τδ(y)}` (open in `E × E`).
 1. For `x ∈ Ω` and `y ∈ Ω \ A_x`: `logKernel(x, y) = 0` (`y ≠ x` since `x ∈ A_x`, and
    `τδ(y)/|x − y| ≤ 1` ⇒ `log ≤ 0`, `Real.log_nonpos`). So `Ψ(x) = ∫⁻_{Ω ∩ A_x} logKernel(x, ·) dμ`.
-2. Hölder (8.1, `A := Ω ∩ A_x`): `Ψ(x)^p ≤ μ(Ω ∩ A_x)^{p−1} ∫⁻_{Ω∩A_x} logKernel(x, y)^p dμ(y)`.
+2. Hölder (M07 `lintegral_rpow_le_measure_mul μ (Ω ∩ A_x)`): `Ψ(x)^p ≤ μ(Ω ∩ A_x)^{p−1} ∫⁻_{Ω∩A_x} logKernel(x, y)^p dμ(y)`.
 3. Tonelli (`lintegral_lintegral_swap` on `(volume.restrict Ω).prod ν`; `x ↦ μ(Ω ∩ A_x) =
    ∫⁻_Ω 1_𝒜(x, y) dμ(y)` is measurable by `Measurable.lintegral_prod_right'`):
    `∫_Ω Ψ^p ≤ ∫⁻_{y∈Ω} ∫⁻_{x∈Ω} 1_𝒜(x, y) μ(Ω ∩ A_x)^{p−1} logKernel(x, y)^p dx dμ(y)`.
-4. **Inclusion** (fix `y ∈ Ω`, `x` with `|x − y| < τδ(y)`): `A_x ⊆ B(y, εδ(y))`. Indeed for
+4. **Inclusion** (stated lemma `setOf_dist_lt_subset_ball_of_dist_lt`; fix `y ∈ Ω`, `x` with
+   `|x − y| < τδ(y)`): `A_x ⊆ B(y, εδ(y))`. Indeed for
    `y' ∈ A_x`: `δ(y') ≤ δ(x) + |x − y'| < δ(x) + τδ(y')` ⇒ `δ(y') < δ(x)/(1 − τ)`;
    `δ(x) ≤ δ(y) + |x − y| < (1 + τ)δ(y)`; so `|y − y'| ≤ |y − x| + |x − y'| < τδ(y) + τδ(y') <
    τδ(y)(1 + (1 + τ)/(1 − τ)) = εδ(y)`. Hence `μ(Ω ∩ A_x)^{p−1} ≤ μ(B(y, εδ(y)))^{p−1}`
    (`measure_mono`, `ENNReal.rpow_le_rpow`, `p − 1 ≥ 0`).
-5. **Polar integral**: the `x`-section of `𝒜` is `B(y, s)`, `s = τδ(y)`, `⊆ Ω` (`ball_subset_of_le_one`,
-   `τ ≤ 1`); for `x ≠ y`, `logKernel(x, y) = ofReal(log(s/‖y − x‖))`, and `{y}` is null, so
-   `∫⁻_{B(y,s)} logKernel(x, y)^p dx = ofReal(σ Γ(p+1)/2^{p+1} · s²)` (M01 `lintegral_ball_log_rpow y`
-   with `n = 2`, `σ = 2π`, `-1 < p`) `= ofReal(C_p τ² δ(y)²)`.
+5. **Polar integral** (stated lemma `lintegral_logKernel_rpow`, for `0 ≤ τ`, `0 < p`): `logKernel(·, y)`
+   vanishes off `B(y, s) ∪ {y}`, `s = τδ(y)` (`log(s/r) ≤ 0` for `r ≥ s`, `Real.log_nonpos`; for
+   `s = 0` the argument is `0`), so `0^p = 0` there (`p > 0`); for `x ≠ y`,
+   `logKernel(x, y) = ofReal(log(s/‖y − x‖))` (`dist_comm`, `dist_eq_norm`), and `{y}` is null; so
+   `∫⁻ logKernel(x, y)^p dx = ofReal(σ Γ(p+1)/2^{p+1} · s²)` (M01 `lintegral_ball_log_rpow y` with
+   `n = 2`, `σ = 2π`, `-1 < p`) `= ofReal(C_p τ² δ(y)²)`. The `x`-section of `𝒜` is `B(y, s) ⊆ Ω`
+   (`ball_subset_of_le_one`, `τ ≤ 1`), so the inner integral of step 3 is bounded by
+   `μ(B(y, εδ(y)))^{p−1} · ofReal(C_p τ² δ(y)²)`.
 6. Combine: `∫_Ω Ψ^p ≤ ∫⁻_Ω μ(B(y, εδ(y)))^{p−1} ofReal(C_pτ²δ(y)²) dμ(y)`, then
    `ENNReal.ofReal_mul`, `lintegral_const_mul'`. ∎
 
@@ -290,7 +303,9 @@ aemeasurable_const` with `g = 1`: `∫⁻_A f ≤ (∫⁻_A f^p)^{1/p} · ν(A)^
 `T(x) := T_λμ(x) = μ(B(x, λδ(x)))` (`localPotential_eq_measure_ball`), `λ₂ := 2λ/(1 − λ)`.
 1. `T(x)^p = T(x)^{p−1} T(x)` (as in 8.3) and `T(x) = ∫⁻_{y∈Ω} 1_{|y − x| < λδ(x)} dμ(y)`
    (`B(x, λδ(x)) ⊆ Ω`, `Measure.restrict_apply`).
-2. Tonelli: `∫_Ω T^p = ∫⁻_{y∈Ω} ∫⁻_{x∈Ω} 1_{|x − y| < λδ(x)} T(x)^{p−1} dx dμ(y)`.
+2. Tonelli: `∫_Ω T^p = ∫⁻_{y∈Ω} ∫⁻_{x∈Ω} 1_{|x − y| < λδ(x)} T(x)^{p−1} dx dμ(y)` (M06
+   `lintegral_lintegral_ball_swap Ω λ (μ.restrict Ω)` with `K x y := T(x)^{p−1}`, after
+   `T(x) = ∫⁻_{B(x,λδ(x))} 1 d(μ|_Ω)`; `SFinite` from M06 `sigmaFinite_restrict`).
 3. Fix `y`; for `x` with `|x − y| < λδ(x)`: `B(x, λδ(x)) ⊆ B(y, λ₂δ(y))` (M05
    `ball_subset_ball_of_dist_lt (ha : λ < 1) h` with `b = λ`; `(λ + λ)/(1 − λ) = λ₂` by `ring`), so
    `T(x) ≤ μ(B(y, λ₂δ(y)))`; `{x | dist x y < λδ(x)} ⊆ B(y, λ/(1 − λ)·δ(y))` (M05
@@ -312,7 +327,7 @@ aemeasurable_const` with `g = 1`: `∫⁻_A f ≤ (∫⁻_A f^p)^{1/p} · ν(A)^
 
 ### 9.2 `memLp_approxSol`
 
-`τ := approxScale λ` with the facts of 9.1; `ν := μ.restrict Ω` `σ`-finite (§3).
+`τ := approxScale λ` with the facts of 9.1; `ν := μ.restrict Ω` `σ`-finite (M06 `sigmaFinite_restrict`).
 - A.e.-strong measurability: `(StronglyMeasurable.integral_prod_right
   (measurable_approxKernel τ).stronglyMeasurable).aestronglyMeasurable` (inner measure `ν`).
 - Finiteness (`eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top`, `P := ofReal p`, `P.toReal = p`):
@@ -342,43 +357,61 @@ gives `w ∈ L^p(Ω)` with `∫ w ΔΦ = ∫_Ω f Φ` for test functions. `u := 
 
 ## 10. `Theorem31.lean`
 
-### 10.1 Transfer lemmas
+### 10.1 Interfaces used (M06, M07; merged, actual signatures)
 
-- `localPotential_restrict_of_le_one`: `B := ball x (λδ(x)) ⊆ Ω` (M05 `ball_subset_of_le_one hlam x`),
-  `(μ.restrict Ω).restrict B = μ.restrict (B ∩ Ω) = μ.restrict B` (`Measure.restrict_restrict
-  measurableSet_ball`, `inter_eq_left.2`).
-- `localMaximal_restrict_of_le_one`: for `r ∈ (0, λδ(x)]`, `ball x r ⊆ ball x (λδ(x)) ⊆ Ω`, so
-  `(μ.restrict Ω)(ball x r) = μ(ball x r)` (`Measure.restrict_apply measurableSet_ball`); `iSup₂_congr`.
-- `lintegral_bdist_sq_restrict`: `∫⁻ f ∂(μ.restrict Ω) = ∫⁻_Ω f dμ = ∫⁻ f dμ`
-  (`setLIntegral_eq_of_support_subset`: `δ = 0` off `Ω`, `bdist_eq_zero_of_notMem`).
+```lean
+-- M06 (Section32.lean)
+theorem sigmaFinite_restrict {Ω : Set E} {μ : Measure E} (hΩo : IsOpen Ω)
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) : SigmaFinite (μ.restrict Ω)
+theorem lintegral_localMaximal_rpow_le_localPotential (hn : 2 ≤ finrank ℝ E) (Ω : Set E)
+    (lam : ℝ) (μ : Measure E) {p : ℝ} (hp : 0 ≤ p) :
+    ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localPotential Ω lam μ x ^ p
+theorem section32_one (hn : 2 ≤ finrank ℝ E) {Ω : Set E} (hΩo : IsOpen Ω) {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) :
+    (∫⁻ x in Ω, localPotential Ω lam μ x < ∞ ↔ ∫⁻ x, ENNReal.ofReal (bdist Ω x ^ 2) ∂μ < ∞) ∧
+      (∫⁻ x in Ω, localMaximal Ω lam μ x < ∞ ↔ ∫⁻ x, ENNReal.ofReal (bdist Ω x ^ 2) ∂μ < ∞)
+theorem lintegral_localPotential_rpow_lt_top_of_localMaximal (hn : 2 ≤ finrank ℝ E)
+    {Ω : Set E} (hΩo : IsOpen Ω) (hΩb : Bornology.IsBounded Ω) {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {p : ℝ} (hp : 1 ≤ p) {lam : ℝ}
+    (hlam : lam ∈ Ioo (0 : ℝ) 1) (h : ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p < ∞) :
+    ∫⁻ x in Ω, localPotential Ω (lam / 16) μ x ^ p < ∞
+-- M07 (Section33.lean)
+theorem section33 (hn : 2 ≤ finrank ℝ E) {Ω : Set E} {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {p : ℝ} (hp : 1 ≤ p) {u : E → ℝ}
+    (hu : MemLp u (ENNReal.ofReal p) (volume.restrict Ω)) (hΔ : IsWeakLaplacian Ω u μ)
+    {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) :
+    ∫⁻ x in Ω, localPotential Ω lam μ x ^ p < ∞
+```
+(M06 also provides `localPotential_restrict`, `localMaximal_restrict`, `lintegral_bdist_sq_restrict`,
+`lintegral_localPotential_rpow_mono`; the assembly does not need them, since every lemma carries
+`hμ`.)
 
-### 10.2 `theorem3_1` (assembly; needs M06, M07)
+### 10.2 `theorem3_1`
 
-`ν := μ.restrict Ω`, `SigmaFinite ν` (`sigmaFinite_restrict_of_lt_top hΩ.isOpen hμ`). For
-`λ ∈ (0, 1)`, `T_λν = T_λμ` and `ν*_λ = μ*_λ` pointwise (10.1). Indices: 1 (a), 2 (b∃), 3 (c∃),
-4 (b∀), 5 (c∀).
-- `tfae_have 1 → 4`: M07 `section33 hn hΩ hμ hp hu hΔ`.
-- `tfae_have 4 → 5`: for `λ`, M06 `lintegral_localMaximal_rpow_le_localPotential hn Ω λ μ (p ≥ 0)`
-  (`∫_Ω (μ*_λ)^p ≤ ∫_Ω (T_λμ)^p`).
-- `tfae_have 5 → 3`: `λ = 1/2`.
-- `tfae_have 3 → 2`: given `λ` with `∫_Ω (μ*_λ)^p < ∞`. If `p = 1`: transfer to `ν`, M06
-  `section32_one (μ := ν) ⟨…⟩` gives `∫ δ² dν < ∞` and then `∫_Ω T_λν < ∞`; transfer back (`ENNReal.rpow_one`
-  to match `^ p`). If `p > 1`: transfer to `ν`, M06 `lintegral_localPotential_rpow_lt_top_of_localMaximal`
-  gives `∫_Ω (T_{λ/16}ν)^p < ∞`; transfer back (`λ/16 ∈ (0, 1)`).
-- `tfae_have 2 → 1`: `section35 hn hΩ hμ hp hλ hb`.
+Indices: 1 (a), 2 (b∃), 3 (c∃), 4 (b∀), 5 (c∀).
+- `tfae_have 1 → 4`: `fun ⟨u, hu, hΔ⟩ lam hlam ↦ section33 hn hμ hp hu hΔ hlam`.
+- `tfae_have 4 → 5`: `(lintegral_localMaximal_rpow_le_localPotential hn Ω lam μ (by linarith)).trans_lt
+  (h lam hlam)`.
+- `tfae_have 5 → 3`: `⟨1/2, ⟨by norm_num, by norm_num⟩, h (1/2) _⟩`.
+- `tfae_have 3 → 2`: from `⟨lam, hlam, h⟩`, `⟨lam/16, ⟨by linarith [hlam.1], by linarith [hlam.2]⟩,
+  lintegral_localPotential_rpow_lt_top_of_localMaximal hn hΩ.isOpen hΩ.isBounded hμ hp hlam h⟩`
+  (M06's lemma covers `1 ≤ p`, so no case split on `p`).
+- `tfae_have 2 → 1`: `fun ⟨lam, hlam, hb⟩ ↦ section35 hn hΩ hμ hp hlam hb`.
 - `tfae_finish`.
 
 ### 10.3 `theorem3_1_one`
 
-(⇒) `u ∈ L¹`, `Δu = μ`: M07 `section33` with `p = 1` (`ENNReal.ofReal 1 = 1` to rewrite `MemLp u 1`)
-gives `∫_Ω T_{1/2}μ < ∞` (`ENNReal.rpow_one`); transfer to `ν`; M06 `section32_one` gives
-`∫ δ² dν < ∞`; `lintegral_bdist_sq_restrict`. (⇐) `section34`.
+(⇒) `⟨u, hu, hΔ⟩`: rewrite `hu : MemLp u 1 _` as `MemLp u (ENNReal.ofReal 1) _` (`ENNReal.ofReal_one`);
+`section33 hn hμ le_rfl hu hΔ (lam := 1/2) _ : ∫⁻_Ω (T_{1/2}μ)^1 < ∞`; `ENNReal.rpow_one`;
+`(section32_one hn hΩ.isOpen hμ _).1.1` gives `∫ δ² dμ < ∞`. (⇐) `section34 hn hΩ` (take `u` and drop
+the norm bound).
 
 ### 10.4 `remark3_4` (`n = 2`, `λ ∈ (0, 1)`)
 
-`hn : 2 ≤ n` from `h2`; `(theorem3_1 …).out 1 3 : (b∃) ↔ (b∀)`.
+`hn : 2 ≤ n` from `h2.ge`; `(theorem3_1 hn hΩ hμ hp).out 1 3 : (b∃) ↔ (b∀)`.
 - (⇒) From `∫_Ω (T_λμ)^p < ∞`, (b∀) holds. `η := (1 − λ)/4 ∈ (0, 1)`, `λ' := (η + λ)/(1 − η) =
-  (1 + 3λ)/(3 + λ) ∈ (0, 1)`. 8.3: `J(λ) ≤ ofReal((πη²)⁻¹) ∫_Ω (T_{λ'}μ)^p < ∞`.
+  (1 + 3λ)/(3 + λ) ∈ (0, 1)`. 8.3: `J(λ) ≤ ofReal((πη²)⁻¹) ∫_Ω (T_{λ'}μ)^p < ∞`
+  (`ENNReal.mul_lt_top`).
 - (⇐) `λ₁ := λ/4`; `2λ₁/(1 − λ₁) = 2λ/(4 − λ) ≤ λ`. 8.4 and 8.5:
   `∫_Ω (T_{λ₁}μ)^p ≤ ofReal(π(λ₁/(1 − λ₁))²) J(2λ₁/(1 − λ₁)) ≤ ofReal(…) J(λ) < ∞`; so (b∃), hence
   (b∀), in particular `∫_Ω (T_λμ)^p < ∞`. ∎
@@ -445,7 +478,35 @@ theorem laplacian_unitCut_eq_zero {w : E} (hw : ‖w‖ < 1 / 2 ∨ 1 < ‖w‖)
 theorem exists_unitCut_bound :
     ∃ C : ℝ, ∀ w : E, ‖gradient unitCut w‖ ≤ C ∧ |Δ (unitCut (E := E)) w| ≤ C :=
 
+/-- Chain rule: `∇_x [ψ(s⁻¹(x − y))] = s⁻¹ ∇ψ(s⁻¹(x − y))`. -/
+theorem gradient_unitCut_comp (s : ℝ) (y x : E) :
+    gradient (fun x ↦ unitCut (s⁻¹ • (x - y))) x = s⁻¹ • gradient unitCut (s⁻¹ • (x - y)) :=
+
+/-- `Δ_x [ψ(s⁻¹(x − y))] = s⁻² Δψ(s⁻¹(x − y))`. -/
+theorem laplacian_unitCut_comp (s : ℝ) (y x : E) :
+    Δ (fun x ↦ unitCut (s⁻¹ • (x - y))) x = s⁻¹ ^ 2 * Δ (unitCut (E := E)) (s⁻¹ • (x - y)) :=
+
 end Cut
+
+/-! ## Ball inclusions for the cut-off at the scale `τδ(y)` -/
+
+section Inclusions
+
+variable {E : Type*} [NormedAddCommGroup E] {Ω : Set E}
+
+/-- **Support step**: if `|x − y| ≤ τδ(y)`, `δ(y) > 0`, `0 ≤ τ < 1` and `τ/(1 − τ) < λ`, then
+`y ∈ B(x, λδ(x))` and `δ(x) ≤ (1 + τ)δ(y)`. -/
+theorem mem_ball_of_dist_le_mul_bdist {τ lam : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ < 1)
+    (hτlam : τ / (1 - τ) < lam) {x y : E} (hy : 0 < bdist Ω y) (h : dist x y ≤ τ * bdist Ω y) :
+    y ∈ ball x (lam * bdist Ω x) ∧ bdist Ω x ≤ (1 + τ) * bdist Ω y :=
+
+/-- **The inclusion of the first step** (p. 580, with the cut-off at `τδ(y)`): if
+`|x − y| < τδ(y)` then `{y' : |x − y'| < τδ(y')} ⊆ B(y, 2τ/(1 − τ) · δ(y))`. -/
+theorem setOf_dist_lt_subset_ball_of_dist_lt {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ < 1) {x y : E}
+    (h : dist x y < τ * bdist Ω y) :
+    {y' | dist x y' < τ * bdist Ω y'} ⊆ ball y (2 * τ / (1 - τ) * bdist Ω y) :=
+
+end Inclusions
 
 /-! ## §3.5: the approximate solution -/
 
@@ -493,15 +554,15 @@ def logPotential (Ω : Set E) (τ : ℝ) (μ : Measure E) (x : E) : ℝ≥0∞ :
 theorem localPotential_eq_measure_ball (h2 : finrank ℝ E = 2) (Ω : Set E) (lam : ℝ)
     (μ : Measure E) (x : E) : localPotential Ω lam μ x = μ (ball x (lam * bdist Ω x)) :=
 
+/-- `∇_x [Γ_s(x − y)] = ∇Γ(x − y)` (`Γ_s − Γ` is constant). -/
+theorem gradient_fundSolLoc_comp (s : ℝ) (y x : E) :
+    gradient (fun x ↦ fundSolLoc s (x - y)) x = gradient fundSol (x - y) :=
+
 theorem measurable_approxKernel (τ : ℝ) : Measurable (Function.uncurry (approxKernel Ω τ)) :=
 
 theorem measurable_remKernel (τ : ℝ) : Measurable (Function.uncurry (remKernel Ω τ)) :=
 
 theorem measurable_logKernel (τ : ℝ) : Measurable (Function.uncurry (logKernel Ω τ)) :=
-
-/-- A measure finite on the compact subsets of the open set `Ω` is `σ`-finite on `Ω`. -/
-theorem sigmaFinite_restrict_of_lt_top (hΩo : IsOpen Ω) {μ : Measure E}
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) : SigmaFinite (μ.restrict Ω) :=
 
 /-! ### Supports and the Laplacian of the kernel -/
 
@@ -526,6 +587,24 @@ theorem laplacian_approxKernel_compl {τ : ℝ} {y : E} (hs : 0 < τ * bdist Ω 
 theorem integral_approxKernel_mul_laplacian [Nontrivial E] {τ : ℝ} {y : E}
     (hs : 0 < τ * bdist Ω y) {Φ : E → ℝ} (hΦ : ContDiff ℝ 2 Φ) (hΦc : HasCompactSupport Φ) :
     ∫ x, approxKernel Ω τ x y * Δ Φ x = Φ y + ∫ x, remKernel Ω τ x y * Φ x :=
+
+/-- **Localization**: the `y` whose cut-off ball `B̄(y, τδ(y))` meets a compact `K ⊆ Ω` lie in a
+compact subset of `Ω` (`δ(y) ≥ min_K δ/(1 + τ)`). -/
+theorem exists_isCompact_approx_support [Nontrivial E] (hΩ : IsC2Domain Ω) {τ : ℝ} (hτ0 : 0 ≤ τ)
+    {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
+    ∃ L : Set E, IsCompact L ∧ L ⊆ Ω ∧ ∀ y ∈ Ω, ∀ x ∈ K, dist x y ≤ τ * bdist Ω y → y ∈ L :=
+
+/-- Fubini integrability for `K(μ)`: `(x, y) ↦ approxKernel(x, y) ΔΦ(x)` on `volume × μ|_Ω`. -/
+theorem integrable_approxKernel_mul_laplacian [Nontrivial E] (hΩ : IsC2Domain Ω) {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {τ : ℝ} (hτ0 : 0 < τ) {Φ : E → ℝ}
+    (hΦ : IsTestFunction Ω Φ) :
+    Integrable (fun q : E × E ↦ approxKernel Ω τ q.1 q.2 * Δ Φ q.1) (volume.prod (μ.restrict Ω)) :=
+
+/-- Fubini integrability for `R(μ)`: `(x, y) ↦ remKernel(x, y) Φ(x)` on `volume × μ|_Ω`. -/
+theorem integrable_remKernel_mul (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Domain Ω) {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {τ : ℝ} (hτ0 : 0 < τ) {Φ : E → ℝ}
+    (hΦ : IsTestFunction Ω Φ) :
+    Integrable (fun q : E × E ↦ remKernel Ω τ q.1 q.2 * Φ q.1) (volume.prod (μ.restrict Ω)) :=
 
 /-- **`ΔK(μ) = μ + R(μ)`** weakly on `Ω` (p. 579), for `μ` finite on the compact subsets of `Ω`. -/
 theorem integral_approxSol_mul_laplacian [Nontrivial E] (hΩ : IsC2Domain Ω) {μ : Measure E}
@@ -576,10 +655,11 @@ theorem exists_enorm_bdist_sq_mul_approxRem_le (hn : 2 ≤ finrank ℝ E) (hΩ :
 
 /-! ### The Hölder–Fubini argument (`n = 2`, pp. 579–580) -/
 
-/-- Hölder's inequality with one factor `1`: `(∫_A f)^p ≤ ν(A)^{p−1} ∫_A f^p`, `p ≥ 1`. -/
-theorem lintegral_rpow_le_measure_rpow_mul {α : Type*} [MeasurableSpace α] (ν : Measure α)
-    (A : Set α) {f : α → ℝ≥0∞} (hf : AEMeasurable f (ν.restrict A)) {p : ℝ} (hp : 1 ≤ p) :
-    (∫⁻ a in A, f a ∂ν) ^ p ≤ ν A ^ (p - 1) * ∫⁻ a in A, f a ^ p ∂ν :=
+/-- **The polar integral** (`n = 2`): `∫ logKernel(x, y)^p dx = 2π Γ(p + 1) 2^{−p−1} (τδ(y))²`. -/
+theorem lintegral_logKernel_rpow (h2 : finrank ℝ E = 2) {τ : ℝ} (hτ0 : 0 ≤ τ) (y : E) {p : ℝ}
+    (hp : 0 < p) :
+    ∫⁻ x, logKernel Ω τ x y ^ p =
+      ENNReal.ofReal (2 * Real.pi * Real.Gamma (p + 1) / 2 ^ (p + 1) * (τ * bdist Ω y) ^ 2) :=
 
 /-- **First step** (p. 579–580): `∫_Ω Ψ^p ≤ C_p τ² ∫_Ω μ(B(y, εδ(y)))^{p−1} δ(y)² dμ(y)`,
 `ε = 2τ/(1 − τ)`, `C_p = 2π Γ(p + 1) 2^{−p−1}` (Hölder in `y`, Fubini, and the polar integral
@@ -671,21 +751,6 @@ namespace BrOC
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-! ## Transfer to `μ|_Ω` -/
-
-/-- `T_λ μ` only sees `μ|_Ω` for `λ ≤ 1` (the ball `B(x, λδ(x))` lies in `Ω`). -/
-theorem localPotential_restrict_of_le_one (Ω : Set E) {lam : ℝ} (hlam : lam ≤ 1)
-    (μ : Measure E) (x : E) : localPotential Ω lam (μ.restrict Ω) x = localPotential Ω lam μ x :=
-
-/-- `μ*_λ` only sees `μ|_Ω` for `λ ≤ 1`. -/
-theorem localMaximal_restrict_of_le_one (Ω : Set E) {lam : ℝ} (hlam : lam ≤ 1)
-    (μ : Measure E) (x : E) : localMaximal Ω lam (μ.restrict Ω) x = localMaximal Ω lam μ x :=
-
-/-- `∫ δ² dμ` only sees `μ|_Ω` (`δ = 0` off `Ω`). -/
-theorem lintegral_bdist_sq_restrict (Ω : Set E) (μ : Measure E) :
-    ∫⁻ x, ENNReal.ofReal (bdist Ω x ^ 2) ∂(μ.restrict Ω) =
-      ∫⁻ x, ENNReal.ofReal (bdist Ω x ^ 2) ∂μ :=
-
 /-! ## Theorem 3.1 -/
 
 /-- **Theorem 3.1** (p. 574). For a bounded `C²` domain `Ω ⊆ E`, `n = dim E ≥ 2`, a positive
@@ -720,20 +785,28 @@ theorem remark3_4 (h2 : finrank ℝ E = 2) {Ω : Set E} (hΩ : IsC2Domain Ω) {�
 end BrOC
 ```
 
-
 ---
 
 ## 12. NOTEBOOK candidates
 
-Checked against the renders of PDF pp. 5, 8, 10–12 (journal pp. 574, 577, 579–581).
+Checked against the renders of PDF pp. 5, 8, 10–12 (journal pp. 574, 577, 579–581); on p. 574 the
+printed Theorem 3.1 ((a)–(d), "for some `0 < λ < 1`", "In particular, conditions (b), (c) do not
+depend on `λ`") and "`Δμ = μ`" agree with the TeX l. 190, 208–224.
 
 1. **G — the cut-off at the scale `τδ(x)` (p. 579, TeX l. 455–457, 471–478).** The printed approximate
    solution `K(μ)(x) = ∫ Φ((x − y)/(τδ(x))) K(x, y) dμ(y)` and remainder
    `R(μ)(x) = ∫ {2∇_xΦ((x − y)/(τδ(x)))·∇_xK + Δ_xΦ((x − y)/(τδ(x)))K} dμ(y)` require two
    derivatives of `x ↦ Φ((x − y)/(τδ(x)))`, i.e. of `δ`. But `δ` is only `1`-Lipschitz: for a
-   bounded `C²` (even `C^∞`) domain it is `C²` only in a neighbourhood `{δ < R}` of `∂Ω`, and on the
-   ridge (medial axis) `D²δ` is a singular measure, so "`ΔK(μ) = μ + R(μ)`" with `R(μ)` a function is
-   not justified as printed (and the printed formula omits the chain-rule terms in `∇δ`, `D²δ`).
+   bounded `C²` (even `C^∞`) domain it is `C²` only in a neighbourhood `{δ < R}` of `∂Ω`, and in
+   general `∇δ` jumps across the ridge (medial axis), so that `D²δ`, hence `Δ_x[Φ((x − y)/(τδ(x)))]`,
+   has a singular part there and "`ΔK(μ) = μ + R(μ)`" with `R(μ)` a function is not justified.
+   Example (checked): the ellipse `x₁²/a² + x₂²/b² < 1`, `a > b`; on the segment
+   `{(t, 0) : |t| < a − b²/a}` (the medial axis, between the centres of curvature of the vertices
+   `(±a, 0)`) each point has the two closest boundary points `(x₀, ±y₀)`, `y₀ > 0`, so
+   `∂₂δ(t, 0±) = ∓ν₂` (`ν₂ > 0` the second component of the outer normal at `(x₀, y₀)`) and `∂²₂δ`
+   contains `−2ν₂ dt ⊗ δ₀(x₂)`; the cut-off `Φ((x − y)/(τδ(x)))` is then not `C¹` at the points of the
+   segment where `∇Φ ≠ 0`. (For a ball, `δ = R − |x|` and `Δδ` is locally integrable, so the gap is
+   invisible there.)
    **Fix (D, README §2.7):** cut-off at the scale `τδ(y)` of the integration variable,
    `K(μ)(x) = ∫_Ω ψ((x − y)/(τδ(y))) Γ_{τδ(y)}(x − y) dμ(y)`; for fixed `y` this is an explicit
    function of `x` with `Δ_x = δ_y + r(·, y)`, `r` smooth, supported in `τδ(y)/2 ≤ |x − y| ≤ τδ(y)`
@@ -778,38 +851,16 @@ Checked against the renders of PDF pp. 5, 8, 10–12 (journal pp. 574, 577, 579�
 
 ## 13. Requests
 
-1. **M06 — expected signatures** used by the assembly of `theorem3_1`/`theorem3_1_one` (§10). Please
-   provide them in this form (or tell me the actual names, I will adapt the doc):
-   ```lean
-   theorem lintegral_localMaximal_rpow_le_localPotential (hn : 2 ≤ finrank ℝ E) (Ω : Set E)
-       (lam : ℝ) (μ : Measure E) {p : ℝ} (hp : 0 ≤ p) :
-       ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localPotential Ω lam μ x ^ p
-   theorem lintegral_localPotential_rpow_lt_top_of_localMaximal (hn : 2 ≤ finrank ℝ E)
-       {Ω : Set E} (hΩ : IsC2Domain Ω) {μ : Measure E} [SFinite μ] {p : ℝ} (hp : 1 < p) {lam : ℝ}
-       (hlam : lam ∈ Ioo (0 : ℝ) 1) (h : ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p < ∞) :
-       ∫⁻ x in Ω, localPotential Ω (lam / 16) μ x ^ p < ∞
-   theorem section32_one (hn : 2 ≤ finrank ℝ E) {Ω : Set E} {μ : Measure E} [SFinite μ] {lam : ℝ}
-       (hlam : lam ∈ Ioo (0 : ℝ) 1) :
-       (∫⁻ x in Ω, localPotential Ω lam μ x < ∞ ↔ ∫⁻ x, ENNReal.ofReal (bdist Ω x ^ 2) ∂μ < ∞) ∧
-         (∫⁻ x in Ω, localMaximal Ω lam μ x < ∞ ↔ ∫⁻ x, ENNReal.ofReal (bdist Ω x ^ 2) ∂μ < ∞)
-   ```
-   The `[SFinite μ]` versions are used with `μ.restrict Ω` (σ-finite by `sigmaFinite_restrict_of_lt_top`)
-   and the transfer lemmas `localPotential_restrict_of_le_one`, `localMaximal_restrict_of_le_one`,
-   `lintegral_bdist_sq_restrict` (declared in `Theorem31.lean`; if M06 declares the same facts, keep one
-   copy and tell me the name). M06 could equally state them with the hypothesis `hμ` instead of
-   `[SFinite μ]`.
-2. **M07 — expected signature:**
-   ```lean
-   theorem section33 (hn : 2 ≤ finrank ℝ E) {Ω : Set E} (hΩ : IsC2Domain Ω) {μ : Measure E}
-       (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {p : ℝ} (hp : 1 ≤ p) {u : E → ℝ}
-       (hu : MemLp u (ENNReal.ofReal p) (volume.restrict Ω)) (hΔ : IsWeakLaplacian Ω u μ) :
-       ∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ x in Ω, localPotential Ω lam μ x ^ p < ∞
-   ```
-3. **`Theorem31.lean` imports:** add `import BrunaOrtegaCerda.Section32` (M06) and
-   `import BrunaOrtegaCerda.Section33` (M07) when they are merged (both must be importable from a plain
-   file, which is always the case).
-4. **Root file:** `import BrunaOrtegaCerda.Section35`, `import BrunaOrtegaCerda.Theorem31`.
-5. **README §3:** M09 files `Section35.lean`, `Theorem31.lean` (both plain, since M08's
-   `Theorem34.lean` is plain); dependency graph `M09 ◄─ M01 M02 M05 M06 M07 M08`.
-6. **M00:** `localPotential_eq_measure_ball` (`n = 2`: `T_λμ(x) = μ(B(x, λδ(x)))`) is declared in
+1. **M06/M07 are merged; no new request.** The assembly (§10) uses their actual signatures. To avoid
+   duplicates, `Section35.lean`/`Theorem31.lean` use M06's `sigmaFinite_restrict` and M07's
+   `lintegral_rpow_le_measure_mul` (my earlier copies were removed). Observed in the merged tree (not
+   mine): M10's `sigmaFinite_restrict_of_isOpen` (`Ball/Carleson.lean`) duplicates M06's
+   `sigmaFinite_restrict`; `laplacian_mul`, `localMaximal_mono`, `lowerSemicontinuous_measure_ball` are
+   declared twice in the library (root owner).
+2. **Root file:** `import BrunaOrtegaCerda.Section35`, `import BrunaOrtegaCerda.Theorem31` (and M08's
+   files).
+3. **README §3:** M09 files `Section35.lean`, `Theorem31.lean` (both plain, since M08's
+   `Theorem34.lean` and M06's `Section32.lean` are plain); dependency graph
+   `M09 ◄─ M01 M02 M05 M06 M07 M08`.
+4. **M00:** `localPotential_eq_measure_ball` (`n = 2`: `T_λμ(x) = μ(B(x, λδ(x)))`) is declared in
    `Section35.lean`; it would fit in `Basic.lean` (owner's decision).

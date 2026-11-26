@@ -56,18 +56,21 @@ Theorem34`.
 
 **Provides** (used by M09, and available to M10, M14, M15):
 - `Kernel.lean`: `IsReflection` (structure), `IsC2Domain.exists_isReflection`, `IsReflection.notMem`,
-  `fderiv_apply_harmonic`, `fundSolTaylor`, `contDiffOn_fundSolTaylor`,
+  `fderiv_fderiv_apply_comm`, `fderiv_apply_harmonic`, `fundSolTaylor`, `contDiffOn_fundSolTaylor`,
   `harmonicOnNhd_fundSolTaylor`, `integral_fundSolTaylor_mul_laplacian`, `reflKernel`,
   `measurable_fundSol`, `measurable_reflKernel`, `IsReflection.integral_reflKernel_mul_laplacian`,
-  `kerBound`, `measurable_kerBound`, `IsReflection.exists_abs_reflKernel_le_far`,
+  `kerBound`, `measurable_kerBound`, `kerBound_eq_far`, `kerBound_eq_near`, `kerBound_self`,
+  `IsReflection.exists_abs_reflKernel_le_far`,
   `IsReflection.exists_abs_reflKernel_le_near_of_three_le`,
   `IsReflection.exists_abs_reflKernel_le_near_of_two`, `exists_abs_reflKernel_le_interior`,
   `IsReflection.exists_abs_reflKernel_le`, `lintegral_kerBound_le`,
-  `IsC2Domain.exists_lintegral_kerBound_mul_rpow_le`, `exists_lintegral_kerBound_mul_rpow_le'`.
+  `IsC2Domain.exists_lintegral_kerBound_mul_rpow_le`, `kerBound_mul_rpow_le`,
+  `exists_lintegral_kerBound_mul_rpow_le'`.
 - `Theorem33.lean`: `sigmaFinite_restrict_of_lintegral_bdist_sq_lt_top`,
   `aestronglyMeasurable_of_bdist_sq_mul`, `IsReflection.exists_lintegral_abs_reflKernel_le`,
   **`theorem3_3`**, `solFun`, `solMeasure`, `IsReflection.aestronglyMeasurable_solFun`,
-  `IsReflection.memLp_one_solFun`, `IsReflection.integral_solFun_mul_laplacian`,
+  `IsReflection.memLp_one_solFun`, `IsReflection.integrable_reflKernel_mul_laplacian`,
+  `IsReflection.integral_integral_reflKernel_mul_laplacian`, `IsReflection.integral_solFun_mul_laplacian`,
   `IsReflection.integrable_solMeasure`, `IsReflection.isWeakLaplacian_solMeasure`.
 - `Theorem34.lean`: `IsC2Domain.exists_lintegral_kerBound_rpow_le`,
   `IsC2Domain.exists_lintegral_kerBound_rpow_le'`, `IsReflection.exists_abs_mul_rpow_le`,
@@ -123,11 +126,13 @@ is `C^∞` on `U` and `Δg = 0` on `U`.
 Proof.
 1. Smoothness: `(hf.fderiv_of_isOpen hU (m := ((⊤ : ℕ∞) : WithTop ℕ∞)) h).clm_apply contDiffOn_const`,
    where `h : ↑(⊤ : ℕ∞) + 1 ≤ ↑(⊤ : ℕ∞)` (`by simp`/`norm_cast`; `⊤ + 1 = ⊤` in `ℕ∞`).
-2. **Symmetry helper** (state inline as `have`): for `h : E → ℝ` with `ContDiffAt ℝ 2 h y` and
-   `u a : E`, `fderiv ℝ (fun y ↦ fderiv ℝ h y u) y a = fderiv ℝ (fun y ↦ fderiv ℝ h y a) y u`.
-   Indeed `fderiv_clm_apply` (with `c := fderiv ℝ h`, differentiable at `y` because `h` is `C²`
-   at `y`, and `u` constant) gives `fderiv ℝ (fun y ↦ fderiv ℝ h y u) y a = fderiv ℝ (fderiv ℝ h) y a u`;
-   then `(hh.isSymmSndFDerivAt (by simp [minSmoothness])).eq a u` swaps `a` and `u`, and
+2. **Symmetry** (`fderiv_fderiv_apply_comm`, stated separately in a section with only
+   `[NormedSpace ℝ E]`): for `h : E → ℝ` with `ContDiffAt ℝ 2 h y` and `u a : E`,
+   `fderiv ℝ (fun y ↦ fderiv ℝ h y u) y a = fderiv ℝ (fun y ↦ fderiv ℝ h y a) y u`.
+   Proof: `fderiv_clm_apply` (with `c := fderiv ℝ h`, differentiable at `y` since
+   `hh.fderiv_right le_rfl : ContDiffAt ℝ 1 (fderiv ℝ h) y`, and `u` constant) gives
+   `fderiv ℝ (fun y ↦ fderiv ℝ h y u) y a = fderiv ℝ (fderiv ℝ h) y a u`; then
+   `(hh.isSymmSndFDerivAt (by simp [minSmoothness])).eq a u` swaps `a` and `u`, and
    `fderiv_clm_apply` again rewrites back.
 3. Fix `w ∈ U`; `b := stdOrthonormalBasis ℝ E`. By M01 `laplacian_eq_sum_fderiv_fderiv b`
    (needs `ContDiffAt ℝ 2 g w`, from step 1 and `hU.mem_nhds hw`):
@@ -225,11 +230,14 @@ closed set `{p | 3 * δ p.1 ≤ dist p.1 p.2}` (`measurableSet_le`, `continuous_
 both branches products of `(ENNReal.measurable_ofReal.comp ((measurable_bdist Ω).comp
 measurable_fst)).pow_const _` and `measurable_edist.pow_const _`.
 
-Facts used repeatedly (for `x` with `δ := δ(x) > 0`, `r := dist x y`):
-- (K1) If `r > 0`: far branch `= ofReal(δ³ r^{−(n+1)})`, near branch `= ofReal(δ^{1/2} r^{3/2−n})`
-  (`ENNReal.ofReal_rpow_of_pos`, `ENNReal.ofReal_mul`, `edist_dist`).
-- (K2) `kerBound Ω x x = ∞`: `3δ > 0 = dist x x`, near branch, `ofReal(δ)^{1/2} > 0` finite and
-  `0 ^ (3/2 − n) = ∞` (`ENNReal.zero_rpow_of_neg`, `3/2 − n < 0` as `n ≥ 2`), product `= ∞`.
+Branch identities (stated lemmas, used repeatedly; `r := dist x y`, `δ := δ(x) ≥ 0`):
+- (K1) `kerBound_eq_far` (`3δ ≤ r`, `r > 0`): `kerBound = ofReal(δ³ r^{−(n+1)})`, and
+  `kerBound_eq_near` (`r < 3δ`, `r > 0`): `kerBound = ofReal(δ^{1/2} r^{3/2−n})`. Proof: `if_pos`/`if_neg`,
+  `ENNReal.ofReal_rpow_of_nonneg` (`δ ≥ 0`; `Real.rpow_natCast` for the exponent `3`),
+  `edist_dist`, `ENNReal.ofReal_rpow_of_pos` (`r > 0`), `ENNReal.ofReal_mul`.
+- (K2) `kerBound_self` (`n ≥ 2`, `δ > 0`): `kerBound Ω x x = ∞`: `3δ > 0 = dist x x`, near branch,
+  `ofReal(δ)^{1/2} > 0` (`ENNReal.rpow_pos`) and `edist x x ^ (3/2 − n) = 0 ^ (3/2 − n) = ∞`
+  (`ENNReal.zero_rpow_of_neg`, `3/2 − n < 0`), product `= ∞` (`ENNReal.mul_top`).
 
 ### 1.7 `IsReflection.exists_abs_reflKernel_le_far`
 
@@ -341,20 +349,25 @@ Add. (Use `setLIntegral_congr_fun` to replace `kerBound` by the branch on each p
 `I(x) := ofReal(δx)^{−2} kerBound x y ofReal(δx)^{−c}` and
 `F(x) := 1_{(ball y (3d/4))ᶜ} edist x y^{−(n+c)} + 4^{3/2+c} ofReal(d)^{−3/2−c} 1_{ball y d} edist x y^{3/2−n}
 + 3^{3/2+c} 1_{(ball y d)ᶜ} edist x y^{−(n+c)}` (measurable).
-**Pointwise `I(x) ≤ F(x)` for all `x`** (`r := dist x y`):
-1. `δ(x) = 0`: then `x ≠ y`, far branch, `kerBound = 0 · edist^{−(n+1)} = 0` (finite power since
+**Pointwise `I(x) ≤ F(x)` for all `x`** — this is the stated lemma `kerBound_mul_rpow_le` (for
+`0 ≤ c < 1`; it needs no hypothesis on `Ω` or `n`) (`r := dist x y`):
+1. `δ(x) = 0` (whether or not `x ∈ Ω`): then `x ≠ y` (as `δ(y) > 0`), far branch, `kerBound = 0 · edist^{−(n+1)} = 0` (finite power since
    `edist ≠ 0`), and `I = ∞·0·∞ = 0` (`zero_mul`, `mul_zero` in this order).
 2. `δ(x) > 0`, far branch (`3δ(x) ≤ r`): `I = ofReal(δx)^{1−c} edist^{−(n+1)}`
    (`−2 + 3 − c = 1 − c`); `δ(x) ≤ r/3 ≤ r`, `1 − c > 0` ⇒ `ofReal(δx)^{1−c} ≤ edist^{1−c}`, so
    `I ≤ edist^{−(n+c)}`; and `r ≥ 3d/4` (`d ≤ δ(x) + r ≤ 4r/3`, `bdist_le_bdist_add_dist`), i.e.
    `x ∉ ball y (3d/4)`.
-3. `δ(x) > 0`, near branch (`r < 3δ(x)`): `I = ofReal(δx)^{−3/2−c} edist^{3/2−n}`, and
+3. `δ(x) > 0`, near branch (`r < 3δ(x)`). If `r = 0` (`x = y ∈ ball y d`): either `3/2 − n ≥ 0` and
+   `I = 0`, or both `I` and the second term of `F` are `∞` (coefficient `> 0`). If `r > 0`:
+   `I = ofReal(δx)^{−3/2−c} edist^{3/2−n}`, and
    `4δ(x) > d` (`d ≤ δ(x) + r < 4δ(x)`), `3δ(x) > r`. If `r < d`: `ofReal(δx)^{−3/2−c} ≤
    ofReal(d/4)^{−3/2−c} = 4^{3/2+c} ofReal(d)^{−3/2−c}`. If `r ≥ d`: `ofReal(δx)^{−3/2−c} ≤
    ofReal(r/3)^{−3/2−c} = 3^{3/2+c} edist^{−3/2−c}`, so `I ≤ 3^{3/2+c} edist^{−(n+c)}`.
    (Negative-exponent monotonicity in `ℝ≥0∞`: pass to `ℝ` via (K1)-type identities and
    `Real.rpow_le_rpow_of_nonpos`, all quantities being positive and finite.)
-**Integration** (`setLIntegral_mono`, then `setLIntegral_le_lintegral`): with `edist x y = edist y x`,
+**Integration** (`lintegral_mono` with `kerBound_mul_rpow_le` for every `x`, after
+`setLIntegral_le_lintegral`; `lintegral_add_left`, `lintegral_const_mul`, `lintegral_indicator`):
+with `edist x y = edist y x`,
 M01 gives `∫⁻_{(ball y (3d/4))ᶜ} edist^{−(n+c)} = ofReal(σ/c·(3d/4)^{−c})`,
 `∫⁻_{ball y d} edist^{3/2−n} = ofReal(σ/(3/2)·d^{3/2})`, `∫⁻_{(ball y d)ᶜ} edist^{−(n+c)} =
 ofReal(σ/c·d^{−c})`. Total `= ofReal(B)·ofReal(d)^{−c}`.
@@ -417,17 +430,31 @@ hΩ.exists_isReflection`; `C₀` from 2.3; `C := max C₀ 0`. Given `Φ`, `M`, `
 = ofReal C₀ ∫⁻_Ω ‖δ²f‖ₑ` (`eNorm_mul`, `eNorm_eq_ofReal_abs`, `δ² ≥ 0`). With
 `eLpNorm_one_eq_lintegral_eNorm` this is both `MemLp _ 1` (finite) and the norm bound.
 
+### 2.7a `IsReflection.integrable_reflKernel_mul_laplacian` (general `ν`, `g`)
+
+`ν` s-finite, `g` a.e.-strongly measurable on `ν|_Ω` with `∫⁻_Ω ofReal(δ²)‖g‖ₑ dν < ∞`;
+`F(y, x) := k(x, y) g(x) ΔΦ(y)` on `volume.prod (ν.restrict Ω)`.
+1. A.e.-strong measurability: `(measurable_reflKernel hz.measurable).comp measurable_swap`,
+   `hg.comp_snd`, and `ΔΦ ∘ fst` continuous.
+2. `M_Φ` with `|ΔΦ| ≤ M_Φ` (`Continuous.bounded_above_of_compact_support`, `hΦ.laplacian`).
+3. Finiteness: `lintegral_prod_symm` (Tonelli, integrate in `y` first):
+   `∫⁻ ‖F‖ = ∫⁻_x ‖g x‖ₑ ∫⁻_y ofReal|k(x,y)| ‖ΔΦ y‖ₑ dy dν|_Ω ≤ ofReal M_Φ ∫⁻_Ω ‖g x‖ₑ ∫⁻_Ω ofReal|k(x,y)| dy dν`
+   (`ΔΦ y = 0` off `Ω`, M01 `laplacian_eq_zero_of_notMem_tsupport`; `setLIntegral_eq_of_support_subset`)
+   `≤ ofReal(M_Φ C₀) ∫⁻_Ω ofReal(δ²)‖g‖ₑ dν < ∞` (2.3 for `x ∈ Ω`).
+
+### 2.7b `IsReflection.integral_integral_reflKernel_mul_laplacian`
+
+With 2.7a, `integral_integral_swap` gives
+`∫_y ∫_x k(x,y) g(x) ΔΦ(y) dν|_Ω dy = ∫_x ∫_y k(x,y) g(x) ΔΦ(y) dy dν|_Ω`. Left side:
+`∫_y (∫_x k g dν|_Ω) ΔΦ(y) dy` (`integral_mul_const`). Right side: `∫_x g(x) (∫_y k(x,y) ΔΦ(y) dy) dν|_Ω`
+(`integral_const_mul` after `mul_comm`/`mul_assoc` under `integral_congr_ae`), and for `x ∈ Ω` the
+inner integral is `Φ x` (1.5); `setIntegral_congr_fun hΩ.isOpen.measurableSet`.
+
 ### 2.7 `IsReflection.integral_solFun_mul_laplacian`
 
-`ν := volume.restrict Ω`, `F(y, x) := k(x, y) f(x) ΔΦ(y)` on `volume.prod ν`.
-1. `f` a.e.-strongly measurable on `ν` (2.2 with `hf.aestronglyMeasurable`).
-2. `M_Φ` with `|ΔΦ| ≤ M_Φ` (`Continuous.bounded_above_of_compact_support`, `hΦ.laplacian`).
-   `Integrable F (volume.prod ν)`: a.e.-strong measurability as in 2.5; finiteness via
-   `lintegral_prod_symm`/`lintegral_lintegral_swap`: `∫⁻∫⁻ ‖F‖ = ∫⁻_x ‖f x‖ₑ ∫⁻_y ofReal|k(x,y)|‖ΔΦ y‖ₑ dy dν
-   ≤ ofReal M_Φ ∫⁻_Ω ‖f x‖ₑ ∫⁻_Ω ofReal|k| dy dx` (`ΔΦ = 0` off `Ω`) `≤ ofReal(M_Φ C₀) ∫⁻_Ω ‖δ²f‖ₑ < ∞`.
-3. `integral_integral_swap`: `∫_y (∫_x k f ∂ν) ΔΦ(y) dy = ∫_x f(x) (∫_y k(x,y) ΔΦ(y) dy) ∂ν`
-   (`integral_mul_const`, `integral_const_mul`, `mul_comm`/`mul_assoc` under `integral_congr_ae`).
-4. For `x ∈ Ω` the inner integral is `Φ x` (1.5); `setIntegral_congr_fun hΩ.isOpen.measurableSet`.
+2.7b with `ν := volume`, `g := f`: `f` is a.e.-strongly measurable on `Ω` (2.2 with
+`hf.aestronglyMeasurable`), and `∫⁻_Ω ofReal(δ²)‖f‖ₑ = ∫⁻_Ω ‖δ²f‖ₑ < ∞` (`eNorm_mul`,
+`hf.hasFiniteIntegral`).
 
 ### 2.8 `IsReflection.integrable_solMeasure`
 
@@ -441,9 +468,9 @@ with inner measure `μ.restrict Ω` and `F (y, x) := k(x, y)` (measurable). Then
 ### 2.9 `IsReflection.isWeakLaplacian_solMeasure`
 
 1. `LocallyIntegrableOn (Sμ) Ω`: 2.8 gives `IntegrableOn _ Ω`; `IntegrableOn.locallyIntegrableOn`.
-2. Test function `Φ`: Fubini for `F(y, x) := k(x, y) ΔΦ(y)` on `volume.prod (μ.restrict Ω)`
-   (integrable: `≤ ofReal M_Φ ∫⁻_Ω ∫⁻_Ω ofReal|k| dy dμ ≤ ofReal(M_Φ C₀) ∫ δ² dμ`):
-   `∫ Sμ ΔΦ = ∫_Ω (∫ k(x, y) ΔΦ(y) dy) dμ(x) = ∫_Ω Φ dμ` (1.5) `= ∫ Φ dμ`
+2. Test function `Φ`: 2.7b with `ν := μ.restrict Ω` (s-finite by 2.1), `g := 1`
+   (`∫⁻_Ω ofReal(δ²) d(μ|_Ω) ≤ ∫⁻ ofReal(δ²) dμ < ∞`); `(μ.restrict Ω).restrict Ω = μ.restrict Ω`
+   (`Measure.restrict_restrict_of_subset subset_rfl`), so `∫ Sμ ΔΦ = ∫_Ω Φ dμ = ∫ Φ dμ`
    (`setIntegral_eq_integral_of_forall_compl_eq_zero`, `Φ = 0` off `tsupport Φ ⊆ Ω`,
    `image_eq_zero_of_notMem_tsupport`).
 
@@ -533,6 +560,17 @@ open scoped ENNReal NNReal Laplacian
 namespace BrOC
 
 /-! ## Directional derivatives of harmonic functions -/
+
+section Symm
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Symmetry of second derivatives in directional form: `∂_a(∂_u h)(y) = ∂_u(∂_a h)(y)` for `h`
+`C²` at `y`. -/
+theorem fderiv_fderiv_apply_comm {h : E → ℝ} {y : E} (hh : ContDiffAt ℝ 2 h y) (u a : E) :
+    fderiv ℝ (fun y ↦ fderiv ℝ h y u) y a = fderiv ℝ (fun y ↦ fderiv ℝ h y a) y u :=
+
+end Symm
 
 section Harmonic
 
@@ -626,6 +664,20 @@ def kerBound (Ω : Set E) (x y : E) : ℝ≥0∞ :=
 
 theorem measurable_kerBound : Measurable (Function.uncurry (kerBound (E := E) Ω)) :=
 
+/-- The far branch of `kerBound` as a real expression (`x ≠ y`). -/
+theorem kerBound_eq_far {x y : E} (h : 3 * bdist Ω x ≤ dist x y) (hxy : 0 < dist x y) :
+    kerBound Ω x y =
+      ENNReal.ofReal (bdist Ω x ^ 3 * dist x y ^ (-((finrank ℝ E : ℝ) + 1))) :=
+
+/-- The near branch of `kerBound` as a real expression (`x ≠ y`). -/
+theorem kerBound_eq_near {x y : E} (h : dist x y < 3 * bdist Ω x) (hxy : 0 < dist x y) :
+    kerBound Ω x y =
+      ENNReal.ofReal (bdist Ω x ^ ((1 : ℝ) / 2) * dist x y ^ ((3 : ℝ) / 2 - finrank ℝ E)) :=
+
+/-- `kerBound Ω x x = ∞` when `δ(x) > 0` and `n ≥ 2` (`0 ^ (3/2 − n) = ∞`). -/
+theorem kerBound_self (hn : 2 ≤ finrank ℝ E) {x : E} (hx : 0 < bdist Ω x) :
+    kerBound Ω x x = ∞ :=
+
 /-- **Far field** (p. 578, Taylor's formula): `|k(x, y)| ≤ C δ(x)³ |x − y|^{−n−1}` for
 `|x − y| ≥ 3δ(x)`, `δ(x) ≤ R₁` (any `y`). -/
 theorem IsReflection.exists_abs_reflKernel_le_far [Nontrivial E] (hΩ : IsC2Domain Ω)
@@ -675,6 +727,19 @@ theorem IsC2Domain.exists_lintegral_kerBound_mul_rpow_le (hn : 2 ≤ finrank ℝ
       ∫⁻ y in Ω, ENNReal.ofReal (bdist Ω x) ^ (-2 : ℝ) * kerBound Ω x y *
           ENNReal.ofReal (bdist Ω y) ^ (-b) ≤
         ENNReal.ofReal A * ENNReal.ofReal (bdist Ω x) ^ (-b) :=
+
+/-- Pointwise majorant for the Schur integral in `x` (`0 ≤ c < 1`, `δ(y) > 0`): on
+`|x − y| < 3δ(x)` one only has `δ(x) > max(|x − y|/3, δ(y)/4)`, hence the split at `|x − y| = δ(y)`;
+on `|x − y| ≥ 3δ(x)` one has `|x − y| ≥ 3δ(y)/4`. -/
+theorem kerBound_mul_rpow_le {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c < 1) {y : E} (hy : 0 < bdist Ω y)
+    (x : E) :
+    ENNReal.ofReal (bdist Ω x) ^ (-2 : ℝ) * kerBound Ω x y * ENNReal.ofReal (bdist Ω x) ^ (-c) ≤
+      (ball y (3 / 4 * bdist Ω y))ᶜ.indicator
+          (fun x ↦ edist x y ^ (-((finrank ℝ E : ℝ) + c))) x +
+        ENNReal.ofReal (4 ^ ((3 : ℝ) / 2 + c) * bdist Ω y ^ (-((3 : ℝ) / 2 + c))) *
+          (ball y (bdist Ω y)).indicator (fun x ↦ edist x y ^ ((3 : ℝ) / 2 - finrank ℝ E)) x +
+        ENNReal.ofReal (3 ^ ((3 : ℝ) / 2 + c)) *
+          (ball y (bdist Ω y))ᶜ.indicator (fun x ↦ edist x y ^ (-((finrank ℝ E : ℝ) + c))) x :=
 
 /-- **Schur integral in `x`** (weights `δ(x)^{−c}`, `0 < c < 1`; no boundary estimate needed):
 `∫_Ω δ(x)^{−2} kerBound(x, y) δ(x)^{−c} dx ≤ B δ(y)^{−c}`. -/
@@ -757,6 +822,25 @@ theorem IsReflection.memLp_one_solFun (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Doma
       MemLp (solFun Ω R₁ z f) 1 (volume.restrict Ω) ∧
         eLpNorm (solFun Ω R₁ z f) 1 (volume.restrict Ω) ≤
           ENNReal.ofReal C * eLpNorm (fun x ↦ bdist Ω x ^ 2 * f x) 1 (volume.restrict Ω) :=
+
+/-- **Fubini integrability** for the solution operators: for an s-finite `ν` and `g` with
+`∫_Ω δ² |g| dν < ∞`, `(y, x) ↦ k(x, y) g(x) ΔΦ(y)` is integrable on `volume × ν|_Ω`. -/
+theorem IsReflection.integrable_reflKernel_mul_laplacian (hn : 2 ≤ finrank ℝ E)
+    (hΩ : IsC2Domain Ω) (hz : IsReflection Ω R₁ z) {ν : Measure E} [SFinite ν] {g : E → ℝ}
+    (hg : AEStronglyMeasurable g (ν.restrict Ω))
+    (hgδ : ∫⁻ x in Ω, ENNReal.ofReal (bdist Ω x ^ 2) * ‖g x‖ₑ ∂ν < ∞) {Φ : E → ℝ}
+    (hΦ : IsTestFunction Ω Φ) :
+    Integrable (fun q : E × E ↦ reflKernel Ω R₁ z q.2 q.1 * g q.2 * Δ Φ q.1)
+      (volume.prod (ν.restrict Ω)) :=
+
+/-- **The weak identity for the solution operators** (Fubini and the representation formula):
+`∫ (∫_Ω k(x, y) g(x) dν(x)) ΔΦ(y) dy = ∫_Ω g Φ dν`. -/
+theorem IsReflection.integral_integral_reflKernel_mul_laplacian (hn : 2 ≤ finrank ℝ E)
+    (hΩ : IsC2Domain Ω) (hz : IsReflection Ω R₁ z) {ν : Measure E} [SFinite ν] {g : E → ℝ}
+    (hg : AEStronglyMeasurable g (ν.restrict Ω))
+    (hgδ : ∫⁻ x in Ω, ENNReal.ofReal (bdist Ω x ^ 2) * ‖g x‖ₑ ∂ν < ∞) {Φ : E → ℝ}
+    (hΦ : IsTestFunction Ω Φ) :
+    ∫ y, (∫ x in Ω, reflKernel Ω R₁ z x y * g x ∂ν) * Δ Φ y = ∫ x in Ω, g x * Φ x ∂ν :=
 
 /-- **`Δ (S f) = f`** in the sense of distributions on `Ω`: `∫ (S f) ΔΦ = ∫_Ω f Φ` for every test
 function `Φ` (Fubini and the representation formula), whenever `δ² f ∈ L¹(Ω)`. -/
@@ -862,7 +946,6 @@ theorem exists_solution_of_memLp (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Domain Ω
 
 end BrOC
 ```
-
 
 ---
 

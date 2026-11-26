@@ -4,16 +4,18 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import BrunaOrtegaCerda.Section35
+import BrunaOrtegaCerda.Section32
+import BrunaOrtegaCerda.Section33
 
 /-!
 # Theorem 3.1 and the remark after Theorem 3.4 (M09)
 
 See `blueprint/M09_Section35.md` §8–§9 (paper pp. 574–581).
 
-Plain file.  **Missing imports (to be added when M06 and M07 are merged):**
-`BrunaOrtegaCerda.Section32` (M06: (b) ⇒ (c), (c) ⇒ (b) via Lemma 3.2, `p = 1`) and
-`BrunaOrtegaCerda.Section33` (M07: (a) ⇒ (b) for every `λ ∈ (0, 1)`).  The proofs below are
-`sorry`; the assembly is described in the blueprint.
+Plain file.  Assembled from M06 (`Section32.lean`: (b) ⇒ (c), (c) ⇒ (b) via Lemma 3.2, `p = 1`,
+the transfer lemmas `localPotential_restrict`, `localMaximal_restrict`,
+`lintegral_bdist_sq_restrict`), M07 (`Section33.lean`: (a) ⇒ (b) for every `λ ∈ (0, 1)`) and
+`Section35.lean` ((b) ⇒ (a), `section34`); see the blueprint, §10.
 
 * `theorem3_1`: for a bounded `C²` domain, `n ≥ 2`, `1 ≤ p < ∞` and `μ` finite on the compact
   subsets of `Ω`, the conditions (a), (b) for some `λ`, (c) for some `λ`, (b) for all `λ`, (c) for
@@ -21,7 +23,6 @@ Plain file.  **Missing imports (to be added when M06 and M07 are merged):**
 * `theorem3_1_one`: for `p = 1`, (a) ⟺ (d) `∫ δ² dμ < ∞`.
 * `remark3_4`: for `n = 2`, `T_λ μ ∈ L^p(Ω)` ⟺ `∫_Ω μ(B(x, λδ(x)))^{p−1} δ(x)² dμ(x) < ∞`, for
   every `λ ∈ (0, 1)`.
-* Transfer lemmas: `T_λ μ`, `μ*_λ` (`λ ≤ 1`) and `∫ δ² dμ` only see `μ|_Ω`.
 -/
 
 open MeasureTheory Metric Set Filter Module Topology InnerProductSpace
@@ -33,24 +34,6 @@ namespace BrOC
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
-
-/-! ## Transfer to `μ|_Ω` -/
-
-/-- `T_λ μ` only sees `μ|_Ω` for `λ ≤ 1` (the ball `B(x, λδ(x))` lies in `Ω`). -/
-theorem localPotential_restrict_of_le_one (Ω : Set E) {lam : ℝ} (hlam : lam ≤ 1)
-    (μ : Measure E) (x : E) : localPotential Ω lam (μ.restrict Ω) x = localPotential Ω lam μ x :=
-  sorry
-
-/-- `μ*_λ` only sees `μ|_Ω` for `λ ≤ 1`. -/
-theorem localMaximal_restrict_of_le_one (Ω : Set E) {lam : ℝ} (hlam : lam ≤ 1)
-    (μ : Measure E) (x : E) : localMaximal Ω lam (μ.restrict Ω) x = localMaximal Ω lam μ x :=
-  sorry
-
-/-- `∫ δ² dμ` only sees `μ|_Ω` (`δ = 0` off `Ω`). -/
-theorem lintegral_bdist_sq_restrict (Ω : Set E) (μ : Measure E) :
-    ∫⁻ x, ENNReal.ofReal (bdist Ω x ^ 2) ∂(μ.restrict Ω) =
-      ∫⁻ x, ENNReal.ofReal (bdist Ω x ^ 2) ∂μ :=
-  sorry
 
 /-! ## Theorem 3.1 -/
 

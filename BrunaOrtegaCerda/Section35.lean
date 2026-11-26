@@ -4,13 +4,16 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import BrunaOrtegaCerda.Theorem34
+import BrunaOrtegaCerda.Section32
+import BrunaOrtegaCerda.Section33
 
 /-!
 # §3.4 (d) ⇒ (a) for `p = 1` and §3.5 (b) ⇒ (a) (M09)
 
 See `blueprint/M09_Section35.md` (paper pp. 577–580).
 
-Plain file (it imports `Theorem34.lean`, which is plain).
+Plain file (it imports `Theorem34.lean` and M06's `Section32.lean`, which are plain).  Uses M06's
+`sigmaFinite_restrict` and M07's Hölder lemma `lintegral_rpow_le_measure_mul`.
 
 * `section34`: if `∫ δ² dμ < ∞` there is `u ∈ L¹(Ω)` with `Δu = μ` and `‖u‖₁ ≤ C ∫ δ² dμ`
   (`u = S μ`, the solution operator of M08; no duality).
@@ -87,7 +90,39 @@ theorem exists_unitCut_bound :
     ∃ C : ℝ, ∀ w : E, ‖gradient unitCut w‖ ≤ C ∧ |Δ (unitCut (E := E)) w| ≤ C :=
   sorry
 
+/-- Chain rule: `∇_x [ψ(s⁻¹(x − y))] = s⁻¹ ∇ψ(s⁻¹(x − y))`. -/
+theorem gradient_unitCut_comp (s : ℝ) (y x : E) :
+    gradient (fun x ↦ unitCut (s⁻¹ • (x - y))) x = s⁻¹ • gradient unitCut (s⁻¹ • (x - y)) :=
+  sorry
+
+/-- `Δ_x [ψ(s⁻¹(x − y))] = s⁻² Δψ(s⁻¹(x − y))`. -/
+theorem laplacian_unitCut_comp (s : ℝ) (y x : E) :
+    Δ (fun x ↦ unitCut (s⁻¹ • (x - y))) x = s⁻¹ ^ 2 * Δ (unitCut (E := E)) (s⁻¹ • (x - y)) :=
+  sorry
+
 end Cut
+
+/-! ## Ball inclusions for the cut-off at the scale `τδ(y)` -/
+
+section Inclusions
+
+variable {E : Type*} [NormedAddCommGroup E] {Ω : Set E}
+
+/-- **Support step**: if `|x − y| ≤ τδ(y)`, `δ(y) > 0`, `0 ≤ τ < 1` and `τ/(1 − τ) < λ`, then
+`y ∈ B(x, λδ(x))` and `δ(x) ≤ (1 + τ)δ(y)`. -/
+theorem mem_ball_of_dist_le_mul_bdist {τ lam : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ < 1)
+    (hτlam : τ / (1 - τ) < lam) {x y : E} (hy : 0 < bdist Ω y) (h : dist x y ≤ τ * bdist Ω y) :
+    y ∈ ball x (lam * bdist Ω x) ∧ bdist Ω x ≤ (1 + τ) * bdist Ω y :=
+  sorry
+
+/-- **The inclusion of the first step** (p. 580, with the cut-off at `τδ(y)`): if
+`|x − y| < τδ(y)` then `{y' : |x − y'| < τδ(y')} ⊆ B(y, 2τ/(1 − τ) · δ(y))`. -/
+theorem setOf_dist_lt_subset_ball_of_dist_lt {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ < 1) {x y : E}
+    (h : dist x y < τ * bdist Ω y) :
+    {y' | dist x y' < τ * bdist Ω y'} ⊆ ball y (2 * τ / (1 - τ) * bdist Ω y) :=
+  sorry
+
+end Inclusions
 
 /-! ## §3.5: the approximate solution -/
 
@@ -136,6 +171,11 @@ theorem localPotential_eq_measure_ball (h2 : finrank ℝ E = 2) (Ω : Set E) (la
     (μ : Measure E) (x : E) : localPotential Ω lam μ x = μ (ball x (lam * bdist Ω x)) :=
   sorry
 
+/-- `∇_x [Γ_s(x − y)] = ∇Γ(x − y)` (`Γ_s − Γ` is constant). -/
+theorem gradient_fundSolLoc_comp (s : ℝ) (y x : E) :
+    gradient (fun x ↦ fundSolLoc s (x - y)) x = gradient fundSol (x - y) :=
+  sorry
+
 theorem measurable_approxKernel (τ : ℝ) : Measurable (Function.uncurry (approxKernel Ω τ)) :=
   sorry
 
@@ -143,11 +183,6 @@ theorem measurable_remKernel (τ : ℝ) : Measurable (Function.uncurry (remKerne
   sorry
 
 theorem measurable_logKernel (τ : ℝ) : Measurable (Function.uncurry (logKernel Ω τ)) :=
-  sorry
-
-/-- A measure finite on the compact subsets of the open set `Ω` is `σ`-finite on `Ω`. -/
-theorem sigmaFinite_restrict_of_lt_top (hΩo : IsOpen Ω) {μ : Measure E}
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) : SigmaFinite (μ.restrict Ω) :=
   sorry
 
 /-! ### Supports and the Laplacian of the kernel -/
@@ -177,6 +212,27 @@ theorem laplacian_approxKernel_compl {τ : ℝ} {y : E} (hs : 0 < τ * bdist Ω 
 theorem integral_approxKernel_mul_laplacian [Nontrivial E] {τ : ℝ} {y : E}
     (hs : 0 < τ * bdist Ω y) {Φ : E → ℝ} (hΦ : ContDiff ℝ 2 Φ) (hΦc : HasCompactSupport Φ) :
     ∫ x, approxKernel Ω τ x y * Δ Φ x = Φ y + ∫ x, remKernel Ω τ x y * Φ x :=
+  sorry
+
+/-- **Localization**: the `y` whose cut-off ball `B̄(y, τδ(y))` meets a compact `K ⊆ Ω` lie in a
+compact subset of `Ω` (`δ(y) ≥ min_K δ/(1 + τ)`). -/
+theorem exists_isCompact_approx_support [Nontrivial E] (hΩ : IsC2Domain Ω) {τ : ℝ} (hτ0 : 0 ≤ τ)
+    {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ Ω) :
+    ∃ L : Set E, IsCompact L ∧ L ⊆ Ω ∧ ∀ y ∈ Ω, ∀ x ∈ K, dist x y ≤ τ * bdist Ω y → y ∈ L :=
+  sorry
+
+/-- Fubini integrability for `K(μ)`: `(x, y) ↦ approxKernel(x, y) ΔΦ(x)` on `volume × μ|_Ω`. -/
+theorem integrable_approxKernel_mul_laplacian [Nontrivial E] (hΩ : IsC2Domain Ω) {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {τ : ℝ} (hτ0 : 0 < τ) {Φ : E → ℝ}
+    (hΦ : IsTestFunction Ω Φ) :
+    Integrable (fun q : E × E ↦ approxKernel Ω τ q.1 q.2 * Δ Φ q.1) (volume.prod (μ.restrict Ω)) :=
+  sorry
+
+/-- Fubini integrability for `R(μ)`: `(x, y) ↦ remKernel(x, y) Φ(x)` on `volume × μ|_Ω`. -/
+theorem integrable_remKernel_mul (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Domain Ω) {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {τ : ℝ} (hτ0 : 0 < τ) {Φ : E → ℝ}
+    (hΦ : IsTestFunction Ω Φ) :
+    Integrable (fun q : E × E ↦ remKernel Ω τ q.1 q.2 * Φ q.1) (volume.prod (μ.restrict Ω)) :=
   sorry
 
 /-- **`ΔK(μ) = μ + R(μ)`** weakly on `Ω` (p. 579), for `μ` finite on the compact subsets of `Ω`. -/
@@ -235,10 +291,11 @@ theorem exists_enorm_bdist_sq_mul_approxRem_le (hn : 2 ≤ finrank ℝ E) (hΩ :
 
 /-! ### The Hölder–Fubini argument (`n = 2`, pp. 579–580) -/
 
-/-- Hölder's inequality with one factor `1`: `(∫_A f)^p ≤ ν(A)^{p−1} ∫_A f^p`, `p ≥ 1`. -/
-theorem lintegral_rpow_le_measure_rpow_mul {α : Type*} [MeasurableSpace α] (ν : Measure α)
-    (A : Set α) {f : α → ℝ≥0∞} (hf : AEMeasurable f (ν.restrict A)) {p : ℝ} (hp : 1 ≤ p) :
-    (∫⁻ a in A, f a ∂ν) ^ p ≤ ν A ^ (p - 1) * ∫⁻ a in A, f a ^ p ∂ν :=
+/-- **The polar integral** (`n = 2`): `∫ logKernel(x, y)^p dx = 2π Γ(p + 1) 2^{−p−1} (τδ(y))²`. -/
+theorem lintegral_logKernel_rpow (h2 : finrank ℝ E = 2) {τ : ℝ} (hτ0 : 0 ≤ τ) (y : E) {p : ℝ}
+    (hp : 0 < p) :
+    ∫⁻ x, logKernel Ω τ x y ^ p =
+      ENNReal.ofReal (2 * Real.pi * Real.Gamma (p + 1) / 2 ^ (p + 1) * (τ * bdist Ω y) ^ 2) :=
   sorry
 
 /-- **First step** (p. 579–580): `∫_Ω Ψ^p ≤ C_p τ² ∫_Ω μ(B(y, εδ(y)))^{p−1} δ(y)² dμ(y)`,

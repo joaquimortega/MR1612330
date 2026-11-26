@@ -93,6 +93,27 @@ theorem IsReflection.memLp_one_solFun (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Doma
           ENNReal.ofReal C * eLpNorm (fun x ↦ bdist Ω x ^ 2 * f x) 1 (volume.restrict Ω) :=
   sorry
 
+/-- **Fubini integrability** for the solution operators: for an s-finite `ν` and `g` with
+`∫_Ω δ² |g| dν < ∞`, `(y, x) ↦ k(x, y) g(x) ΔΦ(y)` is integrable on `volume × ν|_Ω`. -/
+theorem IsReflection.integrable_reflKernel_mul_laplacian (hn : 2 ≤ finrank ℝ E)
+    (hΩ : IsC2Domain Ω) (hz : IsReflection Ω R₁ z) {ν : Measure E} [SFinite ν] {g : E → ℝ}
+    (hg : AEStronglyMeasurable g (ν.restrict Ω))
+    (hgδ : ∫⁻ x in Ω, ENNReal.ofReal (bdist Ω x ^ 2) * ‖g x‖ₑ ∂ν < ∞) {Φ : E → ℝ}
+    (hΦ : IsTestFunction Ω Φ) :
+    Integrable (fun q : E × E ↦ reflKernel Ω R₁ z q.2 q.1 * g q.2 * Δ Φ q.1)
+      (volume.prod (ν.restrict Ω)) :=
+  sorry
+
+/-- **The weak identity for the solution operators** (Fubini and the representation formula):
+`∫ (∫_Ω k(x, y) g(x) dν(x)) ΔΦ(y) dy = ∫_Ω g Φ dν`. -/
+theorem IsReflection.integral_integral_reflKernel_mul_laplacian (hn : 2 ≤ finrank ℝ E)
+    (hΩ : IsC2Domain Ω) (hz : IsReflection Ω R₁ z) {ν : Measure E} [SFinite ν] {g : E → ℝ}
+    (hg : AEStronglyMeasurable g (ν.restrict Ω))
+    (hgδ : ∫⁻ x in Ω, ENNReal.ofReal (bdist Ω x ^ 2) * ‖g x‖ₑ ∂ν < ∞) {Φ : E → ℝ}
+    (hΦ : IsTestFunction Ω Φ) :
+    ∫ y, (∫ x in Ω, reflKernel Ω R₁ z x y * g x ∂ν) * Δ Φ y = ∫ x in Ω, g x * Φ x ∂ν :=
+  sorry
+
 /-- **`Δ (S f) = f`** in the sense of distributions on `Ω`: `∫ (S f) ΔΦ = ∫_Ω f Φ` for every test
 function `Φ` (Fubini and the representation formula), whenever `δ² f ∈ L¹(Ω)`. -/
 theorem IsReflection.integral_solFun_mul_laplacian (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Domain Ω)
