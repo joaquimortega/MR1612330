@@ -8,6 +8,8 @@ You replace `sorry`s by proofs in the files assigned to you, following the modul
 
 1. **Work only in your worktree** (given in your task) and only on your assigned files. Commit there with
    messages ending in the two attribution lines of `GUIDE_blueprint.md`. Do not push, do not merge.
+   **Stage files by name** (`git add BrunaOrtegaCerda/…`, `git add blueprint/Mxx_….md`); never `git add -A` or
+   `git add .`; never commit `literature` (a symlink to the paper sources) or anything under `fixed/`.
 2. **Statements are frozen.** Do not change any statement (name, hypotheses, conclusion) of a declaration that
    exists at `scaffold-reviewed`. `python3 scripts/check_statements.py` must report no change. Allowed:
    - adding new helper lemmas/definitions (in your files, `private` if only used locally, otherwise with a
