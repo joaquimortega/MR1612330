@@ -28,3 +28,10 @@ import BrunaOrtegaCerda.Zeros.Stability
 import BrunaOrtegaCerda.Zeros.Theorem53
 import BrunaOrtegaCerda.Section33
 import BrunaOrtegaCerda.Theorem35
+import BrunaOrtegaCerda.Disc.Dyadic
+import BrunaOrtegaCerda.Disc.Theorem44
+import BrunaOrtegaCerda.Zeros.Jensen
+import BrunaOrtegaCerda.Zeros.Classes
+import BrunaOrtegaCerda.Zeros.LogModulus
+import BrunaOrtegaCerda.Zeros.Hardy
+import BrunaOrtegaCerda.Zeros.Theorem51

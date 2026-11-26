@@ -136,7 +136,7 @@ the correction and who checked it.
 | M12 | `M12_DiscKernels.md` | `Disc/Calculus.lean`, `Disc/Kernel.lean`, `Disc/Projection.lean`, `Disc/Flat.lean`, `Disc/RegKernel.lean`, `Disc/Decomposition.lean` | §4.1: estimate (5), Forelli–Rudin integrals, Lemma 4.1, `ℙ` bounded on `L^p`, `v = ℙ[v] + 𝕂[Δv]` for `v ∈ L¹(𝔻)` with `Δv ≥ 0`, `𝕂[μ]` solves `Δ = μ`, minimal `L²` norm, "solution in `L^p` iff `𝕂[μ] ∈ L^p`" | pp. 581–583 |
 | M13 | `M13_Section42.md` | `Disc/Theorem42.lean`, `Disc/Biharmonic.lean`, `Disc/Energy.lean` | Theorem 4.2; Lemma 4.3 (biharmonic Green function), `H ≃ …`, the `L²` energy criterion | pp. 582–584 |
 | M14 | `M14_Theorem44.md` | `Disc/Theorem44.lean`, `Disc/Dyadic.lean` | Theorem 4.4 ((a)⟺(b)⟺(e), (a)⇒(c)); §4.4 dyadic form of `μ*_λ ∈ L^p` | pp. 584–585 |
-| M15 | `M15_Theorem51.md` | `Zeros/Classes.lean`, `Zeros/LogModulus.lean`, `Zeros/Theorem51.lean` | §5: classes, inclusions `𝒜_p ⊂ ℬ_p ⊂ 𝒲_p`, `𝒜_1 = 𝒲_1`; `Δ log|f| = 2πΣδ` and its converse on `𝔻`; Theorem 5.1; (6) ⇒ (7) (Jensen) | pp. 585–588 |
+| M15 | `M15_Theorem51.md` | `Zeros/Jensen.lean`, `Zeros/Classes.lean`, `Zeros/LogModulus.lean`, `Zeros/Hardy.lean`, `Zeros/Theorem51.lean` | §5: classes, inclusions `𝒜_p ⊂ ℬ_p ⊂ 𝒲_p`, `𝒜_1 = 𝒲_1`; `Δ log|f| = 2πΣδ` and its converse on `𝔻`; Theorem 5.1; (6) ⇒ (7) (Jensen) | pp. 585–588 |
 | M16 | `M16_Theorem52.md` | `Zeros/Random.lean` | Theorem 5.2 (random zeros); "(7) is the exact condition on the radii" | pp. 588–589 |
 | M17 | `M17_Theorem53.md` | `Zeros/Stability.lean`, `Zeros/Theorem53.lean` | §5.3: hyperbolic stability and subsequences for `𝒜_p`; Theorem 5.3 (`ℬ_p`) | pp. 589–590 |
 
@@ -157,8 +157,8 @@ M10 ◄─ M01 M02 M05
 M11 ◄─ M02 M04
 M12 ◄─ M00 M02 OC
 M13 ◄─ M12
-M14 ◄─ M09 M12
-M15 ◄─ M09 M12 M14 OC(LogModulus)
+M14 ◄─ M00 M09 M12 M13 OC
+M15 ◄─ M00 M02 M09 M12 M14 OC
 M16 ◄─ M15
 M17 ◄─ M12 M15
 ```
@@ -178,7 +178,7 @@ M17 ◄─ M12 M15
 | Lemma 4.1, Theorem 4.2 | `BrOC.lemma4_1`, `BrOC.theorem4_2` |
 | §4.1 decomposition | `BrOC.disc_decomposition` |
 | Lemma 4.3 | `BrOC.lemma4_3` |
-| Theorem 4.4 | `BrOC.theorem4_4` |
+| Theorem 4.4 | `BrOC.theorem4_4`; counterexample to (a)⇒(e) at `p = 1`: `BrOC.theorem4_4_e_one_counterexample` |
 | §4.4 | `BrOC.dyadic_iff` |
 | Theorems 5.1, 5.2, 5.3 | `BrOC.theorem5_1_A`, `BrOC.theorem5_1_W`, `BrOC.theorem5_2`, `BrOC.theorem5_3` |
 | §5.1 radii claim, §5.3 claims | `BrOC.radialCondition_iff_exists_memA`, `BrOC.radialCondition_iff_exists_memB`, `BrOC.zeroSeq_A_subtype`, `BrOC.zeroSeq_A_hyperbolic` |
