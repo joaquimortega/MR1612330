@@ -3,7 +3,7 @@
 /build
 
 # Source papers are kept locally only (copyright).
-literature/
+/literature
 *.pdf
 
 # Corrected paper: only its PDF is committed; sources, red-marked version and audits stay local.
