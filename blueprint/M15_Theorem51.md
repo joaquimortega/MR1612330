@@ -300,7 +300,7 @@ the identity holds a.e. on `U`. Take `F = ` the finite support of `D` (`Set.Fini
   `AnalyticAt.harmonicAt_log_norm`). The right side is `∫χ dμ = 2π∑ᶠ zeroCount a z · χ(z)` (3.3 with
   `hf.finite_norm_le`), whose support lies in `F ∩ tsupport χ` (zeros of `f` in `U` are in `F`); equal.
 
-### 3.7 `exists_harmonicOnNhd_ae_eq` (`hfin`, `Δv = μ`, `r < 1`, `F = {i | ‖a i‖ ≤ r}`)
+### 3.7 `exists_harmonicOnNhd_ae_eq` (`Δv = μ`, `r < 1`, `F = {i | ‖a i‖ ≤ r}`)
 Let `L z = ∑_{i∈F} log ‖z − a i‖` and `w = v − L`.
 - `LocallyIntegrableOn w (ball 0 r)`: `hv.1.mono_set (ball_subset_ball (le_of_lt hr))` (`ball 0 r ⊆ disc`,
   M02 `IsWeakLaplacian.locallyIntegrableOn`) minus
@@ -771,7 +771,7 @@ namespace Zeros
 
 /-- **Weyl on `|z| < r`.** On `D(0, r)`, `r < 1`, `v − ∑_{|a_i| ≤ r} log |z − a_i|` is a.e. a
 harmonic function. -/
-theorem exists_harmonicOnNhd_ae_eq {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite)
+theorem exists_harmonicOnNhd_ae_eq {a : ι → ℂ}
     {v : ℂ → ℝ} (hv : IsWeakLaplacian disc v (zeroMeasure a)) {r : ℝ} (hr : r < 1) {F : Finset ι}
     (hF : ∀ i, i ∈ F ↔ ‖a i‖ ≤ r) :
     ∃ h : ℂ → ℝ, InnerProductSpace.HarmonicOnNhd h (ball 0 r) ∧
