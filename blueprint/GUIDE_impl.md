@@ -10,6 +10,9 @@ You replace `sorry`s by proofs in the files assigned to you, following the modul
    messages ending in the two attribution lines of `GUIDE_blueprint.md`. Do not push, do not merge.
    **Stage files by name** (`git add BrunaOrtegaCerda/…`, `git add blueprint/Mxx_….md`); never `git add -A` or
    `git add .`; never commit `literature` (a symlink to the paper sources) or anything under `fixed/`.
+   **Scratch files** go in a private subdirectory named after your task (the scratchpad directory is shared by
+   all agents; fixed names like `p1.py` collide); edit scripts take absolute paths into your worktree; before
+   each commit, `git diff` your files to check they contain only your changes.
 2. **Statements are frozen.** Do not change any statement (name, hypotheses, conclusion) of a declaration that
    exists at `scaffold-reviewed`. `python3 scripts/check_statements.py` must report no change. Allowed:
    - adding new helper lemmas/definitions (in your files, `private` if only used locally, otherwise with a
