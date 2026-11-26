@@ -151,8 +151,8 @@ M04 ◄─ M03
 M05 ◄─ M00
 M06 ◄─ M00 M01 M04 M05
 M07 ◄─ M02 M05
-M08 ◄─ M01 M05 OC(schur_test)
-M09 ◄─ M02 M06 M07 M08
+M08 ◄─ M01 M02 M05 M12
+M09 ◄─ M01 M02 M05 M06 M07 M08
 M10 ◄─ M01 M02 M05
 M11 ◄─ M02 M04
 M12 ◄─ M00 M02 OC
@@ -173,6 +173,7 @@ M17 ◄─ M12 M15
 | Theorem 3.1 (`1 ≤ p < ∞`; (a), (b)∃λ, (c)∃λ, (b)∀λ, (c)∀λ) | `BrOC.theorem3_1` |
 | Theorem 3.1 (d), `p = 1` | `BrOC.theorem3_1_one` |
 | Theorem 3.3, Theorem 3.4 | `BrOC.theorem3_3`, `BrOC.theorem3_4` |
+| Remark after Theorem 3.4 (`n = 2`) | `BrOC.remark3_4` |
 | Theorem 3.5 (unit ball) | `BrOC.theorem3_5_ball` |
 | §3.6 claims ((3) ⟺ Carleson on the ball; (2) necessary on any open set) | `BrOC.isCarlesonOn_iff_cond3`, `BrOC.exists_cond2_of_bounded` |
 | Lemma 4.1, Theorem 4.2 | `BrOC.lemma4_1`, `BrOC.theorem4_2` |
