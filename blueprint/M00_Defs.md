@@ -2,7 +2,7 @@
 
 **Paper pages.** All of them, for the notation. This document records:
 - every definition of `BrunaOrtegaCerda/Defs.lean` against the printed paper (§1);
-- the review of `Defs.lean` and the one change made (§2);
+- the review of `Defs.lean` and the changes made (§2);
 - the list of main statements (§3);
 - the proofs of `BrunaOrtegaCerda/Basic.lean` (§4).
 
@@ -25,8 +25,10 @@ Users import both files.
 |---|---|---|
 | `closedBall_subset_of_lt_bdist` | `r < δ(x) → B̄(x, r) ⊆ Ω` (any `Ω`) | M02 users: M07, M09, M10 |
 | `bdist_ball`, `bdist_ball_zero_one`, `bdist_disc` | `δ(x) = r − \|x − c\|` in `B(c, r)`; `1 − ‖x‖`; `1 − \|z\|` | M10, M12–M17 |
-| `isC2Domain_ball`, `isC2Domain_disc` | balls and `𝔻` are `C²` domains | M10, M12–M17 (to apply §3 results on `𝔻`) |
-| `IsRadonOn.ae_mem`, `isRadonOn_zero`, `IsRadonOn.add`, `.smul`, `.restrict`, `.measure_closedBall_lt_top`, `.sigmaFinite` | Radon measures on `Ω` | everyone |
+| `isC2Domain_ball`, `isC2Domain_disc` | balls (any radius; empty for `r ≤ 0`) and `𝔻` are `C²` domains | M10, M12–M17 (to apply §3 results on `𝔻`) |
+| `ennreal_rpow_le_rpow_of_nonpos` | `x ≤ y → z ≤ 0 → y ^ z ≤ x ^ z` in `ℝ≥0∞` (proved in the scaffold) | M03, M04, M06, M07, M10, M11 (rv4 F1, rv6 F4: one shared copy in a `module`) |
+| `sigmaFinite_restrict` | `μ` finite on the compact subsets of an open `Ω` ⇒ `μ\|_Ω` is `σ`-finite | M06, M09, M10 (rv6 F4: replaces M06's and M10's copies) |
+| `IsRadonOn` (structure), `IsRadonOn.ae_mem`, `isRadonOn_zero`, `IsRadonOn.add`, `.smul`, `.restrict`, `.measure_closedBall_lt_top`, `.sigmaFinite` | Radon measures on `Ω` | no scaffold statement (the statements use the inline hypothesis `hμ`, README §2.4); kept as API: a caller with `h : IsRadonOn Ω μ` passes `h.lt_top_of_isCompact` |
 | `lowerSemicontinuous_lintegral` | Fatou: `x ↦ ∫⁻ f x y dμ(y)` lsc if each `f · y` is lsc | M04, M06, M10 |
 | `lowerSemicontinuous_measure_ball` | `x ↦ μ(B(x,r))` lsc, any `μ` | M03, M04, M06 |
 | `lowerSemicontinuous_/measurable_rieszPotential`, `…fracMaximal`, `…localMaximal`, `…localPotential` | measurability for an arbitrary measure, with no `SFinite` hypothesis | M04, M06, M07, M09 |
@@ -40,13 +42,12 @@ Notation: `n = finrank ℝ E`; "p." is the journal page.
 | Lean | paper | page | notes |
 |---|---|---|---|
 | `IsTestFunction Ω Φ` | "test function in `Ω`" | 577, 580 | `C^∞` (`ContDiff ℝ (⊤ : ℕ∞)`, not analytic), compact support, `tsupport Φ ⊆ Ω` |
-| `IsRadonOn Ω μ` | "positive (Borel) measure on `Ω`" | 571, 574 | `μ Ωᶜ = 0` and `μ K < ∞` for compact `K ⊆ Ω`. Riesz measures of subharmonic functions are Radon. |
 | `IsWeakLaplacian Ω u μ` | `Δu = μ` | 574 (printed "`Δμ = μ`", E-05) | `u ∈ L¹_loc(Ω)` and `∫ u ΔΦ = ∫ Φ dμ` for test functions. See §2.1 for the pairing caveat. |
 | `bdist Ω x` | `δ(x)`, "the distance from `x` to the boundary of `Ω`" | 574 | `infDist x Ωᶜ`. For `x ∈ Ω`, `Ω` open, this equals `dist(x, ∂Ω)`: a closest point of `Ωᶜ` lies on `∂Ω`. Junk: `δ = 0` off `Ω`, and `bdist univ = 0`. |
 | `IsC2Domain Ω` | "smooth bounded domain" | 574 | Bounded, `Ω = {ρ < 0}` for a global `C²` function `ρ` with `Dρ ≠ 0` on `{ρ = 0}`. Then `∂Ω = {ρ = 0}`: `∂Ω ⊆ {ρ = 0}` by continuity, and the converse holds because `Dρ ≠ 0` forces `ρ < 0` nearby. `∂Ω` is compact. Connectedness is not required: no proof in §3 uses it. `∅` qualifies (`ρ ≡ 1`). README §1, §2.6. |
 | `rieszPotential α μ x` | `T_αμ(x) = ∫ \|x−y\|^{α−n} dμ(y)` | 573 | `ℝ≥0∞`. The integrand is `edist x y ^ (α − n)`, which is `∞` at `y = x` when `α < n`. |
 | `fracMaximal α μ x` | `μ*_α(x) = sup_t μ(B(x,t))/\|B(x,t)\|^{1−α/n} = c_n sup_t t^{α−n} μ(B(x,t))` | 573 | The constant `c_n` is dropped. Open balls; the supremum is the same for closed balls (approximate `t` from above). |
-| `localMaximal Ω λ μ x` | `μ*_λ(x) = sup_{r ≤ λδ(x)} μ(B(x,r))/r^{n−2}` | 571, 574 | Supremum over `r ∈ (0, λδ(x)]`, open balls. Equal to the closed-ball version up to replacing `r` by `r'↓r` (open) or by left continuity. For `x ∉ Ω` the supremum is empty, so `0`. For `n = 2` it is `μ(B(x, λδ(x)))`. |
+| `localMaximal Ω λ μ x` | `μ*_λ(x) = sup_{r ≤ λδ(x)} μ(B(x,r))/r^{n−2}` | 571, 574 | Supremum over `r ∈ (0, λδ(x)]`, open balls. **Comparable** with the closed-ball version after changing `λ` (not equal: the closed-ball term at `r = λδ(x)` is not reached by open balls of radius `≤ λδ(x)`): closed with `λ` ≤ open with any `λ' > λ` ≤ closed with `λ'`. Harmless, since Theorem 3.1 quantifies over `λ` (∃/∀). For `x ∉ Ω` the supremum is empty, so `0`. For `n = 2` it is `μ(B(x, λδ(x)))`. |
 | `localPotential Ω λ μ x` | `T_λμ(x) = ∫_{B(x,λδ(x))} \|x−y\|^{2−n} dμ(y)` | 574 | `ℝ≥0∞`. For `n = 2`, `μ(B(x, λδ(x)))`. |
 | `IsCarlesonOn Ω ν` | `ν(B(x,r) ∩ Ω) ≤ C r^{n−1}`, `x ∈ ∂Ω`, `r > 0` | 581 | `∃ C : ℝ`; a negative `C` only makes the condition stronger. |
 | `disc` | `𝔻` | 572 | `abbrev` for `ball (0 : ℂ) 1`. |
@@ -64,9 +65,11 @@ Notation: `n = finrank ℝ E`; "p." is the journal page.
 
 ## 2. Review of `Defs.lean` (owner: this module)
 
-### 2.1 The one change: docstring of `IsWeakLaplacian`
+### 2.1 The changes: docstring of `IsWeakLaplacian`; `IsRadonOn` moved to `Basic.lean`
 
-The docstring now records the pairing convention. **The definition is unchanged.**
+The docstring now records the pairing convention, and `IsRadonOn` (no longer used by any statement) moved from
+`Defs.lean` to `Basic.lean` (rv1 F1), so that `Defs.lean` contains exactly the definitions of the main statements.
+**No definition changed.**
 
 `∫ Φ ∂μ` is a Bochner integral, which is `0` when `Φ` is not `μ`-integrable. Consequently, for
 `μ = ∞ • dirac a` with `a ∈ Ω`, `IsWeakLaplacian Ω 0 μ` holds:
@@ -76,23 +79,20 @@ The docstring now records the pairing convention. **The definition is unchanged.
 So the predicate is meaningful only for measures finite on the compact subsets of `Ω`.
 
 **Why we did not put local finiteness into the definition.**
-1. Every main statement already assumes `IsRadonOn Ω μ`. Under that hypothesis both definitions agree, so the
-   main statements do not change.
+1. Every statement that concludes something about `μ` carries the hypothesis below; under it both definitions
+   agree.
 2. Wave-1 modules (M03–M05, M12–M13) were written in parallel against the current `Defs.lean`.
 3. A third conjunct would change `h.1` / `h.2` access patterns.
 
-Instead, every lemma that needs a genuine integral carries `hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞`
-(`= IsRadonOn.lt_top_of_isCompact`), and the statements of §§2–5 pair `IsWeakLaplacian` with `IsRadonOn`.
+**Convention (README §2.4, decision of 2026-11-26).** Every lemma and every main statement that needs a genuine
+integral carries the inline hypothesis `hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞` (local finiteness on `Ω`),
+and **not** `IsRadonOn Ω μ`: mass of `μ` outside `Ω` is invisible to every statement, so `μ Ωᶜ = 0` is not
+assumed. `IsRadonOn` stays available in `Basic.lean`; a caller with `h : IsRadonOn Ω μ` passes
+`h.lt_top_of_isCompact`. The `σ`-finiteness of `μ|_Ω` needed by Tonelli arguments is `sigmaFinite_restrict`
+(`Basic.lean`, §4.4).
 
-**Convention (M00 decision, coordinator to confirm for the comparator statements).**
-- Internal lemmas carry the minimal inline hypothesis `hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞`. M01/M02 do
-  this, and M12/M13 adopted the same form independently. A caller with `h : IsRadonOn Ω μ` passes
-  `h.lt_top_of_isCompact`.
-- Main theorems state either `IsRadonOn Ω μ` (README §2.4, the paper's "positive measure on `Ω`") or the inline
-  form. Both exclude the junk case, so both are faithful.
-
-For **M11**, the hypothesis `IsRadonOn univ μ` is *necessary*. Without it, "`u ∈ L^p(ℝ²)`, `Δu = μ` ⇒ `μ = 0`"
-is false, with `u = 0` and `μ = ∞ • δ₀`.
+For **M11**, the hypothesis `hμ` (with `Ω = univ`) is *necessary*. Without it, "`u ∈ L^p(ℝ²)`, `Δu = μ` ⇒
+`μ = 0`" is false, with `u = 0` and `μ = ∞ • δ₀`.
 
 ### 2.2 Checked and kept
 
@@ -120,12 +120,14 @@ None of these changes a statement: the suprema and integrals agree with the pape
 | Paper | Lean | module |
 |---|---|---|
 | Theorem 2.1 | `BrOC.theorem2_1` | M04 |
-| §2 claims | `BrOC.subharmonic_Lp_plane`, `BrOC.subharmonic_Lp_newtonian` | M11 |
+| §2 claims | `BrOC.subharmonic_Lp_plane`, `BrOC.subharmonic_Lp_newtonian`, `BrOC.subharmonic_Lp_of_rieszPotential`, `BrOC.exists_subharmonic_Lp_iff`; optional `p = ∞` forms `BrOC.exists_subharmonic_Linfty_iff`, `BrOC.exists_subharmonic_Linfty_iff_of_eq_two` (rv4 F5) | M11 |
 | Lemma 3.2 | `BrOC.lemma3_2` | M04 |
 | Theorem 3.1 (`1 ≤ p < ∞`; (a), (b)∃λ, (c)∃λ, (b)∀λ, (c)∀λ) | `BrOC.theorem3_1` | M09 |
 | Theorem 3.1 (d), `p = 1` | `BrOC.theorem3_1_one` | M09 |
 | Theorem 3.3, Theorem 3.4 | `BrOC.theorem3_3`, `BrOC.theorem3_4` | M08 |
+| Remark after Theorem 3.4 (`n = 2`) | `BrOC.remark3_4` | M09 |
 | Theorem 3.5 (unit ball) | `BrOC.theorem3_5_ball` | M10 |
+| §3.6 claims ((3) ⟺ Carleson on the ball, any `μ`; (2) necessary on any `Ω`) | `BrOC.isCarlesonOn_iff_cond3`, `BrOC.exists_cond2_of_bounded` | M10 |
 | Lemma 4.1, Theorem 4.2 | `BrOC.lemma4_1`, `BrOC.theorem4_2` | M12, M13 |
 | §4.1 decomposition | `BrOC.disc_decomposition` | M12 |
 | Lemma 4.3 | `BrOC.lemma4_3` | M13 |
@@ -134,11 +136,13 @@ None of these changes a statement: the suprema and integrals agree with the pape
 | Theorems 5.1, 5.2, 5.3 | `BrOC.theorem5_1_A`, `BrOC.theorem5_1_W`, `BrOC.theorem5_2`, `BrOC.theorem5_3` | M15–M17 |
 
 Conventions for these statements:
-- every `IsWeakLaplacian Ω u μ` comes with `IsRadonOn Ω μ`;
+- every `IsWeakLaplacian Ω u μ` from which something about `μ` is concluded comes with the local finiteness
+  hypothesis `hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞` (README §2.4), not with `IsRadonOn Ω μ`;
 - "`u ∈ L^p(Ω)`" for real `u` is `MemLp u (ENNReal.ofReal p) (volume.restrict Ω)`;
 - for `ℝ≥0∞`-valued `f` it is `∫⁻ x in Ω, f x ^ p < ∞`;
 - the dimension hypothesis is `2 ≤ finrank ℝ E` where the paper has `n ≥ 2` (`n > 2` for Theorem 2.1);
-- M11 must assume `p ≠ ∞` (M02 N2-3).
+- M11's claims 1–4 assume `p < ∞` (`p : ℝ` and `ENNReal.ofReal p`); they fail at `p = ∞` (constants,
+  M11 N11-1, M02 N2-3). Claim 5 has separate `L^∞` forms (`MemLp u ∞`).
 
 ---
 
@@ -170,9 +174,13 @@ with `‖v‖ > r`, and `c + v ∉ ball c r`.
 
 **`bdist_disc`.** `bdist_ball_zero_one` for `E = ℂ`, which is a nontrivial real normed space.
 
-### 4.3 `isC2Domain_ball` (`r > 0`)
+### 4.3 `isC2Domain_ball` (any `r`)
 
-Take `ρ x := ‖x − c‖² − r²`.
+*Case `r ≤ 0`* (rv1 F9: no hypothesis on `r`). Then `ball c r = ∅` (`Metric.ball_eq_empty`), and `∅` is a `C²`
+domain with `ρ ≡ 1`: bounded (`Bornology.isBounded_empty`), `contDiff_const`, `∅ = {x | (1 : ℝ) < 0}`
+(`by simp`), and `1 = 0` is false, so the gradient condition is vacuous.
+
+*Case `0 < r`.* Take `ρ x := ‖x − c‖² − r²`.
 - **Bounded:** `isBounded_ball`.
 - **`C²`:** `((contDiff_norm_sq ℝ).comp (contDiff_id.sub contDiff_const)).sub contDiff_const`.
 - **`ball c r = {ρ < 0}`:** `‖x − c‖² < r² ↔ ‖x − c‖ < r`, since both sides are nonnegative (`sq_lt_sq'`, or
@@ -181,9 +189,13 @@ Take `ρ x := ‖x − c‖² − r²`.
   then `.sub_const`). If `ρ x = 0` and `fderiv ℝ ρ x = 0`, evaluate at `x − c`: `2‖x − c‖² = 0`, so `x = c`, and
   then `ρ x = −r² ≠ 0`. Contradiction.
 
-**`isC2Domain_disc`.** `isC2Domain_ball 0 one_pos` for `E = ℂ`.
+**`isC2Domain_disc`.** `isC2Domain_ball 0 1` for `E = ℂ`.
 
-### 4.4 `IsRadonOn`
+### 4.4 `IsRadonOn`, `sigmaFinite_restrict`, `ennreal_rpow_le_rpow_of_nonpos`
+
+`IsRadonOn Ω μ` (a structure, moved from `Defs.lean` to `Basic.lean`): `μ Ωᶜ = 0` and `μ K < ∞` for compact
+`K ⊆ Ω` — the paper's "positive (Borel) measure on `Ω`" (pp. 571, 574); Riesz measures of subharmonic functions
+are Radon. No scaffold statement uses it (README §2.4).
 
 | lemma | proof |
 |---|---|
@@ -194,8 +206,8 @@ Take `ρ x := ‖x − c‖² − r²`.
 | `restrict` | `Measure.restrict_apply hΩ'.compl`: `μ(Ω'ᶜ ∩ Ω') = μ ∅ = 0`. For `K ⊆ Ω'` compact: `μ.restrict Ω' K ≤ μ K` (`Measure.restrict_apply_le`), and `μ K < ∞` since `K ⊆ Ω` |
 | `measure_closedBall_lt_top` | `h.lt_top_of_isCompact _ (isCompact_closedBall x r) hx` (`ProperSpace`) |
 
-**`sigmaFinite`** (`ProperSpace`, `Ω` open). Use `sigmaFinite_of_countable` with a countable family `S` of finite-measure
-sets covering `univ`.
+**`sigmaFinite`** (`ProperSpace`, `Ω` open). Use `Measure.sigmaFinite_of_countable` with a countable family `S` of
+finite-measure sets covering `univ`.
 - *Case `Ωᶜ = ∅`.* `S = {closedBall 0 k : k ∈ ℕ}`. Each has finite measure because it is compact in `univ = Ω`,
   and they cover `E`.
 - *Otherwise.* `S = {Ωᶜ} ∪ {K_k}`, with `K_k := closedBall 0 k ∩ {x | (k+1)⁻¹ ≤ infDist x Ωᶜ}`.
@@ -205,6 +217,25 @@ sets covering `univ`.
   - So `μ K_k < ∞`.
   - The `K_k` cover `Ω`: for `x ∈ Ω`, `infDist x Ωᶜ > 0` by M05's `bdist_pos`, or directly
     `infDist_pos_iff_notMem_closure` with `hΩ.isClosed_compl.closure_eq`. Then take `k` large (`exists_nat_gt`).
+
+**`sigmaFinite_restrict`** (`ProperSpace`, `OpensMeasurableSpace`, `Ω` open, `hμ`). The same family, for the
+measure `μ|_Ω`: `S = {Ωᶜ} ∪ {K_k}` (or `{closedBall 0 k}` when `Ωᶜ = ∅`).
+- `(μ.restrict Ω) Ωᶜ = μ (Ωᶜ ∩ Ω) = 0` (`Measure.restrict_apply hΩo.measurableSet.compl`; or
+  `Measure.restrict_apply_self`-style `ae_restrict_mem`).
+- `(μ.restrict Ω) K_k ≤ μ K_k < ∞` (`Measure.restrict_apply_le`, `hμ` on the compact `K_k ⊆ Ω`).
+- `S` is countable and covers `univ`; conclude with `Measure.sigmaFinite_of_countable`.
+
+Equivalently: `IsRadonOn Ω (μ.restrict Ω)` holds (`μ.restrict Ω Ωᶜ = 0`; on a compact `K ⊆ Ω`,
+`μ.restrict Ω K ≤ μ K < ∞`), and `IsRadonOn.sigmaFinite` applies. This lemma replaces M06's
+`BrOC.sigmaFinite_restrict` (same name, `Section32.lean`) and M10's `sigmaFinite_restrict_of_isOpen`
+(`Ball/Carleson.lean`), which were deleted (rv6 F4).
+
+**`ennreal_rpow_le_rpow_of_nonpos`** (proved in the scaffold; rv4 F1 snippet): rewrite `z = −(−z)` and
+`x ^ (−w) = (x ^ w)⁻¹` (`ENNReal.rpow_neg y (-z)`, `ENNReal.rpow_neg x (-z)`; the explicit arguments matter, a
+bare `rw [ENNReal.rpow_neg]` twice rewrites the same term), then `ENNReal.inv_le_inv.2` and
+`ENNReal.rpow_le_rpow hxy (neg_nonneg.2 hz)`. Mathlib has no `ENNReal.rpow_le_rpow_of_nonpos` (only the `ℝ`,
+`ℝ≥0` versions). It moved here from M03 (`BrOC.Harmonic.ennreal_rpow_le_rpow_of_nonpos`, deleted) so that the
+module files of M07, M10, M11 can use it too.
 
 ### 4.5 Lower semicontinuity and measurability
 
@@ -239,13 +270,14 @@ sets covering `univ`.
 **`lowerSemicontinuous_localMaximal`.** Let `ρ(x) := lam * bdist Ω x`, continuous (M05's `continuous_bdist`, or
 `continuous_infDist_pt`). Use the definition `LowerSemicontinuous f ↔ ∀ x a, a < f x → ∀ᶠ x' in 𝓝 x, a < f x'`.
 
-Let `a < f x₀`. Then there is `r₀ ∈ (0, ρ(x₀)]` with `a < g(x₀, r₀) := μ(B(x₀, r₀)) c_{r₀}` (`lt_iSup₂_iff`),
-where `c_r = ofReal r ^ (2 − n)`.
+Let `a < f x₀`. Then there is `r₀ ∈ (0, ρ(x₀)]` with `a < g(x₀, r₀) := μ(B(x₀, r₀)) c_{r₀}` (`lt_biSup_iff`,
+twice, or `lt_iSup_iff`), where `c_r = ofReal r ^ (2 − n)`.
 
-1. *Make the radius strictly smaller.* `r ↦ μ(B(x₀, r))` is left-continuous: `ball x₀ r = ⋃_{r' < r} ball x₀ r'`
-   and `measure_iUnion_eq_iSup` gives `μ(B(x₀, r)) = ⨆_{r'<r} μ(B(x₀, r'))`. Also `r ↦ c_r` is continuous at
-   `r₀ > 0`. So there is `r₁ ∈ (0, r₀)` with `a < g(x₀, r₁)` (`ENNReal.Tendsto.mul`; or argue with `lt_iSup_iff`
-   on the union).
+1. *Make the radius strictly smaller.* `r ↦ μ(B(x₀, r))` is left-continuous: with `s_k := r₀(1 − (k + 2)⁻¹)`,
+   `ball x₀ r₀ = ⋃_k ball x₀ s_k` (an increasing union, `Metric.ball_subset_ball`), and `Monotone.measure_iUnion`
+   (index `ℕ`) gives `μ(B(x₀, r₀)) = ⨆_k μ(B(x₀, s_k))` (or `tendsto_measure_iUnion_atTop`). Also `r ↦ c_r` is
+   continuous at `r₀ > 0`. So there is `r₁ = s_k ∈ (0, r₀)` with `a < g(x₀, r₁)` (`ENNReal.Tendsto.mul`, or
+   `lt_iSup_iff` on the union).
 2. *Stability in `x`.* `r₁ < r₀ ≤ ρ(x₀)`, so `r₁ < ρ(x)` for `x` near `x₀`. Also `a < g(x, r₁)` for `x` near
    `x₀`, since `x ↦ g(x, r₁)` is lsc (as in `fracMaximal`).
 3. For those `x`, `f x ≥ g(x, r₁) > a`.
@@ -317,18 +349,12 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 def IsTestFunction (Ω : Set E) (Φ : E → ℝ) : Prop :=
   ContDiff ℝ (⊤ : ℕ∞) Φ ∧ HasCompactSupport Φ ∧ tsupport Φ ⊆ Ω
 
-/-- A positive Borel measure on `Ω`: it does not charge the complement of `Ω` and it is finite on
-the compact subsets of `Ω`. -/
-structure IsRadonOn (Ω : Set E) (μ : Measure E) : Prop where
-  measure_compl : μ Ωᶜ = 0
-  lt_top_of_isCompact : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞
-
 /-- `Δu = μ` on `Ω` in the sense of distributions: `u` is locally integrable on `Ω` and
 `∫ u ΔΦ = ∫ Φ dμ` for every test function `Φ` on `Ω`.
 
 The pairing `∫ Φ dμ` is a Bochner integral (`0` when `Φ` is not `μ`-integrable), so the notion is
-meaningful only for `μ` finite on the compact subsets of `Ω`: statements pair it with
-`IsRadonOn Ω μ` (see `blueprint/M00_Defs.md`). -/
+meaningful only for `μ` finite on the compact subsets of `Ω`: statements pair it with the
+hypothesis `∀ K, IsCompact K → K ⊆ Ω → μ K < ∞` (see `blueprint/README.md` §2.4). -/
 def IsWeakLaplacian (Ω : Set E) (u : E → ℝ) (μ : Measure E) : Prop :=
   LocallyIntegrableOn u Ω ∧
     ∀ Φ : E → ℝ, IsTestFunction Ω Φ → ∫ x, u x * Δ Φ x = ∫ x, Φ x ∂μ
@@ -494,6 +520,19 @@ open scoped ENNReal NNReal
 
 namespace BrOC
 
+section RadonOn
+
+variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
+
+/-- A positive Borel measure on `Ω`: it does not charge the complement of `Ω` and it is finite on
+the compact subsets of `Ω`.  (Not used in the main statements, which only assume local finiteness;
+see `blueprint/README.md` §2.4.) -/
+structure IsRadonOn (Ω : Set E) (μ : Measure E) : Prop where
+  measure_compl : μ Ωᶜ = 0
+  lt_top_of_isCompact : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞
+
+end RadonOn
+
 /-! ## The boundary distance `bdist` -/
 
 section bdist
@@ -648,8 +687,10 @@ end BrOC
 **N0-1 (D; definition of `IsWeakLaplacian`).** `Δu = μ` is distributional (README §2.3), with the pairing
 `∫ Φ dμ` taken as a Bochner integral.
 - The notion is meaningful only for `μ` finite on compact subsets of `Ω`: `IsWeakLaplacian Ω 0 (∞ • δ_a)` holds.
-- All statements assume `IsRadonOn Ω μ`. This is the paper's "positive Borel measure on `Ω`", which as the Riesz
-  measure of a subharmonic function is Radon.
+- All statements that conclude something about `μ` assume the local finiteness hypothesis
+  `hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞` (README §2.4). This is the paper's "positive Borel measure on `Ω`"
+  (the Riesz measure of a subharmonic function is Radon), without `μ Ωᶜ = 0`, which no statement sees.
+- M02's N2-4 is the same entry (merged here, rv1 §5).
 
 **N0-2 (D; p. 574).** "Smooth bounded domain" is formalized as `IsC2Domain`:
 - bounded;
@@ -661,10 +702,24 @@ The results of §3 use only the uniform interior/exterior ball conditions and th
 **N0-3 (D; pp. 571, 573, 574).**
 - `μ*_α` and `μ*_λ` use open balls and drop the constant `c_n` of p. 573.
 - `T_α`, `T_λ`, `μ*_α`, `μ*_λ` are `ℝ≥0∞`-valued, and "`f ∈ L^p`" is `∫⁻ f^p < ∞`.
-- The suprema over `r ≤ λδ(x)` are over `r ∈ (0, λδ(x)]`.
+- The suprema over `r ≤ λδ(x)` are over `r ∈ (0, λδ(x)]`. With open balls, `μ*_λ` is not equal to the
+  closed-ball version but comparable with it after changing `λ` (closed with `λ` ≤ open with `λ' > λ` ≤ closed
+  with `λ'`), which is harmless since Theorem 3.1 quantifies over `λ` (rv1 F8).
 
 **N0-4 (D; p. 574).** `δ(x) = dist(x, Ωᶜ)` (`infDist`) instead of `dist(x, ∂Ω)`. They coincide on `Ω` for open `Ω`.
 The value is `0` off `Ω`, and also everywhere when `Ω = univ`.
+
+**N0-5 (D; p. 586; rv1 §5).** `MemA`, `MemB`, `MemW` require `f` holomorphic on `𝔻` and `f ≢ 0`.
+- For `ℬ_p` and `𝒲_p`, the printed conditions are satisfied by `f ≡ 0` (`log⁺ 0 = 0`), so the exclusion is a
+  formalization choice. It is harmless, since "zero sequence of `f`" presupposes `f ≢ 0`.
+- For `𝒜_p` the exclusion is automatic in the paper (`log|0| = −∞ ∉ L^p`), but needed in Lean because
+  `log 0 = 0`.
+
+**N0-6 (D; p. 582; rv1 §5, for M12 to file).** `discKernel z z` is the finite junk value `(1+|z|²)/4π`
+(`log 0 = 0`).
+- `discSolution μ z` is therefore junk at the atoms of `μ`, and wherever `ζ ↦ K(z,ζ)` is not `μ`-integrable
+  (Bochner `0`).
+- Only Lebesgue-a.e. statements about `𝕂[μ]` are meaningful. M12's statements are a.e., so this is consistent.
 
 ## 7. Requests
 

@@ -191,7 +191,8 @@ This uses `setIntegral_eq_integral_of_forall_compl_eq_zero` (no measurability ne
 **`IsWeakLaplacian.const_mul`.**
 - `∫ c u ΔΦ = c ∫ u ΔΦ` (`integral_const_mul` after reassociating).
 - `∫ Φ ∂((c : ℝ≥0∞) • μ) = c • ∫ Φ ∂μ` (`integral_smul_measure`, `ENNReal.coe_toReal`).
-- Local integrability: `LocallyIntegrableOn.const_mul` (or `.smul`).
+- Local integrability: `LocallyIntegrableOn.smul` with the scalar `(c : ℝ)` and `smul_eq_mul`
+  (`LocallyIntegrableOn.const_mul` does not exist, rv1 F5).
 
 **`IsWeakLaplacian.sub`.**
 - Local integrability: `.sub`.
@@ -328,11 +329,11 @@ whatever the integrability: the Bochner integral of a nonnegative function is `�
 - `G(r²) → −∞` as `r → 0⁺`:
   - `n = 2`: `log(r²)/(2σ₂)`;
   - `n ≥ 3`: `−r^{2−n}/((n−2)σ_n)` (`Real.tendsto_log_nhdsGT_zero`, `tendsto_rpow_neg_nhdsGT_zero`).
-- Hence the supremum is `⊤` (`ENNReal.iSup_eq_top`, or `eq_top_of_forall_nnreal_le`).
+- Hence the supremum is `⊤` (`iSup_eq_top`, or `ENNReal.eq_top_of_forall_nnreal_le`).
 
 **`meanValueKernel_eq_zero`** (`R ≤ ‖z‖`; no sign condition on `R`, since for `R ≤ 0` the index set is empty).
 Every term is `ofReal 0 = 0` (`twoRadiiKernel_eq_zero`, `r ≤ R ≤ ‖z‖`).
-Then `ENNReal.iSup₂_eq_zero` / `iSup₂_le`.
+Then `iSup₂_eq_bot` (with `ENNReal.bot_eq_zero`), or `ENNReal.iSup_eq_zero` twice, or `le_antisymm (iSup₂_le …)`.
 
 **`measurable_meanValueKernel`** (no hypotheses).
 - Each `z ↦ ofReal (ψ_{r,R} z)` is continuous (`ENNReal.continuous_ofReal.comp (contDiff_twoRadiiKernel r R).continuous`),
@@ -342,7 +343,7 @@ Then `ENNReal.iSup₂_eq_zero` / `iSup₂_le`.
 
 **`tendsto_ofReal_twoRadiiKernel`** (`R > 0`). Let `f r := ofReal (ψ_{r,R} z)`, antitone on `(0, R]`
 (`twoRadiiKernel_anti`, `ENNReal.ofReal_le_ofReal`). Use `tendsto_order.2`:
-- for `b < meanValueKernel R z`, pick `r₀ ∈ (0, R]` with `b < f r₀` (`lt_iSup₂_iff`); then `b < f r` for
+- for `b < meanValueKernel R z`, pick `r₀ ∈ (0, R]` with `b < f r₀` (`lt_biSup_iff`); then `b < f r` for
   `r ∈ (0, r₀]`, which is eventually true in `𝓝[>] 0` (`Ioc_mem_nhdsGT`, or `Ioo_mem_nhdsGT`);
 - for `b > meanValueKernel R z`, `f r ≤ meanValueKernel R z < b` for `r ∈ (0, R]` (`le_iSup₂`).
 
@@ -352,9 +353,12 @@ Then `ENNReal.iSup₂_eq_zero` / `iSup₂_le`.
 
 So `iSup₂_le fun r hr ↦ le_iSup₂_of_le r ⟨hr.1, hr.2.trans hRR'⟩ (ofReal_le_ofReal …)`.
 
-**`exists_le_meanValueKernel_lintegral`** (`0 < τ < 1`). Take `c := σ_n⁻¹ (1 − m_1(τ))`, where
-`m_1(τ) = ∫_{B(0,τ)} η_1 < 1` (`integral_ball_mollifier_one_lt_one`). So `c > 0` (`sphereArea_pos`). Fix `R > 0`
-and `z` with `‖z‖ < τR`.
+**`exists_le_meanValueKernel_lintegral`** (`τ < 1`; no lower bound on `τ`, rv1 F2). Take
+`c := σ_n⁻¹ (1 − m_1(τ))`, where `m_1(τ) = ∫_{B(0,τ)} η_1 < 1` (`integral_ball_mollifier_one_lt_one`, which
+needs only `τ < 1`; for `τ ≤ 0` the ball is empty and `m_1(τ) = 0`). So `c > 0` (`sphereArea_pos`). Fix `R > 0`
+and `z` with `‖z‖ < τR`. Then `0 ≤ ‖z‖ < τR` forces `τR > 0`, hence `τ > 0`: for `τ ≤ 0` the statement is
+vacuous, and `0 < τ` is available below without being a hypothesis (`pos_of_mul_pos_left`-style from
+`0 < τ * R`, `R > 0`).
 
 *Case `z ≠ 0`.*
 - `meanValueKernel R z = ofReal(Γ_R(z) − Γ(z))` (`meanValueKernel_of_ne`).
@@ -369,17 +373,22 @@ and `z` with `‖z‖ < τR`.
   - `integral_Ioc_eq_integral_Ioo`, `intervalIntegral.integral_of_le`;
   - `ENNReal.ofReal_mul`.
 
-*Case `z = 0`.* For each `r ∈ (0, τR)`, using the helper `le_twoRadiiKernel_zero`:
-- `ψ_{r,R}` is continuous, and for `0 < ‖z'‖ ≤ r` we have
-  `ψ_{r,R}(z') = Γ_R(z') − Γ(z') ≥ c ∫_{‖z'‖}^{τR} s^{1−n} ≥ c ∫_r^{τR} s^{1−n}` (case 1 and `twoRadiiKernel_eq_of_le`).
-- Letting `z' → 0` along `k⁻¹ • e` (`Nontrivial`) gives `ψ_{r,R}(0) ≥ c ∫_r^{τR} s^{1−n} ds`.
-- Hence `meanValueKernel R 0 ≥ ofReal(c ∫_r^{τR} s^{1−n})` for every `r ∈ (0, τR)`.
-- Monotone convergence as `r ↓ 0`: `∫⁻_{Ioo r (τR)} ↑ ∫⁻_{Ioo 0 (τR)} = ⨆_r`. Use `lintegral_iUnion_mono` /
-  `MeasureTheory.tendsto_setLIntegral_of_monotone`, or `lintegral_iSup` with indicators.
-- So the bound also holds at `z = 0`. For `n ≥ 2` both sides are `∞`; the argument is uniform in `n`.
+*Case `z = 0`* (rv1 F9: no monotone convergence needed). `n ≥ 1` since `E` is nontrivial.
+- `n ≥ 2`: the right side is `⊤` (`meanValueKernel_zero hn hR`), and `le_top` finishes.
+- `n = 1`: then `1 − n = 0`, `(ofReal s)^0 = 1` (`ENNReal.rpow_zero`), and the left side is
+  `ofReal c · volume (Ioo 0 (τR)) = ofReal (c τR)` (`setLIntegral_const`, `Real.volume_Ioo`, `ENNReal.ofReal_mul`).
+  For each `r ∈ (0, τR)`, use the helper `le_twoRadiiKernel_zero`: `ψ_{r,R}` is continuous, and for
+  `0 < ‖z'‖ ≤ r` case 1 and `twoRadiiKernel_eq_of_le` give
+  `ψ_{r,R}(z') = Γ_R(z') − Γ(z') ≥ c ∫_{‖z'‖}^{τR} 1 ds ≥ c (τR − r)`; hence `ψ_{r,R}(0) ≥ c(τR − r)` and
+  `meanValueKernel R 0 ≥ ofReal (c(τR − r))` (`ofReal_twoRadiiKernel_le_meanValueKernel`, `r ≤ R`). Letting
+  `r → 0⁺` (`ge_of_tendsto` with `ENNReal.continuous_ofReal`, or `le_of_forall_lt` on `ofReal (cτR)`) gives
+  `meanValueKernel R 0 ≥ ofReal (c τR)`.
+(The names `lintegral_iUnion_mono`, `MeasureTheory.tendsto_setLIntegral_of_monotone` of an earlier version do not
+exist; rv1 F5.)
 
-**`exists_le_meanValueKernel_rpow`** (`0 < τ < 1`). Let `τ' := (1 + τ)/2 ∈ (τ, 1)` and take `c'` from the previous
-lemma for `τ'`. Let `κ := ∫_1^{τ'/τ} σ^{1−n} dσ > 0`, and set `c := c' κ`. For `0 < ‖z‖ < τR`:
+**`exists_le_meanValueKernel_rpow`** (`0 < τ < 1`; `hτ0` is used here, through `τ'/τ > 1`). Let
+`τ' := (1 + τ)/2 ∈ (τ, 1)` and take `c'` from the previous lemma for `τ'`
+(`exists_le_meanValueKernel_lintegral (τ := τ') hτ'1`, one argument since rv1 F2). Let `κ := ∫_1^{τ'/τ} σ^{1−n} dσ > 0`, and set `c := c' κ`. For `0 < ‖z‖ < τR`:
 - substitute `s = ‖z‖σ`: `∫_{‖z‖}^{τ'R} s^{1−n} ds = ‖z‖^{2−n} ∫_1^{τ'R/‖z‖} σ^{1−n} dσ ≥ ‖z‖^{2−n} κ`, because
   `τ'R/‖z‖ ≥ τ'/τ` (`intervalIntegral.integral_comp_mul_left`, `Real.mul_rpow`, `intervalIntegral.integral_mono_interval`
   with a nonnegative integrand);
@@ -397,7 +406,7 @@ For `z = 0`:
 
 **`tendsto_meanValueKernel_atTop_of_eq_two`** (`n = 2`).
 - `z = 0`: eventually `⊤` (`meanValueKernel_zero`).
-- `z ≠ 0`: by `exists_le_meanValueKernel_lintegral` with `τ = 1/2`,
+- `z ≠ 0`: by `exists_le_meanValueKernel_lintegral (τ := 1/2) (by norm_num)`,
   `meanValueKernel R z ≥ c ∫⁻_{Ioo ‖z‖ (R/2)} s^{−1} = c · ofReal(log(R/(2‖z‖)))` for `R > 2‖z‖`. This tends to `∞`
   (`Real.tendsto_log_atTop`), and `tendsto_atTop_mono` / `ENNReal` order finish.
 
@@ -444,15 +453,22 @@ For `z = 0`:
 1. `μ (ball x t) = ∫⁻ y, (ball x t).indicator 1 y ∂μ` (`lintegral_indicator_one measurableSet_ball`). So the left
    side is `∫⁻_{t ∈ Ioo 0 ρ} ∫⁻_y 𝟙[‖x − y‖ < t] w(t) dμ dt` (`lintegral_const_mul`; note `y ∈ ball x t ↔ ‖x − y‖ < t`).
 2. Swap with `lintegral_lintegral_swap`: `volume.restrict (Ioo 0 ρ)` is s-finite, and `μ` is s-finite. The
-   integrand `(t, y) ↦ 𝟙[dist y x < t] w(t)` is measurable: `{p | dist p.2 x < p.1}` is open, and `w` is measurable.
+   integrand `(t, y) ↦ 𝟙[dist y x < t] w(t)` is measurable: the set `{p : ℝ × F | dist p.2 x < p.1}` is
+   measurable by
+   `measurableSet_lt ((continuous_id.dist continuous_const).measurable.comp measurable_snd) measurable_fst`
+   (compiled; it needs only `OpensMeasurableSpace F` and the second countability of `ℝ`; "the set is open" would
+   need `OpensMeasurableSpace (ℝ × F)`, i.e. second countability of `F`, which a general normed space lacks,
+   rv1 F6), and `w` is measurable.
 3. For fixed `y`, `∫⁻_{t ∈ Ioo 0 ρ} 𝟙[‖x − y‖ < t] w(t) = ∫⁻_{Ioo ‖x−y‖ ρ} w`, since `‖x − y‖ ≥ 0`
    (`setLIntegral_indicator`, `Ioo_inter_Ioi`). This vanishes when `‖x − y‖ ≥ ρ` (empty interval). So the outer
    integral equals `∫⁻ y in ball x ρ, …`.
 4. If `ρ ≤ 0`, both sides are `0`. No hypothesis on `ρ` is needed.
 
-**`exists_ae_lintegral_measure_ball_le`.** Take `c` from `exists_le_meanValueKernel_lintegral hτ0 hτ1`. Fix `x`
-in the a.e. set of the identity, and `R`. Let `ν := μ.restrict (ball x (τR))`, a finite measure:
-`ν univ = μ (ball x (τR)) ≤ μ (closedBall x R) < ∞` by `hμ`.
+**`exists_ae_lintegral_measure_ball_le`** (`τ < 1`; rv1 F2). Take `c` from
+`exists_le_meanValueKernel_lintegral hτ1`. Fix `x` in the a.e. set of the identity, and `R`. (For `τ ≤ 0`,
+`Ioo 0 (τR) = ∅` and the left side is `0`; the argument below covers this case too.) Let
+`ν := μ.restrict (ball x (τR))`, a finite measure: `ν univ = μ (ball x (τR)) ≤ μ (closedBall x R) < ∞` by `hμ`
+(`ball x (τR) ⊆ closedBall x R` since `τ < 1`).
 1. For `t ∈ Ioo 0 (τR)`, `μ (ball x t) = ν (ball x t)` (`Measure.restrict_apply measurableSet_ball`,
    `inter_eq_left.2 (ball_subset_ball …)`). So the left integral equals the one with `ν`
    (`setLIntegral_congr_fun`).
@@ -522,26 +538,35 @@ No measurability of `x ↦ u*η_{R(x)}(x)` is needed: `lintegral_mono` works for
 
 **M10 (Theorem 3.5, necessity of (2)).** Let `|u| ≤ M` a.e. on `Ω`. Then:
 - `mollify R u x ≤ M` (`integral_mono_ae`, `∫ η = 1`);
-- `exists_ae_lintegral_measure_ball_le` gives `ofReal c ∫_0^{τR} μ(B(x,t)) t^{1−n} dt ≤ ofReal(2M)` for a.e. `x`
-  and every admissible `R`;
+- `exists_ae_lintegral_measure_ball_le hτ1` (one hypothesis on `τ` since rv1 F2) gives
+  `ofReal c ∫_0^{τR} μ(B(x,t)) t^{1−n} dt ≤ ofReal(2M)` for a.e. `x` and every admissible `R`;
 - let `R ↑ δ(x)` (monotone convergence in the upper limit);
 - the left side is lower semicontinuous in `x` (as in M00 §4), so the bound holds for every `x ∈ Ω`: an lsc
   function bounded a.e. by `C` on an open set is bounded everywhere there, since `{f > C}` is open and null.
 
-**M11 (§2).** On `Ω = univ` with `u ∈ L^p(E)`, `IsRadonOn univ μ`, `p < ∞`:
+**M11 (§2).** On `Ω = univ` with `u ∈ L^p(E)`, `μ` finite on compact sets (the inline hypothesis
+`hμ : ∀ K, IsCompact K → μ K < ∞`, not `IsRadonOn`), `p < ∞`:
 - `∫⁻ meanValueKernel R (x − y) dμ(y) = ofReal(mollify R u x − u x)` for a.e. `x` and all `R > 0`;
 - as `R → ∞`, the right side tends to `ofReal(−u x)` (`tendsto_mollify_atTop_of_memLp`);
-- the left side increases (`meanValueKernel_mono`, monotone convergence) to:
-  - `∫⁻ ofReal(−Γ(x − y)) dμ(y)` when `n ≥ 3` (`tendsto_meanValueKernel_atTop_of_three_le`; the point `y = x` has
-    `μ{x} = 0` at these `x`, otherwise the identity would read `∞ = finite`);
-  - `∞ · μ(E)` when `n = 2` (`tendsto_meanValueKernel_atTop_of_eq_two`).
+- the left side increases (`meanValueKernel_mono`, monotone convergence along `R = k + 1`) to
+  `∫⁻ sup_k ψ_{0,k+1}(x − y) dμ(y)`, and the kernel supremum is:
+  - `ofReal(c_n)‖z‖ₑ^{2−n}` when `n ≥ 3` (`tendsto_meanValueKernel_atTop_of_three_le` for `z ≠ 0`; at `z = 0`
+    both sides are `∞`, by `meanValueKernel_zero` and `0 ^ (2 − n) = ∞`, so no discussion of atoms of `μ` is
+    needed);
+  - `∞` for every `z` when `n = 2` (`tendsto_meanValueKernel_atTop_of_eq_two`).
 
-  Hence `u = Γ * μ` a.e. (`n ≥ 3`), respectively `μ = 0` and then `u = 0` by Liouville (`n = 2`).
+  Hence `−u = c_n T₂μ` a.e. (`n ≥ 3`), respectively `ofReal(−u x) = ∞ · μ(E)` a.e., which forces `μ(E) = 0` and
+  then `ofReal(−u x) = 0`, i.e. `u = 0` a.e. directly, with `u ≤ 0` (`n = 2`; no Liouville needed).
 - The claim `p > n/(n−2)` is then M11's own estimate.
+- For `u ∈ L^∞` (M11's `exists_subharmonic_Linfty_iff`, rv4 F5) the same identity is used with the uniform bound
+  `ofReal(mollify R u x − u x) ≤ ofReal((c_E|B₁| + 1)‖u‖_∞)` (`enorm_mollify_le`) instead of the limit.
 
 **M12 (§4.1, regularisation).** `IsWeakLaplacian.isWeakLaplacian_mollify` and `contDiffAt_mollify` give smooth
 subharmonic approximants `v * η_ε` on `{z | B̄(z, ε) ⊆ 𝔻}`. Convergence `v * η_ε → v` a.e. follows from
-`ae_tendsto_mollify`. `L¹` convergence is not provided; request it if needed.
+`ae_tendsto_mollify`. `L¹` convergence is not provided; request it if needed. M12 also uses
+`isWeakLaplacian_of_contDiffOn` (with `Ω = disc`; its local copy `BrOC.Disc.isWeakLaplacian_withDensity_of_contDiffOn`
+is `isWeakLaplacian_of_contDiffOn` up to `withDensity_indicator`) and M01's `laplacian_mul` (rv1 F7: the M12 fixer
+deletes the `BrOC.Disc` duplicates and imports these modules).
 
 ---
 
@@ -1044,13 +1069,23 @@ left side upgrades a.e. to everywhere (§9, M10).
 needs `p < ∞`: `h ≡ 1` is harmonic and lies in `L^∞`. The paper announces `1 ≤ p ≤ ∞` in §1 (p. 571, l. 26) and in §3 (p. 574, l. 192), but §2 tacitly assumes
 `p < ∞`.
 - The next sentence ("the sub-mean value property implies that `u` is non-positive") also needs `p < ∞`.
-- Counterexample for `p = ∞`, `n ≥ 3`: `u = max(Γ, −1)` is subharmonic, bounded and not `0`.
+- Counterexample for `p = ∞` (rv1 F3): the constants. `u ≡ 1` is harmonic (hence subharmonic) and lies in
+  `L^∞(ℝⁿ)`; it contradicts "`h` harmonic in `L^p` ⇒ `h ≡ 0`" and "`u` is non-positive", and it is not a Newtonian
+  potential. (A non-harmonic example: `max(Γ, −1) + 1`. The earlier candidate `max(Γ, −1)` was wrong: it is the
+  Newtonian potential `Γ * σ` of the normalized surface measure on `{Γ = −1}`, `≤ 0` with harmonic part `0`,
+  consistent with every claim of §2.)
+- What really fails at `p = ∞` are the Liouville-type claims: Liouville, `u ≤ 0`, uniqueness, the representation
+  `u = Γ * μ`, and "no nonzero subharmonic function in `L^∞(ℝ²)`". Claim 5 ("`T₂μ ∈ L^p`", resp. `μ = 0` for
+  `n = 2`), the exponent claim and the converse remain true at `p = ∞` (rv4 F5; M11 N11-1 and
+  `exists_subharmonic_Linfty_iff`).
 
 Formalized with `1 ≤ p`, `p ≠ ∞` (`IsWeakLaplacian.ae_eq_zero_of_memLp`). Proposed classification: G (implicit
-hypothesis). M11 should carry `p ≠ ∞`.
+hypothesis). M11 carries `p < ∞` (`p : ℝ`) in claims 1–4. The NOTEBOOK entry is M11's N11-1; this one is merged
+into it.
 
-**N2-4 (D; README §2.3).** `IsWeakLaplacian` pairs with a Bochner integral. The local finiteness of `μ` on `Ω`
-(`IsRadonOn`) must accompany every use: `IsWeakLaplacian Ω 0 (∞ • δ_a)` holds. See M00 N0-1.
+**N2-4.** Merged into M00 N0-1 (rv1 §5): `IsWeakLaplacian` pairs with a Bochner integral, so the local finiteness
+hypothesis `hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞` (README §2.4; not `IsRadonOn`) accompanies every use:
+`IsWeakLaplacian Ω 0 (∞ • δ_a)` holds.
 
 ## 12. Requests
 
@@ -1058,5 +1093,8 @@ hypothesis). M11 should carry `p ≠ ∞`.
   Newtonian representation are provided here. Nothing is requested from M11.
 - **M12.** If `L¹_loc` convergence of `v * η_ε → v` is needed for the §4.1 regularisation, request it
   (`tendsto_mollify_L1`); it is not in this scaffold.
-- **Root file / README.** `BrunaOrtegaCerda.lean` should import `BrunaOrtegaCerda.MeanValue` (which imports
+- **Root file / README.** Done: `BrunaOrtegaCerda.lean` imports `BrunaOrtegaCerda.MeanValue` (which imports
   `WeakLaplacian` and all of M01).
+- **M10 (rv6 F5).** `exists_ae_lintegral_measure_ball_le` now takes only `hτ1 : τ < 1` (rv1 F2); M10 §5.4 calls
+  it with one argument. `exists_le_meanValueKernel_lintegral` likewise. `exists_le_meanValueKernel_rpow` and
+  `exists_ae_lintegral_edist_rpow_le` keep `hτ0` (used through `τ'/τ > 1`).

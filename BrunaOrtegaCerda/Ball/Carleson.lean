@@ -17,8 +17,6 @@ See `blueprint/M10_Theorem35.md` §2.  J. Bruna, J. Ortega-Cerdà, Ann. SNS Pisa
 `∫_{|x−y| ≥ λδ(x)} δ(x)δ(y)/|x − y|ⁿ dμ(y) ≤ C` for `x ∈ B` (the "simple doubling argument" of
 p. 581, here with explicit constants and for every `0 < λ < 1`).
 
-* `sigmaFinite_restrict_of_isOpen`: `μ` finite on the compact subsets of an open `Ω` is
-  `σ`-finite on `Ω`.
 * `lintegral_compl_ball_edist_rpow_le`: tail integral `∫_{|x−y| ≥ ρ} |x − y|^{−s} dν ≲ ρ^{a−s}`
   from `ν(B(x, t)) ≤ K t^a` (`t ≥ ρ`, `a < s`), by dyadic annuli (any measure `ν`).
 * `IsCarlesonOn.exists_measure_ball_inter_le`: Carleson bounds for balls centred at interior
@@ -35,11 +33,6 @@ namespace BrOC
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
-
-/-- A measure finite on the compact subsets of an open set `Ω` is `σ`-finite on `Ω`. -/
-theorem sigmaFinite_restrict_of_isOpen {Ω : Set E} (hΩ : IsOpen Ω) {μ : Measure E}
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) : SigmaFinite (μ.restrict Ω) :=
-  sorry
 
 /-- **Tail integral** (dyadic annuli): if `ν(B(x, t)) ≤ K t^a` for all `t ≥ ρ`, with `ρ > 0`,
 `a < s`, `0 ≤ s`, `K ≥ 0`, then
@@ -94,9 +87,10 @@ theorem measure_ball_inter_le_of_cond3 [Nontrivial E] {μ : Measure E} {lam : �
         r ^ ((finrank ℝ E : ℝ) - 1)) :=
   sorry
 
-/-- (3) at the centre and the local finiteness of `μ` give `ν(B) < ∞`. -/
-theorem withDensity_ball_lt_top_of_cond3 [Nontrivial E] {μ : Measure E}
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ ball (0 : E) 1 → μ K < ∞) {lam : ℝ}
+/-- (3) alone gives `ν(B) < ∞` (no local finiteness of `μ`): at the centre it bounds
+`ν(B ∖ B(0, λ))`, and at a point `x₁` with `δ(x₁) = κ/2`, `κ = (1 − λ)/(1 + λ)`, it bounds
+`ν(B(0, λ))`, since `B(0, λ) ⊆ B ∖ B(x₁, λδ(x₁))`. -/
+theorem withDensity_ball_lt_top_of_cond3 [Nontrivial E] {μ : Measure E} {lam : ℝ}
     (hlam : lam ∈ Ioo (0 : ℝ) 1) {C : ℝ}
     (hC : ∀ x ∈ ball (0 : E) 1,
       ∫⁻ y in ball (0 : E) 1 \ ball x (lam * bdist (ball (0 : E) 1) x),
@@ -108,8 +102,7 @@ theorem withDensity_ball_lt_top_of_cond3 [Nontrivial E] {μ : Measure E}
 /-- **(3) ⇒ Carleson** (the "simple doubling argument" of p. 581): for `ξ ∈ ∂B` and `r < 1`,
 condition (3) at `x = (1 − r)ξ` controls `ν(B(ξ, r) ∖ B(x, λr))`, and at
 `x' = (1 − κr)ξ`, `κ = (1 − λ)/(1 + λ)`, it controls `ν(B(x, λr))`. -/
-theorem isCarlesonOn_of_cond3 [Nontrivial E] {μ : Measure E}
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ ball (0 : E) 1 → μ K < ∞) {lam : ℝ}
+theorem isCarlesonOn_of_cond3 [Nontrivial E] {μ : Measure E} {lam : ℝ}
     (hlam : lam ∈ Ioo (0 : ℝ) 1)
     (h3 : ∃ C : ℝ, ∀ x ∈ ball (0 : E) 1,
       ∫⁻ y in ball (0 : E) 1 \ ball x (lam * bdist (ball (0 : E) 1) x),
@@ -119,9 +112,9 @@ theorem isCarlesonOn_of_cond3 [Nontrivial E] {μ : Measure E}
       (μ.withDensity fun y ↦ ENNReal.ofReal (bdist (ball (0 : E) 1) y)) :=
   sorry
 
-/-- **§3.6: (3) holds iff `δ dμ` is a Carleson measure** (unit ball, any `0 < λ < 1`). -/
-theorem isCarlesonOn_iff_cond3 [Nontrivial E] {μ : Measure E}
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ ball (0 : E) 1 → μ K < ∞) {lam : ℝ}
+/-- **§3.6: (3) holds iff `δ dμ` is a Carleson measure** (unit ball, any `0 < λ < 1`, any
+measure `μ`). -/
+theorem isCarlesonOn_iff_cond3 [Nontrivial E] {μ : Measure E} {lam : ℝ}
     (hlam : lam ∈ Ioo (0 : ℝ) 1) :
     IsCarlesonOn (ball (0 : E) 1)
         (μ.withDensity fun y ↦ ENNReal.ofReal (bdist (ball (0 : E) 1) y)) ↔

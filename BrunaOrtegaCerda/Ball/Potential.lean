@@ -17,9 +17,9 @@ If `δ dμ` is Carleson on `B = B(0, 1)` and condition (2) holds for some `0 < �
 Green potential `G[μ](x) = ∫_B G(x, y) dμ(y)` is bounded on `B` and solves `Δ G[μ] = μ` weakly.
 
 * near part (`|x − y| < (λ/2)δ(x)`): the near bound of `G` and the layer-cake identity turn
-  `∫ |G(x, ·)| dμ` into the left side of (2) (`lintegral_ball_enorm_ballGreen_le`);
+  `∫ |G(x, ·)| dμ` into the left side of (2) (`exists_lintegral_ball_enorm_ballGreen_le`);
 * far part: the far bound of `G` and condition (3) at `λ/2`, which follows from the Carleson
-  property (`lintegral_compl_ball_enorm_ballGreen_le`);
+  property (`exists_lintegral_compl_ball_enorm_ballGreen_le`);
 * integrability of `(x, y) ↦ G(x, y) ΔΦ(x)` on `dx × μ|_B` (`integrable_ballGreen_mul_laplacian`)
   and Fubini give `∫ G[μ] ΔΦ = ∫ Φ dμ` (`isWeakLaplacian_ballGreenPotential`).
 -/

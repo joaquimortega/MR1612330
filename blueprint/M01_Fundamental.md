@@ -52,7 +52,7 @@ Mathlib and `BrunaOrtegaCerda.Basic` (hence `Defs`), so that both module and pla
 | `fundSol` (`Γ`), `fundSol_of_finrank_eq_two`, `fundSol_neg`, `fundSol_sub_comm`, `fundSol_smul_of_ne_two`, `fundSol_smul_of_eq_two`, `contDiffOn_fundSol`, `laplacian_fundSol`, `harmonicOnNhd_fundSol`, `locallyIntegrable_fundSol`, `norm_fderiv_fundSol` | M08, M09, M10, M11 |
 | `exists_norm_iteratedFDeriv_fundSol_le` (`‖D^kΓ(x)‖ ≤ C_k ‖x‖^{2−n−k}`), `norm_iteratedFDeriv_fundSol_smul` (homogeneity) | M08, M10 |
 | `integral_fundSol_mul_laplacian` (`Φ(x) = ∫ Γ(x − y) ΔΦ(y) dy`) | M08, M09, M10, M11 |
-| `fundSolReg` (`Γ_ε`) and its API (`laplacian_fundSolReg`, `fundSolReg_eq_fundSol`, `fundSol_le_fundSolReg`, `fundSolReg_le`, `fundSolReg_mono`, `fundSolReg_sub_fundSol_eq`, `fundSolReg_sub_fundSol_smul`) | M02 (radial test functions), M11 |
+| `fundSolReg` (`Γ_ε`) and its API (`laplacian_fundSolReg`, `fundSolReg_eq_fundSol`, `fundSol_le_fundSolReg`, `fundSolReg_le` (no hypothesis on `ε`), `fundSolReg_mono`, `fundSolReg_sub_fundSol_eq`, `fundSolReg_sub_fundSol_smul`, `integrable_fundSolReg_sub_fundSol` (added, rv1 F4)) | M02 (radial test functions), M11 |
 
 ---
 
@@ -146,8 +146,11 @@ In the scaffold:
 
 Rewrite `Δ f = fun x ↦ ∑ i, iteratedFDeriv ℝ 2 f x ![b i, b i]`. Then:
 - `ContDiff.sum`;
-- each term is `(hf.iteratedFDeriv_right (i := 2) (m := k) le_rfl).continuousMultilinear_apply_const _`, using
-  `ContDiff.iteratedFDeriv_right` and `ContDiff.continuousMultilinear_apply_const`.
+- each term is `(ContinuousMultilinearMap.apply ℝ (fun _ : Fin 2 ↦ E) ℝ ![b i, b i]).contDiff.comp
+  (hf.iteratedFDeriv_right (i := 2) (m := k) le_rfl)`: `ContDiff.iteratedFDeriv_right`, then evaluation at
+  fixed vectors, a continuous linear map (`ContinuousMultilinearMap.apply`, `ContinuousLinearMap.contDiff`).
+  (`ContDiff.continuousMultilinear_apply_const` does not exist; the `apply_const` lemmas exist only for
+  `HasFDerivAt`/`Differentiable…`, rv1 F5.)
 
 The side condition is `(k : WithTop ℕ∞) + 2 ≤ k + 2`.
 
@@ -170,7 +173,7 @@ The side condition is `(k : WithTop ℕ∞) + 2 ≤ k + 2`.
   - `ContinuousLinearEquiv.iteratedFDerivWithin_comp_right` (with `s = univ`, no smoothness needed) gives
     `iteratedFDeriv ℝ 2 (f ∘ A) y = (iteratedFDeriv ℝ 2 f (A y)).compContinuousLinearMap (fun _ ↦ A)`.
   - Evaluated at `![e, e]`, this is `D²f(c y)(c e, c e) = c² D²f(c y)(e, e)` by multilinearity
-    (`ContinuousMultilinearMap.map_smul` twice, or `map_smul_univ`).
+    (`ContinuousMultilinearMap.map_smul_univ`).
   - Sum over `b`.
 
 **`laplacian_comp_sub_left`.** Write `f (x − y) = h ((−1) • y)` with `h z := f (x + z)`.
@@ -241,7 +244,7 @@ Side conditions:
 - `∫ f ∂_v∂_vΦ = ∫ ∂_v∂_v f Φ`.
 - By (B), `ΔΦ x = ∑ i, ∂_{b i}∂_{b i}Φ x` for all `x`, and `Δ f x = ∑ i, ∂_{b i}∂_{b i} f x` for `x ∈ U`.
 - For `x ∉ U`, `Φ x = 0`, so `Δ f x * Φ x = (∑ …) * Φ x = 0`.
-- Sum over `i` (`integral_finset_sum`, each term integrable by Step 1).
+- Sum over `i` (`integral_finsetSum`, each term integrable by Step 1).
 
 ### 1.9 `abs_sub_taylor_two_le` (Taylor, order 2)
 
@@ -290,7 +293,7 @@ Also `a + y = b`.
 
 1. `volume {0} = 0`, since `volume` has no atoms (`Nontrivial E`). So
    `∫⁻ x, f ‖x‖ = ∫⁻ x : ({0}ᶜ : Set E), f ‖x‖ ∂(volume.comap (↑))` (`lintegral_subtype_comap`,
-   `Measure.restrict_compl_singleton`).
+   `MeasureTheory.restrict_compl_singleton`).
 2. `(volume.measurePreserving_homeomorphUnitSphereProd).lintegral_comp_emb (Homeomorph.measurableEmbedding _)`
    transports this to `∫⁻ p, f p.2 ∂(volume.toSphere.prod (Measure.volumeIoiPow (n − 1)))`.
    Here `p.2 : Ioi 0` and the map sends `x` to `(x/‖x‖, ‖x‖)`.
@@ -466,7 +469,7 @@ Let `F_φ(x) := ∫ φ(x − y) u(y) dy = (u ⋆[mul ℝ ℝ] φ)(x)`, by `convo
   `Δ F_φ x = ∑ i, ∫ ∂_{b i}∂_{b i}φ(x − y) u y`.
 - Each term is integrable (continuous compactly supported kernel times `L¹_loc`; §3.3 applied to `u` on a closed
   ball containing `x − tsupport φ`).
-- Exchange `∑` and `∫` (`integral_finset_sum`) and use (B) for `φ` to recover `Δφ(x − y)`.
+- Exchange `∑` and `∫` (`integral_finsetSum`) and use (B) for `φ` to recover `Δφ(x − y)`.
 
 **`contDiff_mollify`, `laplacian_mollify_of_locallyIntegrable`.** Special cases with `φ = η_R`
 (`hasCompactSupport_mollifier hR`, `contDiff_mollifier`), via `mollify_eq_convolution`.
@@ -534,7 +537,7 @@ Let `p_r := p.toReal ∈ [1, ∞)`.
     `(∫⁻ η_R(x−·)^q)^{1/q} (∫⁻ ‖u‖ₑ^p)^{1/p}`;
   - `∫⁻ η_R^q ≤ (sup η_R)^{q−1} ∫⁻ η_R = (c_E R^{−n})^{q−1}` (`integral_mollifier`, translation invariance);
   - so the first factor is `≤ (c_E R^{−n})^{(q−1)/q} = (c_E R^{−n})^{1/p_r} → 0`;
-  - the second factor is finite (`MemLp`; `eLpNorm` versus `lintegral` via `eLpNorm_eq_lintegral_rpow_enorm`).
+  - the second factor is finite (`MemLp`; `eLpNorm` versus `lintegral` via `eLpNorm_eq_lintegral_rpow_eNorm_toReal`).
 - In both cases `‖mollify R u x‖ₑ → 0` gives `mollify R u x → 0` (`ENNReal.tendsto_toReal`, or squeeze with norms).
 
 ---
@@ -592,7 +595,7 @@ Write `G := fundProfile E`, so that `Γ = G ∘ ‖·‖²`.
 | `contDiffOn_fundSol` | `fundSol = G ∘ ‖·‖²`, `G` smooth on `Ioi 0` (`Real.contDiffOn_log`, or `Real.contDiffAt_rpow_const_of_ne`), `‖x‖² ∈ Ioi 0` for `x ≠ 0`; `ContDiffAt.comp`, then `contDiffOn` on the open set `{0}ᶜ` from `contDiffAt` |
 | `laplacian_fundSol` (`x ≠ 0`) | see below |
 | `harmonicOnNhd_fundSol` | for `x ≠ 0`: `ContDiffAt ℝ 2` (from `contDiffOn_fundSol` on an open set) and `Δ fundSol = 0` on the neighbourhood `{0}ᶜ` (`laplacian_fundSol`, `isOpen_compl_singleton.mem_nhds`) |
-| `locallyIntegrable_fundSol` | `n = 2`: `locallyIntegrable_log_norm.div_const`. `n ≠ 2`: `−(c) · ‖x‖^{−(n−2)}`, with `n − 2 < n`, by `locallyIntegrable_norm_rpow` and `LocallyIntegrable.const_mul` / `.neg`. |
+| `locallyIntegrable_fundSol` | `n = 2`: `fundSol = (sphereArea E)⁻¹ • (Real.log ‖·‖)` (`funext`, `div_eq_inv_mul`, `smul_eq_mul`), so `locallyIntegrable_log_norm.smul (sphereArea E)⁻¹`. `n ≠ 2`: `fundSol = (−c) • ‖·‖^{−(n−2)}` with `c = ((n−2)σ)⁻¹` and `n − 2 < n`, so `(locallyIntegrable_norm_rpow _).smul (−c)` (`LocallyIntegrable.smul`; there is no `LocallyIntegrable.const_mul` or `.div_const`, rv1 F5). |
 | `norm_fderiv_fundSol` | see below |
 
 **`laplacian_fundSol`** (`x ≠ 0`).
@@ -616,9 +619,9 @@ Write `G := fundProfile E`, so that `Γ = G ∘ ‖·‖²`.
    This holds on the open set `{0}ᶜ`. Since `k ≥ 1`, the constant `β` disappears in the `k`-th derivative
    (`Filter.EventuallyEq.iteratedFDeriv`, `iteratedFDeriv_add_apply`, `iteratedFDeriv_const_of_ne`, `iteratedFDeriv_const_smul_apply`).
    Hence `iteratedFDeriv ℝ k (fundSol ∘ (c • ·)) y = c^a iteratedFDeriv ℝ k fundSol y`.
-2. **Chain rule for the linear map `A = c • id`.** `ContinuousLinearMap.iteratedFDeriv_comp_right`, valid on the
-   open set where `fundSol` is smooth: work with `iteratedFDerivWithin` on `{0}ᶜ`, or use
-   `ContinuousLinearEquiv.iteratedFDerivWithin_comp_right`. It gives
+2. **Chain rule for the linear map `A = c • id`.** Use `ContinuousLinearEquiv.iteratedFDerivWithin_comp_right`
+   (with `s = univ`; it needs no smoothness of `fundSol`). `ContinuousLinearMap.iteratedFDeriv_comp_right` needs
+   global `ContDiff`, which `fundSol` does not have (rv1 F5). It gives
    `iteratedFDeriv ℝ k (fundSol ∘ A) y = (iteratedFDeriv ℝ k fundSol (c y)).compContinuousLinearMap (fun _ ↦ A)`,
    and this equals `c^k • iteratedFDeriv ℝ k fundSol (c y)`
    (`ContinuousMultilinearMap.compContinuousLinearMap` of a scalar map; `map_smul_univ`).
@@ -717,9 +720,13 @@ So the integrand vanishes (`intervalIntegral.integral_congr`, `integral_zero`).
   `integral_ball_mollifier_le_one`), and `intervalIntegral.integral_nonneg`.
 - Otherwise use `fundSolReg_eq_fundSol`.
 
-**`fundSolReg_le`** (`‖x‖ ≤ ε`).
-- `t = ‖x‖² ≤ ε²` and `F_ε ≥ 0` (`radialAvg_nonneg`, `mollifierProfile_nonneg`).
-- So `∫_t^{ε²} F_ε ≥ 0` and `G_ε(t) ≤ G(ε²)`.
+**`fundSolReg_le`** (`‖x‖ ≤ ε`; no hypothesis on `ε`, rv1 F9).
+- `ε ≥ ‖x‖ ≥ 0`, so `t = ‖x‖² ≤ ε²` (`pow_le_pow_left₀ (norm_nonneg x) hx 2`).
+- `F_ε := radialAvg n (mollifierProfile E ε) ≥ 0` for `ε ≥ 0` (`radialAvg_nonneg`, `mollifierProfile_nonneg`,
+  which needs `0 ≤ ε`).
+- So `∫_t^{ε²} F_ε ≥ 0` (`intervalIntegral.integral_nonneg`, `t ≤ ε²`) and `G_ε(t) = G(ε²) − ∫_t^{ε²} F_ε ≤ G(ε²)`
+  (`fundSolReg`, `fundSolRegProfile`, unfolded). For `ε = 0` this is the degenerate case `t = 0`, where the
+  integral is over `[0, 0]` and both sides equal `G(0)`; no case split is needed.
 
 **`fundSolReg_mono`** (`0 < ε ≤ ε'`). Set `f_ε(s) := s^{1−n}(1 − m_ε(s))`. On `s > 0`:
 - `f_ε ≥ 0`, `f_ε = 0` for `s ≥ ε`, and `f_ε ≤ f_{ε'}` (`integral_ball_mollifier_antitone`).
@@ -741,6 +748,16 @@ So the integrand vanishes (`intervalIntegral.integral_congr`, `integral_zero`).
   The Jacobian factor `ε` gives `ε^{2−n}`.
 - Compare with the master formula for `Γ_1` at `ε⁻¹ • x` (`‖ε⁻¹ • x‖ = ‖x‖/ε`).
 
+**`integrable_fundSolReg_sub_fundSol`** (`ε > 0`; rv1 F4).
+- The function `g := Γ_ε − Γ` vanishes off `closedBall 0 ε`: for `ε < ‖x‖` it is `0` by `fundSolReg_eq_fundSol`.
+- `IntegrableOn g (closedBall 0 ε)`: `Γ_ε` is continuous (`(contDiff_fundSolReg ε).continuous`), hence
+  integrable on the compact ball (`ContinuousOn.integrableOn_compact (isCompact_closedBall 0 ε)`), and `Γ` is
+  integrable on it (`locallyIntegrable_fundSol.integrableOn_isCompact (isCompact_closedBall 0 ε)`);
+  `IntegrableOn.sub`.
+- Conclude with `IntegrableOn.integrable_of_forall_notMem_eq_zero` (or
+  `integrableOn_iff_integrable_of_support_subset`), the vanishing statement being `∀ x ∉ closedBall 0 ε, g x = 0`
+  (`mem_closedBall_zero_iff`, `not_le`).
+
 **`integral_abs_fundSolReg_sub_fundSol_le`.**
 1. Pointwise bound. For `x ≠ 0`, `0 ≤ Γ_ε(x) − Γ(x) ≤ (ball 0 ε).indicator (fun x ↦ G(ε²) − Γ(x)) x`. This uses
    `fundSol_le_fundSolReg`, `fundSolReg_le` and `fundSolReg_eq_fundSol` (on `‖x‖ ≥ ε` the difference is `0`).
@@ -752,8 +769,8 @@ So the integrand vanishes (`intervalIntegral.integral_congr`, `integral_zero`).
      For `n = 1`, `c < 0` and `‖x‖ − ε ≤ 0`, consistently.
    - `n = 2`: `G(ε²) − Γ(x) = (2π)⁻¹ log(ε/‖x‖)`, and `lintegral_ball_log_rpow (p = 1)` gives
      `2π Γ(2) ε²/4`. The result is `ε²/4 = ε²/(2n)`.
-3. `integral_mono_of_nonneg` (the bound is integrable) and `ε²/(2n) ≤ ε²`. If `|Γ_ε − Γ|` were not integrable the
-   left side would be `0`; it is integrable anyway, by the bound.
+3. `integral_mono_of_nonneg` (the bound is integrable) and `ε²/(2n) ≤ ε²`. (`|Γ_ε − Γ|` is integrable by
+   `integrable_fundSolReg_sub_fundSol` and `.abs`; the value bound alone would not show it.)
 
 ## 7. `Fundamental.lean`: the representation formula
 
@@ -767,11 +784,15 @@ So the integrand vanishes (`intervalIntegral.integral_congr`, `integral_zero`).
 1. `M := sup |ΔΦ| < ∞`: `ΔΦ` is continuous with compact support (`Continuous.bounded_above_of_compact_support`,
    §1.1–1.3).
 2. For `ε > 0`, `|∫ Γ(x − y) ΔΦ(y) dy − mollify ε Φ x| = |∫ (Γ − Γ_ε)(x − y) ΔΦ(y) dy| ≤ M ∫|Γ_ε − Γ| ≤ M ε²`.
-   - Use `integral_sub`. Integrability: `Γ(x − ·)` and `Γ_ε(x − ·)` are locally integrable
-     (`locallyIntegrable_fundSol.comp_sub_left`, continuity), times the continuous compactly supported `ΔΦ`
-     (`LocallyIntegrable.integrable_smul_right_of_hasCompactSupport`, or §1.7 on `U = univ` for `Γ_ε`).
-   - Then `norm_integral_le_of_norm_le`, the substitution `z = x − y` (`integral_sub_left_eq_self`), and
-     `integral_abs_fundSolReg_sub_fundSol_le`.
+   - Integrability (rv1 F4). `h(y) := (Γ_ε − Γ)(x − y)` is integrable: `integrable_fundSolReg_sub_fundSol hε`
+     and `Integrable.comp_sub_left _ x` (`volume` is translation and negation invariant). Hence
+     `h · ΔΦ` is integrable (`Integrable.mul_bdd`, `|ΔΦ| ≤ M`, `ΔΦ` continuous), and so is
+     `y ↦ M |h y|` (`.abs.const_mul`). `y ↦ Γ_ε(x − y) ΔΦ(y)` is continuous with compact support
+     (`Continuous.integrable_of_hasCompactSupport`, `hasCompactSupport_laplacian`, `HasCompactSupport.mul_left`).
+     So `y ↦ Γ(x − y) ΔΦ(y) = Γ_ε(x − y) ΔΦ(y) − h(y) ΔΦ(y)` is integrable too, and `integral_sub` applies.
+     (No `LocallyIntegrable.comp_sub_left` is needed; it does not exist in Mathlib, rv1 F5.)
+   - Then `norm_integral_le_of_norm_le` with the integrable majorant `y ↦ M |h y|`, the substitution
+     `z = x − y` (`integral_sub_left_eq_self`), and `integral_abs_fundSolReg_sub_fundSol_le`.
 3. `mollify ε Φ x → Φ x` as `ε → 0⁺`, by `tendsto_mollify_of_continuousAt` with `ρ = 1` (`Φ` is continuous, hence
    integrable on `closedBall x 1`).
 4. So `mollify ε Φ x → ∫ Γ(x − y) ΔΦ(y) dy` as well (`M ε² → 0`), and `tendsto_nhds_unique` gives the formula.
@@ -1583,8 +1604,10 @@ computation appears earlier. The computation is `lintegral_ball_log_rpow`:
 
 ## 10. Requests
 
-- **README owner.** The M01 file list in README §3 should read `Foundations/Calculus.lean`, `Foundations/Radial.lean`,
+- **README owner.** Done: README §3 lists `Foundations/Calculus.lean`, `Foundations/Radial.lean`,
   `Foundations/Mollifier.lean`, `Foundations/Fundamental.lean`.
-- **Root file.** `BrunaOrtegaCerda.lean` should import `BrunaOrtegaCerda.Foundations.Fundamental` (it imports the
-  other three). This file is not owned by this module.
+- **Root file.** Done: the root imports `BrunaOrtegaCerda.MeanValue`, which imports all four files.
+- **M12/M13 (rv1 F7).** `laplacian_mul` (this module) and M02's `isWeakLaplacian_of_contDiffOn` are the shared
+  versions; the M12 fixer deletes `BrOC.Disc.laplacian_mul` and derives its lemmas from these (a plain file may
+  import these modules). The "used by M12" entries of the Provides table refer to that.
 - None to other modules.

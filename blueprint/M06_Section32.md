@@ -14,13 +14,12 @@ TeX l. 208–224. Every formula was checked against the render of the printed PD
 
 **Depends on.**
 - M00:
-  - `Defs.lean`: `localMaximal`, `localPotential`, `bdist`, `IsRadonOn` (only to call
-    `IsRadonOn.sigmaFinite`).
-  - `Basic.lean`: `IsRadonOn.sigmaFinite`, and `measurable_localMaximal`, which holds for an arbitrary
-    measure.
+  - `Defs.lean`: `localMaximal`, `localPotential`, `bdist`.
+  - `Basic.lean`: `sigmaFinite_restrict` (moved there from this module, rv6 F4) and
+    `ennreal_rpow_le_rpow_of_nonpos` (moved there from M03, rv6 F4), which says `x ≤ y → z ≤ 0 → y ^ z ≤ x ^ z`
+    in `ℝ≥0∞`.
 - M01 (`Foundations/Radial.lean`): `sphereArea`, `sphereArea_pos`, and `lintegral_ball_edist_rpow`, which is
   `∫_{B(x,r)} |x−y|^{−s} dy = σ_n r^{n−s}/(n−s)` for `s < n`.
-- M03: `Harmonic.ennreal_rpow_le_rpow_of_nonpos`, which says `x ≤ y → z ≤ 0 → y ^ z ≤ x ^ z` in `ℝ≥0∞`.
 - M04: `lemma3_2`, `truncMaximal`, `localMaximal_eq_truncMaximal` (proved by `rfl`).
 - M05:
   - `Domain/Distance.lean`: `bdist_nonneg`, `bdist_le_bdist_add_dist`, `bdist_eq_zero_of_notMem`,
@@ -59,7 +58,7 @@ TeX l. 208–224. Every formula was checked against the render of the printed PD
   `le_lintegral_localPotential` and `le_lintegral_localMaximal`.
 - **Monotonicity in `λ`:** `localMaximal_mono`, `localPotential_mono`, `lintegral_localMaximal_rpow_mono`,
   `lintegral_localPotential_rpow_mono`, `truncMaximal_mono`.
-- **Restriction to `Ω`:** `sigmaFinite_restrict`, `localPotential_restrict`, `localMaximal_restrict`,
+- **Restriction to `Ω`:** `sigmaFinite_restrict` (M00, `Basic.lean`), `localPotential_restrict`, `localMaximal_restrict`,
   `lintegral_bdist_sq_restrict`.
 - **Usable elsewhere** (M07, and M09 for §3.5):
   - `lintegral_lintegral_ball_swap` (Tonelli on `{|x − y| < λδ(x)}`);
@@ -145,9 +144,10 @@ M05's bounded overlap with `κ = 3`, which applies because `3σ = 3λ/8 < 1`.
   That restriction is where `τ < 1/8` comes from, since it requires `B(x, 8τδ(x)) ⊆ Ω`.
 - The inner integral of Lemma 3.2 is over the closed ball `B̄(x, ε)`. `T_τ μ` integrates over an open ball
   contained in it (`lintegral_mono_set`).
-- M05's `BesicovitchFamilies.lintegral_le_of_forall_ball` needs `G = (μ*_λ)^p` to be a.e.-measurable. M00's
-  `measurable_localMaximal` provides this for every measure. The paper does not mention measurability
-  (NOTEBOOK item 6).
+- M05's `BesicovitchFamilies.lintegral_le_of_forall_ball` needs no measurability of `F`, `G` (rv2 F2: its proof
+  uses only the superadditivity `∫⁻ f + ∫⁻ g ≤ ∫⁻ (f + g)` and `lintegral_const_mul'` with a finite constant).
+  In any case `μ*_λ` is lower semicontinuous, hence measurable, for every Borel measure (M00's
+  `measurable_localMaximal`). The paper does not mention measurability (NOTEBOOK item 6).
 
 ### 0.4 (c) ⇒ (b) for `p = 1`
 
@@ -192,14 +192,14 @@ Each statement carries only what its proof uses:
 
 ## 1. Restriction of `μ` to `Ω`
 
-### 1.1 `sigmaFinite_restrict` (`hΩo : IsOpen Ω`, `hμ`)
+### 1.1 `sigmaFinite_restrict` (`hΩo : IsOpen Ω`, `hμ`) — moved to M00
 
-First show `IsRadonOn Ω (μ.restrict Ω)`:
-- `measure_compl`: `μ.restrict Ω Ωᶜ = μ (Ωᶜ ∩ Ω) = μ ∅ = 0`, by `Measure.restrict_apply' hΩo.measurableSet`,
-  `Set.compl_inter_self` and `measure_empty`.
-- `lt_top_of_isCompact K hK hKΩ`: `μ.restrict Ω K ≤ μ K < ∞`, by `Measure.restrict_apply_le` and `hμ`.
-
-Then conclude with M00's `IsRadonOn.sigmaFinite this hΩo` (`E` is proper and Borel).
+`BrOC.sigmaFinite_restrict` now lives in `Basic.lean` (M00 §4.4; rv6 F4: one copy shared by M06, M09, M10,
+instead of this module's and M10's `sigmaFinite_restrict_of_isOpen`). Same statement, for any proper space with
+`OpensMeasurableSpace` (here `E` is finite-dimensional, hence proper, and Borel). Proof (M00 §4.4): first
+`IsRadonOn Ω (μ.restrict Ω)` (`μ.restrict Ω Ωᶜ = μ (Ωᶜ ∩ Ω) = 0` by
+`Measure.restrict_apply' hΩo.measurableSet`, `Set.compl_inter_self`; `μ.restrict Ω K ≤ μ K < ∞` by
+`Measure.restrict_apply_le` and `hμ`), then `IsRadonOn.sigmaFinite this hΩo`.
 
 ### 1.2 `localPotential_restrict` (`λ ≤ 1`)
 
@@ -250,7 +250,7 @@ Let `e = 2 − n ≤ 0`; here `(2 : ℝ) ≤ n` comes from `exact_mod_cast hn`. 
 2. For `y ∈ ball x r`:
    - `edist x y = ofReal (dist x y) ≤ ofReal r`, by `edist_dist`, `dist_comm`, `Metric.mem_ball` and
      `ENNReal.ofReal_le_ofReal`;
-   - hence `ofReal r ^ e ≤ edist x y ^ e`, by `Harmonic.ennreal_rpow_le_rpow_of_nonpos _ he`;
+   - hence `ofReal r ^ e ≤ edist x y ^ e`, by `ennreal_rpow_le_rpow_of_nonpos _ he` (M00);
    - so the integral of step 1 is `≤ ∫⁻ y in ball x r, edist x y ^ e ∂μ`, by
      `setLIntegral_mono' measurableSet_ball`.
 3. That is `≤ ∫⁻ y in ball x (λδ(x)), edist x y ^ e ∂μ = T_λ μ(x)`, by
@@ -409,7 +409,7 @@ The claim is `∃ c > 0, ∀ Ω μ [SFinite μ], ofReal c · D ≤ ∫_Ω μ*_λ
         - so `δ(x) ≤ (1 + a)δ(y)`, by `(bdist_comparable this).2` centred at `y`;
         - hence `λδ(x) ≤ βd`, by `mul_le_mul_of_nonneg_left _ hlam.le` and `mul_assoc`;
         - therefore `ofReal (βd) ^ (2−n) ≤ ofReal (λδ(x)) ^ (2−n)`, by
-          `Harmonic.ennreal_rpow_le_rpow_of_nonpos (ENNReal.ofReal_le_ofReal _) _`.
+          `ennreal_rpow_le_rpow_of_nonpos (ENNReal.ofReal_le_ofReal _) _` (M00).
      3. Evaluate: the constant integral is `ofReal (βd) ^ (2−n) · volume (ball y (ad))`
         (`setLIntegral_const`), which equals `ofReal ((βd)^{2−n}) · ofReal ((ad)ⁿ) · ω`
         (`ENNReal.ofReal_rpow_of_pos`, `Measure.addHaar_ball_of_pos`).
@@ -508,10 +508,9 @@ The claim is `∃ C, ∀ μ, ∫_Ω (T_{λ/16} μ)^p ≤ ofReal C ∫_Ω (μ*_λ
    `σ < 1/8`. Let `C := (B.N : ℝ) * C₁ * N₃`. Then `ofReal C = (B.N : ℝ≥0∞) * ofReal C₁ * ofReal N₃`, by
    `ENNReal.ofReal_mul' hN₃`, `ENNReal.ofReal_mul (Nat.cast_nonneg _)` and `ENNReal.ofReal_natCast`. This also
    holds if `C₁ < 0`.
-6. **Apply the covering lemma.** Given `μ`, use `B.lintegral_le_of_forall_ball (κ := 3) hσ (by linarith) hG hloc`
-   with:
+6. **Apply the covering lemma.** Given `μ`, use `B.lintegral_le_of_forall_ball (κ := 3) hσ (by linarith) hloc`
+   (no measurability argument since rv2 F2) with:
    - `F x := T_{λ/16} μ(x)^p` and `G x := μ*_λ(x)^p`;
-   - `hG := ((measurable_localMaximal Ω lam μ).pow_const p).aemeasurable`, using M00's `Basic.lean`;
    - `C := ofReal C₁`;
    - `hloc x _ := hC₁ Ω μ σ (λ/16) λ … x`, with the four inequalities of step 2.
 
@@ -824,9 +823,18 @@ For example `σ = λ/8`, `τ = λ/16`. The result is `∫_Ω (T_{λ/16}μ)^p ≤
 (`lintegral_localPotential_rpow_le`). The paper's conclusion is unaffected: "`μ*_λ ∈ L^p` implies
 `T_τ μ ∈ L^p` for `τ` small enough".
 
-### 8.2 G (minor) — "depending only on `n`"
+**Notation (T, same spot, rv2).** In `∫_Ω T^p_τ μ(x) dA(x) ≤ Σ_i Σ_{B_x ∈ B_i} ∫_{B_x} T^p_τ μ(x) dA(x)`
+(TeX l. 288–291) `x` is both the centre of `B_x` and the integration variable; this is part of why the radii
+mismatch is easy to miss. To be mentioned inside the E-21 entry, not as an entry of its own.
 
-p. 576, TeX l. 298–303.
+**Status.** rv2 recommends upgrading E-21 of `SOURCE_DIFFERENCES.md` from "Suspected" to "Certain (gap in the
+derivation; conclusion true)".
+
+### 8.2 G (minor) — "depending only on `n`" (one entry with M05 §7 item 3, rv2 F8)
+
+p. 576, TeX l. 298–303. **Merged entry** (cited from M05 §7 item 3 and from here): the printed claim is correct;
+the printed justification gives only a `τ`-dependent bound; fixed with the ball `B(y, 4τmδ(y))` and the count
+`(4(1+3τ)/(1−3τ))ⁿ ≤ (44/5)ⁿ`. Details:
 
 **Printed:** "the balls `B'_x` cover each point of `Ω` at most a finite number (depending only on `n`) of
 times. Indeed, if `y ∈ B'_x` then `m⁻¹δ(y) ≤ δ(x) ≤ mδ(y)` …, whence the balls `B_x ∈ B_i`, such that
@@ -870,8 +878,13 @@ the `L¹`-norm of `T_λ μ` …".
 These follow from `B(y, λ/(1+λ)·δ(y)) ⊆ {x : |x − y| < λδ(x)} ⊆ B(y, λ/(1−λ)·δ(y))` and
 `∫_{B(y,R)}|x−y|^{2−n}dx = (σ_n/2)R²`.
 
-**Role of `λ < 1`.** Only the upper bound uses it, and that bound fails for `λ = 1`: near a flat piece of
-`∂Ω`, the region `{x : |x − y| < δ(x)}` contains a cone of size `≃ 1`, independent of `δ(y)`.
+**Role of `λ < 1`.** Only the upper bound uses it (through the constant `λ/(1−λ)` of
+`setOf_dist_lt_subset_ball`). (rv2 F1: the earlier justification "the region contains a cone of size `≃ 1`" was
+wrong and must not go into NOTEBOOK.md. In the half-space model `δ(x) = x_n`, `y = (0, η)`, the region
+`{|x − y| < δ(x)}` is the paraboloid `{|x'|² < 2ηx_n − η²}`, whose part with `x_n ≤ 1` has volume
+`≍ η^{(n−1)/2} → 0`; and `∫_{R_y} |x − y|^{2−n} dx ≍ η^{(n−1)/2}` for `n ≤ 4`, `≍ η² log(1/η)` for `n = 5`,
+`≍ η²` for `n ≥ 6`. So for `n = 2` the upper bound does fail at `λ = 1` (area `≍ η^{1/2} ≫ η²`), but for
+`n ≥ 6` it holds at a flat piece; the claim is not used anywhere.)
 
 **Route.** Tonelli on the region (`lintegral_lintegral_ball_swap`).
 
@@ -885,8 +898,9 @@ p. 575, TeX l. 233–234. The exact form is
 
 - **Measurability.** The paper integrates `μ*_λ` and `T_λ μ` without comment.
   - `T_λ μ` appears only inside Tonelli and `lintegral_mono` arguments, which need no measurability.
-  - The bounded-overlap step needs `μ*_λ` measurable. It is lower semicontinuous for every Borel measure
-    (M00's `lowerSemicontinuous_localMaximal`, `measurable_localMaximal`).
+  - The bounded-overlap step needs no measurability since rv2 F2 (M05 §5.4); `μ*_λ` is measurable anyway,
+    being lower semicontinuous for every Borel measure (M00's `lowerSemicontinuous_localMaximal`,
+    `measurable_localMaximal`).
 - **Mass outside `Ω`.** `μ` may charge `Ωᶜ`, following README §2.4. For `λ ≤ 1` this is invisible to `T_λ μ`
   and `μ*_λ`, and always to `∫ δ² dμ`. The proofs pass to `μ|_Ω`, which is σ-finite when `μ` is finite on the
   compact subsets of the open set `Ω`.
@@ -910,10 +924,9 @@ The paper's "In particular" is correct, since it comes after the theorem. Assemb
 2. **M13.** `BrOC.Disc.localMaximal_mono` (`Disc/Theorem42.lean`) is the case `Ω = disc` of
    `BrOC.localMaximal_mono`. There is no name clash, because the namespaces differ. M13 may derive its lemma
    from M06's, or keep it.
-3. **M05 (optional, no change needed).** The hypothesis `hG : AEMeasurable G` of
-   `BesicovitchFamilies.lintegral_le_of_forall_ball` and `tsum_lintegral_ball_le` seems avoidable:
-   superadditivity (`le_lintegral_add`) and `lintegral_const_mul'` with a finite constant need no
-   measurability. M06 supplies `hG` anyway (M00's `measurable_localMaximal`), so the statements may stay.
+3. **M05.** Done (rv2 F2): `hF`/`hG` were dropped from `tsum_lintegral_ball_le` (now with `F` explicit) and
+   `BesicovitchFamilies.lintegral_le_of_forall_ball`; the measurability-free proof is M05 §5.4. §6.4 step 6
+   passes no measurability argument.
 4. **M09 (how to use).**
    - `theorem3_1`:
      - (b)∃/∀ ⇒ (c)∃/∀: `lintegral_localMaximal_rpow_lt_top`.
@@ -922,8 +935,8 @@ The paper's "In particular" is correct, since it comes after the theorem. Assemb
    - `theorem3_1_one`: (b) ⟺ (d) is `(section32_one hn hΩ.isOpen hμ hlam).1`, together with `ENNReal.rpow_one`.
    - §3.5 ("`0 < τ < λ`"): use the monotonicity lemmas.
    - For s-finite measures, `lintegral_lintegral_ball_swap` is available.
-5. **README dependency graph.** Update the line `M06 ◄─ M04 M05` to `M06 ◄─ M00 M01 M04 M05`. M06 now
-   imports `Basic.lean` (M00: `IsRadonOn.sigmaFinite`, `measurable_localMaximal`) and `Foundations/Radial.lean`
+5. **README dependency graph.** Done (`M06 ◄─ M00 M01 M04 M05`). M06 imports `Basic.lean` (M00:
+   `sigmaFinite_restrict`, `ennreal_rpow_le_rpow_of_nonpos`) and `Foundations/Radial.lean`
    (M01: `lintegral_ball_edist_rpow`, `sphereArea_pos`). The task's "keep your own minimal polar versions"
    was superseded once M01 was merged: only the wrapper `lintegral_ball_edist_rpow_two_sub` remains.
 6. **`Defs.lean`.** No change requested.

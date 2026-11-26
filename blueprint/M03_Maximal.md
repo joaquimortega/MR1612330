@@ -54,7 +54,7 @@ the proof of Lemma 3.2.
   `isOpen_lt`, `isClosed_le`, `isClosed_biInter`, `measurableSet_lt`, `measurableSet_le`, `exists_nat_ge`.
 
 **Provides** (used by M04, and available to M06/M09 for any other maximal-function argument):
-`BrOC.Harmonic.{ennreal_rpow_le_rpow_of_nonpos, lintegral_Ioo_rpow, lintegral_Ioi_rpow,
+`BrOC.Harmonic.{lintegral_Ioo_rpow, lintegral_Ioi_rpow,
 lintegral_Ioo_rpow_eq_top, rpow_eq_lintegral_indicator, lintegral_Ioi_indicator_rpow,
 lintegral_rpow_eq_lintegral_meas_lt, lintegral_rpow_le_of_forall_lintegral_mul_le}` (LayerCake);
 `BrOC.Harmonic.{ballMaximal, hlMaximal, le_ballMaximal, lowerSemicontinuous_ballMaximal,
@@ -114,10 +114,13 @@ layer cake formula), and duality.
 
 ## 1. One-dimensional power integrals (`LayerCake.lean`)
 
-### 1.1 `ennreal_rpow_le_rpow_of_nonpos`
-`x ≤ y`, `z ≤ 0` ⟹ `y ^ z ≤ x ^ z` in `ℝ≥0∞`. Mathlib has this only for `ℝ≥0` (`NNReal.rpow_le_rpow_of_nonpos`).
-Proof: write `z = -w`, `w = -z ≥ 0`; `y ^ z = (y ^ w)⁻¹` and `x ^ z = (x ^ w)⁻¹` (`ENNReal.rpow_neg`, after
-`neg_neg`); `ENNReal.inv_le_inv.2 (ENNReal.rpow_le_rpow hxy hw)`.
+### 1.1 `ennreal_rpow_le_rpow_of_nonpos` (moved to M00)
+`x ≤ y`, `z ≤ 0` ⟹ `y ^ z ≤ x ^ z` in `ℝ≥0∞`. Mathlib has this only for `ℝ` and `ℝ≥0`
+(`NNReal.rpow_le_rpow_of_nonpos`). The lemma is now `BrOC.ennreal_rpow_le_rpow_of_nonpos` in `Basic.lean` (M00
+§4.4, proved there), shared with the module files of M07, M10, M11, which cannot import this plain file (rv4 F1,
+rv6 F4). `LayerCake.lean` imports `BrunaOrtegaCerda.Basic` for it; inside `namespace BrOC.Harmonic` the bare name
+`ennreal_rpow_le_rpow_of_nonpos` still resolves. The former `BrOC.Harmonic.ennreal_rpow_le_rpow_of_nonpos` is
+deleted.
 
 ### 1.2 `lintegral_Ioo_rpow`: `∫⁻ t in Ioo 0 b, ofReal (t ^ s) = ofReal (b ^ (s+1) / (s+1))`, `0 ≤ b`, `-1 < s`.
 - `b = 0`: `Ioo 0 0 = ∅`, left side `0`; right side `ofReal (0 ^ (s+1) / (s+1)) = 0` since `s + 1 > 0`
@@ -174,8 +177,10 @@ so by `lintegral_indicator` and `Measure.restrict_restrict` the right side is `�
 `∫⁻ t in Ioi 0, 1_{ofReal t < b} ofReal (t^{q−1}) = ofReal q⁻¹ · b^q`. From §2.1:
 `b^q = ∫⁻ t in Ioi 0, 1_{…} ofReal (q t^{q−1})`; pointwise `1_{…} ofReal (q t^{q−1}) = ofReal q · 1_{…} ofReal (t^{q−1})`
 (`ENNReal.ofReal_mul hq.le`, `Set.indicator_const_mul`/`Set.indicator_apply`), so `b^q = ofReal q · I`
-(`lintegral_const_mul'`, `ofReal q ≠ ∞`), hence `I = (ofReal q)⁻¹ b^q` (`ENNReal.eq_inv_mul_iff`-type cancellation,
-`ofReal q ≠ 0, ∞`) and `(ofReal q)⁻¹ = ofReal q⁻¹` (`ENNReal.ofReal_inv_of_pos hq`).
+(`lintegral_const_mul'`, `ofReal q ≠ ∞`), hence `I = (ofReal q)⁻¹ b^q`: apply
+`ENNReal.inv_mul_cancel_left (ha : a ≠ 0) (ha' : a ≠ ⊤) : a⁻¹ * (a * b) = b` with `a = ofReal q`, or
+`ENNReal.eq_div_iff (ha : a ≠ 0) (ha' : a ≠ ⊤) : b = c / a ↔ a * b = c` (signatures checked; there is no
+`ENNReal.eq_inv_mul_iff`, rv2 F4). Finally `(ofReal q)⁻¹ = ofReal q⁻¹` (`ENNReal.ofReal_inv_of_pos hq`).
 
 ## 3. `L^p` duality (`LayerCake.lean`)
 

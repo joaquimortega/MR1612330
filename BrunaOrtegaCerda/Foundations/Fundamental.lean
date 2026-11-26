@@ -219,8 +219,9 @@ theorem fundSol_le_fundSolReg [Nontrivial E] {ε : ℝ} (hε : 0 < ε) {x : E} (
   sorry
 
 /-- `Γ_ε ≤ G(ε²)` on `B̄(0, ε)`, `G(ε²)` being the value of `Γ` on the sphere of radius `ε`.
-(Outside `B(0, ε)`, `Γ_ε = Γ ≥ G(ε²)`.) -/
-theorem fundSolReg_le {ε : ℝ} (hε : 0 < ε) {x : E} (hx : ‖x‖ ≤ ε) :
+(Outside `B(0, ε)`, `Γ_ε = Γ ≥ G(ε²)`.  For `ε = 0` the hypothesis forces `x = 0` and both sides
+are `G(0)`.) -/
+theorem fundSolReg_le {ε : ℝ} {x : E} (hx : ‖x‖ ≤ ε) :
     fundSolReg ε x ≤ fundProfile E (ε ^ 2) :=
   sorry
 
@@ -233,6 +234,12 @@ theorem fundSolReg_mono [Nontrivial E] {ε ε' : ℝ} (hε : 0 < ε) (hεε' : �
 theorem fundSolReg_sub_fundSol_smul [Nontrivial E] {ε : ℝ} (hε : 0 < ε) {x : E} (hx : x ≠ 0) :
     fundSolReg ε x - fundSol x =
       ε ^ (2 - (finrank ℝ E : ℝ)) * (fundSolReg 1 (ε⁻¹ • x) - fundSol (ε⁻¹ • x)) :=
+  sorry
+
+/-- `Γ_ε − Γ` is integrable: it vanishes off `B̄(0, ε)`, where `Γ` is integrable and `Γ_ε` is
+continuous. -/
+theorem integrable_fundSolReg_sub_fundSol [Nontrivial E] {ε : ℝ} (hε : 0 < ε) :
+    Integrable fun x : E ↦ fundSolReg ε x - fundSol x :=
   sorry
 
 /-- `‖Γ_ε − Γ‖_{L¹} ≤ ε²` (the integrand vanishes off `B(0, ε)` and is at most `G(ε²) − Γ`

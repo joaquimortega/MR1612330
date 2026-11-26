@@ -24,7 +24,7 @@ Notation: `n = finrank ℝ E ≥ 2`, `δ = bdist Ω`, `μ*_λ = localMaximal Ω 
   `B(y, λ/(1+λ) δ(y)) ⊆ {x : |x − y| < λδ(x)} ⊆ B(y, λ/(1−λ) δ(y))`, and
   `∫_{B(y,R)} |x − y|^{2−n} dx = (σ_n/2) R²` (`lintegral_ball_edist_rpow_two_sub`, from M01).
   The measure only matters on `Ω`: the qualitative statements assume local finiteness on `Ω`
-  (README §2.4) and pass to `μ|_Ω`, which is σ-finite (`sigmaFinite_restrict`).
+  (README §2.4) and pass to `μ|_Ω`, which is σ-finite (`sigmaFinite_restrict`, M00, `Basic.lean`).
 * **(c) ⇒ (b) for `p > 1`** (`lintegral_localPotential_rpow_le`):
   `∫_Ω (T_{λ/16} μ)^p ≤ C ∫_Ω (μ*_λ)^p` for `0 < λ ≤ 1`, by Lemma 3.2 on the balls `B(x, σδ(x))`,
   `σ = λ/8`, of Besicovitch families, and the bounded overlap of `B(x, 3σδ(x))` (M05).  The radii
@@ -49,11 +49,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E]
 
 /-! ### Restriction of `μ` to `Ω` -/
-
-/-- If `μ` is finite on the compact subsets of the open set `Ω`, then `μ|_Ω` is σ-finite. -/
-theorem sigmaFinite_restrict {Ω : Set E} {μ : Measure E} (hΩo : IsOpen Ω)
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) : SigmaFinite (μ.restrict Ω) := by
-  sorry
 
 omit [FiniteDimensional ℝ E] in
 /-- `T_λ μ = T_λ (μ|_Ω)` for `λ ≤ 1` (`B(x, λδ(x)) ⊆ Ω`). -/

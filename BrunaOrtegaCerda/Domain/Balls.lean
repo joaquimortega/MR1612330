@@ -24,7 +24,8 @@ normal segments `ξ − hν` have `δ = h`, and the reflected point `z = 2p(x) �
 
 * `BrOC.HasUniformBalls`, `BrOC.IsC2Domain.exists_hasUniformBalls`.
 * `BrOC.sub_eq_bdist_smul_of_disjoint` (tangency), `BrOC.HasUniformBalls.dist_le_two_mul`
-  (Lipschitz closest-point map), `BrOC.HasUniformBalls.bdist_sub_smul` (normal segments).
+  (Lipschitz closest-point map), `BrOC.bdist_sub_smul` (normal segments; no ball condition
+  needed).
 * `BrOC.IsC2Domain.exists_reflection`: a measurable reflected point `z(x)`.
 -/
 

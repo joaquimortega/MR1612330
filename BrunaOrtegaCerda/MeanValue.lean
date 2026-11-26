@@ -167,10 +167,10 @@ theorem meanValueKernel_mono [Nontrivial E] {R R' : ℝ} (hR : 0 < R) (hRR' : R 
     meanValueKernel R z ≤ meanValueKernel R' z :=
   sorry
 
-/-- Lower bound in the form of condition (2): for `0 < τ < 1` there is `c > 0` with
+/-- Lower bound in the form of condition (2): for `τ < 1` there is `c > 0` with
 `c ∫_{|z|}^{τR} s^{1−n} ds ≤ ψ_{0,R}(z)` for `|z| < τR` (for `n = 2` the integral is
-`log(τR/|z|)`; for `z = 0` and `n ≥ 2` both sides are `∞`). -/
-theorem exists_le_meanValueKernel_lintegral [Nontrivial E] {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1) :
+`log(τR/|z|)`; for `z = 0` and `n ≥ 2` both sides are `∞`; for `τ ≤ 0` there is no such `z`). -/
+theorem exists_le_meanValueKernel_lintegral [Nontrivial E] {τ : ℝ} (hτ1 : τ < 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ R : ℝ, 0 < R → ∀ z : E, ‖z‖ < τ * R →
       ENNReal.ofReal c * ∫⁻ s in Ioo ‖z‖ (τ * R), ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ)) ≤
         meanValueKernel R z :=
@@ -217,10 +217,10 @@ theorem exists_ae_lintegral_edist_rpow_le [Nontrivial E] {τ : ℝ} (hτ0 : 0 < 
           ENNReal.ofReal (mollify R u x - u x) :=
   sorry
 
-/-- **Mean-value inequality**, condition (2) form: for `0 < τ < 1` there is `c > 0` such that,
+/-- **Mean-value inequality**, condition (2) form: for `τ < 1` there is `c > 0` such that,
 whenever `Δu = μ` weakly on `Ω`, for a.e. `x` and every `R > 0` with `B̄(x, R) ⊆ Ω`:
-`c ∫₀^{τR} μ(B(x,t)) t^{1−n} dt ≤ u * η_R(x) − u(x)`. -/
-theorem exists_ae_lintegral_measure_ball_le [Nontrivial E] {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1) :
+`c ∫₀^{τR} μ(B(x,t)) t^{1−n} dt ≤ u * η_R(x) − u(x)` (the left side is `0` for `τ ≤ 0`). -/
+theorem exists_ae_lintegral_measure_ball_le [Nontrivial E] {τ : ℝ} (hτ1 : τ < 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ (Ω : Set E) (u : E → ℝ) (μ : Measure E), IsWeakLaplacian Ω u μ →
       (∀ K, IsCompact K → K ⊆ Ω → μ K < ∞) →
       ∀ᵐ x, ∀ R, 0 < R → closedBall x R ⊆ Ω →

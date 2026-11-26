@@ -3,7 +3,7 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Defs
+import BrunaOrtegaCerda.Basic
 
 /-!
 # M03 (part 1): one-dimensional power integrals, layer cake, `L^p` duality
@@ -11,7 +11,9 @@ import BrunaOrtegaCerda.Defs
 Blueprint: `blueprint/M03_Maximal.md`, §§1–3.
 
 * `ENNReal`-valued integrals of `t ^ s` over `(0, b)` and `(d, ∞)` (`lintegral_Ioo_rpow`,
-  `lintegral_Ioi_rpow`, `lintegral_Ioo_rpow_eq_top`), and antitonicity of `x ↦ x ^ z` for `z ≤ 0`.
+  `lintegral_Ioi_rpow`, `lintegral_Ioo_rpow_eq_top`).  The antitonicity of `x ↦ x ^ z` on `ℝ≥0∞`
+  for `z ≤ 0` is `BrOC.ennreal_rpow_le_rpow_of_nonpos` (M00, `Basic.lean`, shared with the module
+  files of M07, M10, M11).
 * The layer cake formula `∫ f^q = ∫₀^∞ q t^{q-1} μ{f > t} dt` for `ℝ≥0∞`-valued `f` (Mathlib has it
   only for real-valued `f`): `rpow_eq_lintegral_indicator`, `lintegral_rpow_eq_lintegral_meas_lt`.
 * `L^p` duality for `ℝ≥0∞`-valued functions, in the form "a bound on all pairings bounds the norm"
@@ -29,11 +31,6 @@ namespace BrOC.Harmonic
 
 /-! ## §1. `ENNReal` powers and one-dimensional power integrals -/
 
-/-- `x ↦ x ^ z` is antitone on `ℝ≥0∞` for `z ≤ 0`. -/
-theorem ennreal_rpow_le_rpow_of_nonpos {x y : ℝ≥0∞} {z : ℝ} (hxy : x ≤ y) (hz : z ≤ 0) :
-    y ^ z ≤ x ^ z := by
-  sorry
-
 /-- `∫_0^b t^s dt = b^{s+1}/(s+1)` for `s > -1`, as a lower integral. -/
 theorem lintegral_Ioo_rpow {b s : ℝ} (hb : 0 ≤ b) (hs : -1 < s) :
     ∫⁻ t in Ioo 0 b, ENNReal.ofReal (t ^ s) = ENNReal.ofReal (b ^ (s + 1) / (s + 1)) := by
@@ -44,7 +41,8 @@ theorem lintegral_Ioi_rpow {d s : ℝ} (hd : 0 < d) (hs : s < -1) :
     ∫⁻ t in Ioi d, ENNReal.ofReal (t ^ s) = ENNReal.ofReal (d ^ (s + 1) / -(s + 1)) := by
   sorry
 
-/-- `∫_0^b t^s dt = ∞` for `b > 0` and `s ≤ -1`. -/
+/-- `∫_0^b t^s dt = ∞` for `b > 0` and `s ≤ -1`.  (M10 has the same fact with the integrand
+`ENNReal.ofReal t ^ s`: `BrOC.lintegral_Ioo_zero_ofReal_rpow_eq_top`, `Ball/Green.lean`.) -/
 theorem lintegral_Ioo_rpow_eq_top {b s : ℝ} (hb : 0 < b) (hs : s ≤ -1) :
     ∫⁻ t in Ioo 0 b, ENNReal.ofReal (t ^ s) = ∞ := by
   sorry

@@ -13,9 +13,10 @@ public import BrunaOrtegaCerda.Basic
 
 See `blueprint/M11_Section2.md`.  Paper: pp. 572–573 (TeX l. 91–137).
 
-Throughout, `1 ≤ p < ∞` (`p : ℝ`, `MemLp u (ENNReal.ofReal p) volume`; the claims are false for
-`p = ∞`, NOTEBOOK N2-3), `Δu = μ` weakly on `E` (`IsWeakLaplacian univ u μ`) and `μ` is finite on
-compact sets.
+Throughout, `1 ≤ p < ∞` (`p : ℝ`, `MemLp u (ENNReal.ofReal p) volume`), `Δu = μ` weakly on `E`
+(`IsWeakLaplacian univ u μ`) and `μ` is finite on compact sets.  Liouville, `u ≤ 0`, uniqueness
+and the representation are false for `p = ∞` (constants, NOTEBOOK N11-1); claim 5 survives at
+`p = ∞` (item 6).
 
 1. A (weakly) harmonic function in `L^p(E)` vanishes (`harmonic_Lp_eq_zero`,
    `weakHarmonic_Lp_ae_eq_zero`, from M02's Liouville); hence `u` is determined by `μ`
@@ -27,6 +28,10 @@ compact sets.
    `−c_n T₂μ` solves `Δu = μ` whenever `T₂μ ∈ L^p` (`subharmonic_Lp_of_rieszPotential`).
 5. Hence, for `n ≥ 3`, a subharmonic `u ∈ L^p(E)` with `Δu = μ` exists iff `T₂μ ∈ L^p(E)`
    (`exists_subharmonic_Lp_iff`); for `n = 2` iff `μ = 0`.
+6. `p = ∞` (p. 571 announces `1 ≤ p ≤ ∞`): a bounded `u` with `Δu = μ` exists iff `T₂μ` is
+   bounded (`n ≥ 3`, `exists_subharmonic_Linfty_iff`), resp. iff `μ = 0` (`n = 2`,
+   `exists_subharmonic_Linfty_iff_of_eq_two`): the bound `|u * η_R − u| ≲ ‖u‖_∞` replaces the
+   limit `u * η_R → 0`.
 
 **Route** (README §2.7, NOTEBOOK N11-2).  Instead of the Green decomposition in `B(0, R)` and the
 least harmonic majorants `h_R`, we use M02's a.e. identity
@@ -291,17 +296,19 @@ theorem memLp_newtonPotential {p : ℝ} (hp : 0 < p) {μ : Measure E} (c : ℝ)
     MemLp (fun x ↦ -(c * (rieszPotential 2 μ x).toReal)) (ENNReal.ofReal p) volume :=
   sorry
 
-/-- Fubini's hypothesis for `∫∫ Γ(x − y) ΔΦ(x) dx dμ(y)`, `T₂μ ∈ L^p`, `p ≥ 1`. -/
-theorem integrable_fundSol_mul_laplacian (hn : 3 ≤ finrank ℝ E) {p : ℝ} (hp : 1 ≤ p)
-    {μ : Measure E} [SFinite μ] (hT : ∫⁻ x, rieszPotential 2 μ x ^ p < ∞) {Φ : E → ℝ}
+/-- Fubini's hypothesis for `∫∫ Γ(x − y) ΔΦ(x) dx dμ(y)`, when `T₂μ` is integrable on compact
+sets (e.g. `T₂μ ∈ L^p`, `p ≥ 1`, by `setLIntegral_rieszPotential_lt_top`, or `T₂μ` bounded). -/
+theorem integrable_fundSol_mul_laplacian (hn : 3 ≤ finrank ℝ E) {μ : Measure E} [SFinite μ]
+    (hT : ∀ K : Set E, IsCompact K → ∫⁻ x in K, rieszPotential 2 μ x < ∞) {Φ : E → ℝ}
     (hΦ : IsTestFunction univ Φ) :
     Integrable (Function.uncurry fun x y ↦ fundSol (x - y) * Δ Φ x) (volume.prod μ) :=
   sorry
 
-/-- The Newtonian potential `−c_n T₂μ` solves `Δu = μ` weakly on `E` when `T₂μ ∈ L^p`, `p ≥ 1`,
-`n ≥ 3` (Fubini and `Φ = Γ * ΔΦ`; no finiteness hypothesis on `μ` is needed). -/
-theorem isWeakLaplacian_newtonPotential (hn : 3 ≤ finrank ℝ E) {p : ℝ} (hp : 1 ≤ p)
-    {μ : Measure E} (hT : ∫⁻ x, rieszPotential 2 μ x ^ p < ∞) :
+/-- The Newtonian potential `−c_n T₂μ` solves `Δu = μ` weakly on `E` when `T₂μ` is integrable
+on compact sets (e.g. `T₂μ ∈ L^p`, `p ≥ 1`, or `T₂μ` bounded), `n ≥ 3` (Fubini and `Φ = Γ * ΔΦ`;
+no finiteness hypothesis on `μ` is needed). -/
+theorem isWeakLaplacian_newtonPotential (hn : 3 ≤ finrank ℝ E) {μ : Measure E}
+    (hT : ∀ K : Set E, IsCompact K → ∫⁻ x in K, rieszPotential 2 μ x < ∞) :
     IsWeakLaplacian univ (fun x ↦ -(newtonConst E * (rieszPotential 2 μ x).toReal)) μ :=
   sorry
 
@@ -314,7 +321,8 @@ theorem subharmonic_Lp_of_rieszPotential (hn : 3 ≤ finrank ℝ E) {p : ℝ} (h
         (rieszPotential 2 μ x).toReal)) (ENNReal.ofReal p) volume ∧
       IsWeakLaplacian univ (fun x ↦ -((((finrank ℝ E : ℝ) - 2) *
         (finrank ℝ E * volume.real (ball (0 : E) 1)))⁻¹ * (rieszPotential 2 μ x).toReal)) μ :=
-  ⟨memLp_newtonPotential (by linarith) _ hT, isWeakLaplacian_newtonPotential hn hp hT⟩
+  ⟨memLp_newtonPotential (by linarith) _ hT,
+    isWeakLaplacian_newtonPotential hn fun _ hK ↦ setLIntegral_rieszPotential_lt_top hp hT hK⟩
 
 /-! ## Claim 5: existence of subharmonic `L^p` solutions -/
 
@@ -335,5 +343,46 @@ theorem exists_subharmonic_Lp_iff_of_eq_two (hn : finrank ℝ E = 2) {p : ℝ} (
   refine ⟨fun ⟨_, hu, h⟩ ↦ (subharmonic_Lp_plane hn hp hμ hu h).2, ?_⟩
   rintro rfl
   exact ⟨0, MemLp.zero, isWeakLaplacian_zero_iff.2 ⟨locallyIntegrableOn_zero, fun Φ _ ↦ by simp⟩⟩
+
+/-! ## `p = ∞`: claim 5 for bounded solutions -/
+
+/-- **`L^∞` form of the limit identity** (any `n ≥ 1`): if `u ∈ L^∞(E)` and `Δu = μ` weakly on `E`
+(`μ` finite on compact sets), there is `C` with `∫ sup_k ψ_{0,k+1}(x − y) dμ(y) ≤ C` for a.e. `x`
+(M02's identity, `|u * η_R(x)| ≤ c_E |B₁| ‖u‖_∞` uniformly in `R`, monotone convergence). -/
+theorem exists_ae_lintegral_iSup_meanValueKernel_le [Nontrivial E] {u : E → ℝ} {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → μ K < ∞) (hu : MemLp u ∞ volume)
+    (h : IsWeakLaplacian univ u μ) :
+    ∃ C : ℝ, ∀ᵐ x, ∫⁻ y, ⨆ k : ℕ, meanValueKernel ((k : ℝ) + 1) (x - y) ∂μ ≤ ENNReal.ofReal C :=
+  sorry
+
+/-- `c · T₂μ ∈ L^∞` when `T₂μ` is bounded a.e. -/
+theorem memLp_top_newtonPotential {μ : Measure E} (c : ℝ) {C : ℝ}
+    (hC : ∀ᵐ x, rieszPotential 2 μ x ≤ ENNReal.ofReal C) :
+    MemLp (fun x ↦ -(c * (rieszPotential 2 μ x).toReal)) ∞ volume :=
+  sorry
+
+/-- **§2, claim 5 for `p = ∞`, `n ≥ 3`** (p. 571 announces `1 ≤ p ≤ ∞`; NOTEBOOK N11-1): there is
+a bounded `u` with `Δu = μ` weakly on `E` iff the Riesz potential `T₂μ` is bounded a.e. -/
+theorem exists_subharmonic_Linfty_iff (hn : 3 ≤ finrank ℝ E) {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → μ K < ∞) :
+    (∃ u : E → ℝ, MemLp u ∞ volume ∧ IsWeakLaplacian univ u μ) ↔
+      ∃ C : ℝ, ∀ᵐ x, rieszPotential 2 μ x ≤ ENNReal.ofReal C :=
+  sorry
+
+/-- **§2, claim 5 for `p = ∞`, `n = 2`**: there is a bounded `u` with `Δu = μ` weakly on `E` iff
+`μ = 0`. -/
+theorem exists_subharmonic_Linfty_iff_of_eq_two (hn : finrank ℝ E = 2) {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → μ K < ∞) :
+    (∃ u : E → ℝ, MemLp u ∞ volume ∧ IsWeakLaplacian univ u μ) ↔ μ = 0 := by
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  refine ⟨fun ⟨_, hu, h⟩ ↦ ?_, ?_⟩
+  · obtain ⟨C, hC⟩ := exists_ae_lintegral_iSup_meanValueKernel_le hμ hu h
+    simp_rw [lintegral_iSup_meanValueKernel_of_eq_two hn μ] at hC
+    obtain ⟨_, hx⟩ := hC.exists
+    refine Measure.measure_univ_eq_zero.1 (by_contra fun hne ↦ ?_)
+    rw [ENNReal.top_mul hne, top_le_iff] at hx
+    exact ENNReal.ofReal_ne_top hx
+  · rintro rfl
+    exact ⟨0, MemLp.zero, isWeakLaplacian_zero_iff.2 ⟨locallyIntegrableOn_zero, fun Φ _ ↦ by simp⟩⟩
 
 end BrOC

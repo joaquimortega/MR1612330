@@ -10,9 +10,10 @@ proof (p. 573 bottom – p. 574 top), §3.2 up to Lemma 3.2 and its proof (p. 57
 **Depends on.**
 - M00 (`Defs.lean`): `rieszPotential`, `fracMaximal`, `localMaximal`, `bdist`.
 - M03: `Harmonic.{tent, cone, carlesonFn, coneIntegral, tent_ball_subset, tent_subset_pos, measurableSet_cone,
-  measurable_coneIntegral, coneIntegral_prod_withDensity, lintegral_coneIntegral_rpow_le, le_ballMaximal, ennreal_rpow_le_rpow_of_nonpos,
+  measurable_coneIntegral, coneIntegral_prod_withDensity, lintegral_coneIntegral_rpow_le, le_ballMaximal,
   lintegral_Ioo_rpow, lintegral_Ioi_rpow, lintegral_Ioo_rpow_eq_top}` (and, inside their proofs, the rest of
   M03).
+- M00 (`Basic.lean`): `ennreal_rpow_le_rpow_of_nonpos` (moved there from M03, rv6 F4).
 - Mathlib (checked): `Measure.prod_prod`, `lintegral_prod`, `lintegral_withDensity_eq_lintegral_mul`,
   `withDensity_apply`, `Measure.restrict_restrict`, `Measure.restrict_apply`, `Measure.restrict_apply_le`,
   `Measure.restrict_apply_univ`, `Measure.restrict_le_self`, `Measure.restrict_mono`, `lintegral_mono'`,
@@ -89,7 +90,7 @@ S). The proof is the paper's, with two changes:
 ### 1.1 `fracMaximal_le_rieszPotential` (`α ≤ n`)
 `iSup₂_le`: fix `t > 0`. For `y ∈ ball x t`, `edist x y = ofReal (dist x y) ≤ ofReal t` (`edist_dist`,
 `ENNReal.ofReal_le_ofReal`, `mem_ball'`), so `ofReal t ^ (α − n) ≤ edist x y ^ (α − n)`
-(`Harmonic.ennreal_rpow_le_rpow_of_nonpos`, `α − n ≤ 0`). Then
+(`ennreal_rpow_le_rpow_of_nonpos`, M00, `α − n ≤ 0`). Then
 `μ(B(x,t)) ofReal t^{α−n} = ∫⁻ y in ball x t, ofReal t^{α−n} ∂μ` (`setLIntegral_const`, `mul_comm`)
 `≤ ∫⁻ y in ball x t, edist x y^{α−n} ∂μ` (`setLIntegral_mono' measurableSet_ball`)
 `≤ ∫⁻ y, edist x y^{α−n} ∂μ = T_α μ(x)` (`setLIntegral_le_lintegral`).
@@ -144,7 +145,8 @@ times; fix `c, r` with `x ∈ ball c r` (so `r > 0`). It suffices (`ENNReal.div_
 4. `K₁ μ*_α(x) |B| = μ*_α(x) ofReal (2^{n−α}/α) ofReal (r^n)` (`|B| = ofReal (r^n) ω`, cancel `ω` with
    `ENNReal.div_mul_cancel`). Real identity: `(2r)^{n−α} · r^α/α = 2^{n−α} r^n/α` (`Real.mul_rpow`,
    `← Real.rpow_add hr`, `(n − α) + α = n`, `Real.rpow_natCast`); transport with `ENNReal.ofReal_rpow_of_pos`,
-   `ENNReal.ofReal_mul`. Combine 1–4 (`mul_le_mul_right'`).
+   `ENNReal.ofReal_mul`. Combine 1–4 (`gcongr`, or `mul_le_mul'`; `mul_le_mul_right'` does not exist in this
+   Mathlib, rv2 F3, and `mul_le_mul_left h a : b * a ≤ c * a` is the right-factor form).
 
 ### 1.7 `fracMaximal_eq_top_of_measure_ball_eq_top`
 First `r₀ > 0`: otherwise `ball x₀ r₀ = ∅` (`Metric.ball_eq_empty`) has measure `0 ≠ ∞`. Then `t := r₀ + dist x₀ x > 0`, `ball x₀ r₀ ⊆ ball x t` (`Metric.ball_subset_ball'`), so `μ(B(x,t)) = ∞`
@@ -617,8 +619,12 @@ Every item was checked against the render of the printed PDF (pages 4–6) and t
    (`carlesonFn_rieszLift_le`; with tents, `T̂(B(c,r)) ⊆ B(c,r) × (0,r]`, `∫_0^r t^{α−1}dt = r^α/α`). Only `≲`
    is used.
 5. **E-16 (already in `SOURCE_DIFFERENCES.md`), confirmed**, with the treatment used here. p. 575, TeX l. 252–263.
-   `∫_{|x−y|≤ε} |x−y|^{2−n} dμ = (n−2)∫_0^ε t^{1−n}μ(B(x,t))dt + ε^{2−n}μ(B̄(x,ε))`; "the previous integral
-   equals `∫_{Γ(x)} t^{−n} dμ̃`" lacks the factor `n − 2` and has `dμ̃(x,t)` for `dμ̃(y,t)`; moreover, for `x ∈ B(0,ε)`
+   `∫_{|x−y|≤ε} |x−y|^{2−n} dμ = (n−2)∫_0^ε t^{1−n}μ(B(x,t))dt + ε^{2−n}μ(B̄(x,ε))`. The certain errors are the
+   missing boundary term `ε^{2−n}μ(B̄(x,ε))` and the variable name (`dμ̃(x,t)` for `dμ̃(y,t)`). The factor `n − 2`
+   is outside the integral `∫_0^ε t^{1−n}μ(B(x,t))dt` that the text ("the previous integral") identifies with
+   `∫_{Γ(x)} t^{−n} dμ̃ = A(μ̃)(x)`, so the printed identification is right for that integral, and for the chain
+   "LHS of (1) `≲ ‖A(μ̃)‖_p^p`" the factor is harmless (rv2 F9; the same nuance should be added to E-16 of
+   `SOURCE_DIFFERENCES.md`). Moreover, for `x ∈ B(0,ε)`
    the identity `∫_0^ε t^{1−n} μ(B(x,t)) dt = A(μ̃)(x)` holds because `B(x,t) ⊆ B(0,2ε)` for `t < ε` (so the cut-off
    `1_{B(0,2ε)}` does not matter). The boundary term is absorbed: `ε^{2−n}μ(B̄(x,ε)) ≤ 2^{n−2} sup_{r≤5ε}
    μ(B(x,r))r^{2−n}` (`r = 2ε`; `boundary_le_truncMaximal`). Formalized as an inequality

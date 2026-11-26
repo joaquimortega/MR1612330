@@ -15,9 +15,11 @@ See `blueprint/M10_Theorem35.md` §4–§5.  J. Bruna, J. Ortega-Cerdà, Ann. SN
 
 Let `Δu = μ` weakly with `|u| ≤ M` a.e.
 
-**Condition (2)**, on any open `Ω` (`exists_cond2_of_bounded`): M02's mean-value inequality with
-`R = √λ δ(x)` gives `c ∫₀^{λδ(x)} μ(B(x, t)) t^{1−n} dt ≤ u * η_R(x) − u(x) ≤ 2M` for a.e. `x`;
-the left side is lower semicontinuous in `x`, so the bound holds at every `x ∈ Ω`.
+**Condition (2)**, on any `Ω` (`exists_cond2_of_bounded`; no openness needed, the left side
+vanishes where `δ = 0`): M02's mean-value inequality with `R = √λ δ(x)` gives
+`c ∫₀^{λδ(x)} μ(B(x, t)) t^{1−n} dt ≤ u * η_R(x) − u(x) ≤ 2M` for a.e. `x` with `δ(x) > 0`; the
+left side is lower semicontinuous in `x` and `{δ > 0}` is open, so the bound holds at every
+`x ∈ Ω`.
 
 **Carleson** on the unit ball (`isCarlesonOn_of_bounded`): test functions
 `Φ_ε = ε · convexRamp(w_ζ/ε)` built from the superharmonic function
@@ -183,7 +185,7 @@ theorem isCarlesonOn_of_bounded [Nontrivial E] {μ : Measure E}
       (μ.withDensity fun y ↦ ENNReal.ofReal (bdist (ball (0 : E) 1) y)) :=
   sorry
 
-/-! ## Necessity of condition (2) (any open set) -/
+/-! ## Necessity of condition (2) (any set `Ω`) -/
 
 /-- `x ↦ ∫₀^{λδ(x)} μ(B(x, t)) t^{1−n} dt` is lower semicontinuous (any `Ω`, `λ`, `μ`). -/
 theorem lowerSemicontinuous_lintegral_measure_ball (Ω : Set E) (lam : ℝ) (μ : Measure E) :
@@ -202,9 +204,9 @@ theorem mollify_le_of_ae_le {R : ℝ} (hR : 0 < R) {u : E → ℝ} {x : E}
     (hM : ∀ᵐ y ∂(volume.restrict (closedBall x R)), u y ≤ M) : mollify R u x ≤ M :=
   sorry
 
-/-- **Necessity of (2)** (any open `Ω`): if `Δu = μ` weakly on `Ω` with `|u| ≤ M` a.e., then
-`∫₀^{λδ(x)} μ(B(x, t)) t^{1−n} dt ≤ C` for every `x ∈ Ω` (`C = 2M/c(√λ)`). -/
-theorem exists_cond2_of_bounded [Nontrivial E] {Ω : Set E} (hΩ : IsOpen Ω) {μ : Measure E}
+/-- **Necessity of (2)** (any `Ω`, open or not): if `Δu = μ` weakly on `Ω` with `|u| ≤ M` a.e.,
+then `∫₀^{λδ(x)} μ(B(x, t)) t^{1−n} dt ≤ C` for every `x ∈ Ω` (`C = 2M/c(√λ)`). -/
+theorem exists_cond2_of_bounded [Nontrivial E] {Ω : Set E} {μ : Measure E}
     (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {u : E → ℝ} (hΔ : IsWeakLaplacian Ω u μ)
     {M : ℝ} (hM : ∀ᵐ x ∂(volume.restrict Ω), |u x| ≤ M) {lam : ℝ}
     (hlam : lam ∈ Ioo (0 : ℝ) 1) :

@@ -102,7 +102,10 @@ theorem enorm_ballGreen_le_far {x y : E} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 
         edist x y ^ (-(finrank ℝ E : ℝ)) :=
   sorry
 
-/-- `∫₀^ρ s^q ds = ∞` for `q ≤ −1` and `ρ > 0`. -/
+/-- `∫₀^ρ s^q ds = ∞` for `q ≤ −1` and `ρ > 0`.  (The same fact with the integrand
+`ENNReal.ofReal (s ^ q)` is M03's `BrOC.Harmonic.lintegral_Ioo_rpow_eq_top`, in a plain file that
+this module cannot import; the two integrands agree on `Ioo 0 ρ` by
+`ENNReal.ofReal_rpow_of_pos`.) -/
 theorem lintegral_Ioo_zero_ofReal_rpow_eq_top {q : ℝ} (hq : q ≤ -1) {ρ : ℝ} (hρ : 0 < ρ) :
     ∫⁻ s in Ioo 0 ρ, ENNReal.ofReal s ^ q = ∞ :=
   sorry

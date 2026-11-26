@@ -27,7 +27,8 @@ Import graph: `Defs ← Distance ← Balls ← Boundary`, `Distance ← Covering
   `LipschitzOnWith.of_dist_le_mul`, `finite_cover_balls_of_compact`, `Finset.exists_max_image`,
   `MeasureTheory.Measure.addHaar_ball_of_pos`, `measure_biUnion_finset`,
   `measure_biUnion_finset_le`, `lintegral_tsum`, `lintegral_finsetSum'`, `lintegral_iUnion_le`,
-  `lintegral_mono_set`, `ENNReal.tsum_geometric`, `ENNReal.tsum_eq_iSup_sum`,
+  `lintegral_mono_set`, `ENNReal.tsum_geometric`, `tsum_eq_iSup_sum` (`ENNReal.tsum_eq_iSup_sum` is
+  deprecated), `le_lintegral_add`, `lintegral_const_mul'`,
   `ENNReal.ofReal_rpow_of_pos`, `exists_nat_pow_near`, `exists_nat_pow_near_of_lt_one`,
   `Besicovitch.exist_disjoint_covering_families`, `HasBesicovitchCovering.no_satelliteConfig`,
   `Set.PairwiseDisjoint.countable_of_isOpen`, `Set.InjOn.pairwiseDisjoint_image`.
@@ -123,8 +124,9 @@ coordinates. Everything is derived from one elementary geometric property:
 - The covering is packaged as a structure `BesicovitchFamilies` plus a ready-made
   local-to-global inequality, which is the form in which M06 uses it.
 - All four files are `module`s (`@[expose] public noncomputable section`), so that both `module`
-  and plain files (in particular the `module` root `BrunaOrtegaCerda.lean`) can import them: a
-  `module` cannot import a plain file (checked: "cannot import non-`module` … from `module`").
+  and plain files can import them: a `module` cannot import a plain file (checked: "cannot import
+  non-`module` … from `module`"), and M06 and other consumers may be modules. (The root
+  `BrunaOrtegaCerda.lean` is a **plain** file, README §2.9; rv2 F6.)
 
 **Hypothesis conventions.** Lemmas about `δ` are stated for arbitrary sets (or open sets
 `Ω ≠ univ`) to keep hypotheses minimal; users with `hΩ : IsC2Domain Ω` and `[Nontrivial E]` pass
@@ -133,9 +135,11 @@ whenever `Ω ≠ univ` is derived from boundedness; users with `hn : 2 ≤ finra
 `Module.nontrivial_of_finrank_pos (by omega)`. Metric-only lemmas have only
 `[NormedAddCommGroup E]`; instances `[FiniteDimensional ℝ E]`, `[MeasurableSpace E]`,
 `[BorelSpace E]` appear only where needed (so that no `unusedSectionVars` warning appears once
-the proofs are written). Lemmas whose *proofs* need Lebesgue measure but whose *statements* do
-not (`card_le_of_separated`, `tsum_indicator_ball_le`) must use the local instances
-`letI : MeasurableSpace E := borel E; haveI : BorelSpace E := ⟨rfl⟩` inside the proof.
+the proofs are written). The only lemma whose *proof* needs Lebesgue measure but whose *statement*
+does not is `card_mul_pow_le_of_pairwiseDisjoint` (§1.6); it uses the local instances
+`letI : MeasurableSpace E := borel E; haveI : BorelSpace E := ⟨rfl⟩` inside its proof.
+`card_le_of_separated` and `tsum_indicator_ball_le` reach the measure only through §1.6, so they
+need no local instances (rv2 F7).
 
 ---
 
@@ -743,7 +747,7 @@ for every `y`, `∑' x : S, (B(x, κτδ(x))).indicator 1 y ≤ ofReal (Nκ)`,
 `Nκ := ((κ+1)(1+κτ)/(1−κτ))ⁿ`.
 
 Proof.
-1. `ENNReal.tsum_eq_iSup_sum` and `iSup_le`: it suffices that for every `T : Finset S`,
+1. `tsum_eq_iSup_sum` and `iSup_le`: it suffices that for every `T : Finset S`,
    `∑_{x ∈ T} indicator = card T' ≤ ofReal Nκ`, where `T' := T.filter (fun x ↦ y ∈ B(x, κτδ(x)))`
    (`Set.indicator_apply`, `Finset.sum_ite`, `Finset.sum_const_zero`, `Finset.sum_const`,
    `nsmul_one`). If `T' = ∅` the sum is `0`.
@@ -766,22 +770,25 @@ Check against the paper (p. 576, `κ = 3`): `m = (1 − 3τ)⁻¹` satisfies
 B(y, (3τ + m)δ(y))` (as `4τm ≤ 3τ + m ⟺ m(4τ − 1) ≤ 3τ`, true for `τ < 1/4`); and for `τ < 1/8`,
 `N₃ = (4(1+3τ)/(1−3τ))ⁿ ≤ (44/5)ⁿ` depends only on `n`, as claimed.
 
-### 5.4 `tsum_lintegral_ball_le` (bounded overlap, integrated)
+### 5.4 `tsum_lintegral_ball_le` (bounded overlap, integrated; any `F`)
 
-Statement: as 5.3, plus `F : E → ℝ≥0∞` a.e.-measurable for `volume.restrict Ω` ⇒
+Statement: as 5.3, for any `F : E → ℝ≥0∞` (explicit argument; no measurability, rv2 F2) ⇒
 `∑' x : S, ∫⁻ y in B(x, κτδ(x)), F ≤ ofReal Nκ · ∫⁻ y in Ω, F`.
 
-Proof.
-1. `B(x, κτδ(x)) ⊆ Ω` (`ball_subset_of_le_one hκτ.le`), so
-   `∫⁻ y in B(x, κτδ(x)), F y = ∫⁻ y in Ω, (B(x, κτδ(x))).indicator F y`
-   (`lintegral_indicator measurableSet_ball` with `Measure.restrict_restrict`,
-   `Set.inter_eq_left.2`).
-2. `ENNReal.tsum_eq_iSup_sum`, `iSup_le`; for `T : Finset S`:
-   `∑_{x∈T} ∫⁻_Ω indicator_x F = ∫⁻_Ω ∑_{x∈T} indicator_x F` (`lintegral_finsetSum'`, terms
-   `hF.indicator measurableSet_ball`) `= ∫⁻_Ω (∑_{x∈T} indicator_x 1) · F`
-   (`Set.indicator_mul_left`/pointwise `Finset.sum_mul`) `≤ ∫⁻_Ω ofReal Nκ · F`
-   (`lintegral_mono`; `∑_{x∈T} ≤ ∑'` by `ENNReal.sum_le_tsum`, then 5.3) `= ofReal Nκ ∫⁻_Ω F`
-   (`lintegral_const_mul'' _ hF`).
+Proof (only the superadditivity of `∫⁻`, which needs no measurability). Write `B'_x := B(x, κτδ(x))`.
+1. `B'_x ⊆ Ω` (`ball_subset_of_le_one hκτ.le`; if `κτ ≤ 0` the ball is empty), so
+   `∫⁻ y in B'_x, F y = ∫⁻ y in Ω, B'_x.indicator F y`
+   (`lintegral_indicator measurableSet_ball` with `Measure.restrict_restrict measurableSet_ball`,
+   `Set.inter_eq_left.2`): only `measurableSet_ball` is needed, not `MeasurableSet Ω`.
+2. `tsum_eq_iSup_sum` (`ENNReal.tsum_eq_iSup_sum` is deprecated), `iSup_le`; fix `T : Finset S`.
+   - *Superadditivity:* `∑_{x∈T} ∫⁻_Ω B'_x.indicator F ≤ ∫⁻_Ω ∑_{x∈T} B'_x.indicator F`, by induction on
+     `T` (`Finset.induction_on`, `Finset.sum_insert`, `le_lintegral_add` — the direction
+     `∫⁻ f + ∫⁻ g ≤ ∫⁻ (f + g)` holds for all `f, g`; `add_le_add_left` for the induction step).
+   - *Pointwise:* `∑_{x∈T} B'_x.indicator F y = (∑_{x∈T} B'_x.indicator 1 y) · F y`
+     (`Set.indicator_apply`, `Finset.sum_mul`) `≤ ofReal Nκ · F y` (`ENNReal.sum_le_tsum`, then 5.3,
+     `mul_le_mul_left`), hence `lintegral_mono`.
+   - `∫⁻_Ω ofReal Nκ · F = ofReal Nκ ∫⁻_Ω F` (`lintegral_const_mul' _ _ ENNReal.ofReal_ne_top`; this form
+     needs no measurability because the constant is `≠ ∞`).
 
 ### 5.5 `BesicovitchFamilies.lintegral_le` (covering inequality, any `F`)
 
@@ -793,14 +800,14 @@ Proof.
 
 ### 5.6 `BesicovitchFamilies.lintegral_le_of_forall_ball` (local-to-global, p. 576)
 
-Statement: `τ > 0`, `κτ < 1`, `G` a.e.-measurable for `volume.restrict Ω`, `C : ℝ≥0∞`,
+Statement: `τ > 0`, `κτ < 1`, any `F, G` (no measurability, rv2 F2), `C : ℝ≥0∞`,
 `hloc : ∀ x ∈ Ω, ∫⁻_{B(x, τδ(x))} F ≤ C ∫⁻_{B(x, κτδ(x))} G` ⇒
 `∫⁻_Ω F ≤ N · C · ofReal Nκ · ∫⁻_Ω G`.
 
 Proof. By 5.5, `∫_Ω F ≤ ∑_i ∑'_{x} ∫_{B_x} F ≤ ∑_i ∑'_x C ∫_{B'_x} G` (`hloc` with
 `x ∈ centers i ⊆ Ω`; `ENNReal.tsum_le_tsum`, `Finset.sum_le_sum`)
 `= ∑_i C ∑'_x ∫_{B'_x} G` (`ENNReal.tsum_mul_left`) `≤ ∑_i C · ofReal Nκ ∫_Ω G` (5.4 with
-`S = centers i`, `B.pairwiseDisjoint_ball i`) `= N · C · ofReal Nκ · ∫_Ω G`
+`S = centers i`, `B.pairwiseDisjoint_ball i`, `F := G`) `= N · C · ofReal Nκ · ∫_Ω G`
 (`Finset.sum_const`, `Finset.card_univ`, `Fintype.card_fin`, `nsmul_eq_mul`, `mul_assoc`).
 
 **Use in M06.** With `F = (T_{τ'}μ)^p`, `G = (μ*_{λ})^p` and `hloc` from Lemma 3.2 on
@@ -1312,14 +1319,15 @@ end BrOC
    uniform ball condition (`IsC2Domain.lintegral_bdist_rpow_neg_le`), with the dyadic
    consequences `IsC2Domain.lintegral_compl_ball_le`, `IsC2Domain.lintegral_ball_edist_le`.
    (Shared entry with M08.)
-3. **G (minor, constants made explicit) — p. 576, TeX l. 298–303.** "if `y ∈ B'_x` then
-   `m⁻¹δ(y) ≤ δ(x) ≤ mδ(y)` for some constant `m = m(τ)`, whence the balls `B_x ∈ B_i` such that
-   `y ∈ B'_x` … are all of them in the ball `B(y, (3τ + m)δ(y))`". Checked: `m = (1 − 3τ)⁻¹`
-   works, and `B_x ⊆ B(y, 4τδ(x)) ⊆ B(y, 4τmδ(y)) ⊆ B(y, (3τ+m)δ(y))` since
-   `4τm ≤ 3τ + m ⟺ m(4τ − 1) ≤ 3τ` holds for `τ < 1/4`. The overlap number is
-   `≤ (4(1+3τ)/(1−3τ))ⁿ ≤ (44/5)ⁿ` for `τ < 1/8`, so "depending only on `n`" is correct because
-   `τ < 1/8`. The printed claim is correct; the entry only records the explicit constants
-   (`tsum_indicator_ball_le` with `κ = 3`). Probably no NOTEBOOK entry needed.
+3. **G (minor) — p. 576, TeX l. 298–303; merged with M06 §8.2 (one entry, rv2 F8).** "if
+   `y ∈ B'_x` then `m⁻¹δ(y) ≤ δ(x) ≤ mδ(y)` for some constant `m = m(τ)`, whence the balls
+   `B_x ∈ B_i` such that `y ∈ B'_x` … are all of them in the ball `B(y, (3τ + m)δ(y))`". The
+   printed **claim** (bounded overlap with a constant depending only on `n`) is correct; the printed
+   **justification** (all balls inside `B(y, (3τ+m)δ(y))`) only gives the `τ`-dependent count
+   `(m(3τ+m)/τ)ⁿ`. Fix: `m = (1 − 3τ)⁻¹` works, the balls lie in `B(y, 4τmδ(y))` (indeed
+   `B_x ⊆ B(y, 4τδ(x)) ⊆ B(y, 4τmδ(y))`), and the count is `(4(1+3τ)/(1−3τ))ⁿ ≤ (44/5)ⁿ` for
+   `τ < 1/8` (`tsum_indicator_ball_le` with `κ = 3`). The full entry is M06 §8.2; cite it from
+   both modules.
 4. **G (unformalized remark) — p. 579, TeX l. 442–447.** "The same proof will go through if for
    any point `x` close to the boundary, we can find a point `z` outside `Ω` such that the distance
    of `z` to the boundary of `Ω` is comparable to `|z − x|`." The proof of Theorem 3.3 also needs
@@ -1342,10 +1350,10 @@ end BrOC
    (packing, tube estimate, boundary integrability and its dyadic corollaries). The root file
    `BrunaOrtegaCerda.lean` should import all four `Domain/*` files (the root owner decides). The
    four files are `module`s with `public import` and `@[expose] public noncomputable section`;
-   checked: the current `module` root can `public import` them, and a plain file can `import` them
-   (and unfold `nearestPt`). Note for all modules: a `module` file cannot import a plain file
-   ("cannot import non-`module` … from `module`"), so if the root stays a `module`, every file it
-   imports must be a `module` (README §2.9 says other files "may be plain").
+   checked: a `module` can `public import` them, and a plain file (such as the plain root, README
+   §2.9) can `import` them (and unfold `nearestPt`). Note for all modules: a `module` file cannot
+   import a plain file ("cannot import non-`module` … from `module`"). (Done: the root imports all
+   four files.)
 2. **M00 (`Basic.lean`):** please do not declare the general `bdist` lemmas provided here
    (`BrOC.lipschitzWith_bdist`, `BrOC.continuous_bdist`, `BrOC.measurable_bdist`,
    `BrOC.bdist_nonneg`, `BrOC.bdist_pos`, `BrOC.bdist_pos_iff`, `BrOC.bdist_comparable`,
@@ -1359,6 +1367,5 @@ end BrOC
    `IsC2Domain.lintegral_compl_ball_le`, `IsC2Domain.lintegral_ball_edist_le` (`0 ≤ s < 1`); choose
    the Schur exponent `a` with `a q < 1` and `a q' < 1`.
 4. **M06:** use `exists_besicovitchFamilies` and `BesicovitchFamilies.lintegral_le_of_forall_ball`
-   (`κ = 3`); measurability of `μ*_λ` (needed as `AEMeasurable G`) is M06's (it is lower
-   semicontinuous).
+   (`κ = 3`); since rv2 F2 no measurability of `F`, `G` is required (M06 Request 3).
 5. No change to `Defs.lean` requested.

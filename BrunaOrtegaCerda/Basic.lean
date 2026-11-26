@@ -17,7 +17,10 @@ See `blueprint/M00_Defs.md`.
 * `IsC2Domain`: balls (hence the disc) are `C²` domains.  (`IsC2Domain.isOpen`, `.isBounded`,
   `.ne_univ`: M05, `Domain/Balls.lean`.)
 * `IsRadonOn`: `μ`-a.e. point lies in `Ω`, `σ`-finiteness on open sets, closed balls inside `Ω`
-  have finite measure, restriction, sums.
+  have finite measure, restriction, sums.  `sigmaFinite_restrict`: a measure finite on the compact
+  subsets of an open `Ω` (the hypothesis of the main statements, README §2.4) has `μ|_Ω`
+  `σ`-finite.
+* `ennreal_rpow_le_rpow_of_nonpos`: `x ↦ x ^ z` is antitone on `ℝ≥0∞` for `z ≤ 0`.
 * Lower semicontinuity (hence measurability, for an arbitrary measure `μ`) of `rieszPotential`,
   `fracMaximal`, `localMaximal`, `localPotential`, via a Fatou-type lemma
   `lowerSemicontinuous_lintegral`.
@@ -29,6 +32,16 @@ open scoped ENNReal NNReal
 @[expose] public noncomputable section
 
 namespace BrOC
+
+/-! ## Powers in `ℝ≥0∞` -/
+
+/-- `x ↦ x ^ z` is antitone on `ℝ≥0∞` for `z ≤ 0` (Mathlib has it only on `ℝ` and `ℝ≥0`).
+Shared by M03, M06, M07, M10, M11 (this file is a `module`, so both plain and module files can
+import it). -/
+theorem ennreal_rpow_le_rpow_of_nonpos {x y : ℝ≥0∞} {z : ℝ} (hxy : x ≤ y) (hz : z ≤ 0) :
+    y ^ z ≤ x ^ z := by
+  rw [← neg_neg z, ENNReal.rpow_neg y (-z), ENNReal.rpow_neg x (-z)]
+  exact ENNReal.inv_le_inv.2 (ENNReal.rpow_le_rpow hxy (neg_nonneg.2 hz))
 
 section RadonOn
 
@@ -83,8 +96,9 @@ section C2
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- A ball is a `C²` domain, with defining function `ρ(x) = ‖x − c‖² − r²`. -/
-theorem isC2Domain_ball (c : E) {r : ℝ} (hr : 0 < r) : IsC2Domain (ball c r) :=
+/-- A ball is a `C²` domain, with defining function `ρ(x) = ‖x − c‖² − r²` (for `r ≤ 0` the ball
+is empty, a `C²` domain with `ρ ≡ 1`). -/
+theorem isC2Domain_ball (c : E) (r : ℝ) : IsC2Domain (ball c r) :=
   sorry
 
 end C2
@@ -123,6 +137,13 @@ theorem IsRadonOn.measure_closedBall_lt_top [ProperSpace E] (h : IsRadonOn Ω μ
 /-- A Radon measure on an open subset of a proper space is `σ`-finite. -/
 theorem IsRadonOn.sigmaFinite [ProperSpace E] [OpensMeasurableSpace E] (h : IsRadonOn Ω μ)
     (hΩ : IsOpen Ω) : SigmaFinite μ :=
+  sorry
+
+/-- If `μ` is finite on the compact subsets of the open set `Ω` (of a proper space), then `μ|_Ω`
+is `σ`-finite.  This is the form used with the local-finiteness hypothesis of the main statements
+(README §2.4); shared by M06, M09, M10. -/
+theorem sigmaFinite_restrict [ProperSpace E] [OpensMeasurableSpace E] (hΩo : IsOpen Ω)
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) : SigmaFinite (μ.restrict Ω) :=
   sorry
 
 end Radon

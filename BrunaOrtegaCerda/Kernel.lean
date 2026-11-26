@@ -152,27 +152,30 @@ def kerBound (Ω : Set E) (x y : E) : ℝ≥0∞ :=
 theorem measurable_kerBound : Measurable (Function.uncurry (kerBound (E := E) Ω)) :=
   sorry
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The far branch of `kerBound` as a real expression (`x ≠ y`). -/
 theorem kerBound_eq_far {x y : E} (h : 3 * bdist Ω x ≤ dist x y) (hxy : 0 < dist x y) :
     kerBound Ω x y =
       ENNReal.ofReal (bdist Ω x ^ 3 * dist x y ^ (-((finrank ℝ E : ℝ) + 1))) :=
   sorry
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The near branch of `kerBound` as a real expression (`x ≠ y`). -/
 theorem kerBound_eq_near {x y : E} (h : dist x y < 3 * bdist Ω x) (hxy : 0 < dist x y) :
     kerBound Ω x y =
       ENNReal.ofReal (bdist Ω x ^ ((1 : ℝ) / 2) * dist x y ^ ((3 : ℝ) / 2 - finrank ℝ E)) :=
   sorry
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- `kerBound Ω x x = ∞` when `δ(x) > 0` and `n ≥ 2` (`0 ^ (3/2 − n) = ∞`). -/
 theorem kerBound_self (hn : 2 ≤ finrank ℝ E) {x : E} (hx : 0 < bdist Ω x) :
     kerBound Ω x x = ∞ :=
   sorry
 
 /-- **Far field** (p. 578, Taylor's formula): `|k(x, y)| ≤ C δ(x)³ |x − y|^{−n−1}` for
-`|x − y| ≥ 3δ(x)`, `δ(x) ≤ R₁` (any `y`). -/
-theorem IsReflection.exists_abs_reflKernel_le_far [Nontrivial E] (hΩ : IsC2Domain Ω)
-    (hz : IsReflection Ω R₁ z) :
+`|x − y| ≥ 3δ(x)`, `δ(x) ≤ R₁` (any `y`).  No hypothesis on `Ω`: if `δ(x) = 0` then `z(x) = x`,
+`k(x, ·) = 0` and both sides vanish. -/
+theorem IsReflection.exists_abs_reflKernel_le_far (hz : IsReflection Ω R₁ z) :
     ∃ C : ℝ, ∀ x ∈ Ω, bdist Ω x ≤ R₁ → ∀ y, 3 * bdist Ω x ≤ dist x y →
       |reflKernel Ω R₁ z x y| ≤ C * bdist Ω x ^ 3 * dist x y ^ (-((finrank ℝ E : ℝ) + 1)) :=
   sorry
@@ -226,6 +229,7 @@ theorem IsC2Domain.exists_lintegral_kerBound_mul_rpow_le (hn : 2 ≤ finrank ℝ
         ENNReal.ofReal A * ENNReal.ofReal (bdist Ω x) ^ (-b) :=
   sorry
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Pointwise majorant for the Schur integral in `x` (`0 ≤ c < 1`, `δ(y) > 0`): on
 `|x − y| < 3δ(x)` one only has `δ(x) > max(|x − y|/3, δ(y)/4)`, hence the split at `|x − y| = δ(y)`;
 on `|x − y| ≥ 3δ(x)` one has `|x − y| ≥ 3δ(y)/4`. -/

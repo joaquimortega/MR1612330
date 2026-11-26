@@ -12,8 +12,8 @@ import BrunaOrtegaCerda.Section33
 
 See `blueprint/M09_Section35.md` (paper pp. 577–580).
 
-Plain file (it imports `Theorem34.lean` and M06's `Section32.lean`, which are plain).  Uses M06's
-`sigmaFinite_restrict` and M07's Hölder lemma `lintegral_rpow_le_measure_mul`.
+Plain file (it imports `Theorem34.lean` and M06's `Section32.lean`, which are plain).  Uses M00's
+`sigmaFinite_restrict` (`Basic.lean`) and M07's Hölder lemma `lintegral_rpow_le_measure_mul`.
 
 * `section34`: if `∫ δ² dμ < ∞` there is `u ∈ L¹(Ω)` with `Δu = μ` and `‖u‖₁ ≤ C ∫ δ² dμ`
   (`u = S μ`, the solution operator of M08; no duality).
@@ -64,15 +64,19 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 def unitCut (w : E) : ℝ :=
   radialCut (‖w‖ ^ 2)
 
+omit [FiniteDimensional ℝ E] in
 theorem contDiff_unitCut : ContDiff ℝ (⊤ : ℕ∞) (unitCut (E := E)) :=
   sorry
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem unitCut_eq_one {w : E} (hw : ‖w‖ ≤ 1 / 2) : unitCut w = 1 :=
   sorry
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem unitCut_eq_zero {w : E} (hw : 1 ≤ ‖w‖) : unitCut w = 0 :=
   sorry
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem unitCut_mem_Icc (w : E) : unitCut w ∈ Icc (0 : ℝ) 1 :=
   sorry
 
@@ -108,16 +112,17 @@ section Inclusions
 
 variable {E : Type*} [NormedAddCommGroup E] {Ω : Set E}
 
-/-- **Support step**: if `|x − y| ≤ τδ(y)`, `δ(y) > 0`, `0 ≤ τ < 1` and `τ/(1 − τ) < λ`, then
-`y ∈ B(x, λδ(x))` and `δ(x) ≤ (1 + τ)δ(y)`. -/
-theorem mem_ball_of_dist_le_mul_bdist {τ lam : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ < 1)
+/-- **Support step**: if `|x − y| ≤ τδ(y)`, `δ(y) > 0`, `τ < 1` and `τ/(1 − τ) < λ`, then
+`y ∈ B(x, λδ(x))` and `δ(x) ≤ (1 + τ)δ(y)` (the hypothesis forces `τ ≥ 0`). -/
+theorem mem_ball_of_dist_le_mul_bdist {τ lam : ℝ} (hτ1 : τ < 1)
     (hτlam : τ / (1 - τ) < lam) {x y : E} (hy : 0 < bdist Ω y) (h : dist x y ≤ τ * bdist Ω y) :
     y ∈ ball x (lam * bdist Ω x) ∧ bdist Ω x ≤ (1 + τ) * bdist Ω y :=
   sorry
 
-/-- **The inclusion of the first step** (p. 580, with the cut-off at `τδ(y)`): if
-`|x − y| < τδ(y)` then `{y' : |x − y'| < τδ(y')} ⊆ B(y, 2τ/(1 − τ) · δ(y))`. -/
-theorem setOf_dist_lt_subset_ball_of_dist_lt {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ < 1) {x y : E}
+/-- **The inclusion of the first step** (p. 580, with the cut-off at `τδ(y)`): if `τ < 1` and
+`|x − y| < τδ(y)` (which forces `τ > 0`), then
+`{y' : |x − y'| < τδ(y')} ⊆ B(y, 2τ/(1 − τ) · δ(y))`. -/
+theorem setOf_dist_lt_subset_ball_of_dist_lt {τ : ℝ} (hτ1 : τ < 1) {x y : E}
     (h : dist x y < τ * bdist Ω y) :
     {y' | dist x y' < τ * bdist Ω y'} ⊆ ball y (2 * τ / (1 - τ) * bdist Ω y) :=
   sorry
@@ -166,6 +171,7 @@ scale `τδ(y)`). -/
 def logPotential (Ω : Set E) (τ : ℝ) (μ : Measure E) (x : E) : ℝ≥0∞ :=
   ∫⁻ y in Ω, logKernel Ω τ x y ∂μ
 
+omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- For `n = 2`, `T_λ μ(x) = μ(B(x, λδ(x)))` (`|x − y|^0 = 1`). -/
 theorem localPotential_eq_measure_ball (h2 : finrank ℝ E = 2) (Ω : Set E) (lam : ℝ)
     (μ : Measure E) (x : E) : localPotential Ω lam μ x = μ (ball x (lam * bdist Ω x)) :=
@@ -214,6 +220,7 @@ theorem integral_approxKernel_mul_laplacian [Nontrivial E] {τ : ℝ} {y : E}
     ∫ x, approxKernel Ω τ x y * Δ Φ x = Φ y + ∫ x, remKernel Ω τ x y * Φ x :=
   sorry
 
+omit [MeasurableSpace E] [BorelSpace E] in
 /-- **Localization**: the `y` whose cut-off ball `B̄(y, τδ(y))` meets a compact `K ⊆ Ω` lie in a
 compact subset of `Ω` (`δ(y) ≥ min_K δ/(1 + τ)`). -/
 theorem exists_isCompact_approx_support [Nontrivial E] (hΩ : IsC2Domain Ω) {τ : ℝ} (hτ0 : 0 ≤ τ)
@@ -322,16 +329,18 @@ theorem lintegral_measure_ball_rpow_mul_sq_le (h2 : finrank ℝ E = 2) (hΩo : I
   sorry
 
 /-- **Converse** (`n = 2`, needed for the remark after Theorem 3.4):
-`∫_Ω (T_λ μ)^p ≤ π (λ/(1 − λ))² ∫_Ω μ(B(y, 2λ/(1 − λ) · δ(y)))^{p−1} δ(y)² dμ(y)`, `0 < λ < 1`. -/
+`∫_Ω (T_λ μ)^p ≤ π (λ/(1 − λ))² ∫_Ω μ(B(y, 2λ/(1 − λ) · δ(y)))^{p−1} δ(y)² dμ(y)`, `λ < 1` (for
+`λ ≤ 0` the left side is `0`). -/
 theorem lintegral_localPotential_rpow_le_of_two (h2 : finrank ℝ E = 2) (hΩo : IsOpen Ω)
     {μ : Measure E} (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {p : ℝ} (hp : 1 ≤ p)
-    {lam : ℝ} (hlam0 : 0 < lam) (hlam1 : lam < 1) :
+    {lam : ℝ} (hlam1 : lam < 1) :
     ∫⁻ x in Ω, localPotential Ω lam μ x ^ p ≤
       ENNReal.ofReal (Real.pi * (lam / (1 - lam)) ^ 2) *
         ∫⁻ y in Ω, μ (ball y (2 * lam / (1 - lam) * bdist Ω y)) ^ (p - 1) *
           ENNReal.ofReal (bdist Ω y ^ 2) ∂μ :=
   sorry
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- The integral `∫_Ω μ(B(y, λδ(y)))^{p−1} δ(y)² dμ(y)` is monotone in `λ`. -/
 theorem lintegral_measure_ball_rpow_mul_sq_mono (μ : Measure E) {p : ℝ} (hp : 1 ≤ p)
     {lam lam' : ℝ} (h : lam ≤ lam') :

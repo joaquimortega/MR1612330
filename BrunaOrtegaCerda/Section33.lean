@@ -27,7 +27,7 @@ mean-value inequality `c T_λ μ(x) ≤ u * η_R(x) − u(x)` with `R = √λ δ
 * `lintegral_indicator_bdist_rpow_le`, `lintegral_bdist_rpow_mul_lintegral_ball_le`: the Tonelli
   step.
 * `exists_ae_localPotential_le`: the pointwise a.e. bound.
-* `lintegral_localPotential_rpow_le`: `‖T_λ μ‖_p^p ≤ C ‖u‖_p^p`; `section33`.
+* `exists_lintegral_localPotential_rpow_le`: `‖T_λ μ‖_p^p ≤ C ‖u‖_p^p`; `section33`.
 -/
 
 open MeasureTheory Metric Set Filter Module Topology
@@ -89,13 +89,12 @@ theorem exists_ae_localPotential_le [Nontrivial E] {lam : ℝ} (hlam : lam ∈ I
   sorry
 
 /-- **(a) ⇒ (b), quantitative**: for `1 ≤ p` and `0 < λ < 1` there is `C` (depending on `n`,
-`p`, `λ`) with `∫_Ω (T_λ μ)^p ≤ C ∫_Ω |u|^p` whenever `Δu = μ` weakly on `Ω`, `μ` finite on the
-compact subsets of `Ω` and `u` a.e.-strongly measurable on `Ω`. -/
+`p`, `λ`) with `∫_Ω (T_λ μ)^p ≤ C ∫_Ω |u|^p` whenever `Δu = μ` weakly on `Ω` and `μ` is finite on
+the compact subsets of `Ω` (`u` is a.e.-strongly measurable on `Ω`, being locally integrable). -/
 theorem exists_lintegral_localPotential_rpow_le [Nontrivial E] {p : ℝ} (hp : 1 ≤ p) {lam : ℝ}
     (hlam : lam ∈ Ioo (0 : ℝ) 1) :
     ∃ C : ℝ, ∀ (Ω : Set E) (u : E → ℝ) (μ : Measure E), IsWeakLaplacian Ω u μ →
       (∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) →
-      AEStronglyMeasurable u (volume.restrict Ω) →
       ∫⁻ x in Ω, localPotential Ω lam μ x ^ p ≤ ENNReal.ofReal C * ∫⁻ x in Ω, ‖u x‖ₑ ^ p :=
   sorry
 
