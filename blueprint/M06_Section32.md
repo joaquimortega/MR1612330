@@ -373,7 +373,7 @@ is `0`. Take `C = 0`.
 The claim is `∃ c > 0, ∀ Ω μ [SFinite μ], ofReal c · D ≤ ∫_Ω T_λ μ`.
 1. Let `a := λ/(1+λ) > 0` and `c := σ_n/2 · a² > 0` (`sphereArea_pos`).
 2. Fix `Ω` and `μ`. Then `ofReal c · D = ∫⁻ y, ofReal c · ofReal (δ(y)²) ∂μ`, by
-   `(lintegral_const_mul' _ _ ofReal_ne_top).symm`.
+   `(lintegral_const_mul' _ _ ENNReal.ofReal_ne_top).symm`.
 3. For each `y`:
    - `ofReal c · ofReal (δ(y)²) = ofReal (σ_n/2 · (aδ(y))²)`, by `← ENNReal.ofReal_mul hc.le`, `mul_pow` and
      `ring_nf`;
@@ -467,6 +467,10 @@ For M09: with `p = 1`, `x ^ (1 : ℝ) = x` (`ENNReal.rpow_one`) turns the `^ p` 
    `mul_le_mul_of_nonneg_right h5 (bdist_nonneg _ _)`, `mul_le_mul_of_nonneg_left _ hlam` and `mul_assoc`.
 4. Conclude with `truncMaximal_mono μ this x` and `localMaximal_eq_truncMaximal` (`rfl`).
 
+The hypothesis `0 ≤ λ` is genuinely needed and must not be removed in review: `σ = 1`, `λ = −3` satisfy
+`5σ ≤ λ(1 − 3σ)` (`5 ≤ 6`), but `μ*_{−3} ≡ 0` while `truncMaximal μ (5δ(x₀)) x > 0` for, e.g., `μ` a Dirac mass
+near `x`.
+
 ### 6.3 `lintegral_ball_localPotential_rpow_le` (`1 < p`)
 
 The claim is: `∃ C, ∀ Ω μ σ τ λ, 0 ≤ τ → τ(1+σ) ≤ σ → 0 ≤ λ → 5σ ≤ λ(1 − 3σ) → ∀ x₀,
@@ -480,7 +484,7 @@ The claim is: `∃ C, ∀ Ω μ σ τ λ, 0 ≤ τ → τ(1+σ) ≤ σ → 0 ≤
    supremum of `lemma3_2` is `truncMaximal μ (5 * ε) x` by definition (`show`/`rfl`).
 5. `∫⁻ x in ball x₀ (3 * ε), truncMaximal μ (5ε) x ^ p ≤ ∫⁻ x in ball x₀ (3 * ε), μ*_λ(x) ^ p`, by
    `setLIntegral_mono' measurableSet_ball`, §6.2 and `ENNReal.rpow_le_rpow`. Multiply by `ofReal C`
-   (`mul_le_mul_left'` / `gcongr`).
+   (`gcongr`; in this Mathlib `mul_le_mul_right h a : a * b ≤ a * c`, the primed names are gone).
 6. Rewrite `3 * (σ * δ(x₀)) = 3 * σ * δ(x₀)` (`mul_assoc`) to match the statement, which is M05's `hloc` form
    with `κ = 3`.
 
@@ -918,4 +922,8 @@ The paper's "In particular" is correct, since it comes after the theorem. Assemb
    - `theorem3_1_one`: (b) ⟺ (d) is `(section32_one hn hΩ.isOpen hμ hlam).1`, together with `ENNReal.rpow_one`.
    - §3.5 ("`0 < τ < λ`"): use the monotonicity lemmas.
    - For s-finite measures, `lintegral_lintegral_ball_swap` is available.
-5. **`Defs.lean`.** No change requested.
+5. **README dependency graph.** Update the line `M06 ◄─ M04 M05` to `M06 ◄─ M00 M01 M04 M05`. M06 now
+   imports `Basic.lean` (M00: `IsRadonOn.sigmaFinite`, `measurable_localMaximal`) and `Foundations/Radial.lean`
+   (M01: `lintegral_ball_edist_rpow`, `sphereArea_pos`). The task's "keep your own minimal polar versions"
+   was superseded once M01 was merged: only the wrapper `lintegral_ball_edist_rpow_two_sub` remains.
+6. **`Defs.lean`.** No change requested.
