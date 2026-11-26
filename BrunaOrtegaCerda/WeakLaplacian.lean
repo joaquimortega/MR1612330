@@ -114,7 +114,8 @@ theorem exists_isTestFunction_eq_one (hΩ : IsOpen Ω) {K : Set E} (hK : IsCompa
   obtain ⟨f, hf0, hrange, hfV, hf1⟩ := exists_contDiff_support_eq_eq_one_iff (n := (⊤ : ℕ∞))
     hV hK.isClosed hKV
   have hts : tsupport f = closure V := by rw [tsupport, hfV]
-  exact ⟨f, ⟨hf0, (hts ▸ hVc : IsCompact (tsupport f)), hts ▸ hVΩ⟩, fun x ↦ hrange (mem_range_self x),
+  have hc : HasCompactSupport f := (hts ▸ hVc : IsCompact (tsupport f))
+  exact ⟨f, ⟨hf0, hc, hts ▸ hVΩ⟩, fun x ↦ hrange (mem_range_self x),
     fun x hx ↦ (hf1 x).1 hx⟩
 variable [MeasurableSpace E] [BorelSpace E]
 
@@ -165,50 +166,97 @@ theorem IsWeakLaplacian.integral_mul_laplacian (h : IsWeakLaplacian Ω u μ) {Φ
     (hΦ : IsTestFunction Ω Φ) : ∫ x, u x * Δ Φ x = ∫ x, Φ x ∂μ :=
   h.2 Φ hΦ
 
+/-- `u ΔΦ` is integrable for `u ∈ L¹_loc(Ω)` and a test function `Φ`. -/
+theorem integrable_mul_laplacian_of_locallyIntegrableOn (hu : LocallyIntegrableOn u Ω)
+    {Φ : E → ℝ} (hΦ : IsTestFunction Ω Φ) : Integrable fun x ↦ u x * Δ Φ x :=
+  integrable_mul_of_locallyIntegrableOn hu (hΦ.laplacian.contDiff (k := 0)).continuous
+    hΦ.laplacian.2.1 hΦ.laplacian.2.2
+
 theorem IsWeakLaplacian.mono (h : IsWeakLaplacian Ω u μ) (hΩ' : Ω' ⊆ Ω) :
     IsWeakLaplacian Ω' u μ :=
-  sorry
+  ⟨h.1.mono_set hΩ', fun Φ hΦ ↦ h.2 Φ (hΦ.mono hΩ')⟩
 
 /-- `IsWeakLaplacian` only sees `u` up to null sets of `Ω`. -/
 theorem IsWeakLaplacian.congr_ae (h : IsWeakLaplacian Ω u μ) (huv : u =ᵐ[volume.restrict Ω] v) :
     IsWeakLaplacian Ω v μ :=
-  sorry
+  by
+  refine ⟨?_, fun Φ hΦ ↦ ?_⟩
+  · intro x hx
+    obtain ⟨t, ht, hti⟩ := h.1 x hx
+    refine ⟨t ∩ Ω, inter_mem ht self_mem_nhdsWithin, ?_⟩
+    exact (hti.mono_set inter_subset_left).congr_fun_ae
+      (ae_restrict_of_ae_restrict_of_subset inter_subset_right huv)
+  · rw [← h.2 Φ hΦ]
+    apply integral_congr_ae
+    have h1 : u =ᵐ[volume.restrict (tsupport Φ)] v :=
+      ae_restrict_of_ae_restrict_of_subset hΦ.2.2 huv
+    rw [Filter.EventuallyEq, ae_restrict_iff' (isClosed_tsupport Φ).measurableSet] at h1
+    filter_upwards [h1] with x hx
+    by_cases hxK : x ∈ tsupport Φ
+    · rw [hx hxK]
+    · simp [laplacian_eq_zero_of_notMem_tsupport hxK]
 
 /-- `IsWeakLaplacian` only sees the restriction `μ|_Ω`. -/
 theorem IsWeakLaplacian.congr_measure (h : IsWeakLaplacian Ω u μ)
     (hμν : μ.restrict Ω = ν.restrict Ω) : IsWeakLaplacian Ω u ν :=
-  sorry
+  by
+  refine ⟨h.1, fun Φ hΦ ↦ ?_⟩
+  rw [h.2 Φ hΦ]
+  have hz : ∀ x, x ∉ Ω → Φ x = 0 := fun x hx ↦
+    image_eq_zero_of_notMem_tsupport fun h' ↦ hx (hΦ.2.2 h')
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (μ := μ) hz,
+    ← setIntegral_eq_integral_of_forall_compl_eq_zero (μ := ν) hz, hμν]
 
 theorem isWeakLaplacian_zero_iff :
     IsWeakLaplacian Ω u 0 ↔
       LocallyIntegrableOn u Ω ∧ ∀ Φ, IsTestFunction Ω Φ → ∫ x, u x * Δ Φ x = 0 :=
-  sorry
+  by
+  unfold IsWeakLaplacian
+  simp only [integral_zero_measure]
 
 theorem IsWeakLaplacian.add (hu : IsWeakLaplacian Ω u μ) (hv : IsWeakLaplacian Ω v ν)
     (hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞) (hν : ∀ K, IsCompact K → K ⊆ Ω → ν K < ∞) :
     IsWeakLaplacian Ω (fun x ↦ u x + v x) (μ + ν) :=
-  sorry
+  by
+  refine ⟨hu.1.add hv.1, fun Φ hΦ ↦ ?_⟩
+  simp_rw [add_mul]
+  rw [integral_add (integrable_mul_laplacian_of_locallyIntegrableOn hu.1 hΦ)
+    (integrable_mul_laplacian_of_locallyIntegrableOn hv.1 hΦ), hu.2 Φ hΦ, hv.2 Φ hΦ,
+    integral_add_measure (hΦ.integrable hμ) (hΦ.integrable hν)]
 
 /-- Adding a weakly harmonic function does not change the Laplacian (no finiteness needed). -/
 theorem IsWeakLaplacian.add_zero (hu : IsWeakLaplacian Ω u μ) (hv : IsWeakLaplacian Ω v 0) :
     IsWeakLaplacian Ω (fun x ↦ u x + v x) μ :=
-  sorry
+  by
+  refine ⟨hu.1.add hv.1, fun Φ hΦ ↦ ?_⟩
+  simp_rw [add_mul]
+  rw [integral_add (integrable_mul_laplacian_of_locallyIntegrableOn hu.1 hΦ)
+    (integrable_mul_laplacian_of_locallyIntegrableOn hv.1 hΦ), hu.2 Φ hΦ, hv.2 Φ hΦ,
+    integral_zero_measure, _root_.add_zero]
 
 theorem IsWeakLaplacian.const_mul (hu : IsWeakLaplacian Ω u μ) (c : ℝ≥0) :
     IsWeakLaplacian Ω (fun x ↦ (c : ℝ) * u x) ((c : ℝ≥0∞) • μ) :=
-  sorry
+  by
+  refine ⟨hu.1.smul (c : ℝ), fun Φ hΦ ↦ ?_⟩
+  simp_rw [mul_assoc]
+  rw [integral_const_mul, hu.2 Φ hΦ, integral_smul_measure, ENNReal.coe_toReal, smul_eq_mul]
 
 /-- Two solutions of `Δu = μ` differ by a weakly harmonic function (no finiteness needed). -/
 theorem IsWeakLaplacian.sub (hu : IsWeakLaplacian Ω u μ) (hv : IsWeakLaplacian Ω v μ) :
     IsWeakLaplacian Ω (fun x ↦ u x - v x) 0 :=
-  sorry
+  by
+  refine ⟨hu.1.sub hv.1, fun Φ hΦ ↦ ?_⟩
+  simp_rw [sub_mul]
+  rw [integral_sub (integrable_mul_laplacian_of_locallyIntegrableOn hu.1 hΦ)
+    (integrable_mul_laplacian_of_locallyIntegrableOn hv.1 hΦ), hu.2 Φ hΦ, hv.2 Φ hΦ,
+    sub_self, integral_zero_measure]
 
 /-! ## Smooth functions -/
 
 /-- Green's identity against a test function: `∫ u ΔΦ = ∫ Δu Φ` for `u ∈ C²(Ω)`, `Ω` open. -/
 theorem integral_mul_laplacian_of_contDiffOn (hΩ : IsOpen Ω) (hu : ContDiffOn ℝ 2 u Ω)
     {Φ : E → ℝ} (hΦ : IsTestFunction Ω Φ) : ∫ x, u x * Δ Φ x = ∫ x, Δ u x * Φ x :=
-  sorry
+  integral_mul_laplacian_eq hΩ hu (hΦ.contDiff (k := 2)) hΦ.2.1 hΦ.2.2
 
 /-- A `C²` function with `Δu ≥ 0` on an open set `Ω` solves `Δu = (Δu) dx` weakly on `Ω`. -/
 theorem isWeakLaplacian_of_contDiffOn (hΩ : IsOpen Ω) (hu : ContDiffOn ℝ 2 u Ω)
