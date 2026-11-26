@@ -8,7 +8,9 @@ section`, left open to the end of the file), so the statements, appended before 
 `end BrOC`, land inside the public section and the challenge is again a valid module.
 
 Every theorem in comparator/statements.lean must exist with the *same name and statement* in the
-project (namespace `BrOC`); Solution.lean just imports the project.
+project (namespace `BrOC`); Solution.lean just imports the project.  The script checks that each
+docstring + statement of comparator/statements.lean is a verbatim copy of exactly one declaration
+of `BrunaOrtegaCerda/` (comparator then compares the elaborated statements).
 Run from the repository root:  python3 scripts/make_challenge.py
 """
 import json, re, pathlib
@@ -16,6 +18,18 @@ import json, re, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 defs = (root / "BrunaOrtegaCerda" / "Defs.lean").read_text()
 stmts = (root / "comparator" / "statements.lean").read_text()
+
+# Textual identity: each docstring + statement (up to its ` :=`) must occur verbatim, exactly once,
+# in exactly one file of the project.  (comparator then checks the elaborated statements.)
+project = {p: p.read_text() for p in sorted((root / "BrunaOrtegaCerda").rglob("*.lean"))}
+blocks = re.findall(r"^/--.*?-/\ntheorem .*?(?= :=(?: by sorry|\n  by sorry)\n)", stmts,
+                    flags=re.M | re.S)
+assert len(blocks) == len(re.findall(r"^theorem ", stmts, flags=re.M)), \
+    "every theorem in statements.lean needs a docstring and the proof `:= by sorry`"
+for b in blocks:
+    hits = [p for p, t in project.items() if (b + " :=") in t]
+    assert len(hits) == 1 and project[hits[0]].count(b + " :=") == 1, \
+        f"not a verbatim copy of exactly one project declaration:\n{b.splitlines()[0]}…"
 
 end = defs.rfind("end BrOC")
 assert end != -1, "Defs.lean must end with `end BrOC`"
