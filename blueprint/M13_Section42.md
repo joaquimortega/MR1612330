@@ -6,7 +6,7 @@ energy, Lemma 4.3, `H ≃ …`, the `L²` criterion), p. 584 (PDF p. 15), TeX ll
 **Lean files.** `BrunaOrtegaCerda/Disc/Theorem42.lean` (Theorem 4.2),
 `BrunaOrtegaCerda/Disc/Biharmonic.lean` (`G`, `regGreen`, the pairing, Lemma 4.3, `Δ²G = δ`),
 `BrunaOrtegaCerda/Disc/Energy.lean` (energy identity and `L²` criteria; split from `Biharmonic.lean`
-for the 1500-line limit). Imports: `Decomposition + Section32 (M06) ← Theorem42`,
+for the 1500-line limit). Imports: `Decomposition + Basic (M00) ← Theorem42`,
 `Decomposition ← Biharmonic`, `Biharmonic + Theorem42 ← Energy`.
 Main statements: `BrOC.theorem4_2`, `BrOC.lemma4_3`. Internal lemmas in namespace `BrOC.Disc`.
 
@@ -14,7 +14,7 @@ Main statements: `BrOC.theorem4_2`, `BrOC.lemma4_3`. Internal lemmas in namespac
 - M00 (`Defs.lean`, `Basic.lean`): `disc`, `bdist`, `localMaximal`, `discKernel`, `discSolution`,
   `harmonicProj`, `IsWeakLaplacian`, `IsTestFunction`; `BrOC.bdist_disc` (`δ(z) = 1 − ‖z‖` on `𝔻`),
   `BrOC.measurable_localMaximal` (`μ*_λ` is measurable on `ℂ`, any `λ`, any `μ`).
-- M06 (`Section32.lean`, imported by `Disc/Theorem42.lean`): `BrOC.localMaximal_mono`
+- M00 (`Basic.lean`, imported by `Disc/Theorem42.lean`): `BrOC.localMaximal_mono`
   (`localMaximal_mono (Ω) (μ) (x) (h : λ ≤ λ')`, used with `Ω = disc`).
 - M02 (`WeakLaplacian.lean`, via M12's `Disc/Decomposition.lean`): `BrOC.IsTestFunction.laplacian`.
 - M01 (`Foundations/Calculus.lean`, via M12's `Disc/Calculus.lean`): `BrOC.laplacian_mul` (only as
@@ -127,8 +127,8 @@ Unfold `localMaximal`; `finrank ℝ ℂ = 2` (`Complex.finrank_real_complex`), s
   `(ae_restrict_iff' measurableSet_ball).2 (ae_of_all _ fun w hw ↦ localMaximal_disc_eq hε μ hw)`.
   (The former variable-radius lemma `Disc.lowerSemicontinuous_measure_ball` was deleted, rv3 F1; M00's
   `BrOC.lowerSemicontinuous_measure_ball` has a constant radius and is not needed here.)
-- *Monotonicity*: M06's `BrOC.localMaximal_mono disc μ z (h : λ ≤ λ′) : μ*_λ(z) ≤ μ*_{λ′}(z)`
-  (`Section32.lean`).
+- *Monotonicity*: M00's `BrOC.localMaximal_mono disc μ z (h : λ ≤ λ′) : μ*_λ(z) ≤ μ*_{λ′}(z)`
+  (`Basic.lean`).
 
 ### 1.4 `measure_lt_top_of_ae_localMaximal_lt_top` (`λ > 0`)
 
