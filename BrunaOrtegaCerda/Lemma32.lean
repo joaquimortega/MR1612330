@@ -401,25 +401,30 @@ theorem truncMaximal_eq_top {ε : ℝ} {μ : Measure E} {a x : E} (hx : x ∈ ba
       μ (ball x r) * ENNReal.ofReal r ^ (2 - (finrank ℝ E : ℝ))) (5 * ε)
       ⟨by linarith, le_rfl⟩
 
-/-- **Lemma 3.2** (p. 575), for an arbitrary centre `a` (the paper: `a = 0`), without the
-hypothesis that `μ` lives on `B(a, 8ε)`:
-`∫_{B(a,ε)} (∫_{|x−y|≤ε} |x−y|^{2−n} dμ(y))^p dx`
-`≤ C_p ∫_{B(a,3ε)} (sup_{0<r≤5ε} μ(B(x,r)) r^{2−n})^p dx`. -/
-theorem lemma3_2 {p : ℝ} (hp : 1 < p) :
-    ∃ C : ℝ, ∀ (a : E) (ε : ℝ) (μ : Measure E),
-      ∫⁻ x in ball a ε,
-          (∫⁻ y in closedBall x ε, edist x y ^ (2 - (finrank ℝ E : ℝ)) ∂μ) ^ p ≤
-        ENNReal.ofReal C * ∫⁻ x in ball a (3 * ε),
-          (⨆ (r : ℝ) (_ : r ∈ Ioc 0 (5 * ε)),
-            μ (ball x r) * ENNReal.ofReal r ^ (2 - (finrank ℝ E : ℝ))) ^ p := by
-  rcases subsingleton_or_nontrivial E with hE | hE
-  · refine ⟨1, fun a ε μ => ?_⟩
-    have h0 : ∀ x y : E, edist x y ^ (2 - (finrank ℝ E : ℝ)) = 0 := by
-      intro x y
-      rw [Subsingleton.elim y x, edist_self, Module.finrank_zero_of_subsingleton]
-      simp
-    simp [h0, ENNReal.zero_rpow_of_pos (by linarith : 0 < p)]
-  obtain ⟨C₀, hC₀, hCMS⟩ := Harmonic.lintegral_coneIntegral_rpow_le (E := E) hp
+/-- If `μ(B(a, 2ε)) = ∞` (and `ε, p > 0`), the right-hand side of Lemma 3.2 is `∞`. -/
+theorem setLIntegral_truncMaximal_rpow_eq_top {p ε : ℝ} (hp0 : 0 < p) (hε : 0 < ε)
+    {μ : Measure E} {a : E} (hμ : μ (ball a (2 * ε)) = ∞) :
+    ∫⁻ x in ball a (3 * ε), truncMaximal μ (5 * ε) x ^ p = ∞ := by
+  have hvol : volume (ball a (3 * ε)) ≠ 0 := (Metric.measure_ball_pos volume _ (by linarith)).ne'
+  rw [setLIntegral_congr_fun measurableSet_ball (g := fun _ => (∞ : ℝ≥0∞))]
+  · rw [setLIntegral_const, ENNReal.top_mul hvol]
+  · intro x hx
+    dsimp only
+    rw [truncMaximal_eq_top hx hμ, ENNReal.top_rpow_of_pos hp0]
+
+/-- Lemma 3.2 when `μ(B(a, 2ε)) < ∞`, with the explicit constant
+`2^{p−1} (m₀^p C₀ K^p + (2^{n−2})^p)`, `m₀ = (n − 2)⁺`, `K = 5ⁿ / |B(0, 1)|`, where `C₀` is the
+constant of the cone-integral estimate `hCMS` (M03): the pointwise bound
+`lintegral_closedBall_le_coneIntegral`, then `hCMS` and `carlesonFn_localLift_le`. -/
+theorem lemma3_2_of_lt_top [Nontrivial E] {p : ℝ} (hp : 1 < p) {C₀ : ℝ} (hC₀ : 0 ≤ C₀)
+    (hCMS : ∀ (ν : Measure (E × ℝ)) [SFinite ν] (U : Set E), ν (tent U)ᶜ = 0 →
+      ∫⁻ x, coneIntegral ν x ^ p ≤ ENNReal.ofReal C₀ * ∫⁻ x in U, carlesonFn ν x ^ p)
+    {a : E} {ε : ℝ} (hε : 0 < ε) {μ : Measure E} (hfin : μ (ball a (2 * ε)) < ∞) :
+    ∫⁻ x in ball a ε, (∫⁻ y in closedBall x ε, edist x y ^ (2 - (finrank ℝ E : ℝ)) ∂μ) ^ p ≤
+      ENNReal.ofReal (2 ^ (p - 1) * (max ((finrank ℝ E : ℝ) - 2) 0 ^ p * C₀ *
+          (5 ^ finrank ℝ E / (volume (ball (0 : E) 1)).toReal) ^ p +
+        (2 ^ ((finrank ℝ E : ℝ) - 2)) ^ p)) *
+        ∫⁻ x in ball a (3 * ε), truncMaximal μ (5 * ε) x ^ p := by
   have hω0 : volume (ball (0 : E) 1) ≠ 0 := (Metric.measure_ball_pos volume _ one_pos).ne'
   have hωt : volume (ball (0 : E) 1) ≠ ∞ := measure_ball_lt_top.ne
   have hωr : 0 < (volume (ball (0 : E) 1)).toReal := ENNReal.toReal_pos hω0 hωt
@@ -438,28 +443,6 @@ theorem lemma3_2 {p : ℝ} (hp : 1 < p) :
     · rw [hm₀, max_eq_left h]
   have h2p : (2 : ℝ≥0∞) ^ (p - 1) = ENNReal.ofReal (2 ^ (p - 1)) := by
     rw [← ENNReal.ofReal_rpow_of_pos two_pos, ENNReal.ofReal_ofNat]
-  have hC : 0 < 2 ^ (p - 1) * (m₀ ^ p * C₀ * K ^ p + (2 ^ (n - 2)) ^ p) := by
-    have : 0 < (2 : ℝ) ^ (n - 2) := by positivity
-    have : 0 ≤ m₀ ^ p := Real.rpow_nonneg (le_max_right _ _) _
-    positivity
-  refine ⟨2 ^ (p - 1) * (m₀ ^ p * C₀ * K ^ p + (2 ^ (n - 2)) ^ p), fun a ε μ => ?_⟩
-  change ∫⁻ x in ball a ε,
-      (∫⁻ y in closedBall x ε, edist x y ^ (2 - n) ∂μ) ^ p ≤
-    ENNReal.ofReal _ * ∫⁻ x in ball a (3 * ε), truncMaximal μ (5 * ε) x ^ p
-  rcases le_or_gt ε 0 with hε | hε
-  · rw [Metric.ball_eq_empty.2 hε]
-    simp
-  by_cases hμ : μ (ball a (2 * ε)) = ∞
-  · have hvol : volume (ball a (3 * ε)) ≠ 0 := (Metric.measure_ball_pos volume _ (by linarith)).ne'
-    have : ∫⁻ x in ball a (3 * ε), truncMaximal μ (5 * ε) x ^ p = ∞ := by
-      rw [setLIntegral_congr_fun measurableSet_ball (g := fun _ => (∞ : ℝ≥0∞))]
-      · rw [setLIntegral_const, ENNReal.top_mul hvol]
-      · intro x hx
-        dsimp only
-        rw [truncMaximal_eq_top hx hμ, ENNReal.top_rpow_of_pos hp0]
-    rw [this, ENNReal.mul_top (ENNReal.ofReal_pos.2 hC).ne']
-    exact le_top
-  have hfin : μ (ball a (2 * ε)) < ∞ := lt_top_iff_ne_top.2 hμ
   have := sFinite_localLift hfin
   set A : E → ℝ≥0∞ := coneIntegral (localLift a ε μ)
   set I : ℝ≥0∞ := ∫⁻ x in ball a (3 * ε), truncMaximal μ (5 * ε) x ^ p
@@ -521,5 +504,48 @@ theorem lemma3_2 {p : ℝ} (hp : 1 < p) :
         rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_add (by positivity) h3,
           ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul h1]
         ring
+
+/-- **Lemma 3.2** (p. 575), for an arbitrary centre `a` (the paper: `a = 0`), without the
+hypothesis that `μ` lives on `B(a, 8ε)`:
+`∫_{B(a,ε)} (∫_{|x−y|≤ε} |x−y|^{2−n} dμ(y))^p dx`
+`≤ C_p ∫_{B(a,3ε)} (sup_{0<r≤5ε} μ(B(x,r)) r^{2−n})^p dx`. -/
+theorem lemma3_2 {p : ℝ} (hp : 1 < p) :
+    ∃ C : ℝ, ∀ (a : E) (ε : ℝ) (μ : Measure E),
+      ∫⁻ x in ball a ε,
+          (∫⁻ y in closedBall x ε, edist x y ^ (2 - (finrank ℝ E : ℝ)) ∂μ) ^ p ≤
+        ENNReal.ofReal C * ∫⁻ x in ball a (3 * ε),
+          (⨆ (r : ℝ) (_ : r ∈ Ioc 0 (5 * ε)),
+            μ (ball x r) * ENNReal.ofReal r ^ (2 - (finrank ℝ E : ℝ))) ^ p := by
+  rcases subsingleton_or_nontrivial E with hE | hE
+  · refine ⟨1, fun a ε μ => ?_⟩
+    have h0 : ∀ x y : E, edist x y ^ (2 - (finrank ℝ E : ℝ)) = 0 := by
+      intro x y
+      rw [Subsingleton.elim y x, edist_self, Module.finrank_zero_of_subsingleton]
+      simp
+    simp [h0, ENNReal.zero_rpow_of_pos (by linarith : 0 < p)]
+  obtain ⟨C₀, hC₀, hCMS⟩ := Harmonic.lintegral_coneIntegral_rpow_le (E := E) hp
+  have hωr : 0 < (volume (ball (0 : E) 1)).toReal :=
+    ENNReal.toReal_pos (Metric.measure_ball_pos volume _ one_pos).ne' measure_ball_lt_top.ne
+  have hp0 : 0 < p := by linarith
+  set n : ℝ := (finrank ℝ E : ℝ)
+  set m₀ : ℝ := max (n - 2) 0
+  set K : ℝ := 5 ^ finrank ℝ E / (volume (ball (0 : E) 1)).toReal
+  have : 0 < K := by positivity
+  have hC : 0 < 2 ^ (p - 1) * (m₀ ^ p * C₀ * K ^ p + (2 ^ (n - 2)) ^ p) := by
+    have : 0 < (2 : ℝ) ^ (n - 2) := by positivity
+    have : 0 ≤ m₀ ^ p := Real.rpow_nonneg (le_max_right _ _) _
+    positivity
+  refine ⟨2 ^ (p - 1) * (m₀ ^ p * C₀ * K ^ p + (2 ^ (n - 2)) ^ p), fun a ε μ => ?_⟩
+  change ∫⁻ x in ball a ε,
+      (∫⁻ y in closedBall x ε, edist x y ^ (2 - n) ∂μ) ^ p ≤
+    ENNReal.ofReal _ * ∫⁻ x in ball a (3 * ε), truncMaximal μ (5 * ε) x ^ p
+  rcases le_or_gt ε 0 with hε | hε
+  · rw [Metric.ball_eq_empty.2 hε]
+    simp
+  by_cases hμ : μ (ball a (2 * ε)) = ∞
+  · rw [setLIntegral_truncMaximal_rpow_eq_top hp0 hε hμ,
+      ENNReal.mul_top (ENNReal.ofReal_pos.2 hC).ne']
+    exact le_top
+  exact lemma3_2_of_lt_top hp hC₀.le hCMS hε (lt_top_iff_ne_top.2 hμ)
 
 end BrOC

@@ -27,7 +27,7 @@ Schur test, see M08 Requests 1, and M06's plain `Section32.lean`). Both import `
 - M05: `bdist_pos`, `bdist_nonneg`, `bdist_le_bdist_add_dist`, `bdist_eq_zero_of_notMem`,
   `bdist_le_diam`, `measurable_bdist`, `continuous_bdist`, `ball_subset_of_le_one`,
   `ball_subset_ball_of_dist_lt`, `setOf_dist_lt_subset_ball`, `isCompact_setOf_le_bdist`,
-  `setOf_le_bdist_subset`, `exists_pos_le_of_isCompact`, `IsC2Domain.isOpen`, `.isBounded`, `.ne_univ`.
+  `setOf_le_bdist_subset`, `IsCompact.exists_forall_le'`, `IsC2Domain.isOpen`, `.isBounded`, `.ne_univ`.
 - M00 (`Basic.lean`): `sigmaFinite_restrict` (moved there from M06, rv6 F4), `lintegral_localPotential_rpow_mono`
   (moved there from M06).
 - M06 (`Section32.lean`, merged): `localPotential_restrict`,
@@ -186,7 +186,7 @@ Hypotheses `hn` (needed by `integrable_remKernel_mul`; `Nontrivial E` is derived
 `Module.finrank_pos_iff`), `hΩ`, `hμ`, `τ > 0`, `Φ` test on `Ω`. `ν := μ.restrict Ω` is `σ`-finite (M00 `sigmaFinite_restrict`).
 1. **Localization** (stated lemma `exists_isCompact_approx_support`; it has no measure in its statement or proof
    and carries `omit [MeasurableSpace E] [BorelSpace E] in`, rv8 F9). `K := tsupport Φ` (compact,
-   `⊆ Ω`); `m > 0` with `m ≤ δ` on `K` (M05 `exists_pos_le_of_isCompact`, `continuous_bdist`,
+   `⊆ Ω`); `m > 0` with `m ≤ δ` on `K` (Mathlib's `IsCompact.exists_forall_le'`, `continuous_bdist`,
    `bdist_pos`; works for `K = ∅`); `L := {y | m/(1 + τ) ≤ δ(y)}` compact `⊆ Ω`
    (`isCompact_setOf_le_bdist hΩ.isBounded`, `setOf_le_bdist_subset`). If `y ∈ Ω`, `x ∈ K` and
    `|x − y| ≤ τδ(y)` then `m ≤ δ(x) ≤ (1 + τ)δ(y)`, so `y ∈ L`; `μ L < ∞` (`hμ`). Hence for

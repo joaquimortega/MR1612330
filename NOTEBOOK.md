@@ -1727,6 +1727,34 @@ printed text wherever the print is right. Here "Printed" cannot be quoted from t
 - *Change (approved by the coordinator).* Hypothesis dropped, `ζ` explicit; the caller in `lintegral_u1_le`
   updated. Found by the implementation agent of T19.
 
-Empty: the implementation phase has not started. Issues found while proving the frozen statements will be logged
-here as I-entries (as in the companion projects); paper-level findings of that phase will also be added to, or
-update, the entries above.
+### I-04. `IsRadonOn.sigmaFinite` (M00, `Basic.lean`): unused instance argument
+
+- *Problem.* The frozen helper carried `[OpensMeasurableSpace E]`, which its proof (through
+  `sigmaFinite_of_null_compl`) never uses; the `unusedArguments` linter of `#lint` flags it.
+- *Change (quality pass).* The instance argument is dropped (statement strengthened); the callers are unchanged
+  (the instance was inferred). Found by `#lint in BrunaOrtegaCerda` in the final quality pass.
+
+### I-05. `mollifier_le_div_volume` (M01, `Foundations/Mollifier.lean`): unused instance argument
+
+- *Problem.* The frozen helper carried `[Nontrivial E]`, which its proof never uses (the bound
+  `η_R ≤ c_E R^{−n}` and `vol(B̄(0, R)) = Rⁿ vol(B(0, 1))` hold in every dimension); the `unusedArguments`
+  linter of `#lint` flags it.
+- *Change (quality pass).* The instance argument is dropped (statement strengthened); its only caller is
+  unchanged. Found by `#lint in BrunaOrtegaCerda` in the final quality pass.
+
+### I-06. `exists_pos_le_of_isCompact` (M05, `Domain/Balls.lean`): duplicate of a Mathlib lemma
+
+- *Problem.* The frozen generic helper (a function continuous and positive on a compact set has a positive lower
+  bound there) is Mathlib's `IsCompact.exists_forall_le'` with the same hypotheses and conclusion.
+- *Change (quality pass, Q1).* The helper is removed; its two callers (`IsC2Domain.exists_hasUniformBalls` in
+  `Domain/Balls.lean`, `exists_isCompact_approx_support` in `Section35Kernel.lean`) use
+  `IsCompact.exists_forall_le'`. Found by a library search over the project lemmas whose statements use only
+  Mathlib notions.
+
+### I-07. `ae_tendsto_mollify_of_locallyIntegrable`, `ae_tendsto_mollify` (M01, `Foundations/Mollifier.lean`): unused instance argument
+
+- *Problem.* After I-05 the Lebesgue differentiation theorem for the mollifier no longer uses `[Nontrivial E]`
+  (it was needed only to call `mollifier_le_div_volume`); the `unusedArguments` linter of `#lint` flags
+  `ae_tendsto_mollify_of_locallyIntegrable` and then `ae_tendsto_mollify`.
+- *Change (quality pass).* The instance argument is dropped from both (statements strengthened); the callers
+  (`MeanValue.lean`, `Section2.lean`) are unchanged. Found by `#lint in BrunaOrtegaCerda` in the final quality pass.

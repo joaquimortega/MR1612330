@@ -44,7 +44,7 @@ Both files are Lean `module`s (`public import`, `@[expose] public noncomputable 
 | `IsTestFunction.contDiff/.hasCompactSupport/.tsupport_subset/.mono/.add/.const_mul/.mul_left/.laplacian/.integrable` | test-function algebra | everyone |
 | `isTestFunction_comp_sub_left` | `y ↦ ψ(x − y)` is a test function if `tsupport ψ ⊆ B̄(0,R)`, `B̄(x,R) ⊆ Ω` | M08, M09, M10 |
 | `exists_isTestFunction_eq_one` | cut-off `0 ≤ Φ ≤ 1`, `Φ = 1` on a compact `K ⊆ Ω` | M09, M11 |
-| `integrable_mul_of_locallyIntegrableOn` | `u Φ ∈ L¹` for `u ∈ L¹_loc(Ω)` | everyone |
+| `integrable_mul_of_locallyIntegrableOn` | `u Φ ∈ L¹` for `u ∈ L¹_loc(Ω)` (moved to M01's `Foundations/Calculus.lean` in the quality pass) | everyone |
 | `IsWeakLaplacian.locallyIntegrableOn/.integral_mul_laplacian/.mono/.congr_ae/.congr_measure/.add/.add_zero/.const_mul/.sub`, `isWeakLaplacian_zero_iff` | API | M06–M17 |
 | `integral_mul_laplacian_of_contDiffOn`, `isWeakLaplacian_of_contDiffOn`, `withDensity_laplacian_lt_top`, `isWeakLaplacian_zero_of_harmonicOnNhd`, `harmonicOnNhd_of_isWeakLaplacian_zero` (smooth + weakly harmonic ⇒ harmonic) | smooth functions | M08–M17 |
 | `IsWeakLaplacian.laplacian_mollify`, `IsWeakLaplacian.isWeakLaplacian_mollify`, `isOpen_setOf_closedBall_subset` | `Δ(u * η_R) = μ * η_R` | M09 (M12 does not use the mollification) |

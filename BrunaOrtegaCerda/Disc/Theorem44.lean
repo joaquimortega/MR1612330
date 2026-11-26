@@ -50,32 +50,11 @@ namespace Disc
 
 /-! ## §1 The two measures -/
 
-theorem norm_lt_one_of_mem_disc {z : ℂ} (hz : z ∈ disc) : ‖z‖ < 1 := by
-  simpa using hz
-
-/-- Area of a disc. -/
-theorem volume_ball_eq (a : ℂ) {r : ℝ} (hr : 0 ≤ r) :
-    volume (ball a r) = ENNReal.ofReal (Real.pi * r ^ 2) := by
-  rw [Complex.volume_ball, ENNReal.ofReal_mul Real.pi_pos.le, ENNReal.ofReal_pow hr,
-    ← NNReal.coe_real_pi, ENNReal.ofReal_coe_nnreal, mul_comm]
-
 theorem inv_sq_le_div_sq {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (h : b ≤ c * a) :
     (a ^ 2)⁻¹ ≤ (c / b) ^ 2 := by
   rw [div_pow, inv_eq_one_div, div_le_div_iff₀ (pow_pos ha 2) (pow_pos hb 2), one_mul,
     ← mul_pow]
   exact pow_le_pow_left₀ hb.le h 2
-
-/-- The ball `D(z, λ(1 − |z|))` lies in `𝔻` for `λ ≤ 1`. -/
-theorem ball_subset_disc_of_le_one {lam : ℝ} (hlam : lam ≤ 1) {z : ℂ} (hz : z ∈ disc) :
-    ball z (lam * (1 - ‖z‖)) ⊆ disc := by
-  intro w hw
-  have hz' := norm_lt_one_of_mem_disc hz
-  have h := mem_ball_iff_norm.1 hw
-  have h1 := norm_sub_norm_le w z
-  have : lam * (1 - ‖z‖) ≤ 1 * (1 - ‖z‖) := by
-    apply mul_le_mul_of_nonneg_right hlam; linarith
-  rw [mem_ball_zero_iff]
-  linarith
 
 theorem one_sub_norm_bounds {lam : ℝ} {z w : ℂ} (hw : w ∈ ball z (lam * (1 - ‖z‖))) :
     (1 - lam) * (1 - ‖z‖) < 1 - ‖w‖ ∧ 1 - ‖w‖ < (1 + lam) * (1 - ‖z‖) := by
@@ -124,7 +103,7 @@ theorem measure_lt_top_of_bergmanRatio {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ)
     rw [not_lt, top_le_iff] at hcon
     rw [hcon, ENNReal.top_rpow_of_pos hp] at hz
     exact lt_irrefl _ hz
-  have hδ : 0 < 1 - ‖z‖ := by linarith [norm_lt_one_of_mem_disc hzd]
+  have hδ : 0 < 1 - ‖z‖ := by linarith [OC.norm_lt_one_of_mem_disc hzd]
   rw [localMaximal_disc_eq hlam.1 ν hzd]
   have h2 : ν (ball z (lam * (1 - ‖z‖))) =
       bergmanRatio ν lam z * ENNReal.ofReal ((1 - ‖z‖) ^ 2) := by
@@ -141,7 +120,7 @@ theorem weightedMeasure_lt_top {ν : Measure ℂ}
   rcases K.eq_empty_or_nonempty with rfl | hne
   · simp
   obtain ⟨x0, hx0, hmax⟩ := hK.exists_isMaxOn hne continuous_norm.continuousOn
-  have hr : ‖x0‖ < 1 := norm_lt_one_of_mem_disc (hKd hx0)
+  have hr : ‖x0‖ < 1 := OC.norm_lt_one_of_mem_disc (hKd hx0)
   have hc : 0 < 1 - ‖x0‖ ^ 2 := by nlinarith [norm_nonneg x0]
   rw [weightedMeasure_apply hK.measurableSet hKd]
   calc ∫⁻ w in K, (ENNReal.ofReal ((1 - ‖w‖ ^ 2) ^ 2))⁻¹ ∂ν
@@ -160,17 +139,17 @@ theorem weightedMeasure_ball_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) (ν
     (hz : z ∈ disc) :
     weightedMeasure ν (ball z (lam * (1 - ‖z‖))) ≤
       ENNReal.ofReal ((1 - lam)⁻¹ ^ 2) * bergmanRatio ν lam z := by
-  have hz' := norm_lt_one_of_mem_disc hz
+  have hz' := OC.norm_lt_one_of_mem_disc hz
   have hδ : 0 < 1 - ‖z‖ := by linarith
   have h1l : 0 < 1 - lam := by linarith [hlam.2]
-  rw [weightedMeasure_apply measurableSet_ball (ball_subset_disc_of_le_one hlam.2.le hz)]
+  rw [weightedMeasure_apply measurableSet_ball (ball_subset_disc hlam.2.le hz)]
   calc ∫⁻ w in ball z (lam * (1 - ‖z‖)), (ENNReal.ofReal ((1 - ‖w‖ ^ 2) ^ 2))⁻¹ ∂ν
       ≤ ∫⁻ _ in ball z (lam * (1 - ‖z‖)),
           ENNReal.ofReal ((1 - lam)⁻¹ ^ 2) * (ENNReal.ofReal ((1 - ‖z‖) ^ 2))⁻¹ ∂ν := by
         refine setLIntegral_mono' measurableSet_ball fun w hw ↦ ?_
         obtain ⟨hb1, -⟩ := one_sub_norm_bounds hw
-        have hwd : ‖w‖ < 1 := norm_lt_one_of_mem_disc
-          (ball_subset_disc_of_le_one hlam.2.le hz hw)
+        have hwd : ‖w‖ < 1 := OC.norm_lt_one_of_mem_disc
+          (ball_subset_disc hlam.2.le hz hw)
         have hpos : 0 < (1 - lam) * (1 - ‖z‖) := mul_pos h1l hδ
         have hX : ((1 - lam) * (1 - ‖z‖)) ^ 2 ≤ (1 - ‖w‖ ^ 2) ^ 2 := by
           have : 1 - ‖w‖ ≤ 1 - ‖w‖ ^ 2 := by nlinarith [norm_nonneg w]
@@ -193,10 +172,10 @@ theorem le_weightedMeasure_ball {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) (ν
     (hz : z ∈ disc) :
     ENNReal.ofReal ((2 * (1 + lam))⁻¹ ^ 2) * bergmanRatio ν lam z ≤
       weightedMeasure ν (ball z (lam * (1 - ‖z‖))) := by
-  have hz' := norm_lt_one_of_mem_disc hz
+  have hz' := OC.norm_lt_one_of_mem_disc hz
   have hδ : 0 < 1 - ‖z‖ := by linarith
   have hl : 0 < 2 * (1 + lam) := by linarith [hlam.1]
-  rw [weightedMeasure_apply measurableSet_ball (ball_subset_disc_of_le_one hlam.2.le hz)]
+  rw [weightedMeasure_apply measurableSet_ball (ball_subset_disc hlam.2.le hz)]
   calc ENNReal.ofReal ((2 * (1 + lam))⁻¹ ^ 2) * bergmanRatio ν lam z
       = ∫⁻ _ in ball z (lam * (1 - ‖z‖)),
           ENNReal.ofReal ((2 * (1 + lam))⁻¹ ^ 2) * (ENNReal.ofReal ((1 - ‖z‖) ^ 2))⁻¹ ∂ν := by
@@ -204,8 +183,8 @@ theorem le_weightedMeasure_ball {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) (ν
     _ ≤ ∫⁻ w in ball z (lam * (1 - ‖z‖)), (ENNReal.ofReal ((1 - ‖w‖ ^ 2) ^ 2))⁻¹ ∂ν := by
         refine setLIntegral_mono' measurableSet_ball fun w hw ↦ ?_
         obtain ⟨-, hb2⟩ := one_sub_norm_bounds hw
-        have hwd : ‖w‖ < 1 := norm_lt_one_of_mem_disc
-          (ball_subset_disc_of_le_one hlam.2.le hz hw)
+        have hwd : ‖w‖ < 1 := OC.norm_lt_one_of_mem_disc
+          (ball_subset_disc hlam.2.le hz hw)
         have hX0 : 0 < 1 - ‖w‖ ^ 2 := by nlinarith [norm_nonneg w]
         have hX : (1 - ‖w‖ ^ 2) ^ 2 ≤ (2 * (1 + lam) * (1 - ‖z‖)) ^ 2 := by
           have : 1 - ‖w‖ ^ 2 ≤ 2 * (1 - ‖w‖) := by nlinarith [norm_nonneg w]
@@ -296,18 +275,18 @@ theorem norm_one_sub_mul_conj_le {z w : ℂ} (hz : ‖z‖ < 1) (hw : ‖z - w�
 /-- **(e) ⇒ (a), pointwise**: `ν_λ(z) ≤ 81 ν̃(z)` for `λ ≤ 1`. -/
 theorem bergmanRatio_le_berezin {lam : ℝ} (hlam : lam ≤ 1) (ν : Measure ℂ) {z : ℂ}
     (hz : z ∈ disc) : bergmanRatio ν lam z ≤ 81 * berezin ν z := by
-  have hz' := norm_lt_one_of_mem_disc hz
+  have hz' := OC.norm_lt_one_of_mem_disc hz
   have hδ : 0 < 1 - ‖z‖ := by linarith
   rcases le_or_gt lam 0 with hl | -
   · have : ball z (lam * (1 - ‖z‖)) = ∅ :=
       ball_eq_empty.2 (mul_nonpos_of_nonpos_of_nonneg hl hδ.le)
     simp [bergmanRatio, this]
-  have hB := ball_subset_disc_of_le_one hlam hz
+  have hB := ball_subset_disc hlam hz
   have hker : ∀ w ∈ ball z (lam * (1 - ‖z‖)), ENNReal.ofReal (1 / (81 * (1 - ‖z‖) ^ 2)) ≤
       ENNReal.ofReal ((1 - ‖z‖ ^ 2) ^ 2 / ‖1 - z * conj w‖ ^ 4) := by
     intro w hw
     refine ENNReal.ofReal_le_ofReal ?_
-    have hw1 : ‖w‖ < 1 := norm_lt_one_of_mem_disc (hB hw)
+    have hw1 : ‖w‖ < 1 := OC.norm_lt_one_of_mem_disc (hB hw)
     have hzw : ‖z - w‖ ≤ 1 - ‖z‖ := by
       rw [norm_sub_rev]
       have := mem_ball_iff_norm.1 hw
@@ -360,7 +339,7 @@ Theorem 4.2 for `μ_ν`). -/
 theorem berezin_le_u2 (ν : Measure ℂ) {z : ℂ} (hz : z ∈ disc) :
     berezin ν z ≤ 4 * ∫⁻ ζ in disc,
       ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2 / ‖1 - conj ζ * z‖ ^ 2) ∂(weightedMeasure ν) := by
-  have hz' := norm_lt_one_of_mem_disc hz
+  have hz' := OC.norm_lt_one_of_mem_disc hz
   have hρ : Measurable fun w : ℂ ↦ (ENNReal.ofReal ((1 - ‖w‖ ^ 2) ^ 2))⁻¹ :=
     (by fun_prop : Measurable fun w : ℂ ↦ (1 - ‖w‖ ^ 2) ^ 2).ennreal_ofReal.inv
   have hg : Measurable fun ζ : ℂ ↦
@@ -376,7 +355,7 @@ theorem berezin_le_u2 (ν : Measure ℂ) {z : ℂ} (hz : z ∈ disc) :
     rfl
   rw [hint, ← lintegral_const_mul' _ _ (by simp : (4 : ℝ≥0∞) ≠ ∞), berezin]
   refine setLIntegral_mono' measurableSet_ball fun w hw ↦ ?_
-  have hw1 := norm_lt_one_of_mem_disc hw
+  have hw1 := OC.norm_lt_one_of_mem_disc hw
   have hN : ‖1 - z * conj w‖ = ‖1 - conj w * z‖ := by rw [mul_comm]
   have hN0 : 1 - ‖z‖ ≤ ‖1 - conj w * z‖ := by
     have := norm_sub_norm_le (1 : ℂ) (conj w * z)
@@ -514,10 +493,10 @@ theorem enorm_le_lintegral_carlesonKernel {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1
     (hf : DifferentiableOn ℂ f disc) {w : ℂ} (hw : w ∈ disc) :
     ‖f w‖ₑ ≤ ∫⁻ z in disc, carlesonKernel s (disc.indicator fun z ↦ ‖f z‖ₑ) w z := by
   classical
-  have hw1 := norm_lt_one_of_mem_disc hw
+  have hw1 := OC.norm_lt_one_of_mem_disc hw
   have hδ : 0 < 1 - ‖w‖ := by linarith
   have hr : 0 < s * (1 - ‖w‖) := mul_pos hs0 hδ
-  have hB := ball_subset_disc_of_le_one hs1 hw
+  have hB := ball_subset_disc hs1 hw
   have h91 := enorm_le_setLIntegral_ball hf hr hB
   have hind : ∀ z, (if ‖z - w‖ < s * (1 - ‖w‖) then (disc.indicator fun z ↦ ‖f z‖ₑ) z else 0)
       = (ball w (s * (1 - ‖w‖))).indicator (fun z ↦ ‖f z‖ₑ) z := by
@@ -553,15 +532,15 @@ theorem lintegral_carlesonKernel_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1)
     rw [div_lt_one (by positivity)]; linarith
   have hsl : lam / (1 + lam) / (1 - lam / (1 + lam)) = lam := by
     field_simp; ring
-  have hz1 := norm_lt_one_of_mem_disc hz
+  have hz1 := OC.norm_lt_one_of_mem_disc hz
   have hδz : 0 < 1 - ‖z‖ := by linarith
-  have hB := ball_subset_disc_of_le_one hlam.2.le hz
+  have hB := ball_subset_disc hlam.2.le hz
   have hpt : ∀ w ∈ disc, carlesonKernel (lam / (1 + lam)) g w z ≤
       (ball z (lam * (1 - ‖z‖))).indicator (fun _ ↦ g z *
         (ENNReal.ofReal ((1 + 2 * lam) ^ 2 / (Real.pi * lam ^ 2)) *
           (ENNReal.ofReal ((1 - ‖z‖) ^ 2))⁻¹)) w := by
     intro w hw
-    have hw1 := norm_lt_one_of_mem_disc hw
+    have hw1 := OC.norm_lt_one_of_mem_disc hw
     have hδw : 0 < 1 - ‖w‖ := by linarith
     by_cases hc : ‖z - w‖ < lam / (1 + lam) * (1 - ‖w‖)
     · have hzb : z ∈ ball w (lam / (1 + lam) * (1 - ‖w‖)) := mem_ball_iff_norm.2 hc
@@ -640,7 +619,7 @@ theorem measurable_bergmanKernel (lam : ℝ) :
 
 theorem bergmanRatio_eq_lintegral_kernel {lam : ℝ} (hlam : lam ≤ 1) (ν : Measure ℂ) {z : ℂ}
     (hz : z ∈ disc) : bergmanRatio ν lam z = ∫⁻ w in disc, bergmanKernel lam w z ∂ν := by
-  have hB := ball_subset_disc_of_le_one hlam hz
+  have hB := ball_subset_disc hlam hz
   have : ∀ w, bergmanKernel lam w z = (ball z (lam * (1 - ‖z‖))).indicator
       (fun _ ↦ (ENNReal.ofReal ((1 - ‖z‖) ^ 2))⁻¹) w := by
     intro w
@@ -663,7 +642,7 @@ theorem lintegral_bergmanRatio_eq {lam : ℝ} (hlam : lam ≤ 1) (ν : Measure �
 theorem lintegral_bergmanKernel_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) {w : ℂ}
     (hw : w ∈ disc) : ∫⁻ z in disc, bergmanKernel lam w z ≤
       ENNReal.ofReal (Real.pi * (1 + lam) ^ 2 * lam ^ 2 / (1 - lam) ^ 2) := by
-  have hw1 := norm_lt_one_of_mem_disc hw
+  have hw1 := OC.norm_lt_one_of_mem_disc hw
   have hδ : 0 < 1 - ‖w‖ := by linarith
   have h1l : 0 < 1 - lam := by linarith [hlam.2]
   have hρ0 : 0 ≤ lam / (1 - lam) * (1 - ‖w‖) :=
@@ -694,7 +673,7 @@ theorem lintegral_bergmanKernel_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) 
           volume (ball w (lam / (1 - lam) * (1 - ‖w‖))) :=
         lintegral_indicator_const measurableSet_ball _
     _ = ENNReal.ofReal (Real.pi * (1 + lam) ^ 2 * lam ^ 2 / (1 - lam) ^ 2) := by
-        rw [volume_ball_eq w hρ0, ← ENNReal.ofReal_mul (by positivity)]
+        rw [OC.volume_ball_complex w hρ0, ← ENNReal.ofReal_mul (by positivity)]
         congr 1
         field_simp
 
@@ -725,18 +704,18 @@ theorem lintegral_bergmanRatio_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) (
 theorem le_lintegral_bergmanKernel {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) {w : ℂ}
     (hw : w ∈ disc) : ENNReal.ofReal (Real.pi * lam ^ 2 / (1 + 2 * lam) ^ 2) ≤
       ∫⁻ z in disc, bergmanKernel lam w z := by
-  have hw1 := norm_lt_one_of_mem_disc hw
+  have hw1 := OC.norm_lt_one_of_mem_disc hw
   have hδ : 0 < 1 - ‖w‖ := by linarith
   have hl := hlam.1
   have hκ0 : 0 < lam / (1 + lam) := by positivity
   have hκ1 : lam / (1 + lam) ≤ 1 := by
     rw [div_le_one (by positivity)]; linarith
-  have hB := ball_subset_disc_of_le_one hκ1 hw
+  have hB := ball_subset_disc hκ1 hw
   have hker : ∀ z ∈ ball w (lam / (1 + lam) * (1 - ‖w‖)),
       (ENNReal.ofReal (((1 + lam / (1 + lam)) * (1 - ‖w‖)) ^ 2))⁻¹ ≤ bergmanKernel lam w z := by
     intro z hz
     obtain ⟨hb1, hb2⟩ := one_sub_norm_bounds hz
-    have hz1 := norm_lt_one_of_mem_disc (hB hz)
+    have hz1 := OC.norm_lt_one_of_mem_disc (hB hz)
     have hzδ : 0 < 1 - ‖z‖ := by linarith
     have hcond : ‖w - z‖ < lam * (1 - ‖z‖) := by
       have h1 := mem_ball_iff_norm.1 hz
@@ -750,8 +729,8 @@ theorem le_lintegral_bergmanKernel {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) 
   calc ENNReal.ofReal (Real.pi * lam ^ 2 / (1 + 2 * lam) ^ 2)
       = (ENNReal.ofReal (((1 + lam / (1 + lam)) * (1 - ‖w‖)) ^ 2))⁻¹ *
           volume (ball w (lam / (1 + lam) * (1 - ‖w‖))) := by
-        rw [volume_ball_eq w (mul_nonneg hκ0.le hδ.le), ← ENNReal.ofReal_inv_of_pos (by positivity),
-          ← ENNReal.ofReal_mul (by positivity)]
+        rw [OC.volume_ball_complex w (mul_nonneg hκ0.le hδ.le),
+          ← ENNReal.ofReal_inv_of_pos (by positivity), ← ENNReal.ofReal_mul (by positivity)]
         congr 1
         field_simp
         ring

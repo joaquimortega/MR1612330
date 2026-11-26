@@ -10,10 +10,11 @@ import BrunaOrtegaCerda.Basic
 
 Blueprint: `blueprint/M03_Maximal.md`, §§1–3.
 
-* `ENNReal`-valued integrals of `t ^ s` over `(0, b)` and `(d, ∞)` (`lintegral_Ioo_rpow`,
-  `lintegral_Ioi_rpow`, `lintegral_Ioo_rpow_eq_top`).  The antitonicity of `x ↦ x ^ z` on `ℝ≥0∞`
-  for `z ≤ 0` is `BrOC.ennreal_rpow_le_rpow_of_nonpos` (M00, `Basic.lean`, shared with the module
-  files of M07, M10, M11).
+* `ENNReal`-valued integrals of `t ^ s` over `(0, b)` and `(d, ∞)`: `lintegral_Ioo_rpow_eq_top`
+  here; `lintegral_Ioo_rpow` and `lintegral_Ioi_rpow` are in `Basic.lean` (M00, same namespace
+  `BrOC.Harmonic`; shared with the module file `Foundations/Radial.lean`).  The antitonicity of
+  `x ↦ x ^ z` on `ℝ≥0∞` for `z ≤ 0` is `BrOC.ennreal_rpow_le_rpow_of_nonpos` (M00, `Basic.lean`,
+  shared with the module files of M07, M10, M11).
 * The layer cake formula `∫ f^q = ∫₀^∞ q t^{q-1} μ{f > t} dt` for `ℝ≥0∞`-valued `f` (Mathlib has it
   only for real-valued `f`): `rpow_eq_lintegral_indicator`, `lintegral_rpow_eq_lintegral_meas_lt`.
 * `L^p` duality for `ℝ≥0∞`-valued functions, in the form "a bound on all pairings bounds the norm"
@@ -30,32 +31,6 @@ noncomputable section
 namespace BrOC.Harmonic
 
 /-! ## §1. `ENNReal` powers and one-dimensional power integrals -/
-
-/-- `∫_0^b t^s dt = b^{s+1}/(s+1)` for `s > -1`, as a lower integral. -/
-theorem lintegral_Ioo_rpow {b s : ℝ} (hb : 0 ≤ b) (hs : -1 < s) :
-    ∫⁻ t in Ioo 0 b, ENNReal.ofReal (t ^ s) = ENNReal.ofReal (b ^ (s + 1) / (s + 1)) := by
-  rcases hb.eq_or_lt with rfl | hb'
-  · have hs1 : 0 < s + 1 := by linarith
-    simp [Real.zero_rpow hs1.ne']
-  · have hint : IntegrableOn (fun t : ℝ ↦ t ^ s) (Ioo 0 b) :=
-      (intervalIntegral.integrableOn_Ioo_rpow_iff hb').2 hs
-    have hnn : 0 ≤ᵐ[volume.restrict (Ioo 0 b)] fun t : ℝ ↦ t ^ s := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
-      exact Real.rpow_nonneg ht.1.le s
-    rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, integral_Ioc_eq_integral_Ioo.symm,
-      ← intervalIntegral.integral_of_le hb'.le, integral_rpow (Or.inl hs),
-      Real.zero_rpow (by linarith)]
-    simp
-
-/-- `∫_d^∞ t^s dt = d^{s+1}/(-(s+1))` for `d > 0` and `s < -1`, as a lower integral. -/
-theorem lintegral_Ioi_rpow {d s : ℝ} (hd : 0 < d) (hs : s < -1) :
-    ∫⁻ t in Ioi d, ENNReal.ofReal (t ^ s) = ENNReal.ofReal (d ^ (s + 1) / -(s + 1)) := by
-  have hint : IntegrableOn (fun t : ℝ ↦ t ^ s) (Ioi d) := integrableOn_Ioi_rpow_of_lt hs hd
-  have hnn : 0 ≤ᵐ[volume.restrict (Ioi d)] fun t : ℝ ↦ t ^ s := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    exact Real.rpow_nonneg (hd.trans ht).le s
-  rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, integral_Ioi_rpow_of_lt hs hd,
-    neg_div, div_neg]
 
 /-- `∫_0^b t^s dt = ∞` for `b > 0` and `s ≤ -1`.  (M10 has the same fact with the integrand
 `ENNReal.ofReal t ^ s`: `BrOC.lintegral_Ioo_zero_ofReal_rpow_eq_top`, `Ball/Green.lean`.) -/
@@ -176,6 +151,47 @@ theorem lintegral_rpow_eq_lintegral_meas_lt {α : Type*} [MeasurableSpace α] {�
 
 /-! ## §3. `L^p` duality for `ℝ≥0∞`-valued functions -/
 
+/-- The truncations `1_{S_k} min(h, k)` (`S_k = spanningSets μ k`) increase to `h`. -/
+private theorem iSup_indicator_spanningSets_min {α : Type*} [MeasurableSpace α] (μ : Measure α)
+    [SigmaFinite μ] (h : α → ℝ≥0∞) (x : α) :
+    ⨆ k : ℕ, (spanningSets μ k).indicator (fun x ↦ min (h x) (k : ℝ≥0∞)) x = h x := by
+  refine le_antisymm (iSup_le fun k ↦ ?_) ?_
+  · by_cases hx : x ∈ spanningSets μ k
+    · rw [indicator_of_mem hx]; exact min_le_left _ _
+    · rw [indicator_of_notMem hx]; exact zero_le
+  obtain ⟨k₀, hk₀⟩ : ∃ k₀, x ∈ spanningSets μ k₀ := by
+    have : x ∈ ⋃ k, spanningSets μ k := by rw [iUnion_spanningSets]; trivial
+    exact Set.mem_iUnion.1 this
+  have h1 : h x = ⨆ k : ℕ, min (h x) (k : ℝ≥0∞) := by
+    rw [← inf_iSup_eq, ENNReal.iSup_natCast]
+    exact (inf_top_eq (h x)).symm
+  rw [h1]
+  refine iSup_le fun k ↦ ?_
+  have hxm : x ∈ spanningSets μ (max k k₀) := monotone_spanningSets μ (le_max_right _ _) hk₀
+  calc min (h x) (k : ℝ≥0∞) ≤ min (h x) ((max k k₀ : ℕ) : ℝ≥0∞) :=
+        min_le_min le_rfl (by exact_mod_cast le_max_left _ _)
+    _ = (spanningSets μ (max k k₀)).indicator (fun x ↦ min (h x) ((max k k₀ : ℕ) : ℝ≥0∞)) x :=
+        by rw [indicator_of_mem hxm]
+    _ ≤ _ := le_iSup (fun k : ℕ ↦
+        (spanningSets μ k).indicator (fun x ↦ min (h x) (k : ℝ≥0∞)) x) _
+
+/-- If `a < ∞` and `a ≤ K a^{1/q}` with `p⁻¹ + q⁻¹ = 1` (`p, q > 0`), then `a^{1/p} ≤ K`. -/
+private theorem rpow_le_of_le_mul_rpow {p q : ℝ} (hp0 : 0 < p) (hq0 : 0 < q)
+    (hinv : p⁻¹ + q⁻¹ = 1) {a K : ℝ≥0∞} (hfin : a < ∞) (hab : a ≤ K * a ^ (1 / q)) :
+    a ^ (1 / p) ≤ K := by
+  by_cases h0 : a = 0
+  · rw [h0, ENNReal.zero_rpow_of_pos (by positivity)]; exact zero_le
+  · have hne : a ≠ ∞ := hfin.ne
+    have hsplit : a = a ^ (1 / p) * a ^ (1 / q) := by
+      rw [← ENNReal.rpow_add _ _ h0 hne, one_div, one_div, hinv, ENNReal.rpow_one]
+    have hq0' : a ^ (1 / q) ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.2 h0) hne).ne'
+    have hqt : a ^ (1 / q) ≠ ∞ :=
+      (ENNReal.rpow_lt_top_of_nonneg (by positivity) hne).ne
+    have hab' : a ^ (1 / p) * a ^ (1 / q) ≤ K * a ^ (1 / q) :=
+      hsplit.symm.le.trans hab
+    rw [mul_comm K, mul_comm (a ^ (1 / p))] at hab'
+    exact (ENNReal.mul_le_mul_iff_right hq0' hqt).1 hab'
+
 /-- `L^p` duality, the direction needed: if `∫ h g ≤ K ‖g‖_q` for every measurable `g ≥ 0` with
 `‖g‖_q < ∞`, then `‖h‖_p ≤ K` (`1/p + 1/q = 1`).  No finiteness of `‖h‖_p` is assumed: the proof
 tests against truncations of `h ^ (p - 1)`. -/
@@ -206,22 +222,7 @@ theorem lintegral_rpow_le_of_forall_lintegral_mul_le {α : Type*} [MeasurableSpa
       simp only [hkdef, indicator_of_mem hx, indicator_of_mem hxb]
       exact min_le_min le_rfl (by exact_mod_cast hab)
     · simp only [hkdef, indicator_of_notMem hx]; exact zero_le
-  have hk_sup : ∀ x, ⨆ k, hk k x = h x := by
-    intro x
-    refine le_antisymm (iSup_le fun k ↦ hk_le k x) ?_
-    obtain ⟨k₀, hk₀⟩ : ∃ k₀, x ∈ spanningSets μ k₀ := by
-      have : x ∈ ⋃ k, spanningSets μ k := by rw [iUnion_spanningSets]; trivial
-      exact Set.mem_iUnion.1 this
-    have h1 : h x = ⨆ k : ℕ, min (h x) (k : ℝ≥0∞) := by
-      rw [← inf_iSup_eq, ENNReal.iSup_natCast]
-      exact (inf_top_eq (h x)).symm
-    rw [h1]
-    refine iSup_le fun k ↦ ?_
-    have hxm : x ∈ spanningSets μ (max k k₀) := monotone_spanningSets μ (le_max_right _ _) hk₀
-    calc min (h x) (k : ℝ≥0∞) ≤ min (h x) ((max k k₀ : ℕ) : ℝ≥0∞) :=
-          min_le_min le_rfl (by exact_mod_cast le_max_left _ _)
-      _ = hk (max k k₀) x := by simp only [hkdef, indicator_of_mem hxm]
-      _ ≤ _ := le_iSup (fun k ↦ hk k x) _
+  have hk_sup : ∀ x, ⨆ k, hk k x = h x := iSup_indicator_spanningSets_min μ h
   have hrpow_iSup : ∀ (r : ℝ), 0 < r → ∀ u : ℕ → ℝ≥0∞, (⨆ k, u k) ^ r = ⨆ k, u k ^ r :=
     fun r hr u ↦ (ENNReal.orderIsoRpow r hr).map_iSup u
   set a : ℕ → ℝ≥0∞ := fun k ↦ ∫⁻ x, hk k x ^ p ∂μ
@@ -260,19 +261,7 @@ theorem lintegral_rpow_le_of_forall_lintegral_mul_le {α : Type*} [MeasurableSpa
       exact mul_le_mul' (hk_le k x) le_rfl
     have hH := H g hgm (by rw [hgint]; exact ha_fin k)
     rw [hgint] at hH
-    have hab : a k ≤ K * a k ^ (1 / q) := hlow.trans hH
-    by_cases h0 : a k = 0
-    · rw [h0, ENNReal.zero_rpow_of_pos (by positivity)]; exact zero_le
-    · have hne : a k ≠ ∞ := (ha_fin k).ne
-      have hsplit : a k = a k ^ (1 / p) * a k ^ (1 / q) := by
-        rw [← ENNReal.rpow_add _ _ h0 hne, one_div, one_div, hinv, ENNReal.rpow_one]
-      have hq0' : a k ^ (1 / q) ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.2 h0) hne).ne'
-      have hqt : a k ^ (1 / q) ≠ ∞ :=
-        (ENNReal.rpow_lt_top_of_nonneg (by positivity) hne).ne
-      have hab' : a k ^ (1 / p) * a k ^ (1 / q) ≤ K * a k ^ (1 / q) :=
-        hsplit.symm.le.trans hab
-      rw [mul_comm K, mul_comm (a k ^ (1 / p))] at hab'
-      exact (ENNReal.mul_le_mul_iff_right hq0' hqt).1 hab'
+    exact rpow_le_of_le_mul_rpow hp0 (by linarith) hinv (ha_fin k) (hlow.trans hH)
   have hint : ∫⁻ x, h x ^ p ∂μ = ⨆ k, a k := by
     have hpt : ∀ x, h x ^ p = ⨆ k, hk k x ^ p := by
       intro x

@@ -33,13 +33,14 @@ See `blueprint/M17_Theorem53.md`, §§1.5, 4.5 and 5–8.
 
 ## Implementation notes
 
-The blueprint route is followed.  New helpers (all in `BrOC.Stab`): `norm_one_sub_conj_mul_comm`,
-`re_one_add_div_one_sub`, `eventually_differentiableAt_mobius'`, `contDiffAt_mobius'`
+The blueprint route is followed.  New helpers (all in `BrOC.Stab`):
+`eventually_differentiableAt_mobius'`, `contDiffAt_mobius'`
 (the Möbius map is `C²` wherever `1 − z̄ζ ≠ 0`, also off `𝔻`),
-`contDiff_one_{sub,add}_conj_mul_{left,right}`,
-`integrableOn_qKernel_mul`, `integrableOn_mul_harmonicBergmanKernel`,
-`memLp_iff_lintegral_ofReal_rpow_lt_top`.  `MemLp` is `eLpNorm < ∞` in this Mathlib, so no
-measurability is carried by `MemLp`.
+`contDiff_one_{sub,add}_conj_mul_{left,right}`, `integrableOn_qKernel_mul`,
+`memLp_iff_lintegral_ofReal_rpow_lt_top`.  Shared facts come from elsewhere:
+`OC.mk_norm_one_sub_conj_mul_comm`, `Disc.re_div_one_add` (M12) and
+`Disc.integrableOn_mul_harmonicBergmanKernel` (M12, `Disc/RegKernel.lean`).  `MemLp` is
+`eLpNorm < ∞` in this Mathlib, so no measurability is carried by `MemLp`.
 -/
 
 open MeasureTheory Metric Set Filter Complex
@@ -152,19 +153,6 @@ theorem qKernel_le_of_mem {z ζ : ℂ} (hz : z ∈ disc) (hζ : ζ ∈ disc) :
 
 /-! ## The Laplacian of `psiKernel z` -/
 
-/-- `|1 − ζ̄z| = |1 − z̄ζ|`. -/
-theorem norm_one_sub_conj_mul_comm (z ζ : ℂ) : ‖1 - conj ζ * z‖ = ‖1 - conj z * ζ‖ := by
-  rw [← Complex.norm_conj]; simp [mul_comm]
-
-theorem re_one_add_div_one_sub (c : ℂ) (h : 1 - c ≠ 0) :
-    ((1 + c) / (1 - c)).re = (1 - ‖c‖ ^ 2) / ‖1 - c‖ ^ 2 := by
-  have h2 : Complex.normSq (1 - c) ≠ 0 := by simpa using h
-  rw [Complex.div_re]
-  simp only [Complex.sq_norm, Complex.normSq_apply, Complex.add_re, Complex.one_re,
-    Complex.sub_re, Complex.add_im, Complex.one_im, Complex.sub_im] at h2 ⊢
-  field_simp
-  ring
-
 theorem contDiff_one_sub_conj_mul_left (z : ℂ) {n : WithTop ℕ∞} :
     ContDiff ℝ n (fun w : ℂ ↦ 1 - conj z * w) :=
   contDiff_const.sub (contDiff_const.mul contDiff_id)
@@ -194,12 +182,12 @@ theorem contDiffAt_mobius' {z ζ : ℂ} (h : 1 - conj z * ζ ≠ 0) :
 theorem psiKernel_eq {z ζ : ℂ} (h : 1 - conj z * ζ ≠ 0) :
     psiKernel z ζ = (4 * Real.pi)⁻¹ *
       ((1 - ‖ζ‖ ^ 2) * ((1 + conj z * ζ) / (1 - conj z * ζ)).re - (1 - ‖OC.mobius z ζ‖ ^ 2)) := by
-  have e1 := re_one_add_div_one_sub (conj z * ζ) h
+  have e1 := Disc.re_div_one_add (conj z * ζ) h
   have e2 := OC.norm_one_sub_conj_mul_sq_sub z ζ
   have e3 : ‖OC.mobius z ζ‖ ^ 2 = ‖z - ζ‖ ^ 2 / ‖1 - conj z * ζ‖ ^ 2 := by
     rw [OC.mobius, norm_div, div_pow]
   unfold psiKernel
-  rw [e1, e3, norm_one_sub_conj_mul_comm, norm_mul, Complex.norm_conj]
+  rw [e1, e3, OC.mk_norm_one_sub_conj_mul_comm, norm_mul, Complex.norm_conj]
   congr 1
   have : ‖z - ζ‖ ^ 2 = ‖1 - conj z * ζ‖ ^ 2 - (1 - ‖z‖ ^ 2) * (1 - ‖ζ‖ ^ 2) := by linarith
   rw [this, div_pow]
@@ -223,7 +211,7 @@ theorem laplacian_normSq_mobius {z ζ : ℂ} (h : 1 - conj z * ζ ≠ 0) :
   have : ‖1 - conj z * z‖ = |1 - ‖z‖ ^ 2| := by
     rw [OC.one_sub_conj_mul_self, Complex.norm_real, Real.norm_eq_abs]
   rw [norm_div, norm_neg, norm_pow, this, div_pow, sq_abs, qKernel,
-    norm_one_sub_conj_mul_comm]
+    OC.mk_norm_one_sub_conj_mul_comm]
   field_simp
 
 /-- **`Δ_ζ psiKernel z ζ = π⁻¹ (Q-kernel(z, ζ) − P(z, ζ))`** (checked with sympy). -/
@@ -332,18 +320,6 @@ theorem integrableOn_qKernel_mul {u : ℂ → ℝ} (hu : IntegrableOn u disc) {z
   rw [norm_mul, Real.norm_of_nonneg (qKernel_nonneg z ζ)]
   exact mul_le_mul_of_nonneg_right (qKernel_le_of_mem hz hζ) (norm_nonneg _)
 
-theorem integrableOn_mul_harmonicBergmanKernel {u : ℂ → ℝ} (hu : IntegrableOn u disc) {z : ℂ}
-    (hz : z ∈ disc) : IntegrableOn (fun ζ ↦ u ζ * harmonicBergmanKernel z ζ) disc := by
-  have hm : Measurable (harmonicBergmanKernel z) :=
-    Disc.measurable_harmonicBergmanKernel.of_uncurry_left
-  refine (hu.norm.mul_const (2 / (1 - ‖z‖) ^ 2 + 1)).mono'
-    (hu.aestronglyMeasurable.mul hm.aestronglyMeasurable) ?_
-  filter_upwards [ae_restrict_mem measurableSet_ball] with ζ hζ
-  rw [norm_mul, Real.norm_eq_abs]
-  exact mul_le_mul_of_nonneg_left
-    (Disc.abs_harmonicBergmanKernel_le_of_norm_le (mem_ball_zero_iff.1 hz) le_rfl
-      (mem_ball_zero_iff.1 hζ).le) (abs_nonneg _)
-
 /-- **`Q[u](z) = ℙ[u](z) + (4π)⁻¹ ∫_𝔻 |z|² ((1 − |ζ|²)/|1 − ζ̄z|)² dμ(ζ)` for every `z ∈ 𝔻`**
 (p. 589; the constant `(4π)⁻¹` is missing in print). -/
 theorem harmonicProj_add_integral_psiKernel {u : ℂ → ℝ} {μ : Measure ℂ}
@@ -359,7 +335,7 @@ theorem harmonicProj_add_integral_psiKernel {u : ℂ → ℝ} {μ : Measure ℂ}
     rw [laplacian_psiKernel (OC.one_sub_conj_mul_ne_zero_of_mem hz hζ)]
     ring
   rw [heq, h1, integral_sub ((integrableOn_qKernel_mul hu hz).const_mul _)
-    ((integrableOn_mul_harmonicBergmanKernel hu hz).const_mul _), integral_const_mul,
+    ((Disc.integrableOn_mul_harmonicBergmanKernel hu hz).const_mul _), integral_const_mul,
     integral_const_mul]
   unfold harmonicProj qOp
   ring

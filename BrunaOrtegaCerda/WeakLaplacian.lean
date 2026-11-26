@@ -122,21 +122,6 @@ theorem exists_isTestFunction_eq_one (hΩ : IsOpen Ω) {K : Set E} (hK : IsCompa
   have hc : HasCompactSupport f := (hts ▸ hVc : IsCompact (tsupport f))
   exact ⟨f, ⟨hf0, hc, hts ▸ hVΩ⟩, fun x ↦ hrange (mem_range_self x),
     fun x hx ↦ (hf1 x).1 hx⟩
-variable [MeasurableSpace E] [BorelSpace E]
-
-/-- `u Φ` is integrable for `u ∈ L¹_loc(Ω)` and a continuous `Φ` with compact support in `Ω`. -/
-theorem integrable_mul_of_locallyIntegrableOn {u φ : E → ℝ} (hu : LocallyIntegrableOn u Ω)
-    (hφ : Continuous φ) (hφc : HasCompactSupport φ) (hφΩ : tsupport φ ⊆ Ω) :
-    Integrable fun x ↦ u x * φ x :=
-  by
-  have hK : IsCompact (tsupport φ) := hφc
-  have h1 : IntegrableOn u (tsupport φ) :=
-    hu.integrableOn_compact_subset hφΩ hK
-  have h2 : IntegrableOn (fun x ↦ u x * φ x) (tsupport φ) :=
-    h1.mul_continuousOn hφ.continuousOn hK
-  refine (integrableOn_iff_integrable_of_support_subset ?_).1 h2
-  intro x hx
-  exact subset_tsupport φ (right_ne_zero_of_mul hx)
 
 end TestFunction
 

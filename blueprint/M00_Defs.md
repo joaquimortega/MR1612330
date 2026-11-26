@@ -641,7 +641,7 @@ theorem IsRadonOn.measure_closedBall_lt_top [ProperSpace E] (h : IsRadonOn Ω μ
   sorry
 
 /-- A Radon measure on an open subset of a proper space is `σ`-finite. -/
-theorem IsRadonOn.sigmaFinite [ProperSpace E] [OpensMeasurableSpace E] (h : IsRadonOn Ω μ)
+theorem IsRadonOn.sigmaFinite [ProperSpace E] (h : IsRadonOn Ω μ)
     (hΩ : IsOpen Ω) : SigmaFinite μ :=
   sorry
 

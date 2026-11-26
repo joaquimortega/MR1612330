@@ -20,7 +20,10 @@ See `blueprint/M00_Defs.md`.
   have finite measure, restriction, sums.  `sigmaFinite_restrict`: a measure finite on the compact
   subsets of an open `Ω` (the hypothesis of the main statements, README §2.4) has `μ|_Ω`
   `σ`-finite.
-* `ennreal_rpow_le_rpow_of_nonpos`: `x ↦ x ^ z` is antitone on `ℝ≥0∞` for `z ≤ 0`.
+* `ennreal_rpow_le_rpow_of_nonpos`: `x ↦ x ^ z` is antitone on `ℝ≥0∞` for `z ≤ 0`;
+  `Harmonic.lintegral_Ioo_rpow`, `Harmonic.lintegral_Ioi_rpow`: `∫ t^s` over `(0, b)` and `(d, ∞)`
+  (M03's statements, here so that module files can use them);
+  `lintegral_rpow_le_measure_mul`: `(∫_S f)^p ≤ ν(S)^{p−1} ∫_S f^p`, `p ≥ 1` (M07's statement).
 * Monotonicity in `λ` of `localMaximal` and `localPotential`, pointwise and integrated (shared by
   M06, M09, M13; moved from `Section32.lean`).
 * Lower semicontinuity (hence measurability, for an arbitrary measure `μ`) of `rieszPotential`,
@@ -31,7 +34,9 @@ See `blueprint/M00_Defs.md`.
 
 * `IsRadonOn.sigmaFinite` and `sigmaFinite_restrict` both go through the new helper
   `sigmaFinite_of_null_compl` (a measure with `ν Ωᶜ = 0`, finite on compact subsets of the open
-  `Ω`, is `σ`-finite), with the exhaustion of the blueprint.
+  `Ω`, is `σ`-finite), with the exhaustion of the blueprint.  The unused instance
+  `[OpensMeasurableSpace E]` of `IsRadonOn.sigmaFinite` was dropped (approved change,
+  NOTEBOOK I-04).
 * New helpers `lowerSemicontinuous_measure_ball_mul` (`x ↦ μ(B(x, r)) * c`, `c ≠ ∞`) and
   `exists_lt_measure_ball_mul` (left-continuity step of `lowerSemicontinuous_localMaximal`).
 * `lowerSemicontinuous_localPotential` is proved directly (no indicator-of-open-set lemma).
@@ -53,6 +58,58 @@ theorem ennreal_rpow_le_rpow_of_nonpos {x y : ℝ≥0∞} {z : ℝ} (hxy : x ≤
     y ^ z ≤ x ^ z := by
   rw [← neg_neg z, ENNReal.rpow_neg y (-z), ENNReal.rpow_neg x (-z)]
   exact ENNReal.inv_le_inv.2 (ENNReal.rpow_le_rpow hxy (neg_nonneg.2 hz))
+
+namespace Harmonic
+
+/-! The one-dimensional power integrals of M03 (namespace `BrOC.Harmonic`), here so that the
+module files of M01 can use them too. -/
+
+/-- `∫_0^b t^s dt = b^{s+1}/(s+1)` for `s > -1`, as a lower integral. -/
+theorem lintegral_Ioo_rpow {b s : ℝ} (hb : 0 ≤ b) (hs : -1 < s) :
+    ∫⁻ t in Ioo 0 b, ENNReal.ofReal (t ^ s) = ENNReal.ofReal (b ^ (s + 1) / (s + 1)) := by
+  rcases hb.eq_or_lt with rfl | hb'
+  · have hs1 : 0 < s + 1 := by linarith
+    simp [Real.zero_rpow hs1.ne']
+  · have hint : IntegrableOn (fun t : ℝ ↦ t ^ s) (Ioo 0 b) :=
+      (intervalIntegral.integrableOn_Ioo_rpow_iff hb').2 hs
+    have hnn : 0 ≤ᵐ[volume.restrict (Ioo 0 b)] fun t : ℝ ↦ t ^ s := by
+      filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      exact Real.rpow_nonneg ht.1.le s
+    rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, integral_Ioc_eq_integral_Ioo.symm,
+      ← intervalIntegral.integral_of_le hb'.le, integral_rpow (Or.inl hs),
+      Real.zero_rpow (by linarith)]
+    simp
+
+/-- `∫_d^∞ t^s dt = d^{s+1}/(-(s+1))` for `d > 0` and `s < -1`, as a lower integral. -/
+theorem lintegral_Ioi_rpow {d s : ℝ} (hd : 0 < d) (hs : s < -1) :
+    ∫⁻ t in Ioi d, ENNReal.ofReal (t ^ s) = ENNReal.ofReal (d ^ (s + 1) / -(s + 1)) := by
+  have hint : IntegrableOn (fun t : ℝ ↦ t ^ s) (Ioi d) := integrableOn_Ioi_rpow_of_lt hs hd
+  have hnn : 0 ≤ᵐ[volume.restrict (Ioi d)] fun t : ℝ ↦ t ^ s := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    exact Real.rpow_nonneg (hd.trans ht).le s
+  rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, integral_Ioi_rpow_of_lt hs hd,
+    neg_div, div_neg]
+
+end Harmonic
+
+/-- **Power-mean inequality** (Hölder with the constant function): for `p ≥ 1`,
+`(∫_S f dν)^p ≤ ν(S)^{p−1} ∫_S f^p dν` (M07's statement; shared by M07, M09, M13–M15). -/
+theorem lintegral_rpow_le_measure_mul {α : Type*} [MeasurableSpace α] (ν : Measure α)
+    (S : Set α) {f : α → ℝ≥0∞} (hf : AEMeasurable f (ν.restrict S)) {p : ℝ} (hp : 1 ≤ p) :
+    (∫⁻ x in S, f x ∂ν) ^ p ≤ ν S ^ (p - 1) * ∫⁻ x in S, f x ^ p ∂ν := by
+  have hp0 : 0 < p := by linarith
+  have h := ENNReal.lintegral_mul_norm_pow_le (μ := ν.restrict S) (f := fun x => f x ^ p)
+    (g := fun _ => (1 : ℝ≥0∞)) (hf.pow_const p) aemeasurable_const (p := 1/p) (q := 1 - 1/p)
+    (by positivity) (by rw [sub_nonneg, div_le_one hp0]; exact hp) (by ring)
+  simp only [ENNReal.one_rpow, mul_one, lintegral_const, Measure.restrict_apply_univ, one_mul] at h
+  have e : ∀ x, (f x ^ p) ^ (1 / p) = f x := fun x => by
+    rw [← ENNReal.rpow_mul, mul_one_div_cancel hp0.ne', ENNReal.rpow_one]
+  simp only [e] at h
+  have h2 := ENNReal.rpow_le_rpow h hp0.le
+  rw [ENNReal.mul_rpow_of_nonneg _ _ hp0.le, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
+    one_div_mul_cancel hp0.ne', ENNReal.rpow_one, mul_comm] at h2
+  have : (1 - 1 / p) * p = p - 1 := by field_simp
+  rwa [this] at h2
 
 section RadonOn
 
@@ -252,7 +309,7 @@ theorem sigmaFinite_of_null_compl [ProperSpace E] (hΩ : IsOpen Ω) {ν : Measur
       · exact mem_sUnion.2 ⟨Ωᶜ, Or.inl rfl, hx⟩
 
 /-- A Radon measure on an open subset of a proper space is `σ`-finite. -/
-theorem IsRadonOn.sigmaFinite [ProperSpace E] [OpensMeasurableSpace E] (h : IsRadonOn Ω μ)
+theorem IsRadonOn.sigmaFinite [ProperSpace E] (h : IsRadonOn Ω μ)
     (hΩ : IsOpen Ω) : SigmaFinite μ := by
   exact sigmaFinite_of_null_compl hΩ h.measure_compl h.lt_top_of_isCompact
 
@@ -461,5 +518,13 @@ theorem measurable_localPotential (Ω : Set E) (lam : ℝ) (μ : Measure E) :
   exact (lowerSemicontinuous_localPotential Ω lam μ).measurable
 
 end Potentials
+
+/-! ## Closed subsets of the disc -/
+
+/-- A closed subset of `𝔻` lies in a closed disc `|z| ≤ r < 1` (shared by M12, M13, M15). -/
+theorem exists_subset_closedBall_of_subset_disc {K : Set ℂ} (hK : IsClosed K) (h : K ⊆ disc) :
+    ∃ r : ℝ, r < 1 ∧ K ⊆ closedBall 0 r := by
+  obtain ⟨r, hr, hKr⟩ := exists_lt_subset_ball hK h
+  exact ⟨r, hr, hKr.trans ball_subset_closedBall⟩
 
 end BrOC

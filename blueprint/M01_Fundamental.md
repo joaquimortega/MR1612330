@@ -1211,7 +1211,7 @@ theorem mollifier_eq_max {R : ℝ} (hR : 0 < R) {x : E} (hx : ‖x‖ ≤ R / 2)
 
 /-- The bound used for the Lebesgue differentiation theorem:
 `η_R ≤ K / vol(B̄(0, R))` with `K = c_E vol(B(0,1))`. -/
-theorem mollifier_le_div_volume [Nontrivial E] {R : ℝ} (hR : 0 < R) (x : E) :
+theorem mollifier_le_div_volume {R : ℝ} (hR : 0 < R) (x : E) :
     mollifier R x ≤
       (mollifierMass E)⁻¹ * volume.real (ball (0 : E) 1) / volume.real (closedBall (0 : E) R) :=
   sorry
@@ -1259,14 +1259,14 @@ theorem laplacian_integral_kernel_mul {φ u : E → ℝ} (hφ : ContDiff ℝ 2 �
   sorry
 
 /-- **Lebesgue differentiation** for `L¹_loc(E)`: `u * η_r(x) → u(x)` as `r → 0⁺` for a.e. `x`. -/
-theorem ae_tendsto_mollify_of_locallyIntegrable [Nontrivial E] {u : E → ℝ}
+theorem ae_tendsto_mollify_of_locallyIntegrable {u : E → ℝ}
     (hu : LocallyIntegrable u) :
     ∀ᵐ x, Tendsto (fun r ↦ mollify r u x) (𝓝[>] 0) (𝓝 (u x)) :=
   sorry
 
 /-- **Lebesgue differentiation** for `L¹_loc(Ω)`, `Ω` open: `u * η_r(x) → u(x)` as `r → 0⁺` for
 a.e. `x ∈ Ω`. -/
-theorem ae_tendsto_mollify [Nontrivial E] {Ω : Set E} (hΩ : IsOpen Ω) {u : E → ℝ}
+theorem ae_tendsto_mollify {Ω : Set E} (hΩ : IsOpen Ω) {u : E → ℝ}
     (hu : LocallyIntegrableOn u Ω) :
     ∀ᵐ x, x ∈ Ω → Tendsto (fun r ↦ mollify r u x) (𝓝[>] 0) (𝓝 (u x)) :=
   sorry

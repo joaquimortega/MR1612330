@@ -536,34 +536,8 @@ theorem measure_lt_top_of_lintegral {μ : Measure ℂ}
 
 /-- Local finiteness on `𝔻` makes `μ|𝔻` `σ`-finite. -/
 theorem sigmaFinite_restrict_disc {μ : Measure ℂ}
-    (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞) : SigmaFinite (μ.restrict disc) := by
-  let S : ℕ → Set ℂ := fun n ↦ closedBall (0 : ℂ) (1 - 1 / ((n : ℝ) + 2)) ∪ discᶜ
-  have hfinS : ∀ n, (μ.restrict disc) (S n) < ∞ := by
-    intro n
-    rw [Measure.restrict_apply' measurableSet_ball]
-    have hn : 0 < 1 / ((n : ℝ) + 2) := by positivity
-    refine lt_of_le_of_lt (measure_mono ?_) (hμ (closedBall (0 : ℂ) (1 - 1 / ((n : ℝ) + 2)))
-      (isCompact_closedBall _ _) ?_)
-    · rintro y ⟨hy | hy, hyd⟩
-      · exact hy
-      · exact absurd hyd hy
-    · intro y hy
-      rw [mem_closedBall_zero_iff] at hy
-      rw [mem_ball_zero_iff]; linarith
-  refine ⟨⟨⟨S, fun _ ↦ trivial, hfinS, ?_⟩⟩⟩
-  refine eq_univ_of_forall fun x ↦ ?_
-  by_cases hx : x ∈ disc
-  · rw [mem_ball_zero_iff] at hx
-    obtain ⟨n, hn⟩ := exists_nat_gt (1 / (1 - ‖x‖))
-    refine mem_iUnion.2 ⟨n, Or.inl ?_⟩
-    rw [mem_closedBall_zero_iff]
-    have hpos : 0 < 1 - ‖x‖ := by linarith
-    rw [div_lt_iff₀ hpos] at hn
-    have : 1 / ((n : ℝ) + 2) ≤ 1 - ‖x‖ := by
-      rw [div_le_iff₀ (by positivity)]
-      nlinarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-    linarith
-  · exact mem_iUnion.2 ⟨0, Or.inr hx⟩
+    (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞) : SigmaFinite (μ.restrict disc) :=
+  sigmaFinite_restrict isOpen_ball hμ
 
 private theorem integrable_one_sub_normSq_sq {μ : Measure ℂ}
     (hfin : ∫⁻ ζ in disc, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂μ < ∞) :

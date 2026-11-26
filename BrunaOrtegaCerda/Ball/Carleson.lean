@@ -290,6 +290,37 @@ private theorem withDensity_le_of_cond3 [Nontrivial E] {μ : Measure E} {lam : �
         rw [← ENNReal.ofReal_inv_of_pos hpos, ← ENNReal.ofReal_mul (inv_nonneg.2 hpos.le),
           inv_mul_eq_div, mul_comm]
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The geometry of the second piece in `measure_ball_inter_le_of_cond3`: if `‖x‖ = 1 − r`,
+`|x' − x| = (1 − κ) r`, `δ(x') = κ r` and `1 − κ − λ = λκ`, then
+`B(x, λr) ⊆ (B ∖ B(x', λ δ(x'))) ∩ B(x', 2r)`. -/
+private theorem ball_subset_cond3_region {lam κ r : ℝ} (hl1 : lam < 1) (hκ0 : 0 < κ) (hκ1 : κ < 1)
+    (hκid : 1 - κ - lam = lam * κ) (hr0 : 0 < r) {x x' : E} (hxn : ‖x‖ = 1 - r)
+    (hδx' : bdist (ball (0 : E) 1) x' = κ * r) (hxx' : dist x' x = (1 - κ) * r) :
+    ball x (lam * r) ⊆
+      (ball (0 : E) 1 \ ball x' (lam * bdist (ball (0 : E) 1) x')) ∩ ball x' (2 * r) := by
+  intro y hy
+  rw [mem_ball] at hy
+  have hyB : y ∈ ball (0 : E) 1 := by
+    rw [mem_ball_zero_iff]
+    have : ‖y‖ ≤ ‖x‖ + ‖y - x‖ := by
+      calc ‖y‖ = ‖x + (y - x)‖ := by simp
+        _ ≤ ‖x‖ + ‖y - x‖ := norm_add_le _ _
+    rw [← dist_eq_norm] at this
+    nlinarith
+  refine ⟨⟨hyB, ?_⟩, ?_⟩
+  · rw [mem_ball, not_lt, hδx']
+    calc lam * (κ * r) = (1 - κ) * r - lam * r := by nlinarith
+      _ ≤ dist x' x - dist y x := by rw [hxx']; linarith
+      _ ≤ dist y x' := by
+        have := dist_triangle x' y x
+        rw [dist_comm y x']
+        linarith
+  · rw [mem_ball]
+    calc dist y x' ≤ dist y x + dist x x' := dist_triangle _ _ _
+      _ < lam * r + (1 - κ) * r := by rw [dist_comm x x', hxx']; linarith
+      _ ≤ 2 * r := by nlinarith
+
 omit [FiniteDimensional ℝ E] in
 /-- (3) ⇒ Carleson for radii `r < 1`: if (3) holds with the constant `C`, then for `ξ ∈ ∂B`,
 `ν(B(ξ, r) ∩ B) ≤ 2ⁿ (1 + κ⁻¹) C rⁿ⁻¹`, `κ = (1 − λ)/(1 + λ)` ((3) at `x = (1 − r)ξ` and at
@@ -344,28 +375,7 @@ theorem measure_ball_inter_le_of_cond3 [Nontrivial E] {μ : Measure E} {lam : �
         _ < r + r := by rw [dist_comm ξ x, hxξ]; linarith
         _ = 2 * r := by ring)
   have hS₂ := withDensity_le_of_cond3 hC hx'B (R := 2 * r) (by linarith)
-    (S := ball x (lam * r)) (by
-      intro y hy
-      rw [mem_ball] at hy
-      have hyB : y ∈ ball (0 : E) 1 := by
-        rw [mem_ball_zero_iff]
-        have : ‖y‖ ≤ ‖x‖ + ‖y - x‖ := by
-          calc ‖y‖ = ‖x + (y - x)‖ := by simp
-            _ ≤ ‖x‖ + ‖y - x‖ := norm_add_le _ _
-        rw [← dist_eq_norm] at this
-        nlinarith
-      refine ⟨⟨hyB, ?_⟩, ?_⟩
-      · rw [mem_ball, not_lt, hδx']
-        calc lam * (κ * r) = (1 - κ) * r - lam * r := by nlinarith
-          _ ≤ dist x' x - dist y x := by rw [hxx']; linarith
-          _ ≤ dist y x' := by
-            have := dist_triangle x' y x
-            rw [dist_comm y x']
-            linarith
-      · rw [mem_ball]
-        calc dist y x' ≤ dist y x + dist x x' := dist_triangle _ _ _
-          _ < lam * r + (1 - κ) * r := by rw [dist_comm x x', hxx']; linarith
-          _ ≤ 2 * r := by nlinarith)
+    (S := ball x (lam * r)) (ball_subset_cond3_region hl1 hκ0 hκ1 hκid hr0 hxn hδx' hxx')
   have hsub : ball ξ r ∩ ball (0 : E) 1 ⊆
       ((ball (0 : E) 1 \ ball x (lam * bdist (ball (0 : E) 1) x)) ∩ ball ξ r) ∪
         ball x (lam * r) := by

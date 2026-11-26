@@ -139,20 +139,24 @@ theorem measure_ball_mul_le_localMaximal (Ω : Set E) (lam : ℝ) (μ : Measure 
 
 /-! ### The Newtonian kernel on balls -/
 
-/-- `∫_{B(y,R)} |x − y|^{2−n} dx = (σ_n / 2) R²` for `n ≥ 2`, `R ≥ 0` (M01's
-`lintegral_ball_edist_rpow` with `s = n − 2`; for `n = 2` the kernel is `1` and this is
-`|B(y,R)|`). -/
-theorem lintegral_ball_edist_rpow_two_sub (hn : 2 ≤ finrank ℝ E) (y : E) {R : ℝ} (hR : 0 ≤ R) :
+/-- `∫_{B(y, R)} |x − y|^{2−n} dx = (σ_n/2) R²`, for every `n ≥ 1` (M01's
+`lintegral_ball_edist_rpow` with `s = n − 2`). -/
+theorem lintegral_ball_edist_rpow_two_sub_gen [Nontrivial E] (y : E) {R : ℝ} (hR : 0 ≤ R) :
     ∫⁻ x in ball y R, edist x y ^ (2 - (finrank ℝ E : ℝ)) =
       ENNReal.ofReal (sphereArea E / 2 * R ^ 2) := by
+  have h := lintegral_ball_edist_rpow y (r := R) (s := (finrank ℝ E : ℝ) - 2) hR (by linarith)
+  have e1 : (-((finrank ℝ E : ℝ) - 2)) = 2 - (finrank ℝ E : ℝ) := by ring
+  have e2 : (finrank ℝ E : ℝ) - ((finrank ℝ E : ℝ) - 2) = 2 := by ring
+  rw [e1, e2, Real.rpow_two] at h
+  simpa [edist_comm] using h
+
+/-- `∫_{B(y,R)} |x − y|^{2−n} dx = (σ_n / 2) R²` for `n ≥ 2`, `R ≥ 0` (for `n = 2` the kernel
+is `1` and this is `|B(y,R)|`). -/
+theorem lintegral_ball_edist_rpow_two_sub (hn : 2 ≤ finrank ℝ E) (y : E) {R : ℝ} (hR : 0 ≤ R) :
+    ∫⁻ x in ball y R, edist x y ^ (2 - (finrank ℝ E : ℝ)) =
+      ENNReal.ofReal (sphereArea E / 2 * R ^ 2) :=
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (M := E) (by omega)
-  have h1 := lintegral_ball_edist_rpow y hR (s := (finrank ℝ E : ℝ) - 2) (by linarith)
-  have h2 : (finrank ℝ E : ℝ) - ((finrank ℝ E : ℝ) - 2) = 2 := by ring
-  calc ∫⁻ x in ball y R, edist x y ^ (2 - (finrank ℝ E : ℝ))
-      = ∫⁻ x in ball y R, edist y x ^ (-((finrank ℝ E : ℝ) - 2)) := by
-        refine lintegral_congr fun x => ?_
-        rw [edist_comm, neg_sub]
-    _ = _ := by rw [h1, h2, Real.rpow_two]
+  lintegral_ball_edist_rpow_two_sub_gen y hR
 
 /-! ### Tonelli on the region `{(x, y) : |x − y| < λδ(x)}` -/
 

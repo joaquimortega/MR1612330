@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import BrunaOrtegaCerda.Zeros.Jensen
+import BrunaOrtegaCerda.Basic
 
 /-!
 # The classes `𝒜_p ⊂ ℬ_p ⊂ 𝒲_p` and `𝒜_1 = 𝒲_1` (M15, §5, p. 586)
@@ -79,26 +80,6 @@ theorem continuous_comp_circleMap (hf : DifferentiableOn ℂ f disc) {r : ℝ}
     (hr : r ∈ Ioo (0 : ℝ) 1) : Continuous fun t : ℝ ↦ f (circleMap 0 r t) :=
   hf.continuousOn.comp_continuous (continuous_circleMap 0 r) (circleMap_mem_disc hr)
 
-/-- Hölder/Jensen on a finite measure: `(∫ φ)^p ≤ μ(univ)^{p−1} ∫ φ^p` for `p ≥ 1`. -/
-theorem rpow_lintegral_le_mul {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ}
-    (hp : 1 ≤ p) {φ : α → ℝ≥0∞} (hφ : AEMeasurable φ μ) :
-    (∫⁻ x, φ x ∂μ) ^ p ≤ μ univ ^ (p - 1) * ∫⁻ x, φ x ^ p ∂μ := by
-  rcases hp.eq_or_lt with rfl | hp1
-  · simp
-  have hpq : p.HolderConjugate (Real.conjExponent p) := Real.HolderConjugate.conjExponent hp1
-  have h1 := ENNReal.lintegral_mul_le_Lp_mul_Lq μ hpq hφ (aemeasurable_const (b := (1 : ℝ≥0∞)))
-  simp only [Pi.mul_apply, mul_one, ENNReal.one_rpow, lintegral_const, one_mul] at h1
-  have hp0 : 0 < p := by linarith
-  calc (∫⁻ x, φ x ∂μ) ^ p
-      ≤ ((∫⁻ x, φ x ^ p ∂μ) ^ (1 / p) * μ univ ^ (1 / Real.conjExponent p)) ^ p :=
-        ENNReal.rpow_le_rpow h1 hp0.le
-    _ = _ := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ hp0.le, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
-        have : 1 / Real.conjExponent p * p = p - 1 := by
-          rw [Real.conjExponent, one_div_div]
-          field_simp
-        rw [this, one_div, inv_mul_cancel₀ hp0.ne', ENNReal.rpow_one, mul_comm]
-
 end Zeros
 
 open Zeros
@@ -166,10 +147,9 @@ theorem MemB.memW (hp : 1 ≤ p) (h : MemB p f) : MemW p f := by
       exact (ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hI) hp0.le).trans le_self_add
     · push Not at hr2
       rw [hbr]
-      have hμ : (volume.restrict (Ioc 0 (2 * Real.pi))) univ = ENNReal.ofReal (2 * Real.pi) := by
+      have hμ : volume (Ioc 0 (2 * Real.pi)) = ENNReal.ofReal (2 * Real.pi) := by
         simp [Real.volume_Ioc]
-      have h1 := rpow_lintegral_le_mul hp (μ := volume.restrict (Ioc 0 (2 * Real.pi)))
-        hφ.aemeasurable
+      have h1 := lintegral_rpow_le_measure_mul volume (Ioc 0 (2 * Real.pi)) hφ.aemeasurable hp
       rw [hμ] at h1
       refine h1.trans (le_add_left ?_)
       have h2 : (1 : ℝ≥0∞) ≤ 2 * ENNReal.ofReal r := by

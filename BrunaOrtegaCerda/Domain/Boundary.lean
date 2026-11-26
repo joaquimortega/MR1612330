@@ -380,6 +380,71 @@ private theorem dyadic_identity (s r C : ℝ) (hr : 0 < r) (m k : ℕ) :
     Real.rpow_add hr, Real.rpow_natCast, mul_pow, pow_succ, pow_succ]
   ring
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The pointwise dyadic bound behind `lintegral_bdist_rpow_neg_le_of_le`: for `y ∈ Ω`, `r > 0`,
+`δ(y)^{−s} ≤ r^{−s} + ∑_k (2^{−k−1} r)^{−s} 1_{δ ≤ 2^{−k} r}(y)`. -/
+private theorem ofReal_bdist_rpow_neg_le_tsum (hΩo : IsOpen Ω) (hne : Ω ≠ univ) {s r : ℝ}
+    (hs0 : 0 ≤ s) (hr : 0 < r) {y : E} (hy : y ∈ Ω) :
+    ENNReal.ofReal (bdist Ω y) ^ (-s) ≤ ENNReal.ofReal (r ^ (-s)) +
+      ∑' k : ℕ, ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-s)) *
+        {z | bdist Ω z ≤ (2 : ℝ)⁻¹ ^ k * r}.indicator (1 : E → ℝ≥0∞) y := by
+  have hδ := bdist_pos hΩo hne hy
+  rcases lt_or_ge r (bdist Ω y) with h | h
+  · refine le_add_right ?_
+    rw [ENNReal.ofReal_rpow_of_pos hδ]
+    exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_nonpos hr h.le (by linarith))
+  · refine le_add_left ?_
+    refine (ofReal_rpow_neg_le_tsum_Iic hs0 hδ h).trans (le_of_eq ?_)
+    exact tsum_congr fun k ↦ by
+      simp only [Set.indicator_apply, Set.mem_Iic, Set.mem_ofPred_eq, Pi.one_apply]
+
+/-- One dyadic shell in `lintegral_bdist_rpow_neg_le_of_le`: the tube estimate `hC₀` gives
+`∫_{B(x₀, r) ∩ Ω} (2^{−k−1} r)^{−s} 1_{δ ≤ 2^{−k} r} ≤ 2^s C₀⁺ r^{n−s} q^k` with `q = 2^{s−1}`. -/
+private theorem lintegral_dyadic_shell_le [Nontrivial E] {R C₀ : ℝ}
+    (hC₀ : ∀ (x₀ : E) (r t : ℝ), 0 < t → t ≤ r → r ≤ R / 8 →
+      volume (ball x₀ r ∩ {y | y ∈ Ω ∧ bdist Ω y ≤ t}) ≤
+        ENNReal.ofReal (C₀ * t * r ^ (finrank ℝ E - 1)))
+    (s : ℝ) {x₀ : E} {r : ℝ} (hr : 0 < r) (hrR : r ≤ R / 8) (k : ℕ) :
+    ∫⁻ y in ball x₀ r ∩ Ω, ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-s)) *
+        {z | bdist Ω z ≤ (2 : ℝ)⁻¹ ^ k * r}.indicator (1 : E → ℝ≥0∞) y ≤
+      ENNReal.ofReal (2 ^ s * max C₀ 0 * r ^ ((finrank ℝ E : ℝ) - s) *
+        ((2 : ℝ)⁻¹ * (2 : ℝ) ^ s) ^ k) := by
+  set C₀' := max C₀ 0
+  have hmeas : ∀ c : ℝ, MeasurableSet {z | bdist Ω z ≤ c} := fun c ↦
+    measurableSet_le (measurable_bdist Ω) measurable_const
+  have hc : 0 < (2 : ℝ)⁻¹ ^ k * r := by positivity
+  have hck : (2 : ℝ)⁻¹ ^ k * r ≤ r := by
+    have : (2 : ℝ)⁻¹ ^ k ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+    nlinarith
+  rw [lintegral_const_mul _ (measurable_one.indicator (hmeas _)),
+    lintegral_indicator_one (hmeas _), Measure.restrict_apply (hmeas _)]
+  have hv : volume ({z | bdist Ω z ≤ (2 : ℝ)⁻¹ ^ k * r} ∩ (ball x₀ r ∩ Ω)) ≤
+      ENNReal.ofReal (C₀' * (2 : ℝ)⁻¹ ^ k * r * r ^ (finrank ℝ E - 1)) := by
+    refine (measure_mono ?_).trans ((hC₀ x₀ r _ hc hck hrR).trans ?_)
+    · rintro y ⟨h1, h2, h3⟩
+      exact ⟨h2, h3, h1⟩
+    · refine ENNReal.ofReal_le_ofReal ?_
+      have e : C₀' * (2 : ℝ)⁻¹ ^ k * r * r ^ (finrank ℝ E - 1) =
+          C₀' * ((2 : ℝ)⁻¹ ^ k * r) * r ^ (finrank ℝ E - 1) := by ring
+      rw [e]
+      have : C₀ ≤ C₀' := le_max_left _ _
+      gcongr
+  calc ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-s)) *
+        volume ({z | bdist Ω z ≤ (2 : ℝ)⁻¹ ^ k * r} ∩ (ball x₀ r ∩ Ω))
+      ≤ ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-s)) *
+        ENNReal.ofReal (C₀' * (2 : ℝ)⁻¹ ^ k * r * r ^ (finrank ℝ E - 1)) := by gcongr
+    _ = ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-s) *
+        (C₀' * (2 : ℝ)⁻¹ ^ k * r * r ^ (finrank ℝ E - 1))) :=
+      (ENNReal.ofReal_mul (by positivity)).symm
+    _ = _ := by
+      congr 1
+      have := dyadic_identity s r C₀' hr (finrank ℝ E - 1) k
+      rw [this]
+      have h1 : finrank ℝ E - 1 + 1 = finrank ℝ E := by
+        have : 0 < finrank ℝ E := Module.finrank_pos
+        omega
+      rw [h1]
+
 /-- Boundary integrability on small balls (`r ≤ R/8`), from the tube estimate by a dyadic
 decomposition in the values of `δ`. -/
 theorem HasUniformBalls.lintegral_bdist_rpow_neg_le_of_le [Nontrivial E] {R : ℝ}
@@ -390,9 +455,6 @@ theorem HasUniformBalls.lintegral_bdist_rpow_neg_le_of_le [Nontrivial E] {R : �
         ENNReal.ofReal (C * r ^ ((finrank ℝ E : ℝ) - s)) := by
   classical
   obtain ⟨C₀, hC₀⟩ := hb.volume_tube_le hΩo hne
-  obtain ⟨m, hm⟩ : ∃ m, finrank ℝ E = m + 1 := ⟨finrank ℝ E - 1, by
-    have : 0 < finrank ℝ E := Module.finrank_pos
-    omega⟩
   have hVt : volume (ball (0 : E) 1) ≠ ⊤ := measure_ball_lt_top.ne
   set Vr := (volume (ball (0 : E) 1)).toReal with hVr
   set C₀' := max C₀ 0
@@ -405,57 +467,6 @@ theorem HasUniformBalls.lintegral_bdist_rpow_neg_le_of_le [Nontrivial E] {R : �
   have hA : MeasurableSet (ball x₀ r ∩ Ω) := measurableSet_ball.inter hΩo.measurableSet
   have hmeas : ∀ c : ℝ, MeasurableSet {z | bdist Ω z ≤ c} := fun c ↦
     measurableSet_le (measurable_bdist Ω) measurable_const
-  -- pointwise bound
-  have hpt : ∀ y ∈ Ω, ENNReal.ofReal (bdist Ω y) ^ (-s) ≤ ENNReal.ofReal (r ^ (-s)) +
-      ∑' k : ℕ, ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-s)) *
-        {z | bdist Ω z ≤ (2 : ℝ)⁻¹ ^ k * r}.indicator (1 : E → ℝ≥0∞) y := by
-    intro y hy
-    have hδ := bdist_pos hΩo hne hy
-    rcases lt_or_ge r (bdist Ω y) with h | h
-    · refine le_add_right ?_
-      rw [ENNReal.ofReal_rpow_of_pos hδ]
-      exact ENNReal.ofReal_le_ofReal (Real.rpow_le_rpow_of_nonpos hr h.le (by linarith))
-    · refine le_add_left ?_
-      refine (ofReal_rpow_neg_le_tsum_Iic hs0 hδ h).trans (le_of_eq ?_)
-      exact tsum_congr fun k ↦ by
-        simp only [Set.indicator_apply, Set.mem_Iic, Set.mem_ofPred_eq, Pi.one_apply]
-  have hterm : ∀ k : ℕ, ∫⁻ y in ball x₀ r ∩ Ω,
-      ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-s)) *
-        {z | bdist Ω z ≤ (2 : ℝ)⁻¹ ^ k * r}.indicator (1 : E → ℝ≥0∞) y ≤
-      ENNReal.ofReal (2 ^ s * C₀' * r ^ ((finrank ℝ E : ℝ) - s) * q ^ k) := by
-    intro k
-    have hc : 0 < (2 : ℝ)⁻¹ ^ k * r := by positivity
-    have hck : (2 : ℝ)⁻¹ ^ k * r ≤ r := by
-      have : (2 : ℝ)⁻¹ ^ k ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-      nlinarith
-    rw [lintegral_const_mul _ (measurable_one.indicator (hmeas _)),
-      lintegral_indicator_one (hmeas _), Measure.restrict_apply (hmeas _)]
-    have hv : volume ({z | bdist Ω z ≤ (2 : ℝ)⁻¹ ^ k * r} ∩ (ball x₀ r ∩ Ω)) ≤
-        ENNReal.ofReal (C₀' * (2 : ℝ)⁻¹ ^ k * r * r ^ (finrank ℝ E - 1)) := by
-      refine (measure_mono ?_).trans ((hC₀ x₀ r _ hc hck hrR).trans ?_)
-      · rintro y ⟨h1, h2, h3⟩
-        exact ⟨h2, h3, h1⟩
-      · refine ENNReal.ofReal_le_ofReal ?_
-        have e : C₀' * (2 : ℝ)⁻¹ ^ k * r * r ^ (finrank ℝ E - 1) =
-            C₀' * ((2 : ℝ)⁻¹ ^ k * r) * r ^ (finrank ℝ E - 1) := by ring
-        rw [e]
-        have : C₀ ≤ C₀' := le_max_left _ _
-        gcongr
-    calc ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-s)) *
-          volume ({z | bdist Ω z ≤ (2 : ℝ)⁻¹ ^ k * r} ∩ (ball x₀ r ∩ Ω))
-        ≤ ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-s)) *
-          ENNReal.ofReal (C₀' * (2 : ℝ)⁻¹ ^ k * r * r ^ (finrank ℝ E - 1)) := by gcongr
-      _ = ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-s) *
-          (C₀' * (2 : ℝ)⁻¹ ^ k * r * r ^ (finrank ℝ E - 1))) :=
-        (ENNReal.ofReal_mul (by positivity)).symm
-      _ = _ := by
-        congr 1
-        have := dyadic_identity s r C₀' hr (finrank ℝ E - 1) k
-        rw [this]
-        have h1 : finrank ℝ E - 1 + 1 = finrank ℝ E := by
-          have : 0 < finrank ℝ E := Module.finrank_pos
-          omega
-        rw [h1]
   have hfirst : ENNReal.ofReal (r ^ (-s)) * volume (ball x₀ r ∩ Ω) ≤
       ENNReal.ofReal (Vr * r ^ ((finrank ℝ E : ℝ) - s)) := by
     calc ENNReal.ofReal (r ^ (-s)) * volume (ball x₀ r ∩ Ω)
@@ -474,7 +485,7 @@ theorem HasUniformBalls.lintegral_bdist_rpow_neg_le_of_le [Nontrivial E] {R : �
       ≤ ∫⁻ y in ball x₀ r ∩ Ω, (ENNReal.ofReal (r ^ (-s)) +
         ∑' k : ℕ, ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-s)) *
           {z | bdist Ω z ≤ (2 : ℝ)⁻¹ ^ k * r}.indicator (1 : E → ℝ≥0∞) y) :=
-        setLIntegral_mono' hA fun y hy ↦ hpt y hy.2
+        setLIntegral_mono' hA fun y hy ↦ ofReal_bdist_rpow_neg_le_tsum hΩo hne hs0 hr hy.2
     _ = ENNReal.ofReal (r ^ (-s)) * volume (ball x₀ r ∩ Ω) + ∑' k : ℕ, ∫⁻ y in ball x₀ r ∩ Ω,
           ENNReal.ofReal (((2 : ℝ)⁻¹ ^ (k + 1) * r) ^ (-s)) *
             {z | bdist Ω z ≤ (2 : ℝ)⁻¹ ^ k * r}.indicator (1 : E → ℝ≥0∞) y := by
@@ -482,7 +493,7 @@ theorem HasUniformBalls.lintegral_bdist_rpow_neg_le_of_le [Nontrivial E] {R : �
           lintegral_tsum fun k ↦ ((measurable_one.indicator (hmeas _)).const_mul _).aemeasurable]
     _ ≤ ENNReal.ofReal (Vr * r ^ ((finrank ℝ E : ℝ) - s)) +
           ∑' k : ℕ, ENNReal.ofReal (2 ^ s * C₀' * r ^ ((finrank ℝ E : ℝ) - s) * q ^ k) :=
-        add_le_add hfirst (tsum_le_tsum hterm)
+        add_le_add hfirst (tsum_le_tsum (lintegral_dyadic_shell_le hC₀ s hr hrR))
     _ = ENNReal.ofReal (Vr * r ^ ((finrank ℝ E : ℝ) - s)) +
           ENNReal.ofReal (2 ^ s * C₀' * r ^ ((finrank ℝ E : ℝ) - s) / (1 - q)) := by
         rw [tsum_ofReal_mul_geometric (by positivity) hq0.le hq1]

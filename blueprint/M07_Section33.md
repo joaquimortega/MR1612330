@@ -38,7 +38,7 @@ The paper proves: if `u ∈ L^p(Ω)` is subharmonic with `Δu = μ`, then `T_λ 
 | `section33` | (a) ⇒ (b) of Theorem 3.1, every `λ ∈ (0,1)` | M09 (`theorem3_1`) |
 | `exists_lintegral_localPotential_rpow_le` | `∫_Ω (T_λμ)^p ≤ C ∫_Ω \|u\|^p`, `C = C(n, p, λ)` | M09, M14 if a norm bound is needed |
 | `exists_ae_localPotential_le` | `c T_λμ(x) ≤ \|u*η_R(x)\| + \|u(x)\|` a.e., `R = √λ δ(x)` | — |
-| `lintegral_rpow_le_measure_mul` | `(∫_S f)^p ≤ ν(S)^{p−1} ∫_S f^p` | anyone (generic) |
+| `lintegral_rpow_le_measure_mul` | `(∫_S f)^p ≤ ν(S)^{p−1} ∫_S f^p` (moved to M00's `Basic.lean` in the quality pass) | anyone (generic) |
 | `enorm_mollify_rpow_le` | `\|u*η_R(x)\|^p ≤ c_E^p \|B₁\|^{p−1} R^{−n} ∫_{B(x,R)} \|u\|^p` | — |
 | `lintegral_indicator_bdist_rpow_le`, `lintegral_bdist_rpow_mul_lintegral_ball_le` | Tonelli with `δ(x) ≃ δ(y)` | M09 (same Fubini pattern in §3.5) |
 

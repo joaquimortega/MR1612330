@@ -35,6 +35,9 @@ and `Δ(u * η_R) = u * Δη_R` where `B(x, R) ⊆ Ω`, and `u * η_R(x) → 0` 
   `lintegral_mollifier_rpow_le`, `enorm_mollify_le_eLpNorm` (Hölder step of
   `tendsto_mollify_atTop_of_memLp`; the case `p = 1` uses `enorm_mollify_le`).
 * `tendsto_mollify_of_continuousAt` is proved directly (not via `convolution_tendsto_right`).
+* The unused instance `[Nontrivial E]` of `mollifier_le_div_volume` was dropped (approved change,
+  NOTEBOOK I-05), and with it that of `ae_tendsto_mollify_of_locallyIntegrable` and
+  `ae_tendsto_mollify` (NOTEBOOK I-07).
 -/
 
 open MeasureTheory Metric Set Filter Module Topology
@@ -229,7 +232,7 @@ theorem mollifier_eq_max {R : ℝ} (hR : 0 < R) {x : E} (hx : ‖x‖ ≤ R / 2)
 
 /-- The bound used for the Lebesgue differentiation theorem:
 `η_R ≤ K / vol(B̄(0, R))` with `K = c_E vol(B(0,1))`. -/
-theorem mollifier_le_div_volume [Nontrivial E] {R : ℝ} (hR : 0 < R) (x : E) :
+theorem mollifier_le_div_volume {R : ℝ} (hR : 0 < R) (x : E) :
     mollifier R x ≤
       (mollifierMass E)⁻¹ * volume.real (ball (0 : E) 1) / volume.real (closedBall (0 : E) R) := by
   have h1 : volume.real (closedBall (0 : E) R) =
@@ -385,7 +388,7 @@ theorem laplacian_integral_kernel_mul {φ u : E → ℝ} (hφ : ContDiff ℝ 2 �
     exact integrable_kernel_mul hcont hcs hu x
 
 /-- **Lebesgue differentiation** for `L¹_loc(E)`: `u * η_r(x) → u(x)` as `r → 0⁺` for a.e. `x`. -/
-theorem ae_tendsto_mollify_of_locallyIntegrable [Nontrivial E] {u : E → ℝ}
+theorem ae_tendsto_mollify_of_locallyIntegrable {u : E → ℝ}
     (hu : LocallyIntegrable u) :
     ∀ᵐ x, Tendsto (fun r ↦ mollify r u x) (𝓝[>] 0) (𝓝 (u x)) := by
   filter_upwards [(Besicovitch.vitaliFamily (volume : Measure E)).ae_tendsto_average_norm_sub hu]
@@ -416,7 +419,7 @@ theorem ae_tendsto_mollify_of_locallyIntegrable [Nontrivial E] {u : E → ℝ}
 
 /-- **Lebesgue differentiation** for `L¹_loc(Ω)`, `Ω` open: `u * η_r(x) → u(x)` as `r → 0⁺` for
 a.e. `x ∈ Ω`. -/
-theorem ae_tendsto_mollify [Nontrivial E] {Ω : Set E} (hΩ : IsOpen Ω) {u : E → ℝ}
+theorem ae_tendsto_mollify {Ω : Set E} (hΩ : IsOpen Ω) {u : E → ℝ}
     (hu : LocallyIntegrableOn u Ω) :
     ∀ᵐ x, x ∈ Ω → Tendsto (fun r ↦ mollify r u x) (𝓝[>] 0) (𝓝 (u x)) := by
   obtain ⟨T, hTc, hTo, hTcov, hTint⟩ := hu.exists_countable_integrableOn

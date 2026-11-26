@@ -60,6 +60,11 @@ APPROVED: dict[str, str] = {
     "lintegral_inner_u1_le": "unnecessary hypothesis ζ ∈ disc dropped, ζ explicit (NOTEBOOK I-03)",
     "exists_harmonicOnNhd_ae_eq": "unused hypothesis hfin dropped (NOTEBOOK I-02)",
     "ofReal_rpow_two_sub_le": "false as parsed (the ∫⁻ binder swallowed `+ ofReal ε ^ (2 - m)`); integral parenthesised (NOTEBOOK I-01)",
+    "IsRadonOn.sigmaFinite": "unused instance [OpensMeasurableSpace E] dropped (quality pass, NOTEBOOK I-04)",
+    "mollifier_le_div_volume": "unused instance [Nontrivial E] dropped (quality pass, NOTEBOOK I-05)",
+    "ae_tendsto_mollify_of_locallyIntegrable": "unused instance [Nontrivial E] dropped after I-05 (quality pass, NOTEBOOK I-07)",
+    "ae_tendsto_mollify": "unused instance [Nontrivial E] dropped after I-05 (quality pass, NOTEBOOK I-07)",
+    "exists_pos_le_of_isCompact": "removed: restates Mathlib's IsCompact.exists_forall_le' (quality pass Q1, NOTEBOOK I-06)",
 }
 
 # Statements of the whole target tree, to recognise a declaration moved to another file (for

@@ -943,6 +943,107 @@ theorem ofReal_rpow_mul_ofReal_rpow {D : ℝ} (hD : 0 < D) (a b : ℝ) :
   rw [ENNReal.ofReal_rpow_of_pos hD, ENNReal.ofReal_rpow_of_pos hD,
     ← ENNReal.ofReal_mul (by positivity), Real.rpow_add hD]
 
+/-- Near part of `IsC2Domain.exists_lintegral_kerBound_mul_rpow_le`: on `Ω ∩ B(x, 3δ(x))`,
+`kerBound = δ(x)^{1/2} |x − y|^{3/2−n}`, and the boundary estimate `hCN` (M05, `γ = 3/2`) gives
+`C_N⁺ 3^{3/2−b} δ(x)^{−b}`. -/
+private theorem lintegral_inter_ball_kerBound_mul_rpow_le (hΩo : IsOpen Ω) {b C_N : ℝ}
+    (hCN : ∀ (x : E) (ρ : ℝ), 0 < ρ → ∫⁻ y in ball x ρ ∩ Ω,
+      edist x y ^ ((3 : ℝ) / 2 - finrank ℝ E) * ENNReal.ofReal (bdist Ω y) ^ (-b) ≤
+        ENNReal.ofReal (C_N * ρ ^ ((3 : ℝ) / 2 - b)))
+    {x : E} (hD : 0 < bdist Ω x) :
+    ∫⁻ y in Ω ∩ ball x (3 * bdist Ω x), ENNReal.ofReal (bdist Ω x) ^ (-2 : ℝ) *
+        kerBound Ω x y * ENNReal.ofReal (bdist Ω y) ^ (-b) ≤
+      ENNReal.ofReal (max C_N 0 * (3 : ℝ) ^ ((3 : ℝ) / 2 - b)) *
+        ENNReal.ofReal (bdist Ω x) ^ (-b) := by
+  set D := bdist Ω x with hDdef
+  have hB : MeasurableSet (ball x (3 * D)) := measurableSet_ball
+  have hcongr : ∀ y ∈ Ω ∩ ball x (3 * D), ENNReal.ofReal D ^ (-2 : ℝ) * kerBound Ω x y *
+      ENNReal.ofReal (bdist Ω y) ^ (-b) = ENNReal.ofReal (D ^ (-3 / 2 : ℝ)) *
+        (edist x y ^ ((3 : ℝ) / 2 - finrank ℝ E) * ENNReal.ofReal (bdist Ω y) ^ (-b)) := by
+    intro y hy
+    have h : ¬ 3 * bdist Ω x ≤ dist x y := by
+      rw [not_le]; simpa [mem_ball, dist_comm] using hy.2
+    have hk : kerBound Ω x y = ENNReal.ofReal D ^ ((1 : ℝ) / 2) *
+        edist x y ^ ((3 : ℝ) / 2 - finrank ℝ E) := by
+      simp only [kerBound, h, ↓reduceIte, hDdef]
+    have key : ENNReal.ofReal D ^ (-2 : ℝ) * ENNReal.ofReal D ^ ((1 : ℝ) / 2) =
+        ENNReal.ofReal (D ^ (-3 / 2 : ℝ)) := by
+      rw [ofReal_rpow_mul_ofReal_rpow hD]; norm_num
+    rw [hk, ← key]
+    ring
+  rw [setLIntegral_congr_fun (hΩo.measurableSet.inter hB) hcongr,
+    lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, Set.inter_comm]
+  have h1 := hCN x (3 * D) (by positivity)
+  have h2 : ENNReal.ofReal (C_N * (3 * D) ^ ((3 : ℝ) / 2 - b)) ≤
+      ENNReal.ofReal (max C_N 0 * (3 : ℝ) ^ ((3 : ℝ) / 2 - b) * D ^ ((3 : ℝ) / 2 - b)) := by
+    apply ENNReal.ofReal_le_ofReal
+    rw [Real.mul_rpow (by norm_num) hD.le, ← mul_assoc]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _)
+      (by positivity)) (by positivity)
+  calc _ ≤ ENNReal.ofReal (D ^ (-3 / 2 : ℝ)) * ENNReal.ofReal (max C_N 0 *
+        (3 : ℝ) ^ ((3 : ℝ) / 2 - b) * D ^ ((3 : ℝ) / 2 - b)) := by gcongr; exact h1.trans h2
+    _ = _ := by
+        rw [ENNReal.ofReal_rpow_of_pos hD, ← ENNReal.ofReal_mul (by positivity),
+          ← ENNReal.ofReal_mul (by positivity)]
+        congr 1
+        have : D ^ (-3 / 2 : ℝ) * D ^ ((3 : ℝ) / 2 - b) = D ^ (-b) := by
+          rw [← Real.rpow_add hD]; ring_nf
+        rw [← this]; ring
+
+/-- Far part of `IsC2Domain.exists_lintegral_kerBound_mul_rpow_le`: on `Ω ∖ B(x, 3δ(x))`,
+`kerBound = δ(x)³ |x − y|^{−n−1}`, and the boundary estimate `hCF` (M05, `β = 1`) gives
+`C_F⁺ 3^{−1−b} δ(x)^{−b}`. -/
+private theorem lintegral_diff_ball_kerBound_mul_rpow_le (hΩo : IsOpen Ω) {b C_F : ℝ}
+    (hCF : ∀ (x : E) (ρ : ℝ), 0 < ρ → ∫⁻ y in Ω \ ball x ρ,
+      edist x y ^ (-((finrank ℝ E : ℝ) + 1)) * ENNReal.ofReal (bdist Ω y) ^ (-b) ≤
+        ENNReal.ofReal (C_F * ρ ^ (-(1 + b))))
+    {x : E} (hD : 0 < bdist Ω x) :
+    ∫⁻ y in Ω \ ball x (3 * bdist Ω x), ENNReal.ofReal (bdist Ω x) ^ (-2 : ℝ) *
+        kerBound Ω x y * ENNReal.ofReal (bdist Ω y) ^ (-b) ≤
+      ENNReal.ofReal (max C_F 0 * (3 : ℝ) ^ (-1 - b)) * ENNReal.ofReal (bdist Ω x) ^ (-b) := by
+  set D := bdist Ω x with hDdef
+  have hB : MeasurableSet (ball x (3 * D)) := measurableSet_ball
+  have hDt : ENNReal.ofReal D ≠ ⊤ := ENNReal.ofReal_ne_top
+  have hcongr : ∀ y ∈ Ω \ ball x (3 * D), ENNReal.ofReal D ^ (-2 : ℝ) * kerBound Ω x y *
+      ENNReal.ofReal (bdist Ω y) ^ (-b) = ENNReal.ofReal D *
+        (edist x y ^ (-((finrank ℝ E : ℝ) + 1)) * ENNReal.ofReal (bdist Ω y) ^ (-b)) := by
+    intro y hy
+    have h : 3 * bdist Ω x ≤ dist x y := by
+      simpa [mem_ball, dist_comm] using hy.2
+    have hk : kerBound Ω x y = ENNReal.ofReal D ^ (3 : ℝ) *
+        edist x y ^ (-((finrank ℝ E : ℝ) + 1)) := by
+      simp only [kerBound, h, ↓reduceIte, hDdef]
+    have key : ENNReal.ofReal D ^ (-2 : ℝ) * ENNReal.ofReal D ^ (3 : ℝ) =
+        ENNReal.ofReal D := by
+      rw [ofReal_rpow_mul_ofReal_rpow hD]; norm_num
+    rw [hk]
+    calc _ = (ENNReal.ofReal D ^ (-2 : ℝ) * ENNReal.ofReal D ^ (3 : ℝ)) *
+          (edist x y ^ (-((finrank ℝ E : ℝ) + 1)) * ENNReal.ofReal (bdist Ω y) ^ (-b)) := by
+            ring
+      _ = _ := by rw [key]
+  rw [setLIntegral_congr_fun (hΩo.measurableSet.diff hB) hcongr,
+    lintegral_const_mul' _ _ hDt]
+  have h1 := hCF x (3 * D) (by positivity)
+  have h2 : ENNReal.ofReal (C_F * (3 * D) ^ (-(1 + b))) ≤
+      ENNReal.ofReal (max C_F 0 * (3 : ℝ) ^ (-1 - b) * D ^ (-(1 + b))) := by
+    apply ENNReal.ofReal_le_ofReal
+    rw [Real.mul_rpow (by norm_num) hD.le, ← mul_assoc, show -(1 + b) = -1 - b by ring]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _)
+      (by positivity)) (by positivity)
+  calc _ ≤ ENNReal.ofReal D * ENNReal.ofReal (max C_F 0 *
+        (3 : ℝ) ^ (-1 - b) * D ^ (-1 - b)) := by
+          gcongr
+          refine h1.trans ?_
+          rw [show -(1 + b) = -1 - b by ring] at h2 ⊢
+          exact h2
+    _ = _ := by
+        rw [ENNReal.ofReal_rpow_of_pos hD, ← ENNReal.ofReal_mul hD.le,
+          ← ENNReal.ofReal_mul (by positivity)]
+        congr 1
+        have : D * D ^ (-1 - b) = D ^ (-b) := by
+          rw [mul_comm, ← Real.rpow_add_one hD.ne']; ring_nf
+        rw [← this]; ring
+
 /-- **Schur integral in `y`** (weights `δ(y)^{−b}`, `0 ≤ b < 1`; uses the boundary estimates of
 M05): `∫_Ω δ(x)^{−2} kerBound(x, y) δ(y)^{−b} dy ≤ A δ(x)^{−b}`. -/
 theorem IsC2Domain.exists_lintegral_kerBound_mul_rpow_le (hn : 2 ≤ finrank ℝ E)
@@ -961,92 +1062,13 @@ theorem IsC2Domain.exists_lintegral_kerBound_mul_rpow_le (hn : 2 ≤ finrank ℝ
   refine ⟨max C_N 0 * (3 : ℝ) ^ ((3 : ℝ) / 2 - b) + max C_F 0 * (3 : ℝ) ^ (-1 - b),
     fun x hx => ?_⟩
   have hD := bdist_pos hΩ.isOpen hΩ.ne_univ hx
-  set D := bdist Ω x with hDdef
+  set D := bdist Ω x
   have hB : MeasurableSet (ball x (3 * D)) := measurableSet_ball
   rw [← lintegral_inter_add_sdiff _ Ω hB]
-  have hDt : ENNReal.ofReal D ≠ ⊤ := ENNReal.ofReal_ne_top
-  -- near part
-  have hnear : ∫⁻ y in Ω ∩ ball x (3 * D), ENNReal.ofReal D ^ (-2 : ℝ) * kerBound Ω x y *
-        ENNReal.ofReal (bdist Ω y) ^ (-b) ≤
-      ENNReal.ofReal (max C_N 0 * (3 : ℝ) ^ ((3 : ℝ) / 2 - b)) * ENNReal.ofReal D ^ (-b) := by
-    have hcongr : ∀ y ∈ Ω ∩ ball x (3 * D), ENNReal.ofReal D ^ (-2 : ℝ) * kerBound Ω x y *
-        ENNReal.ofReal (bdist Ω y) ^ (-b) = ENNReal.ofReal (D ^ (-3 / 2 : ℝ)) *
-          (edist x y ^ ((3 : ℝ) / 2 - finrank ℝ E) * ENNReal.ofReal (bdist Ω y) ^ (-b)) := by
-      intro y hy
-      have h : ¬ 3 * bdist Ω x ≤ dist x y := by
-        rw [not_le]; simpa [mem_ball, dist_comm] using hy.2
-      have hk : kerBound Ω x y = ENNReal.ofReal D ^ ((1 : ℝ) / 2) *
-          edist x y ^ ((3 : ℝ) / 2 - finrank ℝ E) := by
-        simp only [kerBound, h, ↓reduceIte, hDdef]
-      have key : ENNReal.ofReal D ^ (-2 : ℝ) * ENNReal.ofReal D ^ ((1 : ℝ) / 2) =
-          ENNReal.ofReal (D ^ (-3 / 2 : ℝ)) := by
-        rw [ofReal_rpow_mul_ofReal_rpow hD]; norm_num
-      rw [hk, ← key]
-      ring
-    rw [setLIntegral_congr_fun (hΩ.isOpen.measurableSet.inter hB) hcongr,
-      lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, Set.inter_comm]
-    have h1 := hCN x (3 * D) (by positivity)
-    have h2 : ENNReal.ofReal (C_N * (3 * D) ^ ((3 : ℝ) / 2 - b)) ≤
-        ENNReal.ofReal (max C_N 0 * (3 : ℝ) ^ ((3 : ℝ) / 2 - b) * D ^ ((3 : ℝ) / 2 - b)) := by
-      apply ENNReal.ofReal_le_ofReal
-      rw [Real.mul_rpow (by norm_num) hD.le, ← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _)
-        (by positivity)) (by positivity)
-    calc _ ≤ ENNReal.ofReal (D ^ (-3 / 2 : ℝ)) * ENNReal.ofReal (max C_N 0 *
-          (3 : ℝ) ^ ((3 : ℝ) / 2 - b) * D ^ ((3 : ℝ) / 2 - b)) := by gcongr; exact h1.trans h2
-      _ = _ := by
-          rw [ENNReal.ofReal_rpow_of_pos hD, ← ENNReal.ofReal_mul (by positivity),
-            ← ENNReal.ofReal_mul (by positivity)]
-          congr 1
-          have : D ^ (-3 / 2 : ℝ) * D ^ ((3 : ℝ) / 2 - b) = D ^ (-b) := by
-            rw [← Real.rpow_add hD]; ring_nf
-          rw [← this]; ring
-  -- far part
-  have hfar : ∫⁻ y in Ω \ ball x (3 * D), ENNReal.ofReal D ^ (-2 : ℝ) * kerBound Ω x y *
-        ENNReal.ofReal (bdist Ω y) ^ (-b) ≤
-      ENNReal.ofReal (max C_F 0 * (3 : ℝ) ^ (-1 - b)) * ENNReal.ofReal D ^ (-b) := by
-    have hcongr : ∀ y ∈ Ω \ ball x (3 * D), ENNReal.ofReal D ^ (-2 : ℝ) * kerBound Ω x y *
-        ENNReal.ofReal (bdist Ω y) ^ (-b) = ENNReal.ofReal D *
-          (edist x y ^ (-((finrank ℝ E : ℝ) + 1)) * ENNReal.ofReal (bdist Ω y) ^ (-b)) := by
-      intro y hy
-      have h : 3 * bdist Ω x ≤ dist x y := by
-        simpa [mem_ball, dist_comm] using hy.2
-      have hk : kerBound Ω x y = ENNReal.ofReal D ^ (3 : ℝ) *
-          edist x y ^ (-((finrank ℝ E : ℝ) + 1)) := by
-        simp only [kerBound, h, ↓reduceIte, hDdef]
-      have key : ENNReal.ofReal D ^ (-2 : ℝ) * ENNReal.ofReal D ^ (3 : ℝ) =
-          ENNReal.ofReal D := by
-        rw [ofReal_rpow_mul_ofReal_rpow hD]; norm_num
-      rw [hk]
-      calc _ = (ENNReal.ofReal D ^ (-2 : ℝ) * ENNReal.ofReal D ^ (3 : ℝ)) *
-            (edist x y ^ (-((finrank ℝ E : ℝ) + 1)) * ENNReal.ofReal (bdist Ω y) ^ (-b)) := by
-              ring
-        _ = _ := by rw [key]
-    rw [setLIntegral_congr_fun (hΩ.isOpen.measurableSet.diff hB) hcongr,
-      lintegral_const_mul' _ _ hDt]
-    have h1 := hCF x (3 * D) (by positivity)
-    have h2 : ENNReal.ofReal (C_F * (3 * D) ^ (-(1 + b))) ≤
-        ENNReal.ofReal (max C_F 0 * (3 : ℝ) ^ (-1 - b) * D ^ (-(1 + b))) := by
-      apply ENNReal.ofReal_le_ofReal
-      rw [Real.mul_rpow (by norm_num) hD.le, ← mul_assoc, show -(1 + b) = -1 - b by ring]
-      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _)
-        (by positivity)) (by positivity)
-    calc _ ≤ ENNReal.ofReal D * ENNReal.ofReal (max C_F 0 *
-          (3 : ℝ) ^ (-1 - b) * D ^ (-1 - b)) := by
-            gcongr
-            refine h1.trans ?_
-            rw [show -(1 + b) = -1 - b by ring] at h2 ⊢
-            exact h2
-      _ = _ := by
-          rw [ENNReal.ofReal_rpow_of_pos hD, ← ENNReal.ofReal_mul hD.le,
-            ← ENNReal.ofReal_mul (by positivity)]
-          congr 1
-          have : D * D ^ (-1 - b) = D ^ (-b) := by
-            rw [mul_comm, ← Real.rpow_add_one hD.ne']; ring_nf
-          rw [← this]; ring
   calc _ ≤ ENNReal.ofReal (max C_N 0 * (3 : ℝ) ^ ((3 : ℝ) / 2 - b)) * ENNReal.ofReal D ^ (-b) +
-        ENNReal.ofReal (max C_F 0 * (3 : ℝ) ^ (-1 - b)) * ENNReal.ofReal D ^ (-b) := by
-          gcongr
+        ENNReal.ofReal (max C_F 0 * (3 : ℝ) ^ (-1 - b)) * ENNReal.ofReal D ^ (-b) :=
+          add_le_add (lintegral_inter_ball_kerBound_mul_rpow_le hΩ.isOpen hCN hD)
+            (lintegral_diff_ball_kerBound_mul_rpow_le hΩ.isOpen hCF hD)
     _ = _ := by
         rw [← add_mul, ← ENNReal.ofReal_add (by positivity) (by positivity)]
 

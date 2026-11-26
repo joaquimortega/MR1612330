@@ -22,7 +22,8 @@ mean-value inequality `c T_λ μ(x) ≤ u * η_R(x) − u(x)` with `R = √λ δ
 `δ(x) ≃ δ(y)` on `{|x − y| < √λ δ(x)}`.  No hypothesis on `Ω` is needed (not even openness):
 `T_λ μ(x) = 0` when `δ(x) = 0`.
 
-* `lintegral_rpow_le_measure_mul`: `(∫_S f)^p ≤ ν(S)^{p−1} ∫_S f^p` (`p ≥ 1`).
+* `lintegral_rpow_le_measure_mul` (`Basic.lean`, shared): `(∫_S f)^p ≤ ν(S)^{p−1} ∫_S f^p`
+  (`p ≥ 1`).
 * `enorm_mollify_rpow_le`: `|u * η_R(x)|^p ≤ c_E^p |B₁|^{p−1} R^{−n} ∫_{B(x,R)} |u|^p`.
 * `lintegral_indicator_bdist_rpow_le`, `lintegral_bdist_rpow_mul_lintegral_ball_le`: the Tonelli
   step.
@@ -36,25 +37,6 @@ open scoped ENNReal NNReal
 @[expose] public noncomputable section
 
 namespace BrOC
-
-/-- **Power-mean inequality** (Hölder with the constant function): for `p ≥ 1`,
-`(∫_S f dν)^p ≤ ν(S)^{p−1} ∫_S f^p dν`. -/
-theorem lintegral_rpow_le_measure_mul {α : Type*} [MeasurableSpace α] (ν : Measure α)
-    (S : Set α) {f : α → ℝ≥0∞} (hf : AEMeasurable f (ν.restrict S)) {p : ℝ} (hp : 1 ≤ p) :
-    (∫⁻ x in S, f x ∂ν) ^ p ≤ ν S ^ (p - 1) * ∫⁻ x in S, f x ^ p ∂ν := by
-  have hp0 : 0 < p := by linarith
-  have h := ENNReal.lintegral_mul_norm_pow_le (μ := ν.restrict S) (f := fun x => f x ^ p)
-    (g := fun _ => (1 : ℝ≥0∞)) (hf.pow_const p) aemeasurable_const (p := 1/p) (q := 1 - 1/p)
-    (by positivity) (by rw [sub_nonneg, div_le_one hp0]; exact hp) (by ring)
-  simp only [ENNReal.one_rpow, mul_one, lintegral_const, Measure.restrict_apply_univ, one_mul] at h
-  have e : ∀ x, (f x ^ p) ^ (1 / p) = f x := fun x => by
-    rw [← ENNReal.rpow_mul, mul_one_div_cancel hp0.ne', ENNReal.rpow_one]
-  simp only [e] at h
-  have h2 := ENNReal.rpow_le_rpow h hp0.le
-  rw [ENNReal.mul_rpow_of_nonneg _ _ hp0.le, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-    one_div_mul_cancel hp0.ne', ENNReal.rpow_one, mul_comm] at h2
-  have : (1 - 1 / p) * p = p - 1 := by field_simp
-  rwa [this] at h2
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]

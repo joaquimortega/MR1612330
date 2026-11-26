@@ -53,14 +53,9 @@ def biharmonicGreen (z η : ℂ) : ℝ :=
   (16 * Real.pi)⁻¹ *
     (‖z - η‖ ^ 2 * Real.log (‖z - η‖ ^ 2 / ‖1 - conj η * z‖ ^ 2) + (1 - ‖z‖ ^ 2) * (1 - ‖η‖ ^ 2))
 
-/-- `|1 − η̄ z| = |1 − z̄ η|`. -/
-theorem norm_one_sub_conj_mul_comm' (a b : ℂ) : ‖1 - conj a * b‖ = ‖1 - conj b * a‖ := by
-  rw [← norm_conj]
-  simp [mul_comm]
-
 theorem biharmonicGreen_comm (z η : ℂ) : biharmonicGreen z η = biharmonicGreen η z := by
   unfold biharmonicGreen
-  rw [norm_sub_rev z η, norm_one_sub_conj_mul_comm' η z]
+  rw [norm_sub_rev z η, OC.mk_norm_one_sub_conj_mul_comm η z]
   ring
 
 theorem green_alg_aux {Z D P : ℝ} (hD : 0 < D) (h : Z = D ^ 2 - P) :
@@ -98,7 +93,7 @@ theorem biharmonicGreen_comparable {z η : ℂ} (hz : z ∈ disc) (hη : η ∈ 
         (16 * Real.pi)⁻¹ * ((1 - ‖z‖ ^ 2) ^ 2 * (1 - ‖η‖ ^ 2) ^ 2 / ‖1 - conj z * η‖ ^ 2) := by
   have hD : 0 < ‖1 - conj η * z‖ := OC.norm_one_sub_conj_mul_pos hη hz
   have key := OC.norm_one_sub_conj_mul_sq_sub η z
-  rw [biharmonicGreen_eq_of_mem hz hη, norm_one_sub_conj_mul_comm' z η]
+  rw [biharmonicGreen_eq_of_mem hz hη, OC.mk_norm_one_sub_conj_mul_comm z η]
   generalize ‖1 - conj η * z‖ = D at hD key ⊢
   have hP : 0 ≤ (1 - ‖z‖ ^ 2) * (1 - ‖η‖ ^ 2) := by
     have := OC.one_sub_normSq_pos hz
@@ -715,15 +710,142 @@ theorem integrableOn_ball_const_add_inv (η : ℂ) {s : ℝ} (hs : 0 < s) (c₁ 
   simp only [smul_eq_mul]
   ring
 
+/-- `Δ_z regGreen s z η` is square integrable on `𝔻` for `|η| < 1` (it is continuous on the
+closed unit disc, where `1 − η̄z ≠ 0`). -/
+private theorem memLp_two_laplacian_regGreen {s : ℝ} (hs : 0 < s) {η : ℂ} (hη1 : ‖η‖ < 1) :
+    MemLp (Δ (fun w ↦ regGreen s w η)) 2 (volume.restrict disc) := by
+  have hΩ : IsOpen {z : ℂ | 1 - conj η * z ≠ 0} :=
+    isOpen_ne_fun (continuous_const.sub (continuous_const.mul continuous_id)) continuous_const
+  have hmem : ∀ z : ℂ, ‖z‖ ≤ 1 → 1 - conj η * z ≠ 0 := by
+    intro z hz
+    refine OC.one_sub_conj_mul_ne_zero ?_
+    nlinarith [norm_nonneg z, norm_nonneg η]
+  have hcl : ContinuousOn (Δ (fun w ↦ regGreen s w η)) {z : ℂ | 1 - conj η * z ≠ 0} :=
+    continuousOn_laplacian hΩ
+      (((contDiffOn_regGreen hs η)).of_le (by simp))
+  obtain ⟨B, hB⟩ := (isCompact_closedBall (0 : ℂ) 1).exists_bound_of_continuousOn
+    (hcl.mono fun z hz ↦ hmem z (by simpa using hz))
+  refine MemLp.of_bound ?_ B ?_
+  · exact (hcl.mono fun z hz ↦ hmem z (mem_ball_zero_iff.1 hz).le).aestronglyMeasurable
+      measurableSet_ball
+  · filter_upwards [ae_restrict_mem measurableSet_ball] with z hz
+    exact hB z (ball_subset_closedBall hz)
+
+/-- If `|x| ≤ C (1 + |log s| + |log r|)` with `0 < r ≤ 2`, then
+`x² ≤ 3C² (1 + log² s) + 12 C² r⁻¹` (by `log² r ≤ 4/r`). -/
+private theorem sq_le_of_abs_le_log {C s r x : ℝ} (hr : 0 < r) (hr2 : r ≤ 2)
+    (hx : |x| ≤ C * (1 + |Real.log s| + |Real.log r|)) :
+    x ^ 2 ≤ 3 * C ^ 2 * (1 + Real.log s ^ 2) + 12 * C ^ 2 * r⁻¹ := by
+  have hlog := sq_log_le_four_div hr hr2
+  have h3 : (1 + |Real.log s| + |Real.log r|) ^ 2 ≤
+      3 * (1 + Real.log s ^ 2 + Real.log r ^ 2) := by
+    nlinarith [sq_abs (Real.log s), sq_abs (Real.log r), sq_nonneg (1 - |Real.log s|),
+      sq_nonneg (1 - |Real.log r|), sq_nonneg (|Real.log s| - |Real.log r|)]
+  have hsq : x ^ 2 ≤ (C * (1 + |Real.log s| + |Real.log r|)) ^ 2 := by
+    rw [← sq_abs]
+    exact pow_le_pow_left₀ (abs_nonneg _) hx 2
+  refine hsq.trans ?_
+  rw [mul_pow]
+  have h4 : 4 / r = 4 * r⁻¹ := by ring
+  calc C ^ 2 * (1 + |Real.log s| + |Real.log r|) ^ 2
+      ≤ C ^ 2 * (3 * (1 + Real.log s ^ 2 + Real.log r ^ 2)) :=
+        mul_le_mul_of_nonneg_left h3 (sq_nonneg _)
+    _ ≤ C ^ 2 * (3 * (1 + Real.log s ^ 2 + 4 * r⁻¹)) := by
+        gcongr
+        rw [← h4]; exact hlog
+    _ = 3 * C ^ 2 * (1 + Real.log s ^ 2) + 12 * C ^ 2 * r⁻¹ := by ring
+
+/-- The a.e. bound `(Δ regGreen s · η − K(·, η))² ≤ 1_{B(η, s)} (c₁ + c₂ |· − η|⁻¹)` on `𝔻`, from
+the near-diagonal estimate `hC` (off `B̄(η, s)` the difference vanishes). -/
+private theorem ae_sq_laplacian_regGreen_sub_le {C : ℝ}
+    (hC : ∀ s : ℝ, 0 < s → s ≤ 1 → ∀ η ∈ disc, ∀ z ∈ disc, z ≠ η → ‖z - η‖ < s →
+      |Δ (fun w ↦ regGreen s w η) z - discKernel z η| ≤
+        C * (1 + |Real.log s| + |Real.log ‖z - η‖|))
+    {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) {η : ℂ} (hη : η ∈ disc) :
+    ∀ᵐ z ∂(volume.restrict disc), (Δ (fun w ↦ regGreen s w η) z - discKernel z η) ^ 2 ≤
+      (ball η s).indicator
+        (fun z ↦ 3 * C ^ 2 * (1 + Real.log s ^ 2) + 12 * C ^ 2 * ‖z - η‖⁻¹) z := by
+  have hsph : ∀ᵐ z ∂(volume : Measure ℂ), ‖z - η‖ ≠ s := by
+    have : (volume : Measure ℂ) (sphere η s) = 0 := Measure.addHaar_sphere volume η s
+    rw [measure_eq_zero_iff_ae_notMem] at this
+    filter_upwards [this] with z hz
+    simpa [mem_sphere_iff_norm] using hz
+  have hne : ∀ᵐ z ∂(volume : Measure ℂ), z ≠ η := by
+    filter_upwards [(Set.countable_singleton η).ae_notMem (volume : Measure ℂ)] with z hz
+    simpa using hz
+  filter_upwards [ae_restrict_mem measurableSet_ball, ae_restrict_of_ae hsph,
+    ae_restrict_of_ae hne] with z hz hz1 hz2
+  rcases lt_or_gt_of_ne hz1 with hlt | hgt
+  · -- inside the ball
+    have hr : 0 < ‖z - η‖ := norm_pos_iff.2 (sub_ne_zero.2 hz2)
+    rw [indicator_of_mem (mem_ball_iff_norm.2 hlt)]
+    exact sq_le_of_abs_le_log hr (by linarith) (hC s hs hs1 η hη z hz hz2 hlt)
+  · -- outside the ball
+    have h := OC.one_sub_conj_mul_ne_zero_of_mem hη hz
+    rw [indicator_of_notMem (by rw [mem_ball_iff_norm]; exact not_lt.2 hgt.le),
+      laplacian_regGreen_eq hs hgt h]
+    simp
+
+/-- The quantitative step of `tendsto_integral_mul_laplacian_regGreen`: for `0 < s ≤ 1`,
+`s ≤ (1 − |η|)/2`, `|∫_𝔻 u Δ regGreen s · η − ∫_𝔻 u K(·, η)| ≤ ‖u‖₂ (E s)^{1/2}` with
+`E s = 3C²π (s² + (s log s)²) + 24π C² s` (Cauchy–Schwarz and the a.e. bound above). -/
+private theorem norm_integral_mul_laplacian_regGreen_sub_le {u : ℂ → ℝ}
+    (hu : MemLp u 2 (volume.restrict disc)) {η : ℂ} (hη : η ∈ disc) {C : ℝ}
+    (hC : ∀ s : ℝ, 0 < s → s ≤ 1 → ∀ η ∈ disc, ∀ z ∈ disc, z ≠ η → ‖z - η‖ < s →
+      |Δ (fun w ↦ regGreen s w η) z - discKernel z η| ≤
+        C * (1 + |Real.log s| + |Real.log ‖z - η‖|))
+    {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) (hsη : s ≤ (1 - ‖η‖) / 2) :
+    ‖(∫ z in disc, u z * Δ (fun w ↦ regGreen s w η) z) - ∫ z in disc, u z * discKernel z η‖ ≤
+      √(∫ z in disc, u z ^ 2) *
+        √(3 * C ^ 2 * Real.pi * (s ^ 2 + (s * Real.log s) ^ 2) + 24 * Real.pi * C ^ 2 * s) := by
+  set ν : Measure ℂ := volume.restrict disc with hν
+  have hη1 : ‖η‖ < 1 := OC.norm_lt_one_of_mem_disc hη
+  have hball : ball η s ⊆ disc := by
+    intro z hz
+    rw [mem_ball_iff_norm] at hz
+    rw [mem_ball_zero_iff]
+    have := norm_sub_norm_le z η
+    linarith
+  have hK : MemLp (fun z ↦ discKernel z η) 2 ν := memLp_two_discKernel_left hη
+  have hlapL2 := memLp_two_laplacian_regGreen hs hη1
+  have hd : MemLp (fun z ↦ Δ (fun w ↦ regGreen s w η) z - discKernel z η) 2 ν :=
+    hlapL2.sub hK
+  have hi1 : Integrable (fun z ↦ u z * Δ (fun w ↦ regGreen s w η) z) ν :=
+    hu.integrable_mul hlapL2
+  have hi2 : Integrable (fun z ↦ u z * discKernel z η) ν := hu.integrable_mul hK
+  have hdiff : (∫ z, u z * Δ (fun w ↦ regGreen s w η) z ∂ν) -
+      ∫ z, u z * discKernel z η ∂ν =
+      ∫ z, u z * (Δ (fun w ↦ regGreen s w η) z - discKernel z η) ∂ν := by
+    rw [← integral_sub hi1 hi2]
+    congr 1; ext z; ring
+  rw [hdiff, Real.norm_eq_abs]
+  refine (abs_integral_mul_le_sqrt_mul_sqrt hu hd).trans ?_
+  refine mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ?_) (Real.sqrt_nonneg _)
+  set c₁ : ℝ := 3 * C ^ 2 * (1 + Real.log s ^ 2) with hc₁
+  set c₂ : ℝ := 12 * C ^ 2 with hc₂
+  obtain ⟨hHi, hHint⟩ := integrableOn_ball_const_add_inv η hs c₁ c₂
+  set H : ℂ → ℝ := (ball η s).indicator (fun z ↦ c₁ + c₂ * ‖z - η‖⁻¹) with hH
+  have hν' : ν.restrict (ball η s) = volume.restrict (ball η s) := by
+    rw [hν, Measure.restrict_restrict measurableSet_ball, inter_eq_left.2 hball]
+  have hHi' : Integrable H ν := by
+    rw [hH, integrable_indicator_iff measurableSet_ball, IntegrableOn, hν']
+    exact hHi
+  have hHint' : ∫ z, H z ∂ν =
+      3 * C ^ 2 * Real.pi * (s ^ 2 + (s * Real.log s) ^ 2) + 24 * Real.pi * C ^ 2 * s := by
+    rw [hH, integral_indicator measurableSet_ball, hν', hHint]
+    simp only [hc₁, hc₂]
+    ring
+  rw [← hHint']
+  exact integral_mono_of_nonneg (Filter.Eventually.of_forall fun z ↦ sq_nonneg _) hHi'
+    (ae_sq_laplacian_regGreen_sub_le hC hs hs1 hη)
+
 /-- For `u ∈ L²(𝔻)`: `∫_𝔻 u Δ_z regGreen s · η → ∫_𝔻 u K(·, η)` as `s → 0⁺`. -/
 theorem tendsto_integral_mul_laplacian_regGreen {u : ℂ → ℝ}
     (hu : MemLp u 2 (volume.restrict disc)) {η : ℂ} (hη : η ∈ disc) :
     Tendsto (fun s ↦ ∫ z in disc, u z * Δ (fun w ↦ regGreen s w η) z) (𝓝[>] 0)
       (𝓝 (∫ z in disc, u z * discKernel z η)) := by
-  set ν : Measure ℂ := volume.restrict disc with hν
   have hη1 : ‖η‖ < 1 := OC.norm_lt_one_of_mem_disc hη
   obtain ⟨C, -, hC⟩ := exists_abs_laplacian_regGreen_sub_le
-  have hK : MemLp (fun z ↦ discKernel z η) 2 ν := memLp_two_discKernel_left hη
   set E : ℝ → ℝ := fun s ↦
     3 * C ^ 2 * Real.pi * (s ^ 2 + (s * Real.log s) ^ 2) + 24 * Real.pi * C ^ 2 * s with hE
   have hEc : Continuous E := by
@@ -733,117 +855,18 @@ theorem tendsto_integral_mul_laplacian_regGreen {u : ℂ → ℝ}
   have hE0 : E 0 = 0 := by simp [hE]
   set s1 : ℝ := min 1 ((1 - ‖η‖) / 2)
   have hs1pos : 0 < s1 := lt_min one_pos (by linarith)
-  have key : ∀ s : ℝ, 0 < s → s ≤ s1 →
-      ‖(∫ z, u z * Δ (fun w ↦ regGreen s w η) z ∂ν) -
-          ∫ z, u z * discKernel z η ∂ν‖ ≤ √(∫ z, u z ^ 2 ∂ν) * √(E s) := by
-    intro s hs hss
-    have hs1' : s ≤ 1 := hss.trans (min_le_left _ _)
-    have hsη : s ≤ (1 - ‖η‖) / 2 := hss.trans (min_le_right _ _)
-    have hball : ball η s ⊆ disc := by
-      intro z hz
-      rw [mem_ball_iff_norm] at hz
-      rw [mem_ball_zero_iff]
-      have := norm_sub_norm_le z η
-      linarith
-    have hΩ : IsOpen {z : ℂ | 1 - conj η * z ≠ 0} :=
-      isOpen_ne_fun (continuous_const.sub (continuous_const.mul continuous_id)) continuous_const
-    have hmem : ∀ z : ℂ, ‖z‖ ≤ 1 → 1 - conj η * z ≠ 0 := by
-      intro z hz
-      refine OC.one_sub_conj_mul_ne_zero ?_
-      nlinarith [norm_nonneg z, norm_nonneg η]
-    have hcl : ContinuousOn (Δ (fun w ↦ regGreen s w η)) {z : ℂ | 1 - conj η * z ≠ 0} :=
-      continuousOn_laplacian hΩ
-        (((contDiffOn_regGreen hs η)).of_le (by simp))
-    obtain ⟨B, hB⟩ := (isCompact_closedBall (0 : ℂ) 1).exists_bound_of_continuousOn
-      (hcl.mono fun z hz ↦ hmem z (by simpa using hz))
-    have hlapL2 : MemLp (Δ (fun w ↦ regGreen s w η)) 2 ν := by
-      refine MemLp.of_bound ?_ B ?_
-      · exact (hcl.mono fun z hz ↦ hmem z (mem_ball_zero_iff.1 hz).le).aestronglyMeasurable
-          measurableSet_ball
-      · filter_upwards [ae_restrict_mem measurableSet_ball] with z hz
-        exact hB z (ball_subset_closedBall hz)
-    have hd : MemLp (fun z ↦ Δ (fun w ↦ regGreen s w η) z - discKernel z η) 2 ν :=
-      hlapL2.sub hK
-    have hi1 : Integrable (fun z ↦ u z * Δ (fun w ↦ regGreen s w η) z) ν :=
-      hu.integrable_mul hlapL2
-    have hi2 : Integrable (fun z ↦ u z * discKernel z η) ν := hu.integrable_mul hK
-    have hdiff : (∫ z, u z * Δ (fun w ↦ regGreen s w η) z ∂ν) -
-        ∫ z, u z * discKernel z η ∂ν =
-        ∫ z, u z * (Δ (fun w ↦ regGreen s w η) z - discKernel z η) ∂ν := by
-      rw [← integral_sub hi1 hi2]
-      congr 1; ext z; ring
-    rw [hdiff, Real.norm_eq_abs]
-    refine (abs_integral_mul_le_sqrt_mul_sqrt hu hd).trans ?_
-    refine mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ?_) (Real.sqrt_nonneg _)
-    set c₁ : ℝ := 3 * C ^ 2 * (1 + Real.log s ^ 2) with hc₁
-    set c₂ : ℝ := 12 * C ^ 2 with hc₂
-    obtain ⟨hHi, hHint⟩ := integrableOn_ball_const_add_inv η hs c₁ c₂
-    set H : ℂ → ℝ := (ball η s).indicator (fun z ↦ c₁ + c₂ * ‖z - η‖⁻¹) with hH
-    have hν' : ν.restrict (ball η s) = volume.restrict (ball η s) := by
-      rw [hν, Measure.restrict_restrict measurableSet_ball, inter_eq_left.2 hball]
-    have hHi' : Integrable H ν := by
-      rw [hH, integrable_indicator_iff measurableSet_ball, IntegrableOn, hν']
-      exact hHi
-    have hHint' : ∫ z, H z ∂ν = E s := by
-      rw [hH, integral_indicator measurableSet_ball, hν', hHint]
-      simp only [hc₁, hc₂, hE]
-      ring
-    rw [← hHint']
-    refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun z ↦ sq_nonneg _) hHi' ?_
-    have hsph : ∀ᵐ z ∂(volume : Measure ℂ), ‖z - η‖ ≠ s := by
-      have : (volume : Measure ℂ) (sphere η s) = 0 := Measure.addHaar_sphere volume η s
-      rw [measure_eq_zero_iff_ae_notMem] at this
-      filter_upwards [this] with z hz
-      simpa [mem_sphere_iff_norm] using hz
-    have hne : ∀ᵐ z ∂(volume : Measure ℂ), z ≠ η := by
-      filter_upwards [(Set.countable_singleton η).ae_notMem (volume : Measure ℂ)] with z hz
-      simpa using hz
-    filter_upwards [ae_restrict_mem measurableSet_ball, ae_restrict_of_ae hsph,
-      ae_restrict_of_ae hne] with z hz hz1 hz2
-    rcases lt_or_gt_of_ne hz1 with hlt | hgt
-    · -- inside the ball
-      have hzb : z ∈ ball η s := by rw [mem_ball_iff_norm]; exact hlt
-      have hb := hC s hs hs1' η hη z hz hz2 hlt
-      have hr : 0 < ‖z - η‖ := norm_pos_iff.2 (sub_ne_zero.2 hz2)
-      have hr2 : ‖z - η‖ ≤ 2 := by linarith
-      have hlog := sq_log_le_four_div hr hr2
-      have h3 : (1 + |Real.log s| + |Real.log ‖z - η‖|) ^ 2 ≤
-          3 * (1 + Real.log s ^ 2 + Real.log ‖z - η‖ ^ 2) := by
-        nlinarith [sq_abs (Real.log s), sq_abs (Real.log ‖z - η‖), sq_nonneg (1 - |Real.log s|),
-          sq_nonneg (1 - |Real.log ‖z - η‖|), sq_nonneg (|Real.log s| - |Real.log ‖z - η‖|)]
-      rw [hH, indicator_of_mem hzb]
-      have hsq : (Δ (fun w ↦ regGreen s w η) z - discKernel z η) ^ 2 ≤
-          (C * (1 + |Real.log s| + |Real.log ‖z - η‖|)) ^ 2 := by
-        rw [← sq_abs]
-        exact pow_le_pow_left₀ (abs_nonneg _) hb 2
-      refine hsq.trans ?_
-      rw [mul_pow]
-      have h4 : 4 / ‖z - η‖ = 4 * ‖z - η‖⁻¹ := by ring
-      calc C ^ 2 * (1 + |Real.log s| + |Real.log ‖z - η‖|) ^ 2
-          ≤ C ^ 2 * (3 * (1 + Real.log s ^ 2 + Real.log ‖z - η‖ ^ 2)) :=
-            mul_le_mul_of_nonneg_left h3 (sq_nonneg _)
-        _ ≤ C ^ 2 * (3 * (1 + Real.log s ^ 2 + 4 * ‖z - η‖⁻¹)) := by
-            gcongr
-            rw [← h4]; exact hlog
-        _ = c₁ + c₂ * ‖z - η‖⁻¹ := by simp only [hc₁, hc₂]; ring
-    · -- outside the ball
-      have hzn : z ∉ ball η s := by rw [mem_ball_iff_norm]; exact not_lt.2 hgt.le
-      have h := OC.one_sub_conj_mul_ne_zero_of_mem hη hz
-      have h0 : Δ (fun w ↦ regGreen s w η) z - discKernel z η = 0 := by
-        rw [laplacian_regGreen_eq hs hgt h]; ring
-      rw [hH, indicator_of_notMem hzn, h0]
-      simp
-  have hlim : Tendsto (fun s ↦ √(∫ z, u z ^ 2 ∂ν) * √(E s)) (𝓝[>] 0) (𝓝 0) := by
+  have hlim : Tendsto (fun s ↦ √(∫ z in disc, u z ^ 2) * √(E s)) (𝓝[>] 0) (𝓝 0) := by
     have h1 : Tendsto E (𝓝[>] 0) (𝓝 0) := by
       have := hEc.tendsto 0
       rw [hE0] at this
       exact this.mono_left nhdsWithin_le_nhds
     have h2 := (Real.continuous_sqrt.tendsto 0).comp h1
-    simpa using h2.const_mul (√(∫ z, u z ^ 2 ∂ν))
+    simpa using h2.const_mul (√(∫ z in disc, u z ^ 2))
   refine tendsto_sub_nhds_zero_iff.1 ?_
   refine squeeze_zero_norm' ?_ hlim
   filter_upwards [Ioc_mem_nhdsGT hs1pos] with s hs
-  exact key s hs.1 hs.2
+  exact norm_integral_mul_laplacian_regGreen_sub_le hu hη hC hs.1
+    (hs.2.trans (min_le_left _ _)) (hs.2.trans (min_le_right _ _))
 
 /-! ## §6 Lemma 4.3 -/
 

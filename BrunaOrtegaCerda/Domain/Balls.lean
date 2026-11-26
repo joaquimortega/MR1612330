@@ -36,15 +36,6 @@ open scoped ENNReal NNReal Topology
 
 namespace BrOC
 
-/-- A continuous function that is positive on a compact set has a positive lower bound there. -/
-theorem exists_pos_le_of_isCompact {X : Type*} [TopologicalSpace X] {K : Set X}
-    (hK : IsCompact K) {g : X → ℝ} (hg : ContinuousOn g K) (hpos : ∀ x ∈ K, 0 < g x) :
-    ∃ m, 0 < m ∧ ∀ x ∈ K, m ≤ g x := by
-  rcases K.eq_empty_or_nonempty with rfl | hne
-  · exact ⟨1, one_pos, by simp⟩
-  · obtain ⟨x₀, hx₀, hmin⟩ := hK.exists_isMinOn hne hg
-    exact ⟨g x₀, hpos x₀ hx₀, fun x hx => hmin hx⟩
-
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {Ω : Set E}
 
 /-- `Ω` satisfies the uniform interior and exterior ball condition with radius `R`: at every
@@ -356,7 +347,7 @@ theorem IsC2Domain.exists_hasUniformBalls (hΩ : IsC2Domain Ω) :
     hΩ.isCompact_closure.of_isClosed_subset isClosed_frontier frontier_subset_closure
   have hcont : Continuous fun x => ‖fderiv ℝ ρ x‖ :=
     (hρ.continuous_fderiv (by norm_num)).norm (E := E →L[ℝ] ℝ)
-  obtain ⟨m, hm, hmle⟩ := exists_pos_le_of_isCompact hK hcont.continuousOn
+  obtain ⟨m, hm, hmle⟩ := hK.exists_forall_le' hcont.continuousOn
     (fun x hx => norm_pos_iff.2 (hgrad x (hfr hx)))
   obtain ⟨M, hM, hT⟩ := exists_taylor_bound hρ hK
   refine ⟨min (1 / 2) (m / (4 * (M + 1))), by positivity, fun ξ hξ => ?_⟩
