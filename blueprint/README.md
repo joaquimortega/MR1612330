@@ -131,8 +131,8 @@ the correction and who checked it.
 | M07 | `M07_Section33.md` | `Section33.lean` | §3.3: (a)⇒(b) for every `λ ∈ (0, 1)` | pp. 576–577 |
 | M08 | `M08_Kernel.md` | `Kernel.lean`, `Theorem33.lean`, `Theorem34.lean` | the kernel `k(x, y)`, Theorem 3.3, Theorem 3.4 (weighted Schur), solution operators `S f`, `S μ` | pp. 577–580 |
 | M09 | `M09_Section35.md` | `Section35.lean`, `Theorem31.lean` | §3.4 (d)⇒(a) for `p = 1`; §3.5 approximate solution, `R(μ)`, `Ψ`, (b)⇒(a) for `p > 1`; Theorem 3.1 assembled (TFAE incl. independence of `λ`); the remark after Theorem 3.4 (`n = 2`) | pp. 577–580 |
-| M10 | `M10_Theorem35.md` | `Ball/Green.lean`, `Theorem35.lean` | Theorem 3.5 for the unit ball of `E` | pp. 580–581 |
-| M11 | `M11_Section2.md` | `Section2.lean` | the claims of §2 before Theorem 2.1: no nonzero subharmonic `L^p` functions on `ℝ²`; on `ℝⁿ` (`n ≥ 3`) they are Newtonian potentials of `μ`, and `p > n/(n − 2)` unless `μ = 0` | pp. 572–573 |
+| M10 | `M10_Theorem35.md` | `Ball/Green.lean`, `Ball/Carleson.lean`, `Ball/Potential.lean`, `Ball/Necessity.lean`, `Theorem35.lean` | Theorem 3.5 for the unit ball of `E` | pp. 580–581 |
+| M11 | `M11_Section2.md` | `Section2.lean`, `Section2Maximal.lean` | the claims of §2 before Theorem 2.1: no nonzero subharmonic `L^p` functions on `ℝ²`; on `ℝⁿ` (`n ≥ 3`) they are Newtonian potentials of `μ`, and `p > n/(n − 2)` unless `μ = 0` | pp. 572–573 |
 | M12 | `M12_DiscKernels.md` | `Disc/Calculus.lean`, `Disc/Kernel.lean`, `Disc/Projection.lean`, `Disc/Flat.lean`, `Disc/RegKernel.lean`, `Disc/Decomposition.lean` | §4.1: estimate (5), Forelli–Rudin integrals, Lemma 4.1, `ℙ` bounded on `L^p`, `v = ℙ[v] + 𝕂[Δv]` for `v ∈ L¹(𝔻)` with `Δv ≥ 0`, `𝕂[μ]` solves `Δ = μ`, minimal `L²` norm, "solution in `L^p` iff `𝕂[μ] ∈ L^p`" | pp. 581–583 |
 | M13 | `M13_Section42.md` | `Disc/Theorem42.lean`, `Disc/Biharmonic.lean`, `Disc/Energy.lean` | Theorem 4.2; Lemma 4.3 (biharmonic Green function), `H ≃ …`, the `L²` energy criterion | pp. 582–584 |
 | M14 | `M14_Theorem44.md` | `Disc/Theorem44.lean`, `Disc/Dyadic.lean` | Theorem 4.4 ((a)⟺(b)⟺(e), (a)⇒(c)); §4.4 dyadic form of `μ*_λ ∈ L^p` | pp. 584–585 |
@@ -149,12 +149,12 @@ M02 ◄─ M01
 M03 ◄─ M00
 M04 ◄─ M03
 M05 ◄─ M00
-M06 ◄─ M04 M05
+M06 ◄─ M00 M01 M04 M05
 M07 ◄─ M02 M05
 M08 ◄─ M01 M05 OC(schur_test)
 M09 ◄─ M02 M06 M07 M08
 M10 ◄─ M01 M02 M05
-M11 ◄─ M02
+M11 ◄─ M02 M04
 M12 ◄─ M00 M02 OC
 M13 ◄─ M12
 M14 ◄─ M09 M12
@@ -168,18 +168,20 @@ M17 ◄─ M12 M15
 | Paper | Lean |
 |---|---|
 | Theorem 2.1 | `BrOC.theorem2_1` |
-| §2 claims | `BrOC.subharmonic_Lp_plane`, `BrOC.subharmonic_Lp_newtonian` (M11) |
+| §2 claims | `BrOC.subharmonic_Lp_plane`, `BrOC.subharmonic_Lp_newtonian`, `BrOC.subharmonic_Lp_of_rieszPotential`, `BrOC.exists_subharmonic_Lp_iff` (M11) |
 | Lemma 3.2 | `BrOC.lemma3_2` |
 | Theorem 3.1 (`1 ≤ p < ∞`; (a), (b)∃λ, (c)∃λ, (b)∀λ, (c)∀λ) | `BrOC.theorem3_1` |
 | Theorem 3.1 (d), `p = 1` | `BrOC.theorem3_1_one` |
 | Theorem 3.3, Theorem 3.4 | `BrOC.theorem3_3`, `BrOC.theorem3_4` |
 | Theorem 3.5 (unit ball) | `BrOC.theorem3_5_ball` |
+| §3.6 claims ((3) ⟺ Carleson on the ball; (2) necessary on any open set) | `BrOC.isCarlesonOn_iff_cond3`, `BrOC.exists_cond2_of_bounded` |
 | Lemma 4.1, Theorem 4.2 | `BrOC.lemma4_1`, `BrOC.theorem4_2` |
 | §4.1 decomposition | `BrOC.disc_decomposition` |
 | Lemma 4.3 | `BrOC.lemma4_3` |
 | Theorem 4.4 | `BrOC.theorem4_4` |
 | §4.4 | `BrOC.dyadic_iff` |
 | Theorems 5.1, 5.2, 5.3 | `BrOC.theorem5_1_A`, `BrOC.theorem5_1_W`, `BrOC.theorem5_2`, `BrOC.theorem5_3` |
+| §5.1 radii claim, §5.3 claims | `BrOC.radialCondition_iff_exists_memA`, `BrOC.radialCondition_iff_exists_memB`, `BrOC.zeroSeq_A_subtype`, `BrOC.zeroSeq_A_hyperbolic` |
 
 ## 4. Not formalized / open
 
@@ -217,7 +219,7 @@ theorem theorem5_1_W {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (ha 
     (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) :
     (∃ f : ℂ → ℂ, MemW p f ∧ IsZeroSeqOf f a) ↔ RadialCondition p a
 
-theorem theorem5_2 {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω') [IsProbabilityMeasure P]
+theorem theorem5_2 {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω')
     {p : ℝ} (hp : 1 ≤ p) (r : ℕ → ℝ) (hr0 : ∀ n, 0 ≤ r n) (hr1 : ∀ n, r n < 1)
     (hfin : ∀ s < 1, {n | r n ≤ s}.Finite) (h7 : RadialCondition p (fun n ↦ (r n : ℂ)))
     (θ : ℕ → Ω' → ℝ) (hind : ProbabilityTheory.iIndepFun θ P)
@@ -230,3 +232,5 @@ theorem theorem5_3 {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (s : S
       ∃ g : ℂ → ℂ, MemB p g ∧ IsZeroSeqOf g (fun i : s ↦ a i)
 ```
 (Only `hfin`-type hypotheses that the proof really needs may stay; the reviewers check each one.)
+
+`section33` (M07) has no hypothesis `IsOpen Ω` (unused). `theorem3_5_ball` is pinned as in `Theorem35.lean`.

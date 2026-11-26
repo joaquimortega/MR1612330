@@ -20,3 +20,11 @@ import BrunaOrtegaCerda.Disc.Decomposition
 import BrunaOrtegaCerda.Disc.Theorem42
 import BrunaOrtegaCerda.Disc.Biharmonic
 import BrunaOrtegaCerda.Disc.Energy
+import BrunaOrtegaCerda.Section32
+import BrunaOrtegaCerda.Section2
+import BrunaOrtegaCerda.Section2Maximal
+import BrunaOrtegaCerda.Zeros.Random
+import BrunaOrtegaCerda.Zeros.Stability
+import BrunaOrtegaCerda.Zeros.Theorem53
+import BrunaOrtegaCerda.Section33
+import BrunaOrtegaCerda.Theorem35
