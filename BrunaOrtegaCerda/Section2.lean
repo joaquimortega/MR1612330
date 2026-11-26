@@ -191,6 +191,7 @@ theorem ae_rieszPotential_lt_top {α p : ℝ} (hp : 0 < p) {μ : Measure E}
     (hT : ∫⁻ x, rieszPotential α μ x ^ p < ∞) : ∀ᵐ x, rieszPotential α μ x < ∞ :=
   sorry
 
+omit [FiniteDimensional ℝ E] in
 /-- `T_α μ(x) < ∞` forces `μ{x} = 0` when `α < n`. -/
 theorem measure_singleton_eq_zero_of_rieszPotential_lt_top {α : ℝ} (hα : α < finrank ℝ E)
     {μ : Measure E} {x : E} (hx : rieszPotential α μ x < ∞) : μ {x} = 0 :=
@@ -213,10 +214,12 @@ theorem subharmonic_Lp_ae_eq_integral_fundSol (hn : 3 ≤ finrank ℝ E) {p : �
 
 /-! ### `p > n/(n − 2)` unless `μ = 0` -/
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
 theorem exists_measure_ball_pos {μ : Measure E} (hμ0 : μ ≠ 0) :
     ∃ ρ : ℝ, 0 < ρ ∧ 0 < μ (ball (0 : E) ρ) :=
   sorry
 
+omit [FiniteDimensional ℝ E] in
 /-- Far from `B(a, ρ)`: `μ(B(a, ρ)) (2|x − a|)^{α−n} ≤ T_α μ(x)` when `ρ ≤ |x − a|`, `α ≤ n`. -/
 theorem measure_ball_mul_le_rieszPotential {α : ℝ} (hα : α ≤ finrank ℝ E) (μ : Measure E)
     (a : E) {ρ : ℝ} {x : E} (hx : ρ ≤ dist a x) :
@@ -270,6 +273,7 @@ theorem subharmonic_Lp_newtonian (hn : 3 ≤ finrank ℝ E) {p : ℝ} (hp : 1 �
 
 /-! ## The converse: Newtonian potentials in `L^p` solve `Δu = μ` -/
 
+omit [FiniteDimensional ℝ E] in
 /-- `T_α μ(x₀) < ∞` at one point forces `μ` to be finite on compact sets (`α ≤ n`). -/
 theorem measure_lt_top_of_rieszPotential_lt_top {α : ℝ} (hα : α ≤ finrank ℝ E) {μ : Measure E}
     {x₀ : E} (hx₀ : rieszPotential α μ x₀ < ∞) {K : Set E} (hK : IsCompact K) : μ K < ∞ :=

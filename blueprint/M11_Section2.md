@@ -26,13 +26,13 @@ are in `Defs.lean` (M00); Theorem 2.1 is M04.
     `tendsto_meanValueKernel_atTop_of_eq_two`, `IsWeakLaplacian.ae_mollify_sub_eq_lintegral`,
     `IsWeakLaplacian.ae_eq_zero_of_memLp`, `eq_zero_of_harmonicOnNhd_of_memLp`.
 - M04 (`Theorem21.lean`, only for `Section2Maximal.lean`): `theorem2_1`.
-- Mathlib (all names checked with `#check` in this Mathlib; note the 2026 renamings `enorm → eNorm`,
+- Mathlib (all names below were checked with `#check` in this Mathlib; note the 2026 renamings `enorm → eNorm`,
   `edist_eq_enorm_sub → eDist_eq_eNorm_sub`, `ofReal_norm_eq_enorm → ofReal_norm`; the old names are deprecated
   aliases and produce warnings):
   - limits: `tendsto_natCast_atTop_atTop`, `Filter.tendsto_atTop_add_const_right`, `tendsto_atTop_iSup`,
     `tendsto_nhds_unique`, `le_of_tendsto`, `ge_of_tendsto`, `ge_of_tendsto'`, `Filter.Tendsto.sub_const`,
     `Filter.Tendsto.congr`, `ENNReal.tendsto_ofReal`, `Ioc_mem_nhdsGT`, `Filter.eventually_gt_atTop`,
-    `Filter.Eventually.exists` (the instance `(ae volume).NeBot` is found by `inferInstance` when `E` is
+    `Filter.Eventually.exists`, `Filter.eventually_gt_atTop` (the instance `(ae volume).NeBot` is found by `inferInstance` when `E` is
     nontrivial);
   - Lebesgue integral: `lintegral_iSup`, `lintegral_mono`, `lintegral_mono_ae`, `lintegral_mono_set`,
     `lintegral_const`, `lintegral_const_mul`, `lintegral_const_mul'`, `lintegral_mul_const'`, `lintegral_add_left`,
@@ -63,7 +63,10 @@ are in `Defs.lean` (M00); Theorem 2.1 is M04.
   - real powers: `Real.rpow_natCast`, `Real.rpow_add`, `Real.mul_rpow`, `Real.rpow_nonneg`, `Real.rpow_pos_of_pos`,
     `Real.zero_rpow`, `div_lt_iff₀`, `Module.finrank_pos`, `Module.nontrivial_of_finrank_pos`, `Nat.cast_sub`,
     `Nat.cast_add_one_pos`;
-  - `Continuous.bounded_above_of_compact_support`, `ContDiff.continuous`, `isClosed_tsupport`.
+  - `Continuous.bounded_above_of_compact_support`, `ContDiff.continuous`, `isClosed_tsupport`;
+  - order and algebra: `edist_self`, `edist_comm`, `mem_closedBall`, `abs_of_nonpos`, `nonpos_iff_eq_zero`,
+    `Nat.one_le_iff_ne_zero`, `ENNReal.toReal_nonneg`, `mul_le_mul_of_nonneg_left`, `add_le_add_right`,
+    `le_iSup_of_le`, `eq_top_iff`, `top_unique`, `mul_ne_zero`, `le_max_left`.
 
 **Provides.**
 
@@ -153,6 +156,11 @@ helpers. The 23 `sorry`s, each estimated at ≤ 50 lines of Lean, are listed bel
 - §7: `measure_lt_top_of_rieszPotential_lt_top`, `setLIntegral_rieszPotential_lt_top`, `memLp_newtonPotential`,
   `integrable_fundSol_mul_laplacian`, `isWeakLaplacian_newtonPotential`.
 
+**Instances.** `exists_measure_ball_pos` omits `[InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]`;
+`measure_ball_mul_le_rieszPotential`, `measure_singleton_eq_zero_of_rieszPotential_lt_top` and
+`measure_lt_top_of_rieszPotential_lt_top` omit `[FiniteDimensional ℝ E]` (`omit … in`). Statements that mention
+`volume`, `fundSol`, `sphereArea` or `meanValueKernel` need `[FiniteDimensional ℝ E]`.
+
 **Antitonicity of `ℝ≥0∞` powers with a nonpositive exponent** is used three times (§§7–8). It is a two-line inline
 `have` (do not import `Harmonic/LayerCake.lean`, a plain file):
 for `a ≤ b` and `z ≤ 0`, `b ^ z ≤ a ^ z`:
@@ -183,7 +191,7 @@ Rewrite `fundSol (x − y) = −(−fundSol (x − y))` and use `neg_fundSol_eq 
 **`enorm_fundSol_sub_le`** (`3 ≤ n`). By the previous lemma (`n ≠ 2`),
 `‖fundSol (x − y)‖ₑ = ‖c t‖ₑ` with `c = newtonConst E > 0`, `t = (edist x y ^ s).toReal ≥ 0` (`eNorm_neg`). Then
 `‖c t‖ₑ = ofReal (c t) = ofReal c · ofReal t` (`Real.eNorm_eq_ofReal`, `ENNReal.ofReal_mul`) and
-`ofReal t ≤ edist x y ^ s` (`ENNReal.ofReal_toReal_le`); `gcongr` (or `mul_le_mul_left'`).
+`ofReal t ≤ edist x y ^ s` (`ENNReal.ofReal_toReal_le`); `gcongr`.
 
 ---
 
@@ -671,6 +679,7 @@ theorem ae_rieszPotential_lt_top {α p : ℝ} (hp : 0 < p) {μ : Measure E}
     (hT : ∫⁻ x, rieszPotential α μ x ^ p < ∞) : ∀ᵐ x, rieszPotential α μ x < ∞ :=
   sorry
 
+omit [FiniteDimensional ℝ E] in
 /-- `T_α μ(x) < ∞` forces `μ{x} = 0` when `α < n`. -/
 theorem measure_singleton_eq_zero_of_rieszPotential_lt_top {α : ℝ} (hα : α < finrank ℝ E)
     {μ : Measure E} {x : E} (hx : rieszPotential α μ x < ∞) : μ {x} = 0 :=
@@ -693,10 +702,12 @@ theorem subharmonic_Lp_ae_eq_integral_fundSol (hn : 3 ≤ finrank ℝ E) {p : �
 
 /-! ### `p > n/(n − 2)` unless `μ = 0` -/
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
 theorem exists_measure_ball_pos {μ : Measure E} (hμ0 : μ ≠ 0) :
     ∃ ρ : ℝ, 0 < ρ ∧ 0 < μ (ball (0 : E) ρ) :=
   sorry
 
+omit [FiniteDimensional ℝ E] in
 /-- Far from `B(a, ρ)`: `μ(B(a, ρ)) (2|x − a|)^{α−n} ≤ T_α μ(x)` when `ρ ≤ |x − a|`, `α ≤ n`. -/
 theorem measure_ball_mul_le_rieszPotential {α : ℝ} (hα : α ≤ finrank ℝ E) (μ : Measure E)
     (a : E) {ρ : ℝ} {x : E} (hx : ρ ≤ dist a x) :
@@ -750,6 +761,7 @@ theorem subharmonic_Lp_newtonian (hn : 3 ≤ finrank ℝ E) {p : ℝ} (hp : 1 �
 
 /-! ## The converse: Newtonian potentials in `L^p` solve `Δu = μ` -/
 
+omit [FiniteDimensional ℝ E] in
 /-- `T_α μ(x₀) < ∞` at one point forces `μ` to be finite on compact sets (`α ≤ n`). -/
 theorem measure_lt_top_of_rieszPotential_lt_top {α : ℝ} (hα : α ≤ finrank ℝ E) {μ : Measure E}
     {x₀ : E} (hx₀ : rieszPotential α μ x₀ < ∞) {K : Set E} (hK : IsCompact K) : μ K < ∞ :=
@@ -868,7 +880,7 @@ end BrOC
 All items were checked against the render of PDF pp. 3–4 (journal pp. 572–573) and the TeX lines given.
 
 **N11-1 (G; p. 572, l. 97–103, and p. 573, l. 122–137). The claims of §2 tacitly need `p < ∞`.** This extends and
-corrects M02's N2-3. §1 announces `1 ≤ p ≤ ∞` (p. 571, l. 26), but every claim of §2 fails for `p = ∞`, and the
+corrects M02's N2-3. §1 announces `1 ≤ p ≤ ∞` (p. 571, l. 26, checked on the render), but every claim of §2 fails for `p = ∞`, and the
 counterexamples are the **constants**:
 - "if `h` is harmonic in `L^p(ℝⁿ)` … `h ≡ 0`": `h ≡ 1`;
 - "any such `u` is non-positive": `u ≡ 1` (subharmonic, `Δu = 0`);
@@ -884,7 +896,7 @@ theorem: the potential of `σ` is `Γ` outside the sphere and `Γ(r₀)` inside)
 The formalization uses `p : ℝ` with `MemLp u (ENNReal.ofReal p)`, which excludes `p = ∞` by construction.
 Classification: G (implicit hypothesis).
 
-**N11-2 (D, route; p. 572, l. 102–120; p. 573, l. 121–126).** The Green decomposition
+**N11-2 (D, route; p. 572, l. 102–114; p. 573, l. 115–126).** The Green decomposition
 `u = h_R + ∫_{|y|≤R} G_R(·, y) dμ(y)` with least harmonic majorants is replaced by M02's a.e. identity
 `u * η_R(x) − u(x) = ∫ ψ_{0,R}(x − y) dμ(y)` (`ψ_{0,R} = Γ_R − Γ`, smooth radial regularisations; README §2.7). The
 correspondence is `h_R ↔ u * η_R` and `−G_R(x, ·) ↔ ψ_{0,R}(x − ·)`.
@@ -926,7 +938,7 @@ Then `|u(x)| ≥ c m 2^{2−n} |x|^{2−n}` for a.e. `|x| ≥ ρ`, because `|x �
 `∫_{|x|≥ρ} |x|^{(2−n)p} dx = σ_n ∫_ρ^∞ t^{n−1−(n−2)p} dt` is finite iff `(n−2)p > n`. The inequality is strict and
 correct: at `p = n/(n−2)` the integral diverges logarithmically.
 
-**N11-7 (checked, no error; p. 572, l. 115–120; p. 573, l. 122–126).**
+**N11-7 (checked, no error; p. 573, l. 115–126).**
 - *Monotonicity.* `u ≤ h_R ≤ h_{R'} ≤ 0` for `R ≤ R'`: `0` is a harmonic majorant because `u ≤ 0`, and `h_{R'}`
   restricted to `B(0,R)` is a harmonic majorant.
 - *Limit of the Green function.* `lim_{R→∞} G_R(x,y) = c_n|x−y|^{2−n}`. With `y' = yR²/|y|²`, `|x − y'| ∼ R²/|y|`,
@@ -941,8 +953,9 @@ correct: at `p = n/(n−2)` the integral diverges logarithmically.
 - *Ambient space.* The statements are made in a general finite-dimensional inner product space `E`, with
   `finrank ℝ E = 2` or `3 ≤ finrank ℝ E`, and its Lebesgue measure.
 - *A.e. statements.* "`u ≤ 0`", "`u = 0`" and the representation hold a.e. (`L^p` does not see null sets).
-- *`n = 2`.* "The question only makes sense for `n > 2`" is formalized as
-  `exists_subharmonic_Lp_iff_of_eq_two` (`∃ u ⟺ μ = 0`).
+- *`n = 2`.* "The question only makes sense for `n > 2`" (p. 573, l. 134–137; also announced in the
+  introduction, p. 571, l. 40–43: "the problem only makes sense for `n ≥ 3` and `p > n/(n−2)`") is formalized as
+  `exists_subharmonic_Lp_iff_of_eq_two` (`∃ u ⟺ μ = 0`) and `div_lt_of_lintegral_rieszPotential_rpow_lt_top`.
 - *Bridge to Theorem 2.1.* The combination with Theorem 2.1 for `α = 2`, `1 < p < ∞`, is
   `exists_subharmonic_Lp_iff_fracMaximal`. Theorem 2.1 is stated for `n > 2`, which is exactly the case where the
   bridge applies.
