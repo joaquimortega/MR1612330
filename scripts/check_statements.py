@@ -57,6 +57,7 @@ def files_at_ref():
 # Coordinator-approved removals/changes of non-main helper statements found false during
 # implementation (each recorded in NOTEBOOK.md, implementation log).
 APPROVED: dict[str, str] = {
+    "exists_harmonicOnNhd_ae_eq": "unused hypothesis hfin dropped (NOTEBOOK I-02)",
     "ofReal_rpow_two_sub_le": "false as parsed (the ∫⁻ binder swallowed `+ ofReal ε ^ (2 - m)`); integral parenthesised (NOTEBOOK I-01)",
 }
 

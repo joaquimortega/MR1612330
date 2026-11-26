@@ -1713,6 +1713,13 @@ printed text wherever the print is right. Here "Printed" cannot be quoted from t
 - *Change (approved by the coordinator).* The integral is parenthesised; same name, no other change
   (`scripts/check_statements.py`, `APPROVED`). Found by the implementation agent of T08.
 
+### I-02. `Zeros.exists_harmonicOnNhd_ae_eq` (M15, `Zeros/LogModulus.lean`): unused hypothesis
+
+- *Problem.* The frozen helper carried `hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite`, which its proof never uses
+  (the finite set `F` is supplied by `hF`); the unused-variables linter flags it.
+- *Change (approved by the coordinator).* `hfin` dropped (statement strengthened); its caller
+  `exists_continuousOn_ae_eq` updated. Found by the implementation agent of T23.
+
 Empty: the implementation phase has not started. Issues found while proving the frozen statements will be logged
 here as I-entries (as in the companion projects); paper-level findings of that phase will also be added to, or
 update, the entries above.
