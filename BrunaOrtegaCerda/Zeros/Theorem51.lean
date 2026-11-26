@@ -8,6 +8,7 @@ import BrunaOrtegaCerda.Zeros.LogModulus
 import BrunaOrtegaCerda.Zeros.Hardy
 import BrunaOrtegaCerda.Disc.Decomposition
 import BrunaOrtegaCerda.Basic
+import BrunaOrtegaCerda.Theorem31
 
 /-!
 # Theorem 5.1 and the remarks after it (M15, §5.1, pp. 586–588)

@@ -5,6 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 import BrunaOrtegaCerda.Disc.Theorem42
 import BrunaOrtegaCerda.Basic
+import BrunaOrtegaCerda.Theorem31
 import OrtegaCerdaMultipliers.Foundations.Polar
 
 /-!

@@ -1,4 +1,8 @@
--- Root of the library `BrunaOrtegaCerda` (plain file: it imports both module and plain files).
+/-
+Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joaquim Ortega-Cerdà
+-/
 import BrunaOrtegaCerda.Defs
 import BrunaOrtegaCerda.Basic
 import BrunaOrtegaCerda.MeanValue
@@ -40,3 +44,11 @@ import BrunaOrtegaCerda.Theorem33
 import BrunaOrtegaCerda.Theorem34
 import BrunaOrtegaCerda.Section35
 import BrunaOrtegaCerda.Theorem31
+
+/-!
+# Bruna – Ortega-Cerdà, *On `L^p`-solutions of the Laplace equation and zeros of holomorphic
+functions*
+
+Root of the library `BrunaOrtegaCerda` (a plain file: it imports both module and plain files).
+See `blueprint/README.md` for the plan and `comparator/statements.lean` for the main results.
+-/

@@ -30,12 +30,6 @@ namespace Disc
 
 /-! ## Laplacians of the pieces -/
 
-/-- `Δ_ζ S_s(|ζ − z|²) = −4π k_s(ζ − z)` (`S_s = OC.sFun (s²/4) s²`). -/
-theorem laplacian_sFun_normSq_sub {s : ℝ} (hs : 0 < s) (z ζ : ℂ) :
-    Δ (fun w ↦ OC.sFun (s ^ 2 / 4) (s ^ 2) (‖w - z‖ ^ 2)) ζ =
-      -(4 * Real.pi) * OC.bumpKernel s (ζ - z) := by
-  sorry
-
 /-- `ζ ↦ log |1 − z̄ ζ|²` is harmonic where `z̄ ζ ≠ 1`. -/
 theorem laplacian_log_normSq_one_sub_eq_zero {z ζ : ℂ} (h : 1 - conj z * ζ ≠ 0) :
     Δ (fun w ↦ Real.log (‖1 - conj z * w‖ ^ 2)) ζ = 0 := by

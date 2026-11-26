@@ -538,7 +538,7 @@ with `S_s = OC.sFun (s²/4) (s²)` (so that `OC.bumpKernel s = OC.kernel (s²/4)
   map on `Ω_z` times a smooth function (`ContDiffOn.restrict_scalars`, `Complex.reCLM.contDiff.comp_contDiffOn`).
 - **`laplacian_regKernel`** (`ζ ∈ Ω_z`): Laplacian is additive and commutes with constants
   (`ContDiffAt.laplacian_add`, `ContDiffAt.laplacian_sub`, `laplacian_smul` / `laplacian_neg`); the three
-  pieces are the helper lemmas `laplacian_sFun_normSq_sub`, `laplacian_log_normSq_one_sub_eq_zero`,
+  pieces are the vendored `OC.laplacian_sFun_normSq_sub hs z ζ` (already proved) and the helper lemmas `laplacian_log_normSq_one_sub_eq_zero`,
   `laplacian_one_sub_normSq_mul_re`:
   * `Δ_ζ(−S_s(‖ζ − z‖²)) = −4 lap(…) = −4(−π k_s(ζ − z)) = 4π k_s(ζ − z)`
     (`OC.laplacian_eq_four_mul_lap`, `OC.lap_comp_sub`, `OC.lap_sFun_normSq (OC.bump_pos hs) (OC.bump_lt hs)`,
@@ -1054,11 +1054,6 @@ namespace BrOC
 namespace Disc
 
 /-! ## Laplacians of the pieces -/
-
-/-- `Δ_ζ S_s(|ζ − z|²) = −4π k_s(ζ − z)` (`S_s = OC.sFun (s²/4) s²`). -/
-theorem laplacian_sFun_normSq_sub {s : ℝ} (hs : 0 < s) (z ζ : ℂ) :
-    Δ (fun w ↦ OC.sFun (s ^ 2 / 4) (s ^ 2) (‖w - z‖ ^ 2)) ζ =
-      -(4 * Real.pi) * OC.bumpKernel s (ζ - z) := sorry
 
 /-- `ζ ↦ log |1 − z̄ ζ|²` is harmonic where `z̄ ζ ≠ 1`. -/
 theorem laplacian_log_normSq_one_sub_eq_zero {z ζ : ℂ} (h : 1 - conj z * ζ ≠ 0) :
