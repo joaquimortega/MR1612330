@@ -46,8 +46,12 @@ the correction and who checked it.
 - Theorem 3.1, Lemma 3.2, Theorems 3.3, 3.4 for bounded **`C²` domains** (`IsC2Domain`; the paper says "smooth").
 - Theorem 3.5 (`p = ∞`) **for the unit ball** of `E`, all `n ≥ 2`. For general smooth domains it rests on the
   Green-function and Poisson-kernel estimates cited from [Swe], which are not in Mathlib: listed as open.
-- Theorem 4.4: (a)⟺(b)⟺(e) and (a)⇒(c). (c)⇒(a) [Lue1] and (d) (Schatten classes, [Lue2], [Zhu]) are cited
-  results, not formalized.
+- Theorem 4.4: (a)⟺(b) for `1 ≤ p < ∞`, (a)⟺(e) for `1 < p < ∞`, (a)⇒(c). (c)⇒(a) [Lue1] and (d)
+  (Schatten classes, [Lue2], [Zhu]) are cited results, not formalized. **Theorem 4.4 is false as printed**
+  (`fixed/SOURCE_DIFFERENCES.md` §4, E-02): (d) fails for `ν = dA` (`T_ν = π·Id` is not compact, while (a), (b),
+  (c), (e) hold; the Schatten criterion needs the invariant measure `dA/(1−|z|²)²`), and (e) fails for `p = 1`
+  ((a) at `p = 1` says `ν(𝔻) < ∞`, while `‖ν̃‖₁ ≃ ∫ log(1/(1−|w|)) dν(w)`). The `p = 1` counterexample to (a)⇒(e)
+  is formalized (M14).
 - Everything else in §§2–5, including the unnumbered claims of the text, is in scope.
 
 ## 2. Global design decisions (binding for every module)
@@ -105,8 +109,11 @@ the correction and who checked it.
    freeze without approval); no `axiom`, no `native_decide`, no `set_option … false` for linters; external
    results not in Mathlib must be proved (or listed in §4), never assumed. Prefer `ℝ≥0∞` and `lintegral` in
    statements; avoid `ENNReal` subtraction.
-9. **Files.** Every Lean file starts with the copyright header of `Defs.lean`, then `module` (only `Defs.lean`
-   must be a module; other files may be plain) and a module docstring; at most 1500 lines per file.
+9. **Files.** Every Lean file starts with the copyright header of `Defs.lean` and a module docstring; at most
+   1500 lines per file. `Defs.lean` must be a `module`. Other files may be modules (`module`, `public import`,
+   `@[expose] public noncomputable section`) or plain files, but **a module can only import modules**: a file that
+   imports a plain file (e.g. most of the vendored `OrtegaCerdaMultipliers/`) must be plain. The root
+   `BrunaOrtegaCerda.lean` is a plain file importing everything.
 
 ## 3. Modules
 
@@ -115,17 +122,17 @@ the correction and who checked it.
 | M00 | `M00_Defs.md` | `Defs.lean`, `Basic.lean` | definitions; sanity lemmas (`bdist` of the disc and ball, `IsC2Domain` of balls, measurability); main statements list | — |
 | M01 | `M01_Fundamental.md` | `Foundations/Radial.lean`, `Foundations/Fundamental.lean` | radial functions on `E` (Laplacian, polar integrals `∫ f(‖x‖)`), radial mollifiers, fundamental solution `Γ`, derivative bounds of `Γ` up to order 3, Green's symmetric identity for `C²_c`, representation `Φ = Γ * ΔΦ` | — |
 | M02 | `M02_WeakLaplacian.md` | `WeakLaplacian.lean`, `MeanValue.lean` | API of `IsWeakLaplacian` (restriction, linearity, mollification `Δ(u * η) = μ * η`), radial test functions `ψ_{r,R}`, the a.e. mean-value inequality; Weyl's lemma on `E` (weakly harmonic `L¹_loc` ⇒ smooth harmonic a.e.) | §§2, 3.3 |
-| M03 | `M03_Maximal.md` | `Harmonic/Maximal.lean`, `Harmonic/Tent.lean` | Hardy–Littlewood maximal theorem in `L^q(E)`, `q > 1`; tents, `C(ν)`, nontangential maximal function, Carleson embedding; `L^p` duality for `ℝ≥0∞` functions | [CMS §6] |
+| M03 | `M03_Maximal.md` | `Harmonic/LayerCake.lean`, `Harmonic/Maximal.lean`, `Harmonic/Tent.lean` | layer cake and `L^p` duality in `ℝ≥0∞`; Hardy–Littlewood maximal theorem in `L^q(E)`, `q > 1`; tents, `C(ν)`, nontangential maximal function, Carleson embedding; `L^p` duality for `ℝ≥0∞` functions | [CMS §6] |
 | M04 | `M04_Theorem21.md` | `Theorem21.lean`, `Lemma32.lean` | Theorem 2.1, Lemma 3.2 | pp. 573–575 |
-| M05 | `M05_Domains.md` | `Domain/Balls.lean`, `Domain/Distance.lean`, `Domain/Covering.lean` | `C²` domain ⇒ uniform interior/exterior balls; `δ` (1-Lipschitz, comparability on `B(x, τδ(x))`), reflected point; `∫_{B(x,r)∩Ω} δ^{−s} ≲ r^{n−s}`; Besicovitch families of balls `B(x, τδ(x))` and bounded overlap of `B(x, 3τδ(x))` | pp. 575–576 |
+| M05 | `M05_Domains.md` | `Domain/Distance.lean`, `Domain/Balls.lean`, `Domain/Boundary.lean`, `Domain/Covering.lean` | `C²` domain ⇒ uniform interior/exterior balls; `δ` (1-Lipschitz, comparability on `B(x, τδ(x))`), reflected point; `∫_{B(x,r)∩Ω} δ^{−s} ≲ r^{n−s}`; Besicovitch families of balls `B(x, τδ(x))` and bounded overlap of `B(x, 3τδ(x))` | pp. 575–576 |
 | M06 | `M06_Section32.md` | `Section32.lean` | §3.2: (b)⇒(c); (b)⟺(c)⟺(d) for `p = 1`; (c)⇒(b) via Lemma 3.2 and Besicovitch | pp. 575–576 |
 | M07 | `M07_Section33.md` | `Section33.lean` | §3.3: (a)⇒(b) for every `λ ∈ (0, 1)` | pp. 576–577 |
 | M08 | `M08_Kernel.md` | `Kernel.lean`, `Theorem33.lean`, `Theorem34.lean` | the kernel `k(x, y)`, Theorem 3.3, Theorem 3.4 (weighted Schur), solution operators `S f`, `S μ` | pp. 577–580 |
 | M09 | `M09_Section35.md` | `Section35.lean`, `Theorem31.lean` | §3.4 (d)⇒(a) for `p = 1`; §3.5 approximate solution, `R(μ)`, `Ψ`, (b)⇒(a) for `p > 1`; Theorem 3.1 assembled (TFAE incl. independence of `λ`); the remark after Theorem 3.4 (`n = 2`) | pp. 577–580 |
 | M10 | `M10_Theorem35.md` | `Ball/Green.lean`, `Theorem35.lean` | Theorem 3.5 for the unit ball of `E` | pp. 580–581 |
 | M11 | `M11_Section2.md` | `Section2.lean` | the claims of §2 before Theorem 2.1: no nonzero subharmonic `L^p` functions on `ℝ²`; on `ℝⁿ` (`n ≥ 3`) they are Newtonian potentials of `μ`, and `p > n/(n − 2)` unless `μ = 0` | pp. 572–573 |
-| M12 | `M12_DiscKernels.md` | `Disc/Kernel.lean`, `Disc/Projection.lean`, `Disc/Decomposition.lean` | §4.1: estimate (5), Forelli–Rudin integrals, Lemma 4.1, `ℙ` bounded on `L^p`, `v = ℙ[v] + 𝕂[Δv]` for `v ∈ L¹(𝔻)` with `Δv ≥ 0`, `𝕂[μ]` solves `Δ = μ`, minimal `L²` norm, "solution in `L^p` iff `𝕂[μ] ∈ L^p`" | pp. 581–583 |
-| M13 | `M13_Section42.md` | `Disc/Theorem42.lean`, `Disc/Biharmonic.lean` | Theorem 4.2; Lemma 4.3 (biharmonic Green function), `H ≃ …`, the `L²` energy criterion | pp. 582–584 |
+| M12 | `M12_DiscKernels.md` | `Disc/Calculus.lean`, `Disc/Kernel.lean`, `Disc/Projection.lean`, `Disc/Flat.lean`, `Disc/RegKernel.lean`, `Disc/Decomposition.lean` | §4.1: estimate (5), Forelli–Rudin integrals, Lemma 4.1, `ℙ` bounded on `L^p`, `v = ℙ[v] + 𝕂[Δv]` for `v ∈ L¹(𝔻)` with `Δv ≥ 0`, `𝕂[μ]` solves `Δ = μ`, minimal `L²` norm, "solution in `L^p` iff `𝕂[μ] ∈ L^p`" | pp. 581–583 |
+| M13 | `M13_Section42.md` | `Disc/Theorem42.lean`, `Disc/Biharmonic.lean`, `Disc/Energy.lean` | Theorem 4.2; Lemma 4.3 (biharmonic Green function), `H ≃ …`, the `L²` energy criterion | pp. 582–584 |
 | M14 | `M14_Theorem44.md` | `Disc/Theorem44.lean`, `Disc/Dyadic.lean` | Theorem 4.4 ((a)⟺(b)⟺(e), (a)⇒(c)); §4.4 dyadic form of `μ*_λ ∈ L^p` | pp. 584–585 |
 | M15 | `M15_Theorem51.md` | `Zeros/Classes.lean`, `Zeros/LogModulus.lean`, `Zeros/Theorem51.lean` | §5: classes, inclusions `𝒜_p ⊂ ℬ_p ⊂ 𝒲_p`, `𝒜_1 = 𝒲_1`; `Δ log|f| = 2πΣδ` and its converse on `𝔻`; Theorem 5.1; (6) ⇒ (7) (Jensen) | pp. 585–588 |
 | M16 | `M16_Theorem52.md` | `Zeros/Random.lean` | Theorem 5.2 (random zeros); "(7) is the exact condition on the radii" | pp. 588–589 |
@@ -138,7 +145,7 @@ M00 ◄─ Mathlib
 M01 ◄─ M00
 M02 ◄─ M01
 M03 ◄─ M00
-M04 ◄─ M01 M03
+M04 ◄─ M03
 M05 ◄─ M00
 M06 ◄─ M04 M05
 M07 ◄─ M02 M05
@@ -147,7 +154,7 @@ M09 ◄─ M02 M06 M07 M08
 M10 ◄─ M01 M02 M05
 M11 ◄─ M02
 M12 ◄─ M00 M02 OC
-M13 ◄─ M09 M12
+M13 ◄─ M12
 M14 ◄─ M09 M12
 M15 ◄─ M09 M12 M14 OC(LogModulus)
 M16 ◄─ M15
@@ -179,3 +186,45 @@ M17 ◄─ M12 M15
 - The `p = 1` remark at the end of §4.1 about `ℙ₀`, `𝕂₀`: the kernels are only described through cited
   estimates ([And], [Pas]); the conclusion is a case of Theorem 3.1 (`p = 1`).
 - The remarks citing H. Shapiro ([Sha]) and the extensions to elliptic operators mentioned in §1.
+
+## 5. Pinned main statements (all modules target these exact forms)
+
+```lean
+theorem theorem3_1 (hn : 2 ≤ finrank ℝ E) {Ω : Set E} (hΩ : IsC2Domain Ω) {μ : Measure E}
+    (hμ : IsRadonOn Ω μ) {p : ℝ} (hp : 1 ≤ p) :
+    List.TFAE
+      [∃ u : E → ℝ, MemLp u (ENNReal.ofReal p) (volume.restrict Ω) ∧ IsWeakLaplacian Ω u μ,
+       ∃ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ x in Ω, localPotential Ω lam μ x ^ p < ∞,
+       ∃ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p < ∞,
+       ∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ x in Ω, localPotential Ω lam μ x ^ p < ∞,
+       ∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p < ∞]
+
+theorem theorem3_1_one (hn : 2 ≤ finrank ℝ E) {Ω : Set E} (hΩ : IsC2Domain Ω) {μ : Measure E}
+    (hμ : IsRadonOn Ω μ) :
+    (∃ u : E → ℝ, MemLp u 1 (volume.restrict Ω) ∧ IsWeakLaplacian Ω u μ) ↔
+      ∫⁻ x, ENNReal.ofReal (bdist Ω x ^ 2) ∂μ < ∞
+```
+(Hypotheses may only be dropped, never added, during review.)
+
+```lean
+theorem theorem5_1_A {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (ha : ∀ i, a i ∈ disc)
+    (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) :
+    (∃ f : ℂ → ℂ, MemA p f ∧ IsZeroSeqOf f a) ↔ DyadicCondition p a
+
+theorem theorem5_1_W {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (ha : ∀ i, a i ∈ disc)
+    (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) :
+    (∃ f : ℂ → ℂ, MemW p f ∧ IsZeroSeqOf f a) ↔ RadialCondition p a
+
+theorem theorem5_2 {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω') [IsProbabilityMeasure P]
+    {p : ℝ} (hp : 1 ≤ p) (r : ℕ → ℝ) (hr0 : ∀ n, 0 ≤ r n) (hr1 : ∀ n, r n < 1)
+    (hfin : ∀ s < 1, {n | r n ≤ s}.Finite) (h7 : RadialCondition p (fun n ↦ (r n : ℂ)))
+    (θ : ℕ → Ω' → ℝ) (hind : ProbabilityTheory.iIndepFun θ P)
+    (hunif : ∀ n, MeasureTheory.pdf.IsUniform (θ n) (Icc 0 (2 * Real.pi)) P) :
+    ∀ᵐ w ∂P, ∃ f : ℂ → ℂ, MemA p f ∧
+      IsZeroSeqOf f (fun n ↦ (r n : ℂ) * Complex.exp (θ n w * Complex.I))
+
+theorem theorem5_3 {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (s : Set ι) :
+    (∃ f : ℂ → ℂ, MemB p f ∧ IsZeroSeqOf f a) →
+      ∃ g : ℂ → ℂ, MemB p g ∧ IsZeroSeqOf g (fun i : s ↦ a i)
+```
+(Only `hfin`-type hypotheses that the proof really needs may stay; the reviewers check each one.)
