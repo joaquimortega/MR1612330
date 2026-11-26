@@ -180,6 +180,7 @@ M17 ◄─ M12 M15
 | Theorem 4.4 | `BrOC.theorem4_4` |
 | §4.4 | `BrOC.dyadic_iff` |
 | Theorems 5.1, 5.2, 5.3 | `BrOC.theorem5_1_A`, `BrOC.theorem5_1_W`, `BrOC.theorem5_2`, `BrOC.theorem5_3` |
+| §5.1 radii claim, §5.3 claims | `BrOC.radialCondition_iff_exists_memA`, `BrOC.radialCondition_iff_exists_memB`, `BrOC.zeroSeq_A_subtype`, `BrOC.zeroSeq_A_hyperbolic` |
 
 ## 4. Not formalized / open
 
@@ -217,7 +218,7 @@ theorem theorem5_1_W {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (ha 
     (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) :
     (∃ f : ℂ → ℂ, MemW p f ∧ IsZeroSeqOf f a) ↔ RadialCondition p a
 
-theorem theorem5_2 {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω') [IsProbabilityMeasure P]
+theorem theorem5_2 {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω')
     {p : ℝ} (hp : 1 ≤ p) (r : ℕ → ℝ) (hr0 : ∀ n, 0 ≤ r n) (hr1 : ∀ n, r n < 1)
     (hfin : ∀ s < 1, {n | r n ≤ s}.Finite) (h7 : RadialCondition p (fun n ↦ (r n : ℂ)))
     (θ : ℕ → Ω' → ℝ) (hind : ProbabilityTheory.iIndepFun θ P)

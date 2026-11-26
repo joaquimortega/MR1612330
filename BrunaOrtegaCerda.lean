@@ -23,3 +23,6 @@ import BrunaOrtegaCerda.Disc.Energy
 import BrunaOrtegaCerda.Section32
 import BrunaOrtegaCerda.Section2
 import BrunaOrtegaCerda.Section2Maximal
+import BrunaOrtegaCerda.Zeros.Random
+import BrunaOrtegaCerda.Zeros.Stability
+import BrunaOrtegaCerda.Zeros.Theorem53
