@@ -249,7 +249,7 @@ before each Tonelli step, so that the integrands are built from `measurable_loca
 1. *Hölder* (`z ∈ 𝔻`): `u₁(z)^p ≤ N(z)^{p−1} ∫⁻_{D(z,R(z))} g_z^p dμ` (`rpow_setLIntegral_le`).
 2. *Tonelli*: `∫⁻_𝔻 N(z)^{p−1} ∫⁻_{D(z,R(z))} g_z^p dμ dA = ∫⁻ ζ, ∫⁻_{z∈𝔻} 1[‖ζ − z‖ < R(z)] N(z)^{p−1} g_z(ζ)^p dA dν`
    (`D(z, R(z)) ⊆ 𝔻`).
-3. *Inner integral* (helper `lintegral_inner_u1_le`; `ζ ∈ 𝔻`, `z` with `‖ζ − z‖ < R(z)`): `N(z) ≤ N₂(ζ)` (2.2);
+3. *Inner integral* (helper `lintegral_inner_u1_le`; any `ζ` — `ζ ∈ 𝔻` was dropped, NOTEBOOK I-03 — `z` with `‖ζ − z‖ < R(z)`): `N(z) ≤ N₂(ζ)` (2.2);
    `R(z) ≤ R′(ζ)` (from `δ(z) < δ(ζ)/(1 − ε)`, as in 2.2), so `g_z(ζ) ≤ ofReal(1 + log(R′(ζ)/‖z − ζ‖))`
    (`Real.log_le_log`, `norm_sub_rev`); and `z ∈ D(ζ, R′(ζ))` (2.1 applied to the pair `(ζ, z)`).
    Hence by 2.5 the inner integral is `≤ N₂(ζ)^{p−1} ofReal(2π(1 + 2p)^p ε′² δ(ζ)²)`.
@@ -604,7 +604,7 @@ theorem measure_Ew_le_localMaximal {ε lam : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1
   ≤ μ(D(ζ, ε₂(1 − |ζ|)))^{p−1} · 2π(1 + 2p)^p ε′² (1 − |ζ|)²`,
 with `ε′ = ε/(1 − ε)`, `ε₂ = 2ε/(1 − ε)`. -/
 theorem lintegral_inner_u1_le {p ε : ℝ} (hp : 1 ≤ p) (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 16)
-    (μ : Measure ℂ) {ζ : ℂ} (hζ : ζ ∈ disc) :
+    (μ : Measure ℂ) (ζ : ℂ) :
     ∫⁻ z in disc, {z | ‖ζ - z‖ < ε * (1 - ‖z‖)}.indicator
         (fun z ↦ μ (ball z (ε * (1 - ‖z‖))) ^ (p - 1) *
           ENNReal.ofReal (1 + Real.log (ε * (1 - ‖z‖) / ‖ζ - z‖)) ^ p) z ≤
