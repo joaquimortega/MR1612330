@@ -131,6 +131,12 @@ theorem exists_int_abs_sub_le (A B : ℝ) :
     ∃ m : ℤ, |B - A - 2 * Real.pi * m| ≤ Real.pi / 2 * ‖exp (B * I) - exp (A * I)‖ := by
   sorry
 
+/-- **Angles of nearby points**: for `z, w ≠ 0` some representative of
+`arg₀₂π w − arg₀₂π z` modulo `2π` is at most `π |w − z|/|z|` (2.2, 2.7, 2.8). -/
+theorem exists_int_abs_arg02pi_sub_le {z w : ℂ} (hz : z ≠ 0) (hw : w ≠ 0) :
+    ∃ m : ℤ, |arg02pi w - arg02pi z - 2 * Real.pi * m| ≤ Real.pi * ‖w - z‖ / ‖z‖ := by
+  sorry
+
 /-- **Counting arcs**: at most `2η/h + 2` of the intervals `((j − 1)h, jh]` meet
 `[c − η, c + η]`. -/
 theorem card_le_of_forall_exists_mem_Ioc {t : Finset ℕ} {h c η : ℝ} (hh : 0 < h) (hη : 0 ≤ η)
@@ -146,6 +152,10 @@ def IsNear (δ : ℝ) (x y : ℕ × ℕ) : Prop :=
   ∃ z ∈ dyadicRegion x.1 x.2, ∃ w ∈ dyadicRegion y.1 y.2, OC.pseudoHyp z w < δ
 
 theorem IsNear.symm {δ : ℝ} {x y : ℕ × ℕ} (h : IsNear δ x y) : IsNear δ y x := by
+  sorry
+
+theorem IsNear.mono {δ δ' : ℝ} (hδ : δ ≤ δ') {x y : ℕ × ℕ} (h : IsNear δ x y) :
+    IsNear δ' x y := by
   sorry
 
 /-- A `δ`-near pair is a pair of nonempty regions: `1 ≤ y.2 ≤ 2^{y.1}`. -/
@@ -165,6 +175,16 @@ theorem exists_index_gap {δ : ℝ} (hδ : δ < 1) :
 /-- With the gap `K`, every pair near `x` lies in `nearSet δ K x`. -/
 theorem mem_nearSet_of_isNear {δ : ℝ} {K : ℕ} (hK : ∀ x y : ℕ × ℕ, IsNear δ x y → y.1 < x.1 + K)
     {x y : ℕ × ℕ} (h : IsNear δ x y) : y ∈ nearSet δ K x := by
+  sorry
+
+open Classical in
+/-- **Angular count, fine generations** (`2^k > 16/(1 − δ)`): at most
+`3 (2^K (1 + 4/(1 − δ)) + 2)` indices `j'` give a region `T_{k'j'}` near `T_{kj}`. -/
+theorem card_filter_isNear_le_of_lt {δ : ℝ} (hδ : δ < 1) {K : ℕ}
+    (hK : ∀ x y : ℕ × ℕ, IsNear δ x y → y.1 < x.1 + K) {k : ℕ} (hk : 16 / (1 - δ) < 2 ^ k)
+    (j k' : ℕ) (t : Finset ℕ) :
+    ((t.filter fun j' ↦ IsNear δ (k, j) (k', j')).card : ℝ) ≤
+      3 * (2 ^ K * (1 + 4 / (1 - δ)) + 2) := by
   sorry
 
 open Classical in
@@ -202,6 +222,12 @@ theorem dyadicCount_le_sum_nearSet {ι : Type*} {δ : ℝ} {K : ℕ}
     (hab : ∀ i, OC.pseudoHyp (b i) (a i) < δ) {k₀ : ℕ} (hk₀ : δ ≤ 1 - (2 : ℝ)⁻¹ ^ k₀)
     {x : ℕ × ℕ} (hx : k₀ ≤ x.1) :
     dyadicCount b x.1 x.2 ≤ ∑ y ∈ nearSet δ K x, dyadicCount a y.1 y.2 := by
+  sorry
+
+/-- The generations `k < k₀` contribute finitely to (6). -/
+theorem tsum_dyadicWeight_low_lt_top {ι : Type*} {p : ℝ} (hp : 0 ≤ p) {b : ι → ℂ}
+    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) (k₀ : ℕ) :
+    ∑' x : ℕ × ℕ, (if x.1 < k₀ then dyadicWeight x else 0) * dyadicCount b x.1 x.2 ^ p < ∞ := by
   sorry
 
 /-- Pseudo-hyperbolically close sequences: no accumulation point in `𝔻` passes from `a` to `b`. -/

@@ -31,13 +31,16 @@ Helpers live in `BrOC.Stab`.
   `OC.one_sub_mul_le_norm_one_sub_conj_mul`, `OC.mobius`, `OC.hasDerivAt_mobius`, `OC.lap_comp_holomorphic`,
   `OC.lap_comp_normSq`, `OC.laplacian_eq_four_mul_lap`.
 - M15 (cited by statement, see "Requests"): `theorem5_1_A` (pinned); `MemA.memB`; `MemB.memW`;
-  `MemW 1 → MemA 1`; `IsZeroSeqOf.finite_norm_le`; `zeroMeasure`, `zeroMeasure_lt_top`,
-  `IsZeroSeqOf.isWeakLaplacian_log_norm`; the converse `exists_isZeroSeqOf_of_isWeakLaplacian`.
+  `MemW.memA_one`; `IsZeroSeqOf.finite_norm_le`; `IsZeroSeqOf.isWeakLaplacian_log_norm` (for `Stab.diracSum`).
+- OC (`LogModulus.lean`, `LogModulusWeak.lean`): `OC.IsWeakLogModulus`,
+  `OC.exists_analytic_norm_eq_exp_of_isWeakLogModulus`, `OC.weylLaplacian`, `OC.logKernel`,
+  `OC.laplacian_testFunction`.
 
 **Provides.** `BrOC.zeroSeq_A_subtype`, `BrOC.zeroSeq_A_hyperbolic`, `BrOC.theorem5_3`; helpers
 `Stab.DyadicCondition.subtype`, `Stab.RadialCondition.subtype`, `Stab.DyadicCondition.of_pseudoHyp_lt`,
 `Stab.exists_isWeakLaplacian_posPart_memLp`, `Stab.harmonicProj_add_integral_psiKernel`,
-`Stab.ae_eq_qOp_add_integral`, `Stab.memB_of_ae_log_norm_eq`.
+`Stab.ae_eq_qOp_add_integral`, `Stab.memB_of_ae_log_norm_eq`, `Stab.diracSum`, `Stab.zeroCount`,
+`Stab.exists_isZeroSeqOf_log_norm_ae_eq` (the a.e. converse of `Δ log|f| = 2πΣδ`).
 
 ---
 
@@ -75,8 +78,10 @@ operator of **Lemma 4.1**: no new Schur test is needed (NOTEBOOK N17-4, S).
 `((1−|z|²)/|1−ζ̄z|²)²` is not bounded on `L¹`). We use `ℬ_1 ⊆ 𝒲_1 = 𝒜_1 ⊆ ℬ_1` (M15) and the 𝒜_1 result
 `zeroSeq_A_subtype` (§1). (Equivalently: `theorem5_1_W` and `RadialCondition.subtype`.)
 
-**From `v` to `g ∈ ℬ_p`.** With `ν = 2π Σ_{i ∈ s} δ_{a_i}`, M15's converse ("`Δv = 2πΣδ_{b_i}` ⇒ `v = log|g|`
-a.e. with `IsZeroSeqOf g b`", via OC `LogModulus`) gives `g`, and `log⁺|g| = v⁺` a.e. gives `g ∈ ℬ_p`
+**From `v` to `g ∈ ℬ_p`.** With `ν = diracSum (a ∘ val) = 2π Σ_{i ∈ s} δ_{a_i}`, §7a proves
+"`Δv = 2πΣδ_{b_i}` ⇒ `v = log|g|` a.e. with `IsZeroSeqOf g b`" from OC `LogModulus`. OC needs a `v`
+continuous off the zeros, while `v = 𝕂[ν] + ℙ[u]` is only an a.e. class: we first build a continuous
+representative by Weyl's lemma on balls and gluing (7a.5–7a.7). Then `log⁺|g| = v⁺` a.e. gives `g ∈ ℬ_p`
 (`memB_of_ae_log_norm_eq`).
 
 **`u ∈ L¹(𝔻)`.** The decomposition and the Green identity need `u = log|f| ∈ L¹(𝔻)`, not only
@@ -93,8 +98,7 @@ controlled by the positive part", p. 586).
 `Σ'_{x : ℕ×ℕ} w x n_x^p = Σ'_k Σ'_j dyadicWeight (k, j) n_{kj}^p`. For fixed `k`,
 `dyadicWeight (k, j) * n_{kj}^p = (↑(Finset.Icc 1 (2^k)) : Set ℕ).indicator (fun j ↦ 2^{−2k} n_{kj}^p) j`
 (`dyadicWeight`, `Finset.coe_Icc`, `Set.indicator_apply`, `Set.mem_Icc`, `ite_mul`, `zero_mul`), and
-`Σ'_j s.indicator φ j = Σ_{j ∈ s} φ j` (`sum_eq_tsum_indicator` read backwards, or `tsum_subtype` +
-`Finset.tsum_subtype`); then `Finset.mul_sum`. So the two sums are equal (`tsum_congr`) and the iff is
+`Σ'_j s.indicator φ j = Σ_{j ∈ s} φ j` (`sum_eq_tsum_indicator` read backwards); then `Finset.mul_sum`. So the two sums are equal (`tsum_congr`) and the iff is
 `Iff.rfl` after rewriting.
 
 ### 1.2 `dyadicCount_lt_top`
@@ -112,7 +116,7 @@ or `simp`).
 ### 1.4 `DyadicCondition.subtype`, `RadialCondition.subtype` (`0 ≤ p`)
 
 Termwise: `n_{kj}(a|s)^p ≤ n_{kj}(a)^p` (`ENNReal.rpow_le_rpow` (needs `0 ≤ p`), 1.3), `Finset.sum_le_sum`,
-`mul_le_mul_left'`, `ENNReal.tsum_le_tsum`, `lt_of_le_of_lt`. Same for (7) with `annulusCount`.
+`mul_le_mul_right` (or `gcongr`), `ENNReal.tsum_le_tsum`, `lt_of_le_of_lt`. Same for (7) with `annulusCount`.
 
 ### 1.5 `BrOC.zeroSeq_A_subtype`
 
@@ -192,8 +196,15 @@ so `t = B − A − m·2π` (`self_sub_toIocDiv_zsmul`, `zsmul_eq_mul`). Then
   `Complex.exp_int_mul_two_pi_mul_I`). So `‖exp(BI) − exp(AI)‖ = ‖exp(I t) − 1‖ = |2 sin(t/2)|`
   (`Complex.norm_exp_I_mul_ofReal_sub_one`, `mul_comm`, `Real.norm_eq_abs`).
 - `|t/2| ≤ π/2`; Jordan: `Real.mul_le_sin : 0 ≤ x → x ≤ π/2 → 2/π · x ≤ sin x`, applied to `|t|/2`
-  (and `Real.sin_neg`/`abs_sin…` for `t < 0`): `|sin(t/2)| ≥ (2/π)|t|/2 = |t|/π`.
+  (for `t < 0` use `Real.sin_neg` and `abs_neg`; `Real.sin_nonneg_of_nonneg_of_le_pi` to drop the absolute
+  value): `|sin(t/2)| = sin(|t|/2) ≥ (2/π)|t|/2 = |t|/π`.
 So `|t| ≤ (π/2)·2|sin(t/2)| = (π/2)‖exp(BI) − exp(AI)‖`, and `|B − A − 2πm| = |t|`.
+
+### 2.8a `exists_int_abs_arg02pi_sub_le` (`z, w ≠ 0`)
+
+By 2.2, `exp(arg02pi w · I) − exp(arg02pi z · I) = w/‖w‖ − z/‖z‖`, of norm `≤ 2‖w − z‖/‖z‖` (2.7). By 2.8
+with `A = arg02pi z`, `B = arg02pi w`: `∃ m`, `|B − A − 2πm| ≤ (π/2)·2‖w − z‖/‖z‖ = π‖w − z‖/‖z‖`
+(`mul_div_assoc`, `ring_nf`; monotonicity `mul_le_mul_of_nonneg_left`, `π/2 ≥ 0`).
 
 ### 2.9 `card_le_of_forall_exists_mem_Ioc` (`h > 0`, `η ≥ 0`)
 
@@ -214,9 +225,9 @@ on the sign of `b + 1 − a`.) (~30 lines.)
 `IsNear δ x y :⇔ ∃ z ∈ T_x, ∃ w ∈ T_y, ρ(z, w) < δ`, `ρ = OC.pseudoHyp`.
 `nearSet δ K x = (range (x.1+K+1) ×ˢ range (2^(x.1+K)+1)).filter (IsNear δ x)` (classical).
 
-### 3.1 `IsNear.symm`, `IsNear.index_mem`
+### 3.1 `IsNear.symm`, `IsNear.mono`, `IsNear.index_mem`
 
-Swap the witnesses, `OC.pseudoHyp_comm`. `index_mem`: 2.3 applied to the witness `w ∈ T_y`.
+Swap the witnesses, `OC.pseudoHyp_comm`. `mono`: same witnesses, `lt_of_lt_of_le`. `index_mem`: 2.3 applied to the witness `w ∈ T_y`.
 
 ### 3.2 `exists_index_gap` (`δ < 1`)
 
@@ -230,30 +241,34 @@ Pick `K` with `8/(1 − δ) < 2^K` (`pow_unbounded_of_one_lt _ one_lt_two`). Let
 `Finset.mem_filter`, `Finset.mem_product`, `Finset.mem_range`: `y.1 < x.1 + K < x.1 + K + 1` (`hK`), and
 `y.2 ≤ 2^{y.1} ≤ 2^{x.1+K}` (3.1, `pow_le_pow_right₀ one_le_two (le_of_lt …)`), so `y.2 < 2^{x.1+K} + 1`.
 
+### 3.4a `card_filter_isNear_le_of_lt` (fine generations: `16/(1 − δ) < 2^k`)
+
+Let `J := t.filter (IsNear δ (k, j) (k', ·))`, `E := 2/(1 − δ)`, `h_k = 2·2^{−k}π`. If `δ ≤ 0`, `J = ∅`
+(`ρ ≥ 0`, `OC.pseudoHyp_nonneg`) and the bound is `≥ 0`. Let `0 < δ < 1`; then `2^k > 16/(1 − δ) > 16`, so
+`2^{−k} < 1/16`. For `j' ∈ J` take witnesses `z ∈ T_{kj}`, `w ∈ T_{k'j'}` with `ρ(z, w) < δ`. Then
+- `‖z‖ > 1 − 2^{−k} ≥ 1/2` (2.3), `z, w ≠ 0` (2.3);
+- `‖w − z‖ < E (1 − ‖z‖) < E 2^{−k}` (2.6, 2.3);
+- `k' < k + K` (`hK`), so `2^{k'} · 2^{−k} ≤ 2^K`;
+- by 2.8a, `∃ m ∈ ℤ`: `|B_w − A_z − 2πm| ≤ π‖w − z‖/‖z‖ ≤ 2π‖w − z‖ < 2πE 2^{−k} = 4π/((1 − δ)2^k) < π/4`,
+  where `A_z = arg02pi z`, `B_w = arg02pi w ∈ (0, 2π]` (2.1). Hence `|2πm| < |B_w − A_z| + π/4 < 2π + π/4`,
+  so `|(m : ℝ)| < 9/8` and `m ∈ {−1, 0, 1}` (`Int.cast_abs`, `Int.abs_le_one_iff`/`omega` after
+  `exact_mod_cast`).
+- With `c := (j − 1/2) h_k`: `|A_z − c| ≤ h_k/2` (from `(j−1)h_k < A_z ≤ jh_k`), so
+  `|B_w − (c + 2πm)| ≤ η := h_k/2 + 2πE2^{−k} = 2π 2^{−k} (1/2 + E)`, and `B_w ∈ Ioc ((j'−1)h_{k'}) (j' h_{k'})`
+  (`w ∈ T_{k'j'}`).
+So `J ⊆ J₋₁ ∪ J₀ ∪ J₁` with `J_m := t.filter (fun j' ↦ ∃ β ∈ Ioc ((j'−1)h_{k'}) (j' h_{k'}), |β − (c + 2πm)| ≤ η)`
+(classical), and by 2.9 (`h = h_{k'} > 0`, `η ≥ 0`): `#J_m ≤ 2η/h_{k'} + 2 = 2^{k'}2^{−k}(1 + 2E) + 2 ≤
+2^K(1 + 4/(1 − δ)) + 2`. `Finset.card_union_le` (twice), `Finset.card_le_card`, cast to `ℝ`:
+`#J ≤ 3 (2^K (1 + 4/(1 − δ)) + 2)`. (~70 lines.)
+
 ### 3.4 `exists_card_filter_isNear_le` (angular count)
 
-Fix `δ₊ := max δ (1/2) ∈ [1/2, 1)` (`ρ < δ ⇒ ρ < δ₊`) and `E₀ := 2/(1 − δ₊) ≥ 4`. Put
-`A := ⌈8 E₀ 2^K + 3 (2^K (1 + 2E₀) + 2)⌉₊`. Let `k, j, k', t` and `J := t.filter (IsNear δ (k,j) (k', ·))`.
-Every `j' ∈ J` has witnesses `z ∈ T_{kj}`, `w ∈ T_{k'j'}`, `ρ(z, w) < δ₊`, and by 2.6, 2.3:
-`(★) ‖w − z‖ < E₀ (1 − ‖z‖) < E₀ 2^{−k}`; by `hK`, `k' < k + K`; by 3.1, `1 ≤ j' ≤ 2^{k'}`.
-- **Case 1: `2^k ≤ 8E₀`.** `J ⊆ Finset.Icc 1 (2^{k'})`, so `#J ≤ 2^{k'} ≤ 2^{k+K} = 2^k 2^K ≤ 8E₀ 2^K ≤ A`
-  (`Nat.card_Icc`, `Finset.card_le_card`, casts).
-- **Case 2: `8E₀ < 2^k` and `k' = 0`.** `J ⊆ Finset.Icc 1 1`, `#J ≤ 1 ≤ A`.
-- **Case 3: `8E₀ < 2^k`, `k' ≥ 1`.** Then `2^{−k} < 1/(8E₀) ≤ 1/32`, so `k ≥ 1`. For `j' ∈ J` with witnesses
-  `z, w`: `‖z‖ > 1 − 2^{−k} ≥ 1/2`, `‖w‖ > 1 − 2^{−k'} ≥ 1/2`. Let `A_z = arg02pi z`, `B_w = arg02pi w`,
-  both in `(0, 2π]` (2.1). By 2.2, 2.7 and (★):
-  `‖exp(B_w I) − exp(A_z I)‖ = ‖w/‖w‖ − z/‖z‖‖ ≤ 2‖w − z‖/‖z‖ ≤ 4‖w − z‖ < 4E₀ 2^{−k}`.
-  By 2.8 there is `m ∈ ℤ` with `|B_w − A_z − 2πm| ≤ (π/2)·4E₀2^{−k} = 2πE₀2^{−k} < π/4`.
-  Since `|B_w − A_z| < 2π`: `|2πm| < 2π + π/4`, so `m ∈ {−1, 0, 1}` (`Int.abs_lt_one_iff`-type argument:
-  `|(m:ℝ)| < 9/8` ⇒ `|m| ≤ 1`).
-  With `c := (j − 1/2) h_k`: `|A_z − c| ≤ h_k/2` (from `(j−1)h_k < A_z ≤ jh_k`), hence
-  `|B_w − (c + 2πm)| ≤ η := h_k/2 + 2πE₀2^{−k} = 2π 2^{−k} (1/2 + E₀)`.
-  So `J ⊆ J₋₁ ∪ J₀ ∪ J₁`, `J_m := t.filter (fun j' ↦ ∃ β ∈ Ioc ((j'−1)h_{k'}) (j' h_{k'}), |β − (c + 2πm)| ≤ η)`
-  (take `β = B_w`, which lies in that interval because `w ∈ T_{k'j'}`). By 2.9 with `h = h_{k'}`:
-  `#J_m ≤ 2η/h_{k'} + 2 = 2^{k'−k}(1 + 2E₀) + 2 ≤ 2^K(1 + 2E₀) + 2` (as `2^{k'}·2^{−k} ≤ 2^K` from
-  `k' ≤ k + K`). `Finset.card_union_le` twice: `#J ≤ 3(2^K(1 + 2E₀) + 2) ≤ A`.
-(Implement as a `calc` on `(J.card : ℝ)`, then `Nat.cast_le`/`Nat.le_ceil`. ~90 lines; split Case 3 into a
-helper if long.)
+`A := ⌈16·2^K/(1 − δ) + 3(2^K(1 + 4/(1 − δ)) + 2)⌉₊`. Given `k, j, k', t`, let `J` as in 3.4a.
+- If `2^k ≤ 16/(1 − δ)`: every `j' ∈ J` has `1 ≤ j' ≤ 2^{k'}` (3.1) and `k' < k + K` (`hK`), so
+  `J ⊆ Finset.Icc 1 (2^{k'})`, `#J ≤ 2^{k'} ≤ 2^{k+K} = 2^k 2^K ≤ 16·2^K/(1 − δ)` (`Nat.card_Icc`,
+  `Finset.card_le_card`, `pow_le_pow_right₀`, casts).
+- Else 3.4a.
+In both cases `(#J : ℝ) ≤` the real inside the ceiling, so `#J ≤ A` (`Nat.le_ceil`, `Nat.cast_le`).
 
 ### 3.5 `exists_card_nearSet_le`
 
@@ -285,7 +300,8 @@ elements (it is contained in `Finset.Ico (x.1 + 1 − K) (x.1 + K + 1)`, `Nat.ca
 ### 4.2 `dyadicCount_le_sum_nearSet`
 
 `{i | b i ∈ T_x} ⊆ ⋃_{y ∈ nearSet δ K x} {i | a i ∈ T_y}`; then `Finset.set_encard_biUnion_le` (casts:
-`ENat.toENNReal_le`, `ENat.toENNReal_sum`/`map_sum`). Proof of the inclusion: let `b i ∈ T_x`.
+`ENat.toENNReal_le`, and the cast of a finite sum by `Finset.induction_on` with `ENat.toENNReal_add`,
+or `push_cast`). Proof of the inclusion: let `b i ∈ T_x`.
 - `a i ≠ 0`: else `ρ(b i, 0) = ‖b i‖` (`OC.pseudoHyp_zero_right`) `< δ ≤ 1 − 2^{−k₀} ≤ 1 − 2^{−x.1} < ‖b i‖`
   (`pow_le_pow_of_le_one`, `hx`, 2.3) — contradiction.
 - `a i ∈ 𝔻 \ {0}`, so `a i ∈ T_y` for some `y` (2.4); `IsNear δ x y` with witnesses `b i`, `a i` (`hab i`);
@@ -297,6 +313,13 @@ For `r < 1` and `‖b i‖ ≤ r`: by 2.5 with `(z, w) = (b i, a i)` (`OC.pseudo
 `1 − ‖a i‖ ≥ (1−δ)/4 · (1 − ‖b i‖) ≥ (1−δ)/4 · (1 − r)`, so `‖a i‖ ≤ r' := 1 − (1−δ)(1−r)/4 < 1`.
 `{i | ‖b i‖ ≤ r} ⊆ {i | ‖a i‖ ≤ r'}` (`Set.Finite.subset`). (Uses `δ < 1`: `(1−δ)(1−r) > 0`.)
 
+### 4.3a `tsum_dyadicWeight_low_lt_top` (`p ≥ 0`)
+
+The summand vanishes unless `x.1 < k₀` and `1 ≤ x.2 ≤ 2^{x.1}`, i.e. outside the finset
+`S = range k₀ ×ˢ range (2^{k₀} + 1)`; so the `tsum` is `Σ_{x ∈ S}` (`tsum_eq_sum`, `dyadicWeight`, `split_ifs`,
+`pow_le_pow_right₀`). Each term is `< ∞`: `dyadicWeight x ≤ 1`, `dyadicCount b x.1 x.2 < ∞` (1.2), and
+`ENNReal.rpow_lt_top_of_nonneg hp`; `ENNReal.mul_lt_top`, `ENNReal.sum_lt_top`.
+
 ### 4.4 `DyadicCondition.of_pseudoHyp_lt` (`p ≥ 1`)
 
 Let `K` (3.2), `M` (3.5), `k₀` with `δ ≤ 1 − 2^{−k₀}` (if `δ ≤ 0` take `k₀ = 0`; else
@@ -304,9 +327,7 @@ Let `K` (3.2), `M` (3.5), `k₀` with `δ ≤ 1 − 2^{−k₀}` (if `δ ≤ 0` 
 `Σ'_x dyadicWeight x · n_x(b)^p < ∞`. Split `dyadicWeight = w₁ + w₀` with
 `w₁ x = if k₀ ≤ x.1 then dyadicWeight x else 0`, `w₀ x = if x.1 < k₀ then dyadicWeight x else 0`
 (`ENNReal.tsum_add`, `add_mul`, pointwise `split_ifs`).
-- *Finite part.* `w₀ x ≠ 0 ⇒ x ∈ range k₀ ×ˢ range (2^{k₀} + 1)`, so `Σ' w₀ n^p = Σ_{x ∈ that finset} …`
-  (`tsum_eq_sum`), each term `< ∞` (`dyadicCount_lt_top hbfin`, `ENNReal.rpow_lt_top_of_nonneg`,
-  `ENNReal.mul_lt_top`); `ENNReal.sum_lt_top`.
+- *Finite part:* `tsum_dyadicWeight_low_lt_top` (4.3a).
 - *Main part.* Apply 4.1 with `α = ℕ × ℕ`, `w₁`, `w₂ = dyadicWeight`, `f = n(b)`, `g = n(a)`,
   `N = nearSet δ K`, `C = 4^K`:
   - `hcard`: 3.5;
@@ -375,8 +396,7 @@ Put `c = conj z * ζ`, `D' = ‖1 − c‖ = D ≠ 0`.
   `psiKernel z =ᶠ[𝓝 ζ] (4π)⁻¹ • (G − 1 + ‖OC.mobius z ·‖²)`, `G(w) = (1 − ‖w‖²)((1 + conj z w)/(1 − conj z w)).re`
   (`Filter.eventually_of_mem`, `laplacian_congr_nhds`). Linearity: `laplacian_smul`, `ContDiffAt.laplacian_add`,
   `ContDiffAt.laplacian_sub` (both pieces `C²` at `ζ`: products/quotients of smooth functions with
-  nonvanishing denominator); `Δ 1 = 0` (`laplacian` of a constant: `iteratedFDeriv_const`, or
-  `isWeakLaplacian`-free: `ContDiffAt` of const and `laplacian_eq_iteratedFDeriv…`; `simp` should do it).
+  nonvanishing denominator); `Δ (fun _ ↦ 1) = 0` (`laplacian_const`, a `simp` lemma).
   `Δ G ζ = −4 P(z, ζ)` (`Disc.laplacian_one_sub_normSq_mul_re h`), `Δ ‖φ_z‖² = 4q` (above). So
   `Δψ_z(ζ) = (4π)⁻¹(−4P + 4q) = π⁻¹(q − P)`. (sympy check: `simplify(Δψ − (q − P)/π) = 0`, done during the
   blueprint.)
@@ -410,8 +430,8 @@ Take `C = (π (1 − ‖z‖)²)⁻¹`.
 ### 6.2 `ae_eq_qOp_add_integral` (the corrected invariant decomposition)
 
 `disc_decomposition hu hμ hΔ` gives, for a.e. `z ∈ 𝔻`: `K(z,·) ∈ L¹(μ|𝔻)` and `u z = ℙu z + 𝕂μ z`;
-`ae_restrict_mem measurableSet_ball` gives `z ∈ 𝔻`. `ψ_z ∈ L¹(μ|𝔻)` (6.1 step 1 or `Disc.IsFlat.integrable`
-with the finiteness from `disc_decomposition`). By 5.1, `K(z,·) = L_z + ψ_z` with `L_z` the integrand of the
+`ae_restrict_mem measurableSet_ball` gives `z ∈ 𝔻`. `ψ_z ∈ L¹(μ|𝔻)` (first component of
+`Disc.integral_eq_integral_mul_laplacian_of_isFlat`). By 5.1, `K(z,·) = L_z + ψ_z` with `L_z` the integrand of the
 statement, so `L_z = K(z,·) − ψ_z` is integrable and `𝕂μ z = ∫ L_z dμ + ∫ ψ_z dμ` (`integral_add`). With 6.1:
 `u z = ℙu z + ∫ψ_z dμ + ∫ L_z dμ = qOp u z + ∫ L_z dμ`.
 
@@ -455,7 +475,8 @@ Write `u⁺ = max u 0`, `D⁻² = ‖1 − z conj ζ‖⁻¹ ^ 2`. Case split on
   plus `(Disc.isWeakLaplacian_harmonicProj hu).1.aestronglyMeasurable` (`LocallyIntegrableOn.aestronglyMeasurable`;
   `disc` open). Then `fun z ↦ max (v z) 0` (`AEStronglyMeasurable.sup`, const).
 - Pointwise a.e. on `𝔻`: `ofReal (max (v z) 0) = ofReal (v z) ≤ ofReal (qOp u z) ≤ ofReal(4/π) · T F z`
-  (`ENNReal.ofReal_max`… or `ENNReal.ofReal_eq_ofReal_max`; 7.1, `ofReal_qOp_le u hz`), `F ζ := ofReal (max (u ζ) 0)`,
+  (`ofReal (max x 0) = ofReal x`: case split, `max_eq_left`/`max_eq_right`, `ENNReal.ofReal_of_nonpos`;
+  7.1, `ofReal_qOp_le u hz`), `F ζ := ofReal (max (u ζ) 0)`,
   `T F z := ∫⁻_𝔻 ofReal(‖1 − z conj ζ‖⁻¹²) F ζ`.
 - `lemma4_1 hp` gives `C` with `∫⁻_𝔻 (T F)^p ≤ ofReal C ∫⁻_𝔻 F^p` (`F` a.e.-measurable:
   `hup.1.aemeasurable.ennreal_ofReal`).
@@ -464,6 +485,113 @@ Write `u⁺ = max u 0`, `D⁻² = ‖1 − z conj ζ‖⁻¹ ^ 2`. Case split on
 - Hence `∫⁻_𝔻 ofReal(max v 0)^p ≤ ofReal(4/π)^p ofReal C ∫⁻ F^p < ∞` (`lintegral_mono_ae`,
   `ENNReal.rpow_le_rpow`, `ENNReal.mul_rpow_of_nonneg`, `lintegral_const_mul'`), and the same conversion
   backwards gives `MemLp (fun z ↦ max (v z) 0) (ofReal p) (volume.restrict disc)`.
+
+---
+
+## 7a. From `Δv = 2π Σ δ_{b_i}` to `v = log |g|` a.e. (OC `LogModulus`)
+
+`diracSum b = Measure.sum (fun i ↦ ofReal (2π) • dirac (b i))`, `zeroCount b ζ = {i | b i = ζ}.ncard`.
+Throughout, `hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite`. A compact `K ⊆ 𝔻` lies in `closedBall 0 r` for some
+`r < 1` (`IsCompact.exists_bound_of_continuousOn` for `‖·‖`, or `IsCompact.exists_isMaxOn`; then
+`r := max (sup ‖·‖) 0 < 1`), so `I_K := {i | b i ∈ K}` is finite.
+(This section duplicates what M15 may prove as "the converse of `Δ log|f| = 2πΣδ`". If M15 provides the
+same statement for `diracSum`, the implementer may replace 7a.8 by it; see Requests.)
+
+### 7a.1 `diracSum_subtype_le`
+
+`Measure.le_iff`: for measurable `E`, `diracSum (a ∘ val) E = Σ'_{i : s} c·dirac (a i) E`
+(`Measure.sum_apply`) `≤ Σ'_i c·dirac (a i) E` (`ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective`)
+`= diracSum a E`.
+
+### 7a.2 `diracSum_lt_top`
+
+`diracSum b K ≤ diracSum b (closedBall 0 r) = Σ'_i c·(closedBall 0 r).indicator 1 (b i)`
+(`measure_mono`, `Measure.sum_apply`, `Measure.smul_apply`, `Measure.dirac_apply'` with `measurableSet_closedBall`)
+`= c · #{i | ‖b i‖ ≤ r}` (the summand vanishes off the finite set: `tsum_eq_sum`, `Finset.sum_const`)
+`< ∞` (`ENNReal.mul_lt_top`, `ENNReal.natCast_lt_top`).
+
+### 7a.3 `integral_diracSum_eq_sum`
+
+`Φ` is `diracSum b`-integrable (`hΦ.integrable (diracSum_lt_top hbfin)`, M02 `IsTestFunction.integrable`).
+`integral_sum_measure`: `∫Φ d(diracSum b) = Σ'_i ∫Φ d(c • dirac (b i)) = Σ'_i c.toReal · Φ(b i)`
+(`integral_smul_measure`, `integral_dirac`, `ENNReal.toReal_ofReal` (`2π ≥ 0`)). The summand vanishes unless
+`b i ∈ support Φ ⊆ tsupport Φ`, hence unless `i ∈ F` (`hF`): `tsum_eq_sum`, `Finset.mul_sum`.
+
+### 7a.4 `integral_diracSum_eq_finsum`
+
+`K = tsupport Φ` is compact and `⊆ 𝔻`; `F := (finite I_K).toFinset`. By 7a.3,
+`∫Φ d(diracSum b) = 2π Σ_{i∈F} Φ(b i) = 2π Σ_{ζ ∈ F.image b} #{i ∈ F | b i = ζ} · Φ ζ`
+(`Finset.sum_comp`/`Finset.sum_fiberwise_of_maps_to`). For `ζ ∈ F.image b ⊆ K`, `{i | b i = ζ} ⊆ I_K`, so
+`#{i ∈ F | b i = ζ} = zeroCount b ζ` (`Set.ncard_coe_finset`, `Set.ncard_eq_toFinset_card`). Finally
+`Function.support (fun ζ ↦ zeroCount b ζ · Φ ζ) ⊆ F.image b` (if `Φ ζ ≠ 0` then `ζ ∈ K`; if `zeroCount b ζ ≠ 0`
+then `{i | b i = ζ}` is nonempty, `Set.nonempty_of_ncard_ne_zero`), so the `finsum` is the finite sum
+(`finsum_eq_sum_of_support_subset`).
+
+### 7a.5 `exists_harmonicOnNhd_ae_eq` (`r < 1`)
+
+Let `L z = Σ_{i∈F} log ‖z − b i‖` and `f = v − L`.
+- `LocallyIntegrableOn f (ball 0 r)`: `hv.1.mono_set (ball_subset_ball (le_of_lt hr))` (`ball 0 r ⊆ disc`) minus
+  `(locallyIntegrable_finsetSum …).locallyIntegrableOn`, each `log ‖· − b i‖` locally integrable
+  (`OC.logKernel (b i)`.1).
+- For `χ` smooth with compact support, `tsupport χ ⊆ ball 0 r`: `χ` is a test function on `𝔻`, so
+  `∫ v Δχ = ∫χ d(diracSum b) = 2π Σ_{i∈F} χ(b i)` (`hv.2`, 7a.3 with `F`: if `b i ∈ tsupport χ ⊆ ball 0 r`
+  then `‖b i‖ < r`, so `i ∈ F` by `hF`), and `∫ log‖· − b i‖ Δχ = 2π χ(b i)` (`OC.logKernel (b i)`.2).
+  Integrability of each product exactly as in `OC.IsWeakLogModulus.ballwise`
+  (`LocallyIntegrable.integrable_smul_right_of_hasCompactSupport`; `OC.laplacian_testFunction`). Hence
+  `∫ f Δχ = 0` (`integral_sub`, `integral_finsetSum`, `Finset.mul_sum`).
+- `OC.weylLaplacian (ball 0 r) isOpen_ball f hfloc hfΔ` gives `h` harmonic on `ball 0 r` with `f = h` a.e.;
+  rearrange (`filter_upwards`, `linarith`).
+
+### 7a.6 `eqOn_harmonic_add_sum_log`
+
+`U := ball 0 r \ ↑((F ∪ G).image b)` is open (finite set closed: `Finset.finite_toSet`, `Set.Finite.isClosed`,
+`IsOpen.sdiff`) and `ball 0 r \ range b ⊆ U`. On `U` both functions are continuous: `h₁, h₂` are harmonic, hence
+continuous (`InnerProductSpace.HarmonicOnNhd` gives `ContDiffAt ℝ 2` at each point, `.continuousAt`), and
+`log ‖z − b i‖` is continuous at `z ≠ b i` (`ContinuousAt.log`, `norm_ne_zero_iff`, `sub_ne_zero`) for
+`i ∈ F ∪ G`. Both are a.e. equal to `v` on `U` (`ae_restrict_of_ae_restrict_of_subset sdiff_subset`), so a.e.
+equal to each other on `U`; `Measure.eqOn_open_of_ae_eq` (`volume` is an open-positive measure) gives equality
+on `U`.
+
+### 7a.7 `exists_continuousOn_ae_eq` (gluing)
+
+Radii `r_m := 1 − (2:ℝ)⁻¹ ^ (m + 1) ∈ [1/2, 1)`, increasing to `1`; `F_m := (hbfin r_m _).toFinset`
+(`i ∈ F_m ↔ ‖b i‖ ≤ r_m`); `L_m z := Σ_{i∈F_m} log ‖z − b i‖`; `h_m` from 7a.5 (`choose`).
+For `z ∈ 𝔻` let `m(z) := Nat.find (∃ m, ‖z‖ < r_m)` (exists: `exists_pow_lt_of_lt_one`). Define
+`w z := if z ∈ disc then h_{m(z)} z + L_{m(z)} z else v z`.
+1. *Consistency.* For `z ∈ 𝔻 \ range b` and every `m` with `‖z‖ < r_m`: `w z = h_m z + L_m z`.
+   Indeed `m(z) ≤ m` (`Nat.find_min'`) and `z ∈ ball 0 r_{m(z)} \ range b`; apply 7a.6 on `ball 0 r_{m(z)}` to
+   `(h_{m(z)}, F_{m(z)})` and `(h_m, F_m)` (the latter restricted from `ball 0 r_m ⊇ ball 0 r_{m(z)}`:
+   `HarmonicOnNhd.mono`, `ae_restrict_of_ae_restrict_of_subset`).
+2. *Continuity.* Fix `z ∈ 𝔻 \ range b`, `m = m(z)`, `V := ball 0 r_m \ ↑(F_m.image b)` (open, contains `z`).
+   Every `y ∈ V` is in `𝔻 \ range b` (if `y = b i` then `‖b i‖ < r_m`, `i ∈ F_m`, `y ∈ F_m.image b`), so
+   `w = h_m + L_m` on `V` (step 1), and `h_m + L_m` is continuous on `V` (as in 7a.6). Hence `w` is
+   continuous at `z` (`ContinuousOn.continuousAt` + `Filter.EventuallyEq.continuousAt`), so
+   `ContinuousOn w (disc \ range b)` (`ContinuousAt.continuousWithinAt`).
+3. *A.e. equality.* `range b ∩ disc ⊆ ⋃_m ↑(F_m.image b)` is countable, hence `volume`-null
+   (`Set.Countable.measure_zero`). For each `m`, on `ball 0 r_m`: off `range b`, `w = h_m + L_m` (step 1), and
+   `h_m + L_m = v` a.e. (7a.5); so `w = v` a.e. on `ball 0 r_m`. `disc = ⋃_m ball 0 r_m`
+   (`Set.ext`, `Set.mem_iUnion`, `exists_pow_lt_of_lt_one`), and `ae_restrict_iUnion_iff` (countable).
+(~90 lines; the definition of `m(z)` and step 1 may be split off.)
+
+### 7a.8 `exists_isZeroSeqOf_log_norm_ae_eq`
+
+Let `w` from 7a.7, `n := zeroCount b`. Note `Function.support n ∩ disc = range b ∩ disc`: for `ζ ∈ 𝔻`,
+`{i | b i = ζ} ⊆ {i | ‖b i‖ ≤ ‖ζ‖}` is finite, so `ncard ≠ 0 ↔ nonempty` (`Set.ncard_pos`).
+1. `OC.IsWeakLogModulus disc n w`:
+   - `finite_support`: for compact `K ⊆ 𝔻`, `K ∩ support n ⊆ b '' I_K`, finite (`Set.Finite.image`).
+   - `locallyIntegrableOn`: `(hv.congr_ae hw).1` (M02 `IsWeakLaplacian.congr_ae`, `hw.symm`).
+   - `continuousOn`: `disc \ support n = disc \ range b` (above), 7a.7.
+   - `laplacian_eq`: `χ` smooth, compact support in `𝔻` is `IsTestFunction disc χ`;
+     `∫ w Δχ = ∫χ d(diracSum b)` (`(hv.congr_ae hw).2`) `= 2π Σᶠ ζ, n ζ · χ ζ` (7a.4).
+2. `OC.exists_analytic_norm_eq_exp_of_isWeakLogModulus (c := 0)` (with `hΩ z hz := ⟨(1 + ‖z‖)/2, …⟩`) gives `g`
+   analytic on `𝔻`, `‖g z‖ = exp (w z)` for `z ∈ 𝔻` with `n z = 0`, `analyticOrderAt g z = n z` on `𝔻`.
+3. `IsZeroSeqOf g b`: `DifferentiableOn` (`AnalyticOnNhd.differentiableOn`); a nonzero value: the set
+   `closedBall 0 (1/2) ∩ support n` is finite (step 1) while `closedBall 0 (1/2)` is infinite
+   (`infinite_of_mem_nhds 0 (closedBall_mem_nhds 0 one_half_pos)`), so some `z` with `‖z‖ ≤ 1/2`, `n z = 0`
+   has `‖g z‖ = exp (w z) > 0`; `hb`; orders: `(n z : ℕ∞) = {i | b i = z}.encard`
+   (`Set.Finite.cast_ncard_eq`, finiteness for `z ∈ 𝔻`).
+4. `log ‖g z‖ = w z` for `z ∈ 𝔻 \ range b` (`Real.log_exp`); `range b ∩ disc` is null (7a.7 step 3), and
+   `w = v` a.e.: `filter_upwards`.
 
 ---
 
@@ -493,13 +621,12 @@ Case `p = 1` (`hp.eq_or_lt`): `obtain ⟨g, hgA, hg⟩ := zeroSeq_A_subtype le_r
 `⟨g, hgA.memB, hg⟩` (M15 `MemA.memB`).
 Case `1 < p`:
 1. `u := fun z ↦ Real.log ‖f z‖`; `hu : IntegrableOn u disc` from `hfA1.2.2` (`memLp_one_iff_integrable`).
-2. `μ := zeroMeasure a`, `hμ := zeroMeasure_lt_top ha hfin`, `hΔ := hf.isWeakLaplacian_log_norm` (M15).
+2. `μ := diracSum a`, `hμ := diracSum_lt_top hfin`, `hΔ : IsWeakLaplacian disc u (diracSum a)` (M15,
+   "`Δ log|f| = 2πΣδ_{a_i}`", Request 6).
 3. `hup := memLp_max_log_norm_of_memB hfB` (8.2).
-4. `ν := zeroMeasure b`; `hνμ : ν ≤ μ`: with M15's `zeroMeasure a = Measure.sum (fun i ↦ (2π) • dirac (a i))`,
-   for measurable `E`: `ν E = Σ'_{i : s} c·dirac (a i) E ≤ Σ'_i c·dirac (a i) E = μ E`
-   (`Measure.sum_apply`, `tsum_comp_le_tsum_of_injective Subtype.val_injective` (ENNReal); `Measure.le_iff`).
+4. `ν := diracSum b`; `hνμ := diracSum_subtype_le a s` (7a.1).
 5. `obtain ⟨v, hvΔ, hvp⟩ := exists_isWeakLaplacian_posPart_memLp hp hu hμ hΔ hup hνμ` (7.3).
-6. `obtain ⟨g, hg, hgv⟩ := exists_isZeroSeqOf_of_isWeakLaplacian hb hbfin hvΔ` (M15 converse).
+6. `obtain ⟨g, hg, hgv⟩ := exists_isZeroSeqOf_log_norm_ae_eq hb hbfin hvΔ` (7a.8).
 7. `⟨g, memB_of_ae_log_norm_eq hg.1 hg.2.1 hgv hvp, hg⟩` (8.3).
 
 ---
@@ -510,6 +637,7 @@ Case `1 < p`:
 
 ```lean
 namespace BrOC
+
 namespace Stab
 
 /-- The weight of condition (6) on index pairs `(k, j)`: `2^{−2k}` if `1 ≤ j ≤ 2^k`, else `0`. -/
@@ -588,6 +716,11 @@ theorem norm_div_norm_sub_div_norm_le {z : ℂ} (hz : z ≠ 0) (w : ℂ) :
 theorem exists_int_abs_sub_le (A B : ℝ) :
     ∃ m : ℤ, |B - A - 2 * Real.pi * m| ≤ Real.pi / 2 * ‖exp (B * I) - exp (A * I)‖
 
+/-- **Angles of nearby points**: for `z, w ≠ 0` some representative of
+`arg₀₂π w − arg₀₂π z` modulo `2π` is at most `π |w − z|/|z|` (2.2, 2.7, 2.8). -/
+theorem exists_int_abs_arg02pi_sub_le {z w : ℂ} (hz : z ≠ 0) (hw : w ≠ 0) :
+    ∃ m : ℤ, |arg02pi w - arg02pi z - 2 * Real.pi * m| ≤ Real.pi * ‖w - z‖ / ‖z‖
+
 /-- **Counting arcs**: at most `2η/h + 2` of the intervals `((j − 1)h, jh]` meet
 `[c − η, c + η]`. -/
 theorem card_le_of_forall_exists_mem_Ioc {t : Finset ℕ} {h c η : ℝ} (hh : 0 < h) (hη : 0 ≤ η)
@@ -600,6 +733,9 @@ def IsNear (δ : ℝ) (x y : ℕ × ℕ) : Prop :=
   ∃ z ∈ dyadicRegion x.1 x.2, ∃ w ∈ dyadicRegion y.1 y.2, OC.pseudoHyp z w < δ
 
 theorem IsNear.symm {δ : ℝ} {x y : ℕ × ℕ} (h : IsNear δ x y) : IsNear δ y x
+
+theorem IsNear.mono {δ δ' : ℝ} (hδ : δ ≤ δ') {x y : ℕ × ℕ} (h : IsNear δ x y) :
+    IsNear δ' x y
 
 /-- A `δ`-near pair is a pair of nonempty regions: `1 ≤ y.2 ≤ 2^{y.1}`. -/
 theorem IsNear.index_mem {δ : ℝ} {x y : ℕ × ℕ} (h : IsNear δ x y) : 1 ≤ y.2 ∧ y.2 ≤ 2 ^ y.1
@@ -616,6 +752,15 @@ theorem exists_index_gap {δ : ℝ} (hδ : δ < 1) :
 /-- With the gap `K`, every pair near `x` lies in `nearSet δ K x`. -/
 theorem mem_nearSet_of_isNear {δ : ℝ} {K : ℕ} (hK : ∀ x y : ℕ × ℕ, IsNear δ x y → y.1 < x.1 + K)
     {x y : ℕ × ℕ} (h : IsNear δ x y) : y ∈ nearSet δ K x
+
+open Classical in
+/-- **Angular count, fine generations** (`2^k > 16/(1 − δ)`): at most
+`3 (2^K (1 + 4/(1 − δ)) + 2)` indices `j'` give a region `T_{k'j'}` near `T_{kj}`. -/
+theorem card_filter_isNear_le_of_lt {δ : ℝ} (hδ : δ < 1) {K : ℕ}
+    (hK : ∀ x y : ℕ × ℕ, IsNear δ x y → y.1 < x.1 + K) {k : ℕ} (hk : 16 / (1 - δ) < 2 ^ k)
+    (j k' : ℕ) (t : Finset ℕ) :
+    ((t.filter fun j' ↦ IsNear δ (k, j) (k', j')).card : ℝ) ≤
+      3 * (2 ^ K * (1 + 4 / (1 - δ)) + 2)
 
 open Classical in
 /-- **Angular count**: for fixed `(k, j)` and `k'`, at most `A(δ)` indices `j'` give a region
@@ -648,6 +793,11 @@ theorem dyadicCount_le_sum_nearSet {ι : Type*} {δ : ℝ} {K : ℕ}
     {x : ℕ × ℕ} (hx : k₀ ≤ x.1) :
     dyadicCount b x.1 x.2 ≤ ∑ y ∈ nearSet δ K x, dyadicCount a y.1 y.2
 
+/-- The generations `k < k₀` contribute finitely to (6). -/
+theorem tsum_dyadicWeight_low_lt_top {ι : Type*} {p : ℝ} (hp : 0 ≤ p) {b : ι → ℂ}
+    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) (k₀ : ℕ) :
+    ∑' x : ℕ × ℕ, (if x.1 < k₀ then dyadicWeight x else 0) * dyadicCount b x.1 x.2 ^ p < ∞
+
 /-- Pseudo-hyperbolically close sequences: no accumulation point in `𝔻` passes from `a` to `b`. -/
 theorem finite_norm_le_of_pseudoHyp_lt {ι : Type*} {δ : ℝ} (hδ : δ < 1) {a b : ι → ℂ}
     (ha : ∀ i, a i ∈ disc) (hb : ∀ i, b i ∈ disc) (hab : ∀ i, OC.pseudoHyp (a i) (b i) < δ)
@@ -676,6 +826,7 @@ end BrOC
 
 ```lean
 namespace BrOC
+
 namespace Stab
 
 /-- The kernel of `Q`: `((1 − |z|²)/|1 − ζ̄z|²)²`. -/
@@ -768,6 +919,65 @@ theorem exists_isWeakLaplacian_posPart_memLp {p : ℝ} (hp : 1 < p) {u : ℂ →
     ∃ v : ℂ → ℝ, IsWeakLaplacian disc v ν ∧
       MemLp (fun z ↦ max (v z) 0) (ENNReal.ofReal p) (volume.restrict disc)
 
+/-- The measure `2π Σ_i δ_{b_i}`. -/
+def diracSum {ι : Type*} (b : ι → ℂ) : Measure ℂ :=
+  Measure.sum fun i ↦ ENNReal.ofReal (2 * Real.pi) • Measure.dirac (b i)
+
+/-- The multiplicity `#{i | b_i = ζ}` (`0` if infinite). -/
+def zeroCount {ι : Type*} (b : ι → ℂ) (ζ : ℂ) : ℕ :=
+  {i | b i = ζ}.ncard
+
+/-- Passing to a subsequence decreases `2π Σ δ`. -/
+theorem diracSum_subtype_le {ι : Type*} (a : ι → ℂ) (s : Set ι) :
+    diracSum (fun i : s ↦ a i) ≤ diracSum a
+
+/-- `2π Σ δ_{b_i}` is finite on compact subsets of `𝔻` when `b` has no accumulation point in `𝔻`. -/
+theorem diracSum_lt_top {ι : Type*} {b : ι → ℂ} (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) :
+    ∀ K : Set ℂ, IsCompact K → K ⊆ disc → diracSum b K < ∞
+
+/-- `∫ Φ d(2π Σ δ_{b_i}) = 2π Σ_{i ∈ F} Φ(b_i)` for any finite `F` containing the indices with
+`b_i ∈ supp Φ`. -/
+theorem integral_diracSum_eq_sum {ι : Type*} {b : ι → ℂ}
+    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ)
+    {F : Finset ι} (hF : ∀ i, b i ∈ tsupport Φ → i ∈ F) :
+    ∫ z, Φ z ∂(diracSum b) = 2 * Real.pi * ∑ i ∈ F, Φ (b i)
+
+/-- `∫ Φ d(2π Σ δ_{b_i}) = 2π Σᶠ_ζ #{i | b_i = ζ} Φ(ζ)` (the form of `OC.IsWeakLogModulus`). -/
+theorem integral_diracSum_eq_finsum {ι : Type*} {b : ι → ℂ}
+    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ) :
+    ∫ z, Φ z ∂(diracSum b) = 2 * Real.pi * ∑ᶠ ζ, (zeroCount b ζ : ℝ) * Φ ζ
+
+/-- On `|z| < r < 1`, `v − Σ_{|b_i| ≤ r} log |z − b_i|` is a.e. a harmonic function (Weyl). -/
+theorem exists_harmonicOnNhd_ae_eq {ι : Type*} {b : ι → ℂ}
+    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {v : ℂ → ℝ}
+    (hv : IsWeakLaplacian disc v (diracSum b)) {r : ℝ} (hr : r < 1) {F : Finset ι}
+    (hF : ∀ i, i ∈ F ↔ ‖b i‖ ≤ r) :
+    ∃ h : ℂ → ℝ, InnerProductSpace.HarmonicOnNhd h (ball 0 r) ∧
+      ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h z + ∑ i ∈ F, Real.log ‖z - b i‖
+
+/-- Two local representatives `h + Σ log |· − b_i|` of the same `v` agree off the points `b_i`. -/
+theorem eqOn_harmonic_add_sum_log {ι : Type*} {b : ι → ℂ} {v h₁ h₂ : ℂ → ℝ} {r : ℝ}
+    {F G : Finset ι} (hh₁ : InnerProductSpace.HarmonicOnNhd h₁ (ball 0 r))
+    (hh₂ : InnerProductSpace.HarmonicOnNhd h₂ (ball 0 r))
+    (hv₁ : ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h₁ z + ∑ i ∈ F, Real.log ‖z - b i‖)
+    (hv₂ : ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h₂ z + ∑ i ∈ G, Real.log ‖z - b i‖) :
+    EqOn (fun z ↦ h₁ z + ∑ i ∈ F, Real.log ‖z - b i‖)
+      (fun z ↦ h₂ z + ∑ i ∈ G, Real.log ‖z - b i‖) (ball 0 r \ range b)
+
+/-- **A representative of `v` continuous off the points `b_i`** (gluing the local
+representatives of `exists_harmonicOnNhd_ae_eq`). -/
+theorem exists_continuousOn_ae_eq {ι : Type*} {b : ι → ℂ}
+    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {v : ℂ → ℝ}
+    (hv : IsWeakLaplacian disc v (diracSum b)) :
+    ∃ w : ℂ → ℝ, w =ᵐ[volume.restrict disc] v ∧ ContinuousOn w (disc \ range b)
+
+/-- **`Δv = 2π Σ δ_{b_i}` ⇒ `v = log |g|` a.e.** for a holomorphic `g` with zero sequence `b`
+(OC `LogModulus` applied to the continuous representative). -/
+theorem exists_isZeroSeqOf_log_norm_ae_eq {ι : Type*} {b : ι → ℂ} (hb : ∀ i, b i ∈ disc)
+    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {v : ℂ → ℝ}
+    (hv : IsWeakLaplacian disc v (diracSum b)) :
+    ∃ g : ℂ → ℂ, IsZeroSeqOf g b ∧ ∀ᵐ z ∂(volume.restrict disc), Real.log ‖g z‖ = v z
+
 /-- `ℬ_p ⊆ ℬ_1` (`L^p(𝔻) ⊆ L¹(𝔻)`). -/
 theorem memB_one_of_memB {p : ℝ} (hp : 1 ≤ p) {f : ℂ → ℂ} (hf : MemB p f) : MemB 1 f
 
@@ -838,25 +1048,14 @@ names so the implementers can cite them):
 5. `theorem IsZeroSeqOf.finite_norm_le {ι : Type*} {f : ℂ → ℂ} {a : ι → ℂ} (h : IsZeroSeqOf f a) :
    ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite` (zeros of `f ≢ 0` on the connected disc are isolated and of finite order;
    `AnalyticOnNhd.eqOn_zero_of_preconnected_of_frequently_eq_zero`, compactness of `closedBall 0 r`).
-6. `def zeroMeasure {ι : Type*} (a : ι → ℂ) : Measure ℂ := Measure.sum fun i ↦ ENNReal.ofReal (2 * Real.pi) •
-   Measure.dirac (a i)` (`= 2π Σ_i δ_{a_i}`; §8.4 step 4 uses this form for `zeroMeasure (a ∘ val) ≤
-   zeroMeasure a`), with
-   `theorem zeroMeasure_lt_top {ι} {a : ι → ℂ} (ha : ∀ i, a i ∈ disc) (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) :
-   ∀ K : Set ℂ, IsCompact K → K ⊆ disc → zeroMeasure a K < ∞`.
-7. `theorem IsZeroSeqOf.isWeakLaplacian_log_norm {ι} {f : ℂ → ℂ} {a : ι → ℂ} (h : IsZeroSeqOf f a) :
-   IsWeakLaplacian disc (fun z ↦ Real.log ‖f z‖) (zeroMeasure a)`.
-8. **The converse**, in the a.e. form: `theorem exists_isZeroSeqOf_of_isWeakLaplacian {ι} {a : ι → ℂ}
-   (ha : ∀ i, a i ∈ disc) (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) {v : ℂ → ℝ}
-   (hv : IsWeakLaplacian disc v (zeroMeasure a)) :
-   ∃ g : ℂ → ℂ, IsZeroSeqOf g a ∧ ∀ᵐ z ∂(volume.restrict disc), Real.log ‖g z‖ = v z`.
-   Caution for its proof: `OC.exists_analytic_norm_eq_exp_of_isWeakLogModulus` needs
-   `ContinuousOn v (𝔻 \ supp n)`, which a Bochner-integral `v` (like our `𝕂[ν] + ℙ[u]`) does not have.
-   Route: on each `ball 0 r`, `r < 1`, Weyl (`OC.weylLaplacian`) gives a harmonic `h_r` with
-   `v − Σ_{|a_i| ≤ r} log|· − a_i| = h_r` a.e.; the functions `h_r + Σ log|· − a_i|` agree off `{a_i}` on
-   overlaps (`Measure.eqOn_open_of_ae_eq`), so they glue to `ṽ` continuous off `{a_i}`, `ṽ = v` a.e.;
-   `IsWeakLogModulus disc n ṽ` (with `n z = #{i | a i = z}`, `IsWeakLaplacian.congr_ae`, and
-   `∫Φ d(zeroMeasure a) = 2π Σᶠ n(ζ)Φ(ζ)`), then OC gives `g` with `‖g‖ = e^{ṽ}` off the zeros and the right
-   orders. If M15 states the converse only for continuous `v`, M17 needs this a.e. version (please flag).
+6. `Δ log|f| = 2π Σ δ_{a_i}` for the measure `Stab.diracSum a = Measure.sum fun i ↦ ENNReal.ofReal (2 * π) •
+   Measure.dirac (a i)` (defined in `Zeros/Theorem53.lean`): `theorem IsZeroSeqOf.isWeakLaplacian_log_norm {ι}
+   {f : ℂ → ℂ} {a : ι → ℂ} (h : IsZeroSeqOf f a) : IsWeakLaplacian disc (fun z ↦ Real.log ‖f z‖) (Stab.diracSum a)`
+   — or M15's own `zeroMeasure a` together with `zeroMeasure a = Stab.diracSum a` (ideally definitional: please
+   use the same form, or move `diracSum`/`zeroCount` and §7a's lemmas into M15 and let M17 import them).
+7. **Dedup notice.** §7a (`exists_isZeroSeqOf_log_norm_ae_eq`: `Δv = 2πΣδ_{b_i}` ⇒ `v = log|g|` a.e.) is the
+   "converse" listed in README for M15. M17 states and plans it here because the a.e. form (for `v` without a
+   continuous representative) is what Theorem 5.3 needs. If M15 proves the same statement, keep one copy.
 
 To the **coordinator**: add `BrOC.zeroSeq_A_hyperbolic`, `BrOC.zeroSeq_A_subtype` to the main results table
 (§5.3 claims). `Stab.exists_isWeakLaplacian_posPart_memLp` is a reusable "subsolution" lemma.

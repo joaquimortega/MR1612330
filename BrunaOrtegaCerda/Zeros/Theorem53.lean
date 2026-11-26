@@ -5,6 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 import BrunaOrtegaCerda.Disc.Decomposition
 import BrunaOrtegaCerda.Zeros.Stability
+import OrtegaCerdaMultipliers.LogModulusWeak
 
 /-!
 # Theorem 5.3: subsequences of zero sequences of `ℬ_p` (M17, pp. 589–590)
@@ -149,6 +150,75 @@ theorem exists_isWeakLaplacian_posPart_memLp {p : ℝ} (hp : 1 < p) {u : ℂ →
     (hup : MemLp (fun z ↦ max (u z) 0) (ENNReal.ofReal p) (volume.restrict disc)) (hνμ : ν ≤ μ) :
     ∃ v : ℂ → ℝ, IsWeakLaplacian disc v ν ∧
       MemLp (fun z ↦ max (v z) 0) (ENNReal.ofReal p) (volume.restrict disc) := by
+  sorry
+
+/-! ## From `Δv = 2π Σ δ_{b_i}` to `v = log |g|` (OC `LogModulus`) -/
+
+/-- The measure `2π Σ_i δ_{b_i}`. -/
+def diracSum {ι : Type*} (b : ι → ℂ) : Measure ℂ :=
+  Measure.sum fun i ↦ ENNReal.ofReal (2 * Real.pi) • Measure.dirac (b i)
+
+/-- The multiplicity `#{i | b_i = ζ}` (`0` if infinite). -/
+def zeroCount {ι : Type*} (b : ι → ℂ) (ζ : ℂ) : ℕ :=
+  {i | b i = ζ}.ncard
+
+/-- Passing to a subsequence decreases `2π Σ δ`. -/
+theorem diracSum_subtype_le {ι : Type*} (a : ι → ℂ) (s : Set ι) :
+    diracSum (fun i : s ↦ a i) ≤ diracSum a := by
+  sorry
+
+/-- `2π Σ δ_{b_i}` is finite on compact subsets of `𝔻` when `b` has no accumulation point in `𝔻`. -/
+theorem diracSum_lt_top {ι : Type*} {b : ι → ℂ} (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) :
+    ∀ K : Set ℂ, IsCompact K → K ⊆ disc → diracSum b K < ∞ := by
+  sorry
+
+/-- `∫ Φ d(2π Σ δ_{b_i}) = 2π Σ_{i ∈ F} Φ(b_i)` for any finite `F` containing the indices with
+`b_i ∈ supp Φ`. -/
+theorem integral_diracSum_eq_sum {ι : Type*} {b : ι → ℂ}
+    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ)
+    {F : Finset ι} (hF : ∀ i, b i ∈ tsupport Φ → i ∈ F) :
+    ∫ z, Φ z ∂(diracSum b) = 2 * Real.pi * ∑ i ∈ F, Φ (b i) := by
+  sorry
+
+/-- `∫ Φ d(2π Σ δ_{b_i}) = 2π Σᶠ_ζ #{i | b_i = ζ} Φ(ζ)` (the form of `OC.IsWeakLogModulus`). -/
+theorem integral_diracSum_eq_finsum {ι : Type*} {b : ι → ℂ}
+    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ) :
+    ∫ z, Φ z ∂(diracSum b) = 2 * Real.pi * ∑ᶠ ζ, (zeroCount b ζ : ℝ) * Φ ζ := by
+  sorry
+
+/-- On `|z| < r < 1`, `v − Σ_{|b_i| ≤ r} log |z − b_i|` is a.e. a harmonic function (Weyl). -/
+theorem exists_harmonicOnNhd_ae_eq {ι : Type*} {b : ι → ℂ}
+    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {v : ℂ → ℝ}
+    (hv : IsWeakLaplacian disc v (diracSum b)) {r : ℝ} (hr : r < 1) {F : Finset ι}
+    (hF : ∀ i, i ∈ F ↔ ‖b i‖ ≤ r) :
+    ∃ h : ℂ → ℝ, InnerProductSpace.HarmonicOnNhd h (ball 0 r) ∧
+      ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h z + ∑ i ∈ F, Real.log ‖z - b i‖ := by
+  sorry
+
+/-- Two local representatives `h + Σ log |· − b_i|` of the same `v` agree off the points `b_i`. -/
+theorem eqOn_harmonic_add_sum_log {ι : Type*} {b : ι → ℂ} {v h₁ h₂ : ℂ → ℝ} {r : ℝ}
+    {F G : Finset ι} (hh₁ : InnerProductSpace.HarmonicOnNhd h₁ (ball 0 r))
+    (hh₂ : InnerProductSpace.HarmonicOnNhd h₂ (ball 0 r))
+    (hv₁ : ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h₁ z + ∑ i ∈ F, Real.log ‖z - b i‖)
+    (hv₂ : ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h₂ z + ∑ i ∈ G, Real.log ‖z - b i‖) :
+    EqOn (fun z ↦ h₁ z + ∑ i ∈ F, Real.log ‖z - b i‖)
+      (fun z ↦ h₂ z + ∑ i ∈ G, Real.log ‖z - b i‖) (ball 0 r \ range b) := by
+  sorry
+
+/-- **A representative of `v` continuous off the points `b_i`** (gluing the local
+representatives of `exists_harmonicOnNhd_ae_eq`). -/
+theorem exists_continuousOn_ae_eq {ι : Type*} {b : ι → ℂ}
+    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {v : ℂ → ℝ}
+    (hv : IsWeakLaplacian disc v (diracSum b)) :
+    ∃ w : ℂ → ℝ, w =ᵐ[volume.restrict disc] v ∧ ContinuousOn w (disc \ range b) := by
+  sorry
+
+/-- **`Δv = 2π Σ δ_{b_i}` ⇒ `v = log |g|` a.e.** for a holomorphic `g` with zero sequence `b`
+(OC `LogModulus` applied to the continuous representative). -/
+theorem exists_isZeroSeqOf_log_norm_ae_eq {ι : Type*} {b : ι → ℂ} (hb : ∀ i, b i ∈ disc)
+    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {v : ℂ → ℝ}
+    (hv : IsWeakLaplacian disc v (diracSum b)) :
+    ∃ g : ℂ → ℂ, IsZeroSeqOf g b ∧ ∀ᵐ z ∂(volume.restrict disc), Real.log ‖g z‖ = v z := by
   sorry
 
 /-! ## From `v` to a function of `ℬ_p` -/

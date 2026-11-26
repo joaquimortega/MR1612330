@@ -89,6 +89,15 @@ theorem mgf_le_of_zero_or_one {Ω' : Type*} [MeasurableSpace Ω'] {P : Measure �
     mgf X P t ≤ Real.exp ((∫ w, X w ∂P) * (Real.exp t - 1)) := by
   sorry
 
+/-- The moment generating function of a sum of independent `{0, 1}`-valued random variables:
+`E e^{t Σ X_i} = Π E e^{t X_i} ≤ exp(m (e^t − 1))`, `m = Σ E X_i`. -/
+theorem mgf_sum_le {Ω' : Type*} [MeasurableSpace Ω'] {P : Measure Ω'} {ι : Type*}
+    {X : ι → Ω' → ℝ} (hind : iIndepFun X P) (hmeas : ∀ i, AEMeasurable (X i) P)
+    (h01 : ∀ i w, X i w = 0 ∨ X i w = 1) (s : Finset ι) (t : ℝ) :
+    mgf (fun w ↦ ∑ i ∈ s, X i w) P t ≤
+      Real.exp ((∑ i ∈ s, ∫ w, X i w ∂P) * (Real.exp t - 1)) := by
+  sorry
+
 /-- **Moment bound for sums of independent indicators** (replaces "`E(n^p) ≲ Σ_{l=1}^p m^l`" of
 p. 588, which is meaningless for non-integer `p`, NOTEBOOK N16-1): if `X_i` are independent
 `{0, 1}`-valued random variables and `m = Σ_{i ∈ s} E X_i`, then for `p ≥ 0`
@@ -138,6 +147,17 @@ theorem lintegral_dyadicCount_rpow_le {Ω' : Type*} [MeasurableSpace Ω'] {P : M
     ∫⁻ w, dyadicCount (polarSeq r fun n ↦ θ n w) k j ^ p ∂P ≤
       ENNReal.ofReal ((1 + ((⌈p⌉₊).factorial : ℝ)) * Real.exp 2) *
         (1 + ((2 : ℝ≥0∞)⁻¹ ^ k * F.card) ^ p) := by
+  sorry
+
+/-- One generation: `E[2^{−2k} Σ_j n_{kj}^p] ≤ C_p (2^{−k} + 2^{−(p+1)k} N_k^p)`. -/
+theorem lintegral_dyadicTerm_le {Ω' : Type*} [MeasurableSpace Ω'] {P : Measure Ω'} {p : ℝ}
+    (hp : 0 ≤ p) {r : ℕ → ℝ} (hr0 : ∀ n, 0 ≤ r n) {θ : ℕ → Ω' → ℝ} (hind : iIndepFun θ P)
+    (hunif : ∀ n, MeasureTheory.pdf.IsUniform (θ n) (Icc 0 (2 * Real.pi)) P) (k : ℕ)
+    {F : Finset ℕ} (hF : ∀ n, n ∈ F ↔ (r n : ℂ) ∈ dyadicAnnulus k) :
+    ∫⁻ w, (2 : ℝ≥0∞)⁻¹ ^ (2 * k) *
+        ∑ j ∈ Finset.Icc 1 (2 ^ k), dyadicCount (polarSeq r fun n ↦ θ n w) k j ^ p ∂P ≤
+      ENNReal.ofReal ((1 + ((⌈p⌉₊).factorial : ℝ)) * Real.exp 2) *
+        ((2 : ℝ≥0∞)⁻¹ ^ k + ((2 : ℝ≥0∞)⁻¹ ^ k) ^ (p + 1) * (F.card : ℝ≥0∞) ^ p) := by
   sorry
 
 /-- **`E X < ∞`** for `X(w) = Σ_k 2^{−2k} Σ_j n_{kj}(w)^p` (proof of Theorem 5.2, p. 588). -/

@@ -119,8 +119,8 @@ then `θ ∈ arcSet ↔ θ ∈ I₀`. Volumes: `volume I₀ = ofReal (jh − (j�
 
 `hθ.measure_preimage (measurableSet_arcSet k j)`:
 `P (θ⁻¹' A) = volume (Icc 0 (2π) ∩ A) / volume (Icc 0 (2π)) = ofReal (2π·2^{−k}) / ofReal (2π)`
-(`Real.volume_Icc`, `sub_zero`). `ENNReal.ofReal_mul` (`2π ≥ 0`) and `ENNReal.mul_div_cancel_left`
-(`ofReal (2π) ≠ 0` since `π > 0`; `≠ ∞`) give `ofReal (2^{−k}) = (2:ℝ≥0∞)⁻¹ ^ k`
+(`Real.volume_Icc`, `sub_zero`). `ENNReal.ofReal_mul` (`2π ≥ 0`) and `(ENNReal.eq_div_iff ha ha').2 rfl` read backwards
+(`a * b / a = b` with `a = ofReal (2π) ≠ 0` since `π > 0`, `≠ ∞`) give `ofReal (2^{−k}) = (2:ℝ≥0∞)⁻¹ ^ k`
 (`ENNReal.ofReal_pow`, `ENNReal.ofReal_inv_of_pos`, `ENNReal.ofReal_ofNat`).
 
 ---
@@ -138,12 +138,18 @@ then `θ ∈ arcSet ↔ θ ∈ I₀`. Volumes: `volume I₀ = ofReal (jh − (j�
 ### 2.2 `mgf_le_of_zero_or_one`
 
 Pointwise `exp(t X w) = 1 + X w (e^t − 1)` (case split on `h01 w`; `Real.exp_zero`, `mul_zero`, `mul_one`).
-`X` is bounded (`|X| ≤ 1`) and a.e.-measurable, hence integrable (`Integrable.of_bound`? use
-`MeasureTheory.Integrable.of_mem_Icc` or `integrable_of_le_of_le` / `Integrable.mono' (integrable_const 1)`
-with `hX.aestronglyMeasurable`). So
+`X ∈ [0, 1]` and `X` is a.e.-measurable, hence integrable:
+`Integrable.of_mem_Icc 0 1 hX (ae_of_all _ fun w ↦ …)` (finite measure). So
 `mgf X P t = ∫ (1 + X(e^t − 1)) = 1 + (∫ X)(e^t − 1)` (`ProbabilityTheory.mgf`, `integral_add`,
-`integral_const`, `measureReal_univ_eq_one`/`probReal_univ`, `integral_mul_const`), and
+`integral_const`, `probReal_univ`, `integral_mul_const`), and
 `1 + x ≤ exp x` (`Real.add_one_le_exp`, rearranged with `add_comm`).
+
+### 2.3a `mgf_sum_le`
+
+`P` is a probability measure (`hind.isProbabilityMeasure`). `mgf (fun w ↦ Σ_{i∈s} X i w) P t =
+mgf (Σ_{i∈s} X i) P t` (`Finset.sum_fn`/`Finset.sum_apply`) `= Π_{i∈s} mgf (X i) P t` (`hind.mgf_sum₀ hmeas s`)
+`≤ Π_{i∈s} exp(∫X_i (e^t − 1))` (2.2 for each factor; factors `≥ 0` by `mgf_nonneg`; `Finset.prod_le_prod₀`)
+`= exp((Σ_{i∈s} ∫X_i)(e^t − 1))` (`Real.exp_sum`, `Finset.sum_mul`).
 
 ### 2.3 `lintegral_rpow_sum_le` (`p ≥ 0`)
 
@@ -151,10 +157,8 @@ Let `S w = Σ_{i∈s} X_i w ∈ [0, #s]`, `m = Σ_{i∈s} ∫ X_i ∈ [0, #s]` (
 `λ = M⁻¹ ∈ (0, 1]`, `L = ⌈p⌉₊`. `P` is a probability measure (`hind.isProbabilityMeasure`).
 1. **Pointwise.** `S^p = M^p (λ S)^p` (`Real.mul_rpow` with `λ, S ≥ 0`, `M^p λ^p = (Mλ)^p = 1`:
    `Real.mul_rpow`, `Real.one_rpow`) `≤ M^p (1 + L!) e^{λS}` (2.1 with `y = λS`).
-2. **MGF of the sum.** `∫ e^{λS} dP = mgf (Σ_{i∈s} X_i) P λ = Π_{i∈s} mgf (X_i) P λ`
-   (`hind.mgf_sum₀ hmeas s`; note `(Σ_{i∈s} X_i) w = Σ_{i∈s} X_i w` by `Finset.sum_apply`)
-   `≤ Π_{i∈s} exp(∫X_i (e^λ − 1))` (2.2; factors are `≥ 0` (`mgf_nonneg`): `Finset.prod_le_prod₀`)
-   `= exp(m (e^λ − 1))` (`Real.exp_sum`, `Finset.sum_mul`).
+2. **MGF of the sum.** `∫ e^{λS} dP = mgf S P λ ≤ exp(m (e^λ − 1))` (2.3a; `ProbabilityTheory.mgf` unfolds to
+   `∫ w, exp (λ * S w) ∂P`).
 3. **`e^λ − 1 ≤ 2λ` for `0 ≤ λ ≤ 1`:** `Real.exp_bound (x := λ) (n := 1)` gives
    `|exp λ − Σ_{i<1} λ^i/i!| ≤ |λ|^1 · (Nat.succ 1/(1!·1)) = 2λ` (`Finset.sum_range_one`, `abs_le`). Hence
    `m(e^λ − 1) ≤ 2mλ = 2m/M ≤ 2` (`m ≤ M`), so `∫ e^{λS} ≤ e²` (`Real.exp_le_exp`).
@@ -218,24 +222,33 @@ Put `g = (arcSet k j).indicator (fun _ ↦ (1 : ℝ)) : ℝ → ℝ` (measurable
   (`ENNReal.ofReal_mul`, `ENNReal.ofReal_add`, `ENNReal.ofReal_one`, `ENNReal.ofReal_rpow_of_nonneg`) and
   `ofReal (2^{−k} · #F) = (2:ℝ≥0∞)⁻¹ ^ k * #F` (`ENNReal.ofReal_mul`, `ENNReal.ofReal_natCast`, as in 1.6).
 
+### 3.6a `lintegral_dyadicTerm_le` (one generation)
+
+Write `C = ofReal ((1 + L!) e²)`, `N = (F.card : ℝ≥0∞)`, `Y(w) = 2^{−2k} Σ_{j ∈ Icc 1 (2^k)} n_{kj}(w)^p`.
+1. Each `w ↦ n_{kj}(w)^p` is a.e.-measurable: by 3.3 with `hF`, `n_{kj}(w) = Σ_{n∈F} (arcSet k j).indicator 1 (θ n w)`
+   (as in 3.4, using `(hunif n).aemeasurable`), then `AEMeasurable.pow_const`.
+2. `∫⁻ Y = 2^{−2k} Σ_j ∫⁻ n_{kj}^p` (`lintegral_const_mul''` (a.e.-measurable integrand,
+   `Finset.aemeasurable_fun_sum`) and `lintegral_finsetSum'`) `≤ 2^{−2k} · 2^k · C (1 + (2^{−k} N)^p)`
+   (3.5 for each `j ∈ Icc 1 (2^k)`, `Finset.sum_le_sum`, `Finset.sum_const`, `Nat.card_Icc`:
+   `#(Icc 1 (2^k)) = 2^k + 1 − 1 = 2^k`, `nsmul_eq_mul`).
+3. `2^{−2k} · 2^k = 2^{−k}` in `ℝ≥0∞`: `(2⁻¹)^(2k) * 2^k = (2⁻¹)^k * ((2⁻¹)^k * 2^k)` (`pow_mul`/`two_mul`,
+   `pow_add`) and `(2⁻¹)^k * 2^k = 1` (`ENNReal.inv_pow`, `ENNReal.inv_mul_cancel` with `2^k ≠ 0`, `2^k ≠ ∞`).
+   And `2^{−k} (2^{−k} N)^p = ((2^{−k})^{p+1}) N^p`: `ENNReal.mul_rpow_of_nonneg _ _ hp`, then
+   `ENNReal.rpow_add p 1 (h0 : (2⁻¹)^k ≠ 0) (htop : (2⁻¹)^k ≠ ⊤)` and `ENNReal.rpow_one`; `mul_add`, `mul_one`,
+   `mul_comm`/`mul_assoc` to reach `C * (2^{−k} + (2^{−k})^{p+1} N^p)`.
+
 ### 3.6 `lintegral_dyadicSum_lt_top` (`p ≥ 0`)
 
-Write `C = ofReal ((1 + L!) e²)` (finite) and `F_k` as in 3.4, `N_k = (F_k.card : ℝ≥0∞) = annulusCount r k`
-(3.2). Let `Y_k(w) = 2^{−2k} Σ_{j ∈ Icc 1 (2^k)} n_{kj}(w)^p`.
-1. `∫⁻ Σ'_k Y_k = Σ'_k ∫⁻ Y_k` (`lintegral_tsum`; `AEMeasurable (Y_k)`: 3.4, `AEMeasurable.pow_const`,
-   `Finset.aemeasurable_fun_sum`, `AEMeasurable.const_mul`).
-2. `∫⁻ Y_k = 2^{−2k} Σ_j ∫⁻ n_{kj}^p` (`lintegral_const_mul'`? — use `lintegral_const_mul''` (a.e.-measurable)
-   and `lintegral_finsetSum'`) `≤ 2^{−2k} · 2^k · C (1 + (2^{−k} N_k)^p)` (3.5 for each `j ∈ Icc 1 (2^k)`,
-   `Finset.sum_le_sum`, `Finset.sum_const`, `Nat.card_Icc : #(Icc 1 (2^k)) = 2^k + 1 − 1`).
-3. `2^{−2k} · 2^k = 2^{−k}` in `ℝ≥0∞` (`pow_mul`, `ENNReal.inv_pow`, `ENNReal.inv_mul_cancel`…; or
-   `(2⁻¹)^(2k) * 2^k = (2⁻¹)^k * ((2⁻¹)^k * 2^k) = (2⁻¹)^k`, `ENNReal.inv_pow`, `ENNReal.inv_mul_cancel`
-   with `2^k ≠ 0, ≠ ∞`).
-   And `2^{−k} (2^{−k} N_k)^p = ((2^{−k})^{p+1}) N_k^p` (`ENNReal.mul_rpow_of_nonneg _ _ hp`,
-   `ENNReal.rpow_add _ _ (h ≠ 0) (h ≠ ⊤)` with `x^1 = x`: `ENNReal.rpow_one`; base `(2:ℝ≥0∞)⁻¹^k ≠ 0, ≠ ⊤`).
-4. Sum: `Σ'_k ∫⁻ Y_k ≤ C (Σ'_k 2^{−k} + Σ'_k ((2⁻¹)^k)^{p+1} N_k^p)` (`ENNReal.tsum_le_tsum`,
-   `ENNReal.tsum_mul_left`, `ENNReal.tsum_add`, `mul_add`); `Σ'_k (2⁻¹)^k = 2` (`ENNReal.tsum_geometric`,
-   `ENNReal.one_sub_inv_two`, `inv_inv`), the second sum is `< ∞` by `h7` (rewrite `annulusCount` with 3.2:
-   `annulusCount (fun n ↦ (r n : ℂ)) k = F_k.card`). `ENNReal.mul_lt_top`, `ENNReal.add_lt_top`.
+Let `F_k = (finite_setOf_mem_dyadicAnnulus hfin k).toFinset` (`Set.Finite.mem_toFinset` gives `hF`),
+`Y_k` the `k`-th term.
+1. `∫⁻ Σ'_k Y_k = Σ'_k ∫⁻ Y_k` (`lintegral_tsum`; `AEMeasurable (Y_k)` from 3.4 (`aemeasurable_dyadicCount`
+   with `hθ n = (hunif n).aemeasurable`), `AEMeasurable.pow_const`, `Finset.aemeasurable_fun_sum`,
+   `AEMeasurable.const_mul`).
+2. `Σ'_k ∫⁻ Y_k ≤ C (Σ'_k 2^{−k} + Σ'_k ((2⁻¹)^k)^{p+1} N_k^p)` (3.6a, `ENNReal.tsum_le_tsum`,
+   `ENNReal.tsum_mul_left`, `ENNReal.tsum_add`); `Σ'_k (2⁻¹)^k = 2` (`ENNReal.tsum_geometric`,
+   `ENNReal.one_sub_inv_two`, `inv_inv`); the second sum is `RadialCondition`'s sum after rewriting
+   `annulusCount (fun n ↦ (r n : ℂ)) k = F_k.card` (3.2), hence `< ∞` by `h7`. `ENNReal.mul_lt_top`,
+   `ENNReal.add_lt_top`, `ENNReal.ofReal_lt_top`.
 
 ### 3.7 `ae_dyadicCondition`
 
@@ -254,7 +267,7 @@ For the finiteness no `hr0` is needed: `|r n| ≤ s ⇒ r n ≤ s` (`le_abs_self
 ## 4. `BrOC.theorem5_2`
 
 `haveI := hind.isProbabilityMeasure` (not needed for the steps below, but harmless). By 3.7 (with
-`hp.trans' zero_le_one`… i.e. `0 ≤ p` from `1 ≤ p`), `filter_upwards` with `w` such that
+`zero_le_one.trans hp : 0 ≤ p`), `filter_upwards` with `w` such that
 `DyadicCondition p (polarSeq r (θ · w))`. Apply `(theorem5_1_A hp (polarSeq r (θ · w))
 (polarSeq_mem_disc hr0 hr1 _) (finite_norm_polarSeq_le hfin _)).2 hw`; the sequence is
 definitionally `fun n ↦ (r n : ℂ) * exp (θ n w * I)` (`polarSeq` unfolds by `rfl`).
@@ -303,6 +316,7 @@ iIndepFun_eval_infinitePi isUniform_eval_infinitePi` gives `∀ᵐ ω ∂P, ∃ 
 
 ```lean
 namespace BrOC
+
 namespace RandomZeros
 
 /-- The sequence `n ↦ r_n e^{i φ_n}`. -/
@@ -350,6 +364,14 @@ theorem mgf_le_of_zero_or_one {Ω' : Type*} [MeasurableSpace Ω'] {P : Measure �
     (h01 : ∀ w, X w = 0 ∨ X w = 1) (t : ℝ) :
     mgf X P t ≤ Real.exp ((∫ w, X w ∂P) * (Real.exp t - 1))
 
+/-- The moment generating function of a sum of independent `{0, 1}`-valued random variables:
+`E e^{t Σ X_i} = Π E e^{t X_i} ≤ exp(m (e^t − 1))`, `m = Σ E X_i`. -/
+theorem mgf_sum_le {Ω' : Type*} [MeasurableSpace Ω'] {P : Measure Ω'} {ι : Type*}
+    {X : ι → Ω' → ℝ} (hind : iIndepFun X P) (hmeas : ∀ i, AEMeasurable (X i) P)
+    (h01 : ∀ i w, X i w = 0 ∨ X i w = 1) (s : Finset ι) (t : ℝ) :
+    mgf (fun w ↦ ∑ i ∈ s, X i w) P t ≤
+      Real.exp ((∑ i ∈ s, ∫ w, X i w ∂P) * (Real.exp t - 1))
+
 /-- **Moment bound for sums of independent indicators** (replaces "`E(n^p) ≲ Σ_{l=1}^p m^l`" of
 p. 588, which is meaningless for non-integer `p`, NOTEBOOK N16-1): if `X_i` are independent
 `{0, 1}`-valued random variables and `m = Σ_{i ∈ s} E X_i`, then for `p ≥ 0`
@@ -392,6 +414,16 @@ theorem lintegral_dyadicCount_rpow_le {Ω' : Type*} [MeasurableSpace Ω'] {P : M
     ∫⁻ w, dyadicCount (polarSeq r fun n ↦ θ n w) k j ^ p ∂P ≤
       ENNReal.ofReal ((1 + ((⌈p⌉₊).factorial : ℝ)) * Real.exp 2) *
         (1 + ((2 : ℝ≥0∞)⁻¹ ^ k * F.card) ^ p)
+
+/-- One generation: `E[2^{−2k} Σ_j n_{kj}^p] ≤ C_p (2^{−k} + 2^{−(p+1)k} N_k^p)`. -/
+theorem lintegral_dyadicTerm_le {Ω' : Type*} [MeasurableSpace Ω'] {P : Measure Ω'} {p : ℝ}
+    (hp : 0 ≤ p) {r : ℕ → ℝ} (hr0 : ∀ n, 0 ≤ r n) {θ : ℕ → Ω' → ℝ} (hind : iIndepFun θ P)
+    (hunif : ∀ n, MeasureTheory.pdf.IsUniform (θ n) (Icc 0 (2 * Real.pi)) P) (k : ℕ)
+    {F : Finset ℕ} (hF : ∀ n, n ∈ F ↔ (r n : ℂ) ∈ dyadicAnnulus k) :
+    ∫⁻ w, (2 : ℝ≥0∞)⁻¹ ^ (2 * k) *
+        ∑ j ∈ Finset.Icc 1 (2 ^ k), dyadicCount (polarSeq r fun n ↦ θ n w) k j ^ p ∂P ≤
+      ENNReal.ofReal ((1 + ((⌈p⌉₊).factorial : ℝ)) * Real.exp 2) *
+        ((2 : ℝ≥0∞)⁻¹ ^ k + ((2 : ℝ≥0∞)⁻¹ ^ k) ^ (p + 1) * (F.card : ℝ≥0∞) ^ p)
 
 /-- **`E X < ∞`** for `X(w) = Σ_k 2^{−2k} Σ_j n_{kj}(w)^p` (proof of Theorem 5.2, p. 588). -/
 theorem lintegral_dyadicSum_lt_top {Ω' : Type*} [MeasurableSpace Ω'] {P : Measure Ω'} {p : ℝ}
