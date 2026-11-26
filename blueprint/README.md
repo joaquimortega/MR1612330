@@ -71,7 +71,7 @@ the correction and who checked it.
 4. **Measures** are `μ : Measure E`; "a positive measure on `Ω`" is formalized by the local finiteness
    hypothesis `hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞` (needed: `IsWeakLaplacian Ω 0 (∞ • δ_a)` holds by the
    Bochner convention). Mass outside `Ω` is invisible to every statement, so `μ Ωᶜ = 0` is not assumed
-   (decision of 2026-11-26; `IsRadonOn` remains available in `Defs.lean`/`Basic.lean` but statements use `hμ`).
+   (decision of 2026-11-26; `IsRadonOn` remains available in `Basic.lean` but statements use `hμ`).
 5. **`ℝ≥0∞`** for maximal functions, potentials, counts and sums. For `f : E → ℝ≥0∞`, "`f ∈ L^p(Ω)`" is
    `∫⁻ x in Ω, f x ^ p < ∞` with `p : ℝ`, `1 ≤ p`. Real functions use `MemLp _ (ENNReal.ofReal p)`
    (statements at a fixed `p = 2` may use the literal `2`).
@@ -93,6 +93,7 @@ the correction and who checked it.
      and `ε → 0`.
    - Theorems 3.3 and 3.4 use one explicit kernel `k(x, y) = Γ(x − y) − h_x(y)`, `h_x` the second-order Taylor
      polynomial of `Γ(· − y)` at the reflected point `z(x)` evaluated at `x` (the paper's §3.4), with
+     (the correction is used only where `δ(x) ≤ R₁`: `k(x,y) = Γ(x−y) − 1_{δ(x) ≤ R₁} h_x(y)`)
      `|k(x,y)| ≲ δ(x)³|x−y|^{−n−1}` for `|x − y| ≥ 3δ(x)` and `≲ |x−y|^{2−n}` (resp. `1 + log(3δ(x)/|x−y|)`)
      otherwise. Theorem 3.4 follows from a **Schur test with weights `δ^{−a}`** (no Calderón–Zygmund theory,
      no Hardy inequality in tubular coordinates).
@@ -169,14 +170,14 @@ M17 ◄─ M12 M14 M15
 | Paper | Lean |
 |---|---|
 | Theorem 2.1 | `BrOC.theorem2_1` |
-| §2 claims | `BrOC.subharmonic_Lp_plane`, `BrOC.subharmonic_Lp_newtonian`, `BrOC.subharmonic_Lp_of_rieszPotential`, `BrOC.exists_subharmonic_Lp_iff` (M11) |
+| §2 claims | `BrOC.subharmonic_Lp_plane`, `BrOC.subharmonic_Lp_newtonian`, `BrOC.subharmonic_Lp_of_rieszPotential`, `BrOC.exists_subharmonic_Lp_iff`, `BrOC.exists_subharmonic_Linfty_iff`, `BrOC.exists_subharmonic_Linfty_iff_of_eq_two` (M11) |
 | Lemma 3.2 | `BrOC.lemma3_2` |
 | Theorem 3.1 (`1 ≤ p < ∞`; (a), (b)∃λ, (c)∃λ, (b)∀λ, (c)∀λ) | `BrOC.theorem3_1` |
 | Theorem 3.1 (d), `p = 1` | `BrOC.theorem3_1_one` |
 | Theorem 3.3, Theorem 3.4 | `BrOC.theorem3_3`, `BrOC.theorem3_4` |
 | Remark after Theorem 3.4 (`n = 2`) | `BrOC.remark3_4` |
 | Theorem 3.5 (unit ball) | `BrOC.theorem3_5_ball` |
-| §3.6 claims ((3) ⟺ Carleson on the ball; (2) necessary on any open set) | `BrOC.isCarlesonOn_iff_cond3`, `BrOC.exists_cond2_of_bounded` |
+| §3.6 claims ((3) ⟺ Carleson on the ball, any μ; (2) necessary on any Ω) | `BrOC.isCarlesonOn_iff_cond3`, `BrOC.exists_cond2_of_bounded` |
 | Lemma 4.1, Theorem 4.2 | `BrOC.lemma4_1`, `BrOC.theorem4_2` |
 | §4.1 decomposition | `BrOC.disc_decomposition` |
 | Lemma 4.3 | `BrOC.lemma4_3` |

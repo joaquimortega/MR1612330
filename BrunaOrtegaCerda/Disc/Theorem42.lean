@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import BrunaOrtegaCerda.Disc.Decomposition
-import BrunaOrtegaCerda.Section32
+import BrunaOrtegaCerda.Basic
 import OrtegaCerdaMultipliers.Foundations.LocalEstimates
 
 /-!

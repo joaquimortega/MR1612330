@@ -956,7 +956,7 @@ All checked against the PDF renders of pp. 583–584 (PDF pp. 14–15) and the T
 ## 8. Requests
 
 - **README dependency graph** (coordinator): `M13 ◄─ M00 M06 M12` (M00 `Basic.lean` for `bdist_disc`,
-  `measurable_localMaximal`; M06 `Section32.lean` for `localMaximal_mono`; not M09: Theorem 4.2 is proved
+  `measurable_localMaximal`; M00 `Basic.lean` for `localMaximal_mono`; not M09: Theorem 4.2 is proved
   directly in the disc). README §2.5 (rv3 F12): the `p = 2` statements (`discSolution_minimal`,
   `energy_identity`, `l2_criterion`, …) use the literal `MemLp _ 2`; add "statements at `p = 2` may use the
   literal `2`" to README §2.5 (`ENNReal.ofReal 2 = 2` by `ENNReal.ofReal_ofNat`).
