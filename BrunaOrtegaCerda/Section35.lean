@@ -131,6 +131,11 @@ scale `τδ(y)`). -/
 def logPotential (Ω : Set E) (τ : ℝ) (μ : Measure E) (x : E) : ℝ≥0∞ :=
   ∫⁻ y in Ω, logKernel Ω τ x y ∂μ
 
+/-- For `n = 2`, `T_λ μ(x) = μ(B(x, λδ(x)))` (`|x − y|^0 = 1`). -/
+theorem localPotential_eq_measure_ball (h2 : finrank ℝ E = 2) (Ω : Set E) (lam : ℝ)
+    (μ : Measure E) (x : E) : localPotential Ω lam μ x = μ (ball x (lam * bdist Ω x)) :=
+  sorry
+
 theorem measurable_approxKernel (τ : ℝ) : Measurable (Function.uncurry (approxKernel Ω τ)) :=
   sorry
 
@@ -237,14 +242,14 @@ theorem lintegral_rpow_le_measure_rpow_mul {α : Type*} [MeasurableSpace α] (ν
   sorry
 
 /-- **First step** (p. 579–580): `∫_Ω Ψ^p ≤ C_p τ² ∫_Ω μ(B(y, εδ(y)))^{p−1} δ(y)² dμ(y)`,
-`ε = 3τ/(1 − τ)`, `C_p = 2π Γ(p + 1) 2^{−p−1}` (Hölder in `y`, Fubini, and the polar integral
+`ε = 2τ/(1 − τ)`, `C_p = 2π Γ(p + 1) 2^{−p−1}` (Hölder in `y`, Fubini, and the polar integral
 `∫_{B(y, s)} log(s/|x − y|)^p dx = C_p s²`). -/
 theorem lintegral_logPotential_rpow_le (h2 : finrank ℝ E = 2) (hΩ : IsC2Domain Ω)
     {μ : Measure E} (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {p : ℝ} (hp : 1 ≤ p)
     {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1) :
     ∫⁻ x in Ω, logPotential Ω τ μ x ^ p ≤
       ENNReal.ofReal (2 * Real.pi * Real.Gamma (p + 1) / 2 ^ (p + 1) * τ ^ 2) *
-        ∫⁻ y in Ω, μ (ball y (3 * τ / (1 - τ) * bdist Ω y)) ^ (p - 1) *
+        ∫⁻ y in Ω, μ (ball y (2 * τ / (1 - τ) * bdist Ω y)) ^ (p - 1) *
           ENNReal.ofReal (bdist Ω y ^ 2) ∂μ :=
   sorry
 
@@ -279,15 +284,14 @@ theorem lintegral_measure_ball_rpow_mul_sq_mono (μ : Measure E) {p : ℝ} (hp :
 
 /-! ### (b) ⇒ (a) -/
 
-/-- The cut-off scale used for a given `λ ∈ (0, 1)`: `τ = ε/(3 + ε)`, `ε = λ/(2 + λ)`, so that
-`3τ/(1 − τ) = ε` and `2ε/(1 − ε) = λ` (the paper's `ε = 2τ/(1 − τ)`, `2ε/(1 − ε) = λ`, adapted to
-the cut-off at `τδ(y)`). -/
+/-- The cut-off scale used for a given `λ ∈ (0, 1)`: `τ = ε/(2 + ε)`, `ε = λ/(2 + λ)`, i.e. the
+paper's relations `ε = 2τ/(1 − τ)` and `2ε/(1 − ε) = λ` (p. 580). -/
 def approxScale (lam : ℝ) : ℝ :=
-  lam / (2 + lam) / (3 + lam / (2 + lam))
+  lam / (2 + lam) / (2 + lam / (2 + lam))
 
 theorem approxScale_spec {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) :
     0 < approxScale lam ∧ approxScale lam < 1 ∧ approxScale lam / (1 - approxScale lam) < lam ∧
-      3 * approxScale lam / (1 - approxScale lam) = lam / (2 + lam) ∧
+      2 * approxScale lam / (1 - approxScale lam) = lam / (2 + lam) ∧
       0 < lam / (2 + lam) ∧ lam / (2 + lam) < 1 ∧
       (lam / (2 + lam) + lam / (2 + lam)) / (1 - lam / (2 + lam)) = lam :=
   sorry
