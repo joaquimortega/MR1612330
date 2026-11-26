@@ -46,10 +46,11 @@ Mathlib and `BrunaOrtegaCerda.Basic` (hence `Defs`), so that both module and pla
 | `laplacian_eq_zero_of_notMem_tsupport`, `tsupport_laplacian_subset`, `hasCompactSupport_laplacian`, `contDiff_laplacian`, `continuousOn_laplacian` | everyone |
 | `integral_mul_laplacian_eq` (Green's identity), `integrable_mul_of_continuousOn` | M02, M08, M10, M12, M13 |
 | `abs_sub_taylor_two_le` | M08 (the Taylor polynomial `h_x` of §3.4) |
+| `iteratedFDeriv_two_apply_same`, `laplacian_eq_sum_fderiv_fderiv`, `integral_mul_fderiv_fderiv_eq` | helpers (second directional derivatives, one-direction Green); M08, M10, M12 |
 | `mollifier`, `mollify` and their API (`integral_mollifier`, `mollifier_le`, `mollifier_eq_max`, `enorm_mollify_le`, `ae_tendsto_mollify`, `tendsto_mollify_of_continuousAt`, `contDiffAt_mollify`, `laplacian_mollify`, `mollify_congr_ae`, `tendsto_mollify_atTop_of_memLp`) | M02, M07, M10, M11, M12 |
 | `contDiff_integral_kernel_mul`, `fderiv_integral_kernel_mul_apply`, `laplacian_integral_kernel_mul` | M02, M09, M12 |
 | `fundSol` (`Γ`), `fundSol_of_finrank_eq_two`, `fundSol_neg`, `fundSol_sub_comm`, `fundSol_smul_of_ne_two`, `fundSol_smul_of_eq_two`, `contDiffOn_fundSol`, `laplacian_fundSol`, `harmonicOnNhd_fundSol`, `locallyIntegrable_fundSol`, `norm_fderiv_fundSol` | M08, M09, M10, M11 |
-| `exists_norm_iteratedFDeriv_fundSol_le` (`‖D^kΓ(x)‖ ≤ C_k ‖x‖^{2−n−k}`) | M08, M10 |
+| `exists_norm_iteratedFDeriv_fundSol_le` (`‖D^kΓ(x)‖ ≤ C_k ‖x‖^{2−n−k}`), `norm_iteratedFDeriv_fundSol_smul` (homogeneity) | M08, M10 |
 | `integral_fundSol_mul_laplacian` (`Φ(x) = ∫ Γ(x − y) ΔΦ(y) dy`) | M08, M09, M10, M11 |
 | `fundSolReg` (`Γ_ε`) and its API (`laplacian_fundSolReg`, `fundSolReg_eq_fundSol`, `fundSol_le_fundSolReg`, `fundSolReg_le`, `fundSolReg_mono`, `fundSolReg_sub_fundSol_eq`, `fundSolReg_sub_fundSol_smul`) | M02 (radial test functions), M11 |
 
@@ -1552,7 +1553,7 @@ end BrOC
 ## 9. NOTEBOOK candidates
 
 **N1-1 (= E-19 of `fixed/SOURCE_DIFFERENCES.md`; D).** Sign of `c₂`. We fix `Γ = fundSol` with the §3.4 convention
-(p. 578, l. 397–401): `Φ = ∫ G ΔΦ`, so `c₂ = +1/2π` and `c_n = −1/((n−2)σ_n)`.
+(p. 578, l. 397–402): `Φ = ∫ G ΔΦ`, so `c₂ = +1/2π` and `c_n = −1/((n−2)σ_n)`.
 - The Green functions of §2 (p. 572: `G_R ≤ 0`, `u = h_R + ∫ G_R dμ`) use the opposite sign for `n = 2`.
 - §3.3 (p. 576: `(1/σ_n r^{n−1}) ∫_{|x−y|=r} u dσ − u(x) = ∫ G_r dμ`) uses the positive Green function
   `G_r = |x−y|^{2−n}/((n−2)σ_n) − r^{2−n}/((n−2)σ_n)`.
@@ -1576,7 +1577,7 @@ Recomputed:
 
 The formalization uses the smooth analogue `Γ_R − Γ` instead (M02).
 
-**N1-5 (T, p. 580, l. 512–515).** "A computation in polar coordinates as in the previous section" (E-23): no such
+**N1-5 (T, p. 580, l. 497–500).** "A computation in polar coordinates as in the previous section" (E-23): no such
 computation appears earlier. The computation is `lintegral_ball_log_rpow`:
 `∫_{B(y,r)} (log(r/|x−y|))^p dA(x) = 2π Γ(p+1) 2^{−p−1} r²`, which is `≃ δ(y)²` for `r = εδ(y)`.
 

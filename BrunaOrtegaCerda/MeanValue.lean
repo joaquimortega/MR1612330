@@ -36,6 +36,18 @@ open scoped ENNReal NNReal Laplacian
 
 namespace BrOC
 
+/-! ## Layer-cake identity (general normed space) -/
+
+/-- **Layer-cake identity** (Tonelli):
+`∫₀^ρ μ(B(x,t)) t^{1−n} dt = ∫_{B(x,ρ)} ∫_{|x−y|}^{ρ} s^{1−n} ds dμ(y)`
+(for `n = 2` the inner integral is `log(ρ/|x − y|)`). -/
+theorem lintegral_measure_ball_mul_rpow_eq {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [MeasurableSpace F] [OpensMeasurableSpace F] (μ : Measure F) [SFinite μ] (x : F) (ρ : ℝ) :
+    ∫⁻ t in Ioo 0 ρ, μ (ball x t) * ENNReal.ofReal t ^ (1 - (finrank ℝ F : ℝ)) =
+      ∫⁻ y in ball x ρ,
+        (∫⁻ s in Ioo ‖x - y‖ ρ, ENNReal.ofReal s ^ (1 - (finrank ℝ F : ℝ))) ∂μ :=
+  sorry
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
@@ -137,7 +149,7 @@ theorem meanValueKernel_zero (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R) :
     meanValueKernel R (0 : E) = ∞ :=
   sorry
 
-theorem meanValueKernel_eq_zero [Nontrivial E] {R : ℝ} (hR : 0 < R) {z : E} (hz : R ≤ ‖z‖) :
+theorem meanValueKernel_eq_zero [Nontrivial E] {R : ℝ} {z : E} (hz : R ≤ ‖z‖) :
     meanValueKernel R z = 0 :=
   sorry
 
@@ -203,15 +215,6 @@ theorem exists_ae_lintegral_edist_rpow_le [Nontrivial E] {τ : ℝ} (hτ0 : 0 < 
       ∀ᵐ x, ∀ R, 0 < R → closedBall x R ⊆ Ω →
         ENNReal.ofReal c * ∫⁻ y in ball x (τ * R), edist x y ^ (2 - (finrank ℝ E : ℝ)) ∂μ ≤
           ENNReal.ofReal (mollify R u x - u x) :=
-  sorry
-
-/-- **Layer-cake identity** (Tonelli):
-`∫₀^ρ μ(B(x,t)) t^{1−n} dt = ∫_{B(x,ρ)} ∫_{|x−y|}^{ρ} s^{1−n} ds dμ(y)`
-(for `n = 2` the inner integral is `log(ρ/|x − y|)`). -/
-theorem lintegral_measure_ball_mul_rpow_eq (μ : Measure E) [SFinite μ] (x : E) (ρ : ℝ) :
-    ∫⁻ t in Ioo 0 ρ, μ (ball x t) * ENNReal.ofReal t ^ (1 - (finrank ℝ E : ℝ)) =
-      ∫⁻ y in ball x ρ,
-        (∫⁻ s in Ioo ‖x - y‖ ρ, ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ))) ∂μ :=
   sorry
 
 /-- **Mean-value inequality**, condition (2) form: for `0 < τ < 1` there is `c > 0` such that,

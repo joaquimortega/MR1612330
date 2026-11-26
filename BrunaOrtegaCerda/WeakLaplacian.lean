@@ -104,6 +104,12 @@ end TestFunction
 
 /-! ## The weak Laplacian -/
 
+/-- `Ω_R = {x | B̄(x, R) ⊆ Ω}` is open when `Ω` is open. -/
+theorem isOpen_setOf_closedBall_subset {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {Ω : Set E} (hΩ : IsOpen Ω) (R : ℝ) :
+    IsOpen {x : E | closedBall x R ⊆ Ω} :=
+  sorry
+
 section Weak
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -201,11 +207,6 @@ theorem IsWeakLaplacian.isWeakLaplacian_mollify (hΩ : IsOpen Ω) (h : IsWeakLap
     IsWeakLaplacian {x | closedBall x R ⊆ Ω} (mollify R u)
       (volume.withDensity ({x | closedBall x R ⊆ Ω}.indicator
         fun x ↦ ENNReal.ofReal (∫ y, mollifier R (x - y) ∂μ))) :=
-  sorry
-
-/-- `Ω_R = {x | B̄(x, R) ⊆ Ω}` is open when `Ω` is open. -/
-theorem isOpen_setOf_closedBall_subset (hΩ : IsOpen Ω) (R : ℝ) :
-    IsOpen {x : E | closedBall x R ⊆ Ω} :=
   sorry
 
 end Weak

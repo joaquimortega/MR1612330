@@ -46,10 +46,10 @@ Both files are Lean `module`s (`public import`, `@[expose] public noncomputable 
 | `exists_isTestFunction_eq_one` | cut-off `0 ≤ Φ ≤ 1`, `Φ = 1` on a compact `K ⊆ Ω` | M09, M11, M12, M15 |
 | `integrable_mul_of_locallyIntegrableOn` | `u Φ ∈ L¹` for `u ∈ L¹_loc(Ω)` | everyone |
 | `IsWeakLaplacian.locallyIntegrableOn/.integral_mul_laplacian/.mono/.congr_ae/.congr_measure/.add/.add_zero/.const_mul/.sub`, `isWeakLaplacian_zero_iff` | API | M06–M17 |
-| `integral_mul_laplacian_of_contDiffOn`, `isWeakLaplacian_of_contDiffOn`, `withDensity_laplacian_lt_top`, `isWeakLaplacian_zero_of_harmonicOnNhd` | smooth functions | M08–M17 |
+| `integral_mul_laplacian_of_contDiffOn`, `isWeakLaplacian_of_contDiffOn`, `withDensity_laplacian_lt_top`, `isWeakLaplacian_zero_of_harmonicOnNhd`, `harmonicOnNhd_of_isWeakLaplacian_zero` (smooth + weakly harmonic ⇒ harmonic) | smooth functions | M08–M17 |
 | `IsWeakLaplacian.laplacian_mollify`, `IsWeakLaplacian.isWeakLaplacian_mollify`, `isOpen_setOf_closedBall_subset` | `Δ(u * η_R) = μ * η_R` | M12 (regularisation in §4.1), M09 |
 | `twoRadiiKernel` (`ψ_{r,R}`) and its API, `IsWeakLaplacian.mollify_sub_mollify`, `.ofReal_mollify_sub_mollify`, `.mollify_mono`, `.mollify_eq_of_zero` | two-radii identity, for every `x` | M10, M11 |
-| `meanValueKernel` (`ψ_{0,R}`), `meanValueKernel_of_ne/_zero/_eq_zero/_mono`, `measurable_meanValueKernel`, `tendsto_ofReal_twoRadiiKernel`, `exists_le_meanValueKernel_lintegral`, `exists_le_meanValueKernel_rpow`, `tendsto_meanValueKernel_atTop_of_three_le/_of_eq_two` | kernel `Γ_R − Γ` | M07, M10, M11 |
+| `meanValueKernel` (`ψ_{0,R}`), `ofReal_twoRadiiKernel_le_meanValueKernel`, `iSup_ofReal_twoRadiiKernel_eq`, `le_twoRadiiKernel_zero`, `meanValueKernel_of_ne/_zero/_eq_zero/_mono`, `measurable_meanValueKernel`, `tendsto_ofReal_twoRadiiKernel`, `exists_le_meanValueKernel_lintegral`, `exists_le_meanValueKernel_rpow`, `tendsto_meanValueKernel_atTop_of_three_le/_of_eq_two` | kernel `Γ_R − Γ` | M07, M10, M11 |
 | `IsWeakLaplacian.ae_mollify_sub_eq_lintegral` | **a.e. mean-value identity** `∫ ψ_{0,R}(x−y) dμ(y) = u*η_R(x) − u(x)` | M07, M10, M11 |
 | `exists_ae_lintegral_edist_rpow_le` | **mean-value inequality**, §3.3 form | M07 |
 | `lintegral_measure_ball_mul_rpow_eq`, `exists_ae_lintegral_measure_ball_le` | layer-cake form (condition (2)) | M10 |
@@ -239,7 +239,8 @@ This uses `setIntegral_eq_integral_of_forall_compl_eq_zero` (no measurability ne
 
 ## 4. Mollified solutions
 
-**`isOpen_setOf_closedBall_subset`.** `Metric.isOpen_iff`. Let `closedBall x R ⊆ Ω`.
+**`isOpen_setOf_closedBall_subset`** (stated for a finite-dimensional real normed space).
+`Metric.isOpen_iff`. Let `closedBall x R ⊆ Ω`.
 - If `R < 0`, `closedBall y R = ∅` for every `y`, so the set is `univ` near `x`.
 - If `R ≥ 0`, `(isCompact_closedBall x R).exists_cthickening_subset_open hΩ` gives `δ > 0` with
   `closedBall x (R + δ) ⊆ Ω` (`cthickening_closedBall`). For `y ∈ ball x δ`,
@@ -329,7 +330,8 @@ whatever the integrability: the Bochner integral of a nonnegative function is `�
   - `n ≥ 3`: `−r^{2−n}/((n−2)σ_n)` (`Real.tendsto_log_nhdsGT_zero`, `tendsto_rpow_neg_nhdsGT_zero`).
 - Hence the supremum is `⊤` (`ENNReal.iSup_eq_top`, or `eq_top_of_forall_nnreal_le`).
 
-**`meanValueKernel_eq_zero`** (`R ≤ ‖z‖`). Every term is `ofReal 0 = 0` (`twoRadiiKernel_eq_zero`, `r ≤ R ≤ ‖z‖`).
+**`meanValueKernel_eq_zero`** (`R ≤ ‖z‖`; no sign condition on `R`, since for `R ≤ 0` the index set is empty).
+Every term is `ofReal 0 = 0` (`twoRadiiKernel_eq_zero`, `r ≤ R ≤ ‖z‖`).
 Then `ENNReal.iSup₂_eq_zero` / `iSup₂_le`.
 
 **`measurable_meanValueKernel`** (no hypotheses).
@@ -437,7 +439,8 @@ For `z = 0`:
 - `≤ ∫⁻ meanValueKernel R (x − y) dμ`, by `setLIntegral_le_lintegral`;
 - `= ofReal(mollify R u x − u x)`.
 
-**`lintegral_measure_ball_mul_rpow_eq`** (Tonelli; `SFinite μ`). Write `w(t) := (ofReal t)^{1−n}`.
+**`lintegral_measure_ball_mul_rpow_eq`** (Tonelli; `SFinite μ`; stated for a general real normed space `F` with
+`OpensMeasurableSpace F`, since no Lebesgue measure is involved). Write `w(t) := (ofReal t)^{1−n}`.
 1. `μ (ball x t) = ∫⁻ y, (ball x t).indicator 1 y ∂μ` (`lintegral_indicator_one measurableSet_ball`). So the left
    side is `∫⁻_{t ∈ Ioo 0 ρ} ∫⁻_y 𝟙[‖x − y‖ < t] w(t) dμ dt` (`lintegral_const_mul`; note `y ∈ ball x t ↔ ‖x − y‖ < t`).
 2. Swap with `lintegral_lintegral_swap`: `volume.restrict (Ioo 0 ρ)` is s-finite, and `μ` is s-finite. The
@@ -650,6 +653,12 @@ end TestFunction
 
 /-! ## The weak Laplacian -/
 
+/-- `Ω_R = {x | B̄(x, R) ⊆ Ω}` is open when `Ω` is open. -/
+theorem isOpen_setOf_closedBall_subset {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {Ω : Set E} (hΩ : IsOpen Ω) (R : ℝ) :
+    IsOpen {x : E | closedBall x R ⊆ Ω} :=
+  sorry
+
 section Weak
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -749,11 +758,6 @@ theorem IsWeakLaplacian.isWeakLaplacian_mollify (hΩ : IsOpen Ω) (h : IsWeakLap
         fun x ↦ ENNReal.ofReal (∫ y, mollifier R (x - y) ∂μ))) :=
   sorry
 
-/-- `Ω_R = {x | B̄(x, R) ⊆ Ω}` is open when `Ω` is open. -/
-theorem isOpen_setOf_closedBall_subset (hΩ : IsOpen Ω) (R : ℝ) :
-    IsOpen {x : E | closedBall x R ⊆ Ω} :=
-  sorry
-
 end Weak
 
 end BrOC
@@ -794,6 +798,18 @@ open scoped ENNReal NNReal Laplacian
 @[expose] public noncomputable section
 
 namespace BrOC
+
+/-! ## Layer-cake identity (general normed space) -/
+
+/-- **Layer-cake identity** (Tonelli):
+`∫₀^ρ μ(B(x,t)) t^{1−n} dt = ∫_{B(x,ρ)} ∫_{|x−y|}^{ρ} s^{1−n} ds dμ(y)`
+(for `n = 2` the inner integral is `log(ρ/|x − y|)`). -/
+theorem lintegral_measure_ball_mul_rpow_eq {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [MeasurableSpace F] [OpensMeasurableSpace F] (μ : Measure F) [SFinite μ] (x : F) (ρ : ℝ) :
+    ∫⁻ t in Ioo 0 ρ, μ (ball x t) * ENNReal.ofReal t ^ (1 - (finrank ℝ F : ℝ)) =
+      ∫⁻ y in ball x ρ,
+        (∫⁻ s in Ioo ‖x - y‖ ρ, ENNReal.ofReal s ^ (1 - (finrank ℝ F : ℝ))) ∂μ :=
+  sorry
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
@@ -896,7 +912,7 @@ theorem meanValueKernel_zero (hn : 2 ≤ finrank ℝ E) {R : ℝ} (hR : 0 < R) :
     meanValueKernel R (0 : E) = ∞ :=
   sorry
 
-theorem meanValueKernel_eq_zero [Nontrivial E] {R : ℝ} (hR : 0 < R) {z : E} (hz : R ≤ ‖z‖) :
+theorem meanValueKernel_eq_zero [Nontrivial E] {R : ℝ} {z : E} (hz : R ≤ ‖z‖) :
     meanValueKernel R z = 0 :=
   sorry
 
@@ -962,15 +978,6 @@ theorem exists_ae_lintegral_edist_rpow_le [Nontrivial E] {τ : ℝ} (hτ0 : 0 < 
       ∀ᵐ x, ∀ R, 0 < R → closedBall x R ⊆ Ω →
         ENNReal.ofReal c * ∫⁻ y in ball x (τ * R), edist x y ^ (2 - (finrank ℝ E : ℝ)) ∂μ ≤
           ENNReal.ofReal (mollify R u x - u x) :=
-  sorry
-
-/-- **Layer-cake identity** (Tonelli):
-`∫₀^ρ μ(B(x,t)) t^{1−n} dt = ∫_{B(x,ρ)} ∫_{|x−y|}^{ρ} s^{1−n} ds dμ(y)`
-(for `n = 2` the inner integral is `log(ρ/|x − y|)`). -/
-theorem lintegral_measure_ball_mul_rpow_eq (μ : Measure E) [SFinite μ] (x : E) (ρ : ℝ) :
-    ∫⁻ t in Ioo 0 ρ, μ (ball x t) * ENNReal.ofReal t ^ (1 - (finrank ℝ E : ℝ)) =
-      ∫⁻ y in ball x ρ,
-        (∫⁻ s in Ioo ‖x - y‖ ρ, ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ))) ∂μ :=
   sorry
 
 /-- **Mean-value inequality**, condition (2) form: for `0 < τ < 1` there is `c > 0` such that,
