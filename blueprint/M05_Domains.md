@@ -46,8 +46,8 @@ Import graph: `Defs ← Distance ← Balls ← Boundary`, `Distance ← Covering
   `IsC2Domain.exists_hasUniformBalls`, `sub_eq_bdist_smul_of_disjoint`,
   `HasUniformBalls.dist_le_two_mul`, `bdist_sub_smul`, `HasUniformBalls.lipschitzOnWith_nearestPt`,
   `HasUniformBalls.exists_reflection`, `IsC2Domain.exists_reflection` (helpers:
-  `exists_pos_le_of_isCompact`, `exists_taylor_bound`, `balls_of_inner_taylor`,
-  `uniformBalls_of_taylor`).
+  `exists_taylor_bound`, `balls_of_inner_taylor`, `uniformBalls_of_taylor`; the helper
+  `exists_pos_le_of_isCompact` was replaced by Mathlib's `IsCompact.exists_forall_le'`, NOTEBOOK I-06).
 - `Boundary.lean`: `IsC2Domain.lintegral_bdist_rpow_neg_le`, `IsC2Domain.lintegral_compl_ball_le`,
   `IsC2Domain.lintegral_ball_edist_le`, the generic dyadic lemmas
   `lintegral_compl_ball_le_of_ball`, `lintegral_ball_le_of_ball`, and
@@ -349,7 +349,8 @@ Proof. `obtain ⟨hb, ρ, hρ, hΩρ, hgrad⟩ := hΩ` (keep `hΩ` for `hΩ.isCo
 1. `frontier Ω ⊆ {ρ = 0}`: `hΩρ ▸ frontier_lt_subset_eq hρ.continuous continuous_const`.
 2. `K := frontier Ω` is compact: `hΩ.isCompact_closure.of_isClosed_subset isClosed_frontier
    frontier_subset_closure`.
-3. `m`: apply `exists_pos_le_of_isCompact` (Mathlib's `IsCompact.exists_forall_le'`) to `K` and `g x := ‖fderiv ℝ ρ x‖`, continuous by
+3. `m`: apply `IsCompact.exists_forall_le'` (formerly `exists_pos_le_of_isCompact`) to `K` and
+   `g x := ‖fderiv ℝ ρ x‖`, continuous by
    `(hρ.continuous_fderiv (by norm_num)).norm`; positive on `K` by 1 and `hgrad`
    (`norm_pos_iff`). Get `m > 0` with `m ≤ ‖Dρ(ξ)‖` on `∂Ω`.
 4. `M ≥ 0` from `exists_taylor_bound hρ hK`.
