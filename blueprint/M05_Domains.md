@@ -138,7 +138,7 @@ whenever `Ω ≠ univ` is derived from boundedness; users with `hn : 2 ≤ finra
 the proofs are written). The only lemma whose *proof* needs Lebesgue measure but whose *statement*
 does not is `card_mul_pow_le_of_pairwiseDisjoint` (§1.6); it uses the local instances
 `letI : MeasurableSpace E := borel E; haveI : BorelSpace E := ⟨rfl⟩` inside its proof.
-`card_le_of_separated` and `tsum_indicator_ball_le` reach the measure only through §1.6, so they
+`HasUniformBalls.card_le_of_separated` and `tsum_indicator_ball_le` reach the measure only through §1.6, so they
 need no local instances (rv2 F7).
 
 ---
@@ -785,7 +785,7 @@ Proof (only the superadditivity of `∫⁻`, which needs no measurability). Writ
      `T` (`Finset.induction_on`, `Finset.sum_insert`, `le_lintegral_add` — the direction
      `∫⁻ f + ∫⁻ g ≤ ∫⁻ (f + g)` holds for all `f, g`; `add_le_add_left` for the induction step).
    - *Pointwise:* `∑_{x∈T} B'_x.indicator F y = (∑_{x∈T} B'_x.indicator 1 y) · F y`
-     (`Set.indicator_apply`, `Finset.sum_mul`) `≤ ofReal Nκ · F y` (`ENNReal.sum_le_tsum`, then 5.3,
+     (`Set.indicator_apply`, `Finset.sum_mul`) `≤ ofReal Nκ · F y` (`sum_le_tsum`, the root name; `ENNReal.sum_le_tsum` is deprecated; then 5.3,
      `mul_le_mul_left`), hence `lintegral_mono`.
    - `∫⁻_Ω ofReal Nκ · F = ofReal Nκ ∫⁻_Ω F` (`lintegral_const_mul' _ _ ENNReal.ofReal_ne_top`; this form
      needs no measurability because the constant is `≠ ∞`).
@@ -1268,10 +1268,10 @@ theorem tsum_indicator_ball_le {κ : ℝ} (hτ : 0 < τ) (hκτ : κ * τ < 1) {
 variable [MeasurableSpace E] [BorelSpace E]
 
 /-- Integrated form of the bounded overlap:
-`∑_{x ∈ S} ∫_{B(x, κτδ(x))} F ≤ ((κ+1)(1+κτ)/(1−κτ))ⁿ ∫_Ω F`. -/
+`∑_{x ∈ S} ∫_{B(x, κτδ(x))} F ≤ ((κ+1)(1+κτ)/(1−κτ))ⁿ ∫_Ω F` (any `F`: only superadditivity of
+`∫⁻` over finite sums is used). -/
 theorem tsum_lintegral_ball_le {κ : ℝ} (hτ : 0 < τ) (hκτ : κ * τ < 1) {S : Set E}
-    (hS : S.PairwiseDisjoint fun x ↦ ball x (τ * bdist Ω x)) {F : E → ℝ≥0∞}
-    (hF : AEMeasurable F (volume.restrict Ω)) :
+    (hS : S.PairwiseDisjoint fun x ↦ ball x (τ * bdist Ω x)) (F : E → ℝ≥0∞) :
     ∑' x : S, ∫⁻ y in ball (x : E) (κ * τ * bdist Ω x), F y ≤
       ENNReal.ofReal (((κ + 1) * (1 + κ * τ) / (1 - κ * τ)) ^ finrank ℝ E) * ∫⁻ y in Ω, F y := by
   sorry
@@ -1283,10 +1283,9 @@ theorem BesicovitchFamilies.lintegral_le (B : BesicovitchFamilies Ω τ) (F : E 
 
 /-- **Local-to-global** (the argument of p. 576). If `∫_{B(x, τδ(x))} F ≤ C ∫_{B(x, κτδ(x))} G`
 for every `x ∈ Ω` (`τ > 0`, `κτ < 1`), then
-`∫_Ω F ≤ N · C · ((κ+1)(1+κτ)/(1−κτ))ⁿ ∫_Ω G`. -/
+`∫_Ω F ≤ N · C · ((κ+1)(1+κτ)/(1−κτ))ⁿ ∫_Ω G` (no measurability of `F`, `G` needed). -/
 theorem BesicovitchFamilies.lintegral_le_of_forall_ball (B : BesicovitchFamilies Ω τ) {κ : ℝ}
-    (hτ : 0 < τ) (hκτ : κ * τ < 1) {F G : E → ℝ≥0∞} (hG : AEMeasurable G (volume.restrict Ω))
-    {C : ℝ≥0∞}
+    (hτ : 0 < τ) (hκτ : κ * τ < 1) {F G : E → ℝ≥0∞} {C : ℝ≥0∞}
     (hloc : ∀ x ∈ Ω, ∫⁻ y in ball x (τ * bdist Ω x), F y ≤
       C * ∫⁻ y in ball x (κ * τ * bdist Ω x), G y) :
     ∫⁻ y in Ω, F y ≤ B.N * C *

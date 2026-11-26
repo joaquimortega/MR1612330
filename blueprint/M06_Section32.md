@@ -57,7 +57,7 @@ TeX l. 208–224. Every formula was checked against the render of the printed PD
   `hμ`. The quantitative pieces, stated for s-finite `μ`, are `lintegral_localPotential_le`,
   `le_lintegral_localPotential` and `le_lintegral_localMaximal`.
 - **Monotonicity in `λ`:** `localMaximal_mono`, `localPotential_mono`, `lintegral_localMaximal_rpow_mono`,
-  `lintegral_localPotential_rpow_mono`, `truncMaximal_mono`.
+  `lintegral_localPotential_rpow_mono` (all four now in M00's `Basic.lean`), `truncMaximal_mono`.
 - **Restriction to `Ω`:** `sigmaFinite_restrict` (M00, `Basic.lean`), `localPotential_restrict`, `localMaximal_restrict`,
   `lintegral_bdist_sq_restrict`.
 - **Usable elsewhere** (M07, and M09 for §3.5):
@@ -232,15 +232,18 @@ Let `f x = ofReal (δ(x)²)`.
 
 Unfold `truncMaximal` and use `biSup_mono fun r hr ↦ ⟨hr.1, hr.2.trans h⟩`, since `Ioc 0 R ⊆ Ioc 0 R'`.
 
-### 2.2 `localMaximal_mono`, `localPotential_mono` (`λ ≤ λ'`)
+### 2.2 `localMaximal_mono`, `localPotential_mono` (`λ ≤ λ'`) — moved to M00
 
-First, `λδ(x) ≤ λ'δ(x)` by `mul_le_mul_of_nonneg_right h (bdist_nonneg Ω x)`.
-- `localMaximal`: rewrite both sides with `localMaximal_eq_truncMaximal` (`rfl`), then apply §2.1.
+Moved to `Basic.lean` with the same names and statements (coordinator request after fixB, so that M13's
+`Disc/Theorem42.lean` need not import this file); proofs in M00 §4.5. First, `λδ(x) ≤ λ'δ(x)` by
+`mul_le_mul_of_nonneg_right h Metric.infDist_nonneg`.
+- `localMaximal`: unfold and `biSup_mono` (`Ioc 0 (λδ(x)) ⊆ Ioc 0 (λ'δ(x))`); equivalently §2.1 after
+  `localMaximal_eq_truncMaximal`.
 - `localPotential`: `lintegral_mono_set (Metric.ball_subset_ball this)`. No measurability is needed.
 
-### 2.3 `lintegral_localMaximal_rpow_mono`, `lintegral_localPotential_rpow_mono` (`0 ≤ p`, `λ ≤ λ'`)
+### 2.3 `lintegral_localMaximal_rpow_mono`, `lintegral_localPotential_rpow_mono` (`0 ≤ p`, `λ ≤ λ'`) — moved to M00
 
-`lintegral_mono fun x ↦ ENNReal.rpow_le_rpow (§2.2 …) hp`.
+`lintegral_mono fun x ↦ ENNReal.rpow_le_rpow (§2.2 …) hp` (M00 §4.5).
 
 ### 2.4 `localMaximal_le_localPotential` (`hn : 2 ≤ n`)
 
@@ -554,13 +557,13 @@ Notation: `n = finrank ℝ E ≥ 2`, `δ = bdist Ω`, `μ*_λ = localMaximal Ω 
 
 * **(b) ⇒ (c)**: `μ*_λ ≤ T_λ μ` pointwise (`localMaximal_le_localPotential`), hence
   `lintegral_localMaximal_rpow_lt_top`.  Both functions are monotone in `λ`
-  (`localMaximal_mono`, `localPotential_mono` and the integrated forms).
+  (`localMaximal_mono`, `localPotential_mono` and the integrated forms, in M00's `Basic.lean`).
 * **`p = 1`** (`section32_one`): for every `λ ∈ (0, 1)`, `T_λ μ ∈ L¹(Ω) ⟺ μ*_λ ∈ L¹(Ω) ⟺
   ∫ δ² dμ < ∞`.  By Tonelli on `{(x, y) : |x − y| < λδ(x)}` (`lintegral_lintegral_ball_swap`),
   `B(y, λ/(1+λ) δ(y)) ⊆ {x : |x − y| < λδ(x)} ⊆ B(y, λ/(1−λ) δ(y))`, and
   `∫_{B(y,R)} |x − y|^{2−n} dx = (σ_n/2) R²` (`lintegral_ball_edist_rpow_two_sub`, from M01).
   The measure only matters on `Ω`: the qualitative statements assume local finiteness on `Ω`
-  (README §2.4) and pass to `μ|_Ω`, which is σ-finite (`sigmaFinite_restrict`).
+  (README §2.4) and pass to `μ|_Ω`, which is σ-finite (`sigmaFinite_restrict`, M00, `Basic.lean`).
 * **(c) ⇒ (b) for `p > 1`** (`lintegral_localPotential_rpow_le`):
   `∫_Ω (T_{λ/16} μ)^p ≤ C ∫_Ω (μ*_λ)^p` for `0 < λ ≤ 1`, by Lemma 3.2 on the balls `B(x, σδ(x))`,
   `σ = λ/8`, of Besicovitch families, and the bounded overlap of `B(x, 3σδ(x))` (M05).  The radii
@@ -585,11 +588,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E]
 
 /-! ### Restriction of `μ` to `Ω` -/
-
-/-- If `μ` is finite on the compact subsets of the open set `Ω`, then `μ|_Ω` is σ-finite. -/
-theorem sigmaFinite_restrict {Ω : Set E} {μ : Measure E} (hΩo : IsOpen Ω)
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) : SigmaFinite (μ.restrict Ω) := by
-  sorry
 
 omit [FiniteDimensional ℝ E] in
 /-- `T_λ μ = T_λ (μ|_Ω)` for `λ ≤ 1` (`B(x, λδ(x)) ⊆ Ω`). -/
@@ -616,30 +614,6 @@ omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- `truncMaximal μ R x` is monotone in `R`. -/
 theorem truncMaximal_mono (μ : Measure E) {R R' : ℝ} (h : R ≤ R') (x : E) :
     truncMaximal μ R x ≤ truncMaximal μ R' x := by
-  sorry
-
-omit [FiniteDimensional ℝ E] [BorelSpace E] in
-/-- `μ*_λ(x)` is monotone in `λ` (since `δ(x) ≥ 0`). -/
-theorem localMaximal_mono (Ω : Set E) (μ : Measure E) (x : E) {lam lam' : ℝ} (h : lam ≤ lam') :
-    localMaximal Ω lam μ x ≤ localMaximal Ω lam' μ x := by
-  sorry
-
-omit [FiniteDimensional ℝ E] [BorelSpace E] in
-/-- `T_λ μ(x)` is monotone in `λ` (since `δ(x) ≥ 0`). -/
-theorem localPotential_mono (Ω : Set E) (μ : Measure E) (x : E) {lam lam' : ℝ} (h : lam ≤ lam') :
-    localPotential Ω lam μ x ≤ localPotential Ω lam' μ x := by
-  sorry
-
-/-- Integrated monotonicity of `μ*_λ` in `λ`: `∫_Ω (μ*_λ)^p ≤ ∫_Ω (μ*_{λ'})^p` for `λ ≤ λ'`. -/
-theorem lintegral_localMaximal_rpow_mono (Ω : Set E) (μ : Measure E) {p : ℝ} (hp : 0 ≤ p)
-    {lam lam' : ℝ} (h : lam ≤ lam') :
-    ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localMaximal Ω lam' μ x ^ p := by
-  sorry
-
-/-- Integrated monotonicity of `T_λ μ` in `λ`: `∫_Ω (T_λ μ)^p ≤ ∫_Ω (T_{λ'} μ)^p` for `λ ≤ λ'`. -/
-theorem lintegral_localPotential_rpow_mono (Ω : Set E) (μ : Measure E) {p : ℝ} (hp : 0 ≤ p)
-    {lam lam' : ℝ} (h : lam ≤ lam') :
-    ∫⁻ x in Ω, localPotential Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localPotential Ω lam' μ x ^ p := by
   sorry
 
 omit [FiniteDimensional ℝ E] in
@@ -921,9 +895,9 @@ The paper's "In particular" is correct, since it comes after the theorem. Assemb
 1. **README §3 / root file.** `Section32.lean` is a **plain** file because it imports the plain
    `Lemma32.lean`. The task's "it may be a module" therefore does not apply. The plain root
    `BrunaOrtegaCerda.lean` can import it. Root owner: please add `import BrunaOrtegaCerda.Section32`.
-2. **M13.** `BrOC.Disc.localMaximal_mono` (`Disc/Theorem42.lean`) is the case `Ω = disc` of
-   `BrOC.localMaximal_mono`. There is no name clash, because the namespaces differ. M13 may derive its lemma
-   from M06's, or keep it.
+2. **M13.** Done: the former copy `BrOC.Disc.localMaximal_mono` was deleted (rv2 F10); M13 uses
+   `BrOC.localMaximal_mono disc μ z h`, which now lives in M00's `Basic.lean` (same name and statement), so
+   `Disc/Theorem42.lean` can import `Basic` instead of this file.
 3. **M05.** Done (rv2 F2): `hF`/`hG` were dropped from `tsum_lintegral_ball_le` (now with `F` explicit) and
    `BesicovitchFamilies.lintegral_le_of_forall_ball`; the measurability-free proof is M05 §5.4. §6.4 step 6
    passes no measurability argument.

@@ -52,7 +52,8 @@ Theorem34`.
   `Continuous.bounded_above_of_compact_support`, `Real.log_le_sub_one_of_pos`, `Real.log_le_rpow_div`,
   `Real.rpow_le_rpow_of_nonpos`, `ENNReal.rpow_add`, `ENNReal.rpow_mul`, `ENNReal.mul_rpow_of_nonneg`,
   `ENNReal.ofReal_rpow_of_pos`, `ENNReal.ofReal_rpow_of_nonneg`, `ENNReal.zero_rpow_of_neg`,
-  `eNorm_eq_ofReal_abs`, `eNorm_mul`, `Metric.dist_le_diam_of_mem`.
+  `Real.eNorm_eq_ofReal_abs`, `eNorm_mul`, `Metric.dist_le_diam_of_mem`. (`if_pos`/`if_neg` are deprecated
+  in this Mathlib: use `ite_eq_left`/`ite_eq_right`, or `simp`; rv8 F1.)
 
 **Provides** (used by M09, and available to M10, M14, M15):
 - `Kernel.lean`: `IsReflection` (structure), `IsC2Domain.exists_isReflection`, `IsReflection.notMem`,
@@ -145,7 +146,8 @@ Proof.
    `fderiv ℝ (fun y ↦ fderiv ℝ (D_{b i} f) y (b i)) w v`.
 5. Sum: `∑ i, fderiv ℝ (T i) w v = fderiv ℝ (fun y ↦ ∑ i, T i y) w v` with
    `T i y := fderiv ℝ (D_{b i} f) y (b i)` (`fderiv_sum`, each `T i` differentiable at `w` since
-   `C^∞` on `U`; then `ContinuousLinearMap.sum_apply`). On `U`, `∑ i, T i y = Δf y = 0`
+   `C^∞` on `U`; then `sum_apply`, the root name; `ContinuousLinearMap.sum_apply` is deprecated). On `U`,
+   `∑ i, T i y = Δf y = 0`
    (`laplacian_eq_sum_fderiv_fderiv b` at `y ∈ U`), so the function is `=ᶠ[𝓝 w] 0` and its
    derivative at `w` is `0` (`Filter.EventuallyEq.fderiv_eq`, `fderiv_const`). ∎ (~60 lines)
 
@@ -209,7 +211,7 @@ Fix `c x`, `v := x − c`, `U₀ := {0}ᶜ` (open: `isOpen_compl_singleton`). Pu
 ### 1.5 `IsReflection.integral_reflKernel_mul_laplacian`
 
 Hypotheses `[Nontrivial E]`, `hΩ : IsC2Domain Ω`, `hz`, `hΦ : IsTestFunction Ω Φ`, `x ∈ Ω`.
-- Case `δ(x) > R₁`: `reflKernel x y = Γ(x − y)` (`if_neg`, `sub_zero`); conclude by M01
+- Case `δ(x) > R₁`: `reflKernel x y = Γ(x − y)` (`ite_eq_right`, `sub_zero`); conclude by M01
   `integral_fundSol_mul_laplacian (hΦ.contDiff) hΦ.hasCompactSupport x`.
 - Case `δ(x) ≤ R₁`: `c := z x ∉ Ω` (1.2 with `hΩ.isOpen`, `hΩ.ne_univ`).
   `∫ (Γ(x − y) − h(y)) ΔΦ(y) dy = ∫ Γ(x − y) ΔΦ(y) dy − ∫ h ΔΦ` by `integral_sub` with
@@ -232,19 +234,31 @@ measurable_fst)).pow_const _` and `measurable_edist.pow_const _`.
 
 Branch identities (stated lemmas, used repeatedly; `r := dist x y`, `δ := δ(x) ≥ 0`):
 - (K1) `kerBound_eq_far` (`3δ ≤ r`, `r > 0`): `kerBound = ofReal(δ³ r^{−(n+1)})`, and
-  `kerBound_eq_near` (`r < 3δ`, `r > 0`): `kerBound = ofReal(δ^{1/2} r^{3/2−n})`. Proof: `if_pos`/`if_neg`,
+  `kerBound_eq_near` (`r < 3δ`, `r > 0`): `kerBound = ofReal(δ^{1/2} r^{3/2−n})`. Proof: `ite_eq_left`/`ite_eq_right`,
   `ENNReal.ofReal_rpow_of_nonneg` (`δ ≥ 0`; `Real.rpow_natCast` for the exponent `3`),
   `edist_dist`, `ENNReal.ofReal_rpow_of_pos` (`r > 0`), `ENNReal.ofReal_mul`.
+- (K1), (K2) and `kerBound_mul_rpow_le` are pure `ℝ≥0∞` algebra: they carry
+  `omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in` (rv8 F9), so the unused section
+  instances are not auto-included (the `unusedSectionVars` linter would fire once the proofs are written).
 - (K2) `kerBound_self` (`n ≥ 2`, `δ > 0`): `kerBound Ω x x = ∞`: `3δ > 0 = dist x x`, near branch,
   `ofReal(δ)^{1/2} > 0` (`ENNReal.rpow_pos`) and `edist x x ^ (3/2 − n) = 0 ^ (3/2 − n) = ∞`
   (`ENNReal.zero_rpow_of_neg`, `3/2 − n < 0`), product `= ∞` (`ENNReal.mul_top`).
 
 ### 1.7 `IsReflection.exists_abs_reflKernel_le_far`
 
+No hypothesis on `Ω` and no `[Nontrivial E]` (rv8 F5: both were used only to get `δ(x) > 0`).
 `C₃` from M01 `exists_norm_iteratedFDeriv_fundSol_le (k := 3)`; `C := (4/3)·3^{n+1}·max C₃ 0`.
-Fix `x ∈ Ω`, `δ := δ(x) > 0` (`bdist_pos hΩ.isOpen hΩ.ne_univ`; this is the only use of `hΩ` and
-of `[Nontrivial E]`), `δ ≤ R₁`, `y` with `3δ ≤ r := dist x y` (so `r > 0`);
-`c := z x`, `‖x − c‖ = 2δ` (`hz.dist_eq`, `dist_eq_norm`).
+Fix `x ∈ Ω`, `δ := δ(x) ≤ R₁`, `y` with `3δ ≤ r := dist x y`; `c := z x`, `‖x − c‖ = 2δ`
+(`hz.dist_eq`, `dist_eq_norm`). `rcases (bdist_nonneg Ω x).eq_or_lt`:
+
+*Case `δ = 0`.* Then `dist x (z x) = 0`, so `z x = x` (`dist_eq_zero`), and
+`fundSolTaylor x x y = Γ(x − y) + DΓ(x − y) 0 + 2⁻¹ D²Γ(x − y)(fun _ ↦ 0) = Γ(x − y)`
+(`sub_self`, `ContinuousLinearMap.map_zero`, `ContinuousMultilinearMap.map_zero` (the index type `Fin 2` is
+nonempty; `fun _ ↦ 0 = 0`), `mul_zero`, `add_zero`). Hence `reflKernel x y = Γ(x − y) − Γ(x − y) = 0`
+(`ite_eq_left` with `δ ≤ R₁`, `sub_self`), and the right side is `C · 0³ · r^{−n−1} = 0` (`zero_pow`,
+`mul_zero`, `zero_mul`; any `r`, including `r = 0`). Both sides vanish.
+
+*Case `δ > 0`* (then `r ≥ 3δ > 0`):
 1. `f w := Γ(w − y)`, `U := {y}ᶜ`; `hf : ContDiffOn ℝ 3 f U` from `contDiffOn_fundSol` composed with
    `w ↦ w − y` and `.of_le` (`3 ≤ ⊤`).
 2. For `w ∈ segment ℝ c x`: `dist w x ≤ dist c x = 2δ` (`segment_subset_closedBall_right c x`), so
@@ -255,7 +269,7 @@ of `[Nontrivial E]`), `δ ≤ R₁`, `y` with `3δ ≤ r := dist x y` (so `r > 0
    `|f x − f c − Df(c)(x − c) − 2⁻¹D²f(c)(x−c, x−c)| ≤ M/6 · ‖x − c‖³ = (4/3) M δ³`.
 4. `fderiv ℝ f c = fderiv ℝ fundSol (c − y)` (`fderiv_comp_sub`), `iteratedFDeriv ℝ 2 f c =
    iteratedFDeriv ℝ 2 fundSol (c − y)` (`iteratedFDeriv_comp_sub`), so the left side is
-   `|Γ(x − y) − fundSolTaylor c x y| = |reflKernel x y|` (`if_pos`). ∎
+   `|Γ(x − y) − fundSolTaylor c x y| = |reflKernel x y|` (`ite_eq_left`). ∎
 
 ### 1.8 `IsReflection.exists_abs_reflKernel_le_near_of_three_le` (`n ≥ 3`)
 
@@ -268,7 +282,7 @@ Fix `x ∈ Ω`, `δ ≤ R₁`, `y ∈ Ω`, `y ≠ x`, `r := dist x y < 3δ`; the
 1. Triangle inequality: `|k| ≤ |Γ(x − y)| + |Γ(c − y)| + ‖DΓ(c − y)‖‖v‖ + 2⁻¹‖D²Γ(c − y)‖‖v‖²`
    (`ContinuousLinearMap.le_opNorm`; `ContinuousMultilinearMap.le_opNorm` with
    `∏ i : Fin 2, ‖v‖ = ‖v‖²`, `Fin.prod_const`).
-2. `|Γ(w)| = c_n‖w‖^{2−n}` (unfold `fundSol`, `if_neg` since `n ≠ 2`; `(n − 2)σ > 0`).
+2. `|Γ(w)| = c_n‖w‖^{2−n}` (unfold `fundSol`, `ite_eq_right` since `n ≠ 2`; `(n − 2)σ > 0`).
 3. `ρ ≥ δ > 0` and negative exponents: `ρ^{2−n} ≤ δ^{2−n}`, `ρ^{1−n} ≤ δ^{1−n}`, `ρ^{−n} ≤ δ^{−n}`
    (`Real.rpow_le_rpow_of_nonpos`). Hence
    `|k| ≤ c_n r^{2−n} + c_n δ^{2−n} + 2σ⁻¹δ^{2−n} + 2C₂δ^{2−n}` (`δ^{1−n}δ = δ^{2−n}`,
@@ -292,7 +306,7 @@ Here `σ = 2π`, `Γ(w) = log‖w‖/2π` (`fundSol_of_finrank_eq_two`), `‖DΓ
 
 Hypotheses `hn`, `hΩb : Bornology.IsBounded Ω`, `hR₁ : 0 < R₁` (`z` arbitrary; boundedness is
 needed: for unbounded `Ω` the far bound fails as `|x − y| → ∞`). `reflKernel x y = Γ(x − y)`
-(`if_neg`). `D := diam Ω`; for `x, y ∈ Ω`: `r ≤ D` (`Metric.dist_le_diam_of_mem hΩb`), `δ(x) ≤ D`
+(`ite_eq_right`). `D := diam Ω`; for `x, y ∈ Ω`: `r ≤ D` (`Metric.dist_le_diam_of_mem hΩb`), `δ(x) ≤ D`
 (`bdist_le_diam hΩb`); `y ≠ x` ⇒ `r > 0`. Let `L₁ := |log(3R₁)| + |log(3D)|`, `L₂ := |log(3R₁)| + |log D|`.
 Constants (all `≥ 0`): `C_a := √3·c_n` (`n ≥ 3`), `C_b := √3(2 + L₁)/2π` (`n = 2`),
 `C_c := c_n (3R₁)^{2−n} R₁^{−3} D^{n+1}` (`n ≥ 3`), `C_d := L₂ R₁^{−3} D³/2π` (`n = 2`);
@@ -307,8 +321,16 @@ Conclude with `ENNReal.ofReal_le_ofReal` and `ENNReal.ofReal_mul`.
 
 ### 1.11 `IsReflection.exists_abs_reflKernel_le` (unified)
 
-Constants `C_f` (1.7), `C_3` (1.8, used when `n ≥ 3`), `C_2` (1.9, used when `n = 2`), `C_i` (1.10);
-`C := 1 + C_f + √3 C_3 + 2√3 C_2 + C_i > 0`. Fix `x, y ∈ Ω`, `δ := δ(x) > 0`, `r := dist x y`.
+**Order of the constant choice** (rv8 F2: `C_3` comes from a lemma with hypothesis `3 ≤ n`, `C_2` from one with
+`n = 2`, so both cannot be obtained in the same branch). Obtain `C_f` from 1.7
+(`hz.exists_abs_reflKernel_le_far`, no `hΩ` argument since rv8 F5) and `C_i` from 1.10. Then
+`rcases hn.eq_or_lt with h2 | h3` **first**:
+- `n = 2`: obtain `C_2` from 1.9 (`h2.symm`) and take `C := 1 + max C_f 0 + 2√3 max C_2 0 + max C_i 0`;
+- `n ≥ 3`: obtain `C_3` from 1.8 (`h3`, as `3 ≤ n`) and take `C := 1 + max C_f 0 + √3 max C_3 0 + max C_i 0`.
+
+In both branches `C ≥ 1 > 0`, and each constant used below is `≤ C` (`le_max_left`, `le_max_right`, the other
+summands `≥ 0`). (Alternatively state 1.8 and 1.9 with the unified right side `C δ^{1/2} r^{3/2−n}`.) Fix
+`x, y ∈ Ω`, `δ := δ(x) > 0`, `r := dist x y`.
 - `y = x`: (K2) gives `kerBound = ∞`, and `ofReal C * ∞ = ∞` (`C > 0`).
 - `δ > R₁`: 1.10 (with `hΩ.isBounded`, `hz.pos`).
 - `δ ≤ R₁`, `r ≥ 3δ`: 1.7 and (K1).
@@ -405,7 +427,7 @@ ofReal(δ²)` (1.12, `δ(x) > 0`).
 `Nontrivial E` from `hn` (`Module.finrank_pos_iff.1`). `obtain ⟨R₁, z, hz⟩ :=
 hΩ.exists_isReflection`; `C₀` from 2.3; `C := max C₀ 0`. Given `Φ`, `M`, `hM`, `x ∈ Ω`:
 1. `M ≥ 0` (`(abs_nonneg _).trans (hM x)`).
-2. `ofReal|Φ x| = ‖∫ k(x,y) ΔΦ(y) dy‖ₑ` (1.5, `eNorm_eq_ofReal_abs`) `≤ ∫⁻ ‖k ΔΦ‖ₑ`
+2. `ofReal|Φ x| = ‖∫ k(x,y) ΔΦ(y) dy‖ₑ` (1.5, `Real.eNorm_eq_ofReal_abs`) `≤ ∫⁻ ‖k ΔΦ‖ₑ`
    (`eNorm_integral_le_lintegral_eNorm`) `= ∫⁻_Ω ofReal|k|·‖ΔΦ‖ₑ` (`eNorm_mul`; the integrand
    vanishes off `Ω` because `ΔΦ y = 0` for `y ∉ tsupport Φ`, M01
    `laplacian_eq_zero_of_notMem_tsupport`; `setLIntegral_eq_of_support_subset`) `≤ ofReal M ·
@@ -427,7 +449,7 @@ hΩ.exists_isReflection`; `C₀` from 2.3; `C := max C₀ 0`. Given `Φ`, `M`, `
 `∫⁻_Ω ‖Sf(y)‖ₑ dy ≤ ∫⁻_Ω ∫⁻_Ω ofReal|k(x,y)| ‖f x‖ₑ dx dy` (`eNorm_integral_le_lintegral_eNorm`)
 `= ∫⁻_Ω ‖f x‖ₑ (∫⁻_Ω ofReal|k(x,y)| dy) dx` (`lintegral_lintegral_swap`, a.e.-measurability from
 `measurable_reflKernel` and `hf`; `lintegral_const_mul''`) `≤ ∫⁻_Ω ‖f x‖ₑ ofReal C₀ ofReal(δ(x)²) dx
-= ofReal C₀ ∫⁻_Ω ‖δ²f‖ₑ` (`eNorm_mul`, `eNorm_eq_ofReal_abs`, `δ² ≥ 0`). With
+= ofReal C₀ ∫⁻_Ω ‖δ²f‖ₑ` (`eNorm_mul`, `Real.eNorm_eq_ofReal_abs`, `δ² ≥ 0`). With
 `eLpNorm_one_eq_lintegral_eNorm` this is both `MemLp _ 1` (finite) and the norm bound.
 
 ### 2.7a `IsReflection.integrable_reflKernel_mul_laplacian` (general `ν`, `g`)
@@ -515,7 +537,7 @@ For `x ∈ Ω`: `|Φ|^q δ^{−2q} = (|Φ| δ^{−2})^q` (`Real.mul_rpow`, `Real
 `≤ (ofReal C · ∫⁻_Ω K(x,y) F(y) dy)^q` with `F := ‖ΔΦ‖ₑ` (`ENNReal.rpow_le_rpow`, `q ≥ 0`)
 `= ofReal(C)^q (∫⁻ K F)^q` (`ENNReal.mul_rpow_of_nonneg`). Integrate over `Ω`
 (`setLIntegral_mono'`, `lintegral_const_mul'`), apply 3.1 (`F` measurable: `Δ Φ` continuous), and
-`F^q = ofReal(|ΔΦ|^q)` (`eNorm_eq_ofReal_abs`, `ENNReal.ofReal_rpow_of_nonneg`).
+`F^q = ofReal(|ΔΦ|^q)` (`Real.eNorm_eq_ofReal_abs`, `ENNReal.ofReal_rpow_of_nonneg`).
 
 ### 3.5 `IsReflection.exists_lintegral_enorm_solFun_rpow_le` (`1 < p`)
 
@@ -664,24 +686,27 @@ def kerBound (Ω : Set E) (x y : E) : ℝ≥0∞ :=
 
 theorem measurable_kerBound : Measurable (Function.uncurry (kerBound (E := E) Ω)) :=
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The far branch of `kerBound` as a real expression (`x ≠ y`). -/
 theorem kerBound_eq_far {x y : E} (h : 3 * bdist Ω x ≤ dist x y) (hxy : 0 < dist x y) :
     kerBound Ω x y =
       ENNReal.ofReal (bdist Ω x ^ 3 * dist x y ^ (-((finrank ℝ E : ℝ) + 1))) :=
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The near branch of `kerBound` as a real expression (`x ≠ y`). -/
 theorem kerBound_eq_near {x y : E} (h : dist x y < 3 * bdist Ω x) (hxy : 0 < dist x y) :
     kerBound Ω x y =
       ENNReal.ofReal (bdist Ω x ^ ((1 : ℝ) / 2) * dist x y ^ ((3 : ℝ) / 2 - finrank ℝ E)) :=
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- `kerBound Ω x x = ∞` when `δ(x) > 0` and `n ≥ 2` (`0 ^ (3/2 − n) = ∞`). -/
 theorem kerBound_self (hn : 2 ≤ finrank ℝ E) {x : E} (hx : 0 < bdist Ω x) :
     kerBound Ω x x = ∞ :=
 
 /-- **Far field** (p. 578, Taylor's formula): `|k(x, y)| ≤ C δ(x)³ |x − y|^{−n−1}` for
-`|x − y| ≥ 3δ(x)`, `δ(x) ≤ R₁` (any `y`). -/
-theorem IsReflection.exists_abs_reflKernel_le_far [Nontrivial E] (hΩ : IsC2Domain Ω)
-    (hz : IsReflection Ω R₁ z) :
+`|x − y| ≥ 3δ(x)`, `δ(x) ≤ R₁` (any `y`).  No hypothesis on `Ω`: if `δ(x) = 0` then `z(x) = x`,
+`k(x, ·) = 0` and both sides vanish. -/
+theorem IsReflection.exists_abs_reflKernel_le_far (hz : IsReflection Ω R₁ z) :
     ∃ C : ℝ, ∀ x ∈ Ω, bdist Ω x ≤ R₁ → ∀ y, 3 * bdist Ω x ≤ dist x y →
       |reflKernel Ω R₁ z x y| ≤ C * bdist Ω x ^ 3 * dist x y ^ (-((finrank ℝ E : ℝ) + 1)) :=
 
@@ -728,6 +753,7 @@ theorem IsC2Domain.exists_lintegral_kerBound_mul_rpow_le (hn : 2 ≤ finrank ℝ
           ENNReal.ofReal (bdist Ω y) ^ (-b) ≤
         ENNReal.ofReal A * ENNReal.ofReal (bdist Ω x) ^ (-b) :=
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Pointwise majorant for the Schur integral in `x` (`0 ≤ c < 1`, `δ(y) > 0`): on
 `|x − y| < 3δ(x)` one only has `δ(x) > max(|x − y|/3, δ(y)/4)`, hence the split at `|x − y| = δ(y)`;
 on `|x − y| ≥ 3δ(x)` one has `|x − y| ≥ 3δ(y)/4`. -/
@@ -962,11 +988,12 @@ Checked against the renders of PDF pp. 8–11 (journal pp. 577–580).
    "`σ` must be absolutely continuous" is not justified in the paper (it is the fact that a measure
    whose distributional Laplacian is a positive measure is given by an `L¹_loc` function); the
    formalization does not need it. (G, minor + D.)
-2. **G (minor) — the near-field bound uses `|z − y| ≥ δ(x)` for `y ∈ Ω` (p. 578, l. 409–414,
-   435–439).** "This is bounded by `c|x − y|^{2−n}`… and by `c + log(3δ(x)/|x − y|)`" needs
-   `|∇^j_z G(z, y)| ≲ δ(x)^{2−n−j}`, i.e. `dist(z, Ω) ≳ δ(x)`. This holds when the exterior ball at
-   `p(x)` has radius `≥ δ(x)` (`δ(x) ≤ R₁`), which is how `z` is constructed in M05
-   (`IsC2Domain.exists_reflection`); the paper leaves it implicit ("tubular neighborhood").
+2. **Verified (no entry; the former G candidate is dropped, rv8 F3) — the near-field bound uses
+   `|z − y| ≥ δ(x)` for `y ∈ Ω` (p. 578, l. 409–414, 435–439).** "This is bounded by `c|x − y|^{2−n}`… and by
+   `c + log(3δ(x)/|x − y|)`" needs `|∇^j_z G(z, y)| ≲ δ(x)^{2−n−j}`, i.e. `dist(z, Ω) ≳ δ(x)`. The paper
+   states this property itself right after the proof of Theorem 3.3 (p. 579, TeX l. 442–445: "…a point `z`
+   outside `Ω` such that the distance of `z` to the boundary of `Ω` is comparable to `|z − x|`"). M05's
+   construction gives `dist(z, Ω) ≥ δ(x) = |z − x|/2` for `δ(x) ≤ R₁` (`IsC2Domain.exists_reflection`).
 3. **Verified (no entry) — the constants `3δ(x)`, `5δ(x)²` of p. 578, l. 435.** With `|x − z| = 2δ(x)`
    the Taylor terms are `≤ 2δ|∇G|` and `½(2δ)²|∇²G| = 2δ²|∇²G|`; the printed `3δ`, `5δ²` are larger, so
    the inequality is correct (not sharp). The far bound `|G − h| ≲ δ³/|x − y|^{n+1}` holds with
@@ -998,16 +1025,14 @@ Checked against the renders of PDF pp. 8–11 (journal pp. 577–580).
 
 ## 6. Requests
 
-1. **M12 / README §2.9:** `BrOC.Disc.schur_test_weighted` lives in the plain file
+1. **M12 / README §2.9 (supported by rv8 F8; for the M12 owner):** `BrOC.Disc.schur_test_weighted` lives in the plain file
    `Disc/Projection.lean` (which imports the vendored `OC` library). Please move it (it is not about
    the disc) to a `module` file, e.g. `Harmonic/Schur.lean`; then `Theorem34.lean` (and M09's
    `Section35.lean`, `Theorem31.lean`) can become `module`s and stop importing disc files. Until then
    these three files are plain.
 2. **M01:** `measurable_fundSol` is declared in `Kernel.lean` (M01 has no measurability lemma for
    `fundSol`); if M01 adds one, delete it here.
-3. **Root file:** add `import BrunaOrtegaCerda.Kernel`, `BrunaOrtegaCerda.Theorem33`,
-   `BrunaOrtegaCerda.Theorem34` (and M09's `BrunaOrtegaCerda.Section35`,
-   `BrunaOrtegaCerda.Theorem31`).
+3. **Root file:** done (the root imports `Kernel`, `Theorem33`, `Theorem34`, `Section35`, `Theorem31`).
 4. **README §3:** M08 files `Kernel.lean`, `Theorem33.lean` (modules), `Theorem34.lean` (plain);
    dependency graph `M08 ◄─ M01 M02 M05 M12` (M02 for test functions and
    `isWeakLaplacian_zero_of_harmonicOnNhd`, M12 for the Schur test).

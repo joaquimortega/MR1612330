@@ -21,6 +21,8 @@ See `blueprint/M00_Defs.md`.
   subsets of an open `Ω` (the hypothesis of the main statements, README §2.4) has `μ|_Ω`
   `σ`-finite.
 * `ennreal_rpow_le_rpow_of_nonpos`: `x ↦ x ^ z` is antitone on `ℝ≥0∞` for `z ≤ 0`.
+* Monotonicity in `λ` of `localMaximal` and `localPotential`, pointwise and integrated (shared by
+  M06, M09, M13; moved from `Section32.lean`).
 * Lower semicontinuity (hence measurability, for an arbitrary measure `μ`) of `rieszPotential`,
   `fracMaximal`, `localMaximal`, `localPotential`, via a Fatou-type lemma
   `lowerSemicontinuous_lintegral`.
@@ -147,6 +149,38 @@ theorem sigmaFinite_restrict [ProperSpace E] [OpensMeasurableSpace E] (hΩo : Is
   sorry
 
 end Radon
+
+/-! ## Monotonicity of `μ*_λ` and `T_λ μ` in `λ` -/
+
+section Mono
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
+
+/-- `μ*_λ(x)` is monotone in `λ` (since `δ(x) ≥ 0`). -/
+theorem localMaximal_mono (Ω : Set E) (μ : Measure E) (x : E) {lam lam' : ℝ} (h : lam ≤ lam') :
+    localMaximal Ω lam μ x ≤ localMaximal Ω lam' μ x :=
+  sorry
+
+/-- `T_λ μ(x)` is monotone in `λ` (since `δ(x) ≥ 0`). -/
+theorem localPotential_mono (Ω : Set E) (μ : Measure E) (x : E) {lam lam' : ℝ} (h : lam ≤ lam') :
+    localPotential Ω lam μ x ≤ localPotential Ω lam' μ x :=
+  sorry
+
+variable [FiniteDimensional ℝ E] [BorelSpace E]
+
+/-- Integrated monotonicity of `μ*_λ` in `λ`: `∫_Ω (μ*_λ)^p ≤ ∫_Ω (μ*_{λ'})^p` for `λ ≤ λ'`. -/
+theorem lintegral_localMaximal_rpow_mono (Ω : Set E) (μ : Measure E) {p : ℝ} (hp : 0 ≤ p)
+    {lam lam' : ℝ} (h : lam ≤ lam') :
+    ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localMaximal Ω lam' μ x ^ p :=
+  sorry
+
+/-- Integrated monotonicity of `T_λ μ` in `λ`: `∫_Ω (T_λ μ)^p ≤ ∫_Ω (T_{λ'} μ)^p` for `λ ≤ λ'`. -/
+theorem lintegral_localPotential_rpow_mono (Ω : Set E) (μ : Measure E) {p : ℝ} (hp : 0 ≤ p)
+    {lam lam' : ℝ} (h : lam ≤ lam') :
+    ∫⁻ x in Ω, localPotential Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localPotential Ω lam' μ x ^ p :=
+  sorry
+
+end Mono
 
 /-! ## Lower semicontinuity and measurability of the maximal functions and potentials -/
 

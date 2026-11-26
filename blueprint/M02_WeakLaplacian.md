@@ -42,18 +42,18 @@ Both files are Lean `module`s (`public import`, `@[expose] public noncomputable 
 | Lean name | content | used by |
 |---|---|---|
 | `IsTestFunction.contDiff/.hasCompactSupport/.tsupport_subset/.mono/.add/.const_mul/.mul_left/.laplacian/.integrable` | test-function algebra | everyone |
-| `isTestFunction_comp_sub_left` | `y ↦ ψ(x − y)` is a test function if `tsupport ψ ⊆ B̄(0,R)`, `B̄(x,R) ⊆ Ω` | M08, M09, M10, M12 |
-| `exists_isTestFunction_eq_one` | cut-off `0 ≤ Φ ≤ 1`, `Φ = 1` on a compact `K ⊆ Ω` | M09, M11, M12, M15 |
+| `isTestFunction_comp_sub_left` | `y ↦ ψ(x − y)` is a test function if `tsupport ψ ⊆ B̄(0,R)`, `B̄(x,R) ⊆ Ω` | M08, M09, M10 |
+| `exists_isTestFunction_eq_one` | cut-off `0 ≤ Φ ≤ 1`, `Φ = 1` on a compact `K ⊆ Ω` | M09, M11 |
 | `integrable_mul_of_locallyIntegrableOn` | `u Φ ∈ L¹` for `u ∈ L¹_loc(Ω)` | everyone |
 | `IsWeakLaplacian.locallyIntegrableOn/.integral_mul_laplacian/.mono/.congr_ae/.congr_measure/.add/.add_zero/.const_mul/.sub`, `isWeakLaplacian_zero_iff` | API | M06–M17 |
 | `integral_mul_laplacian_of_contDiffOn`, `isWeakLaplacian_of_contDiffOn`, `withDensity_laplacian_lt_top`, `isWeakLaplacian_zero_of_harmonicOnNhd`, `harmonicOnNhd_of_isWeakLaplacian_zero` (smooth + weakly harmonic ⇒ harmonic) | smooth functions | M08–M17 |
-| `IsWeakLaplacian.laplacian_mollify`, `IsWeakLaplacian.isWeakLaplacian_mollify`, `isOpen_setOf_closedBall_subset` | `Δ(u * η_R) = μ * η_R` | M12 (regularisation in §4.1), M09 |
+| `IsWeakLaplacian.laplacian_mollify`, `IsWeakLaplacian.isWeakLaplacian_mollify`, `isOpen_setOf_closedBall_subset` | `Δ(u * η_R) = μ * η_R` | M09 (M12 does not use the mollification) |
 | `twoRadiiKernel` (`ψ_{r,R}`) and its API, `IsWeakLaplacian.mollify_sub_mollify`, `.ofReal_mollify_sub_mollify`, `.mollify_mono`, `.mollify_eq_of_zero` | two-radii identity, for every `x` | M10, M11 |
 | `meanValueKernel` (`ψ_{0,R}`), `ofReal_twoRadiiKernel_le_meanValueKernel`, `iSup_ofReal_twoRadiiKernel_eq`, `le_twoRadiiKernel_zero`, `meanValueKernel_of_ne/_zero/_eq_zero/_mono`, `measurable_meanValueKernel`, `tendsto_ofReal_twoRadiiKernel`, `exists_le_meanValueKernel_lintegral`, `exists_le_meanValueKernel_rpow`, `tendsto_meanValueKernel_atTop_of_three_le/_of_eq_two` | kernel `Γ_R − Γ` | M07, M10, M11 |
 | `IsWeakLaplacian.ae_mollify_sub_eq_lintegral` | **a.e. mean-value identity** `∫ ψ_{0,R}(x−y) dμ(y) = u*η_R(x) − u(x)` | M07, M10, M11 |
 | `exists_ae_lintegral_edist_rpow_le` | **mean-value inequality**, §3.3 form | M07 |
 | `lintegral_measure_ball_mul_rpow_eq`, `exists_ae_lintegral_measure_ball_le` | layer-cake form (condition (2)) | M10 |
-| `IsWeakLaplacian.exists_harmonic_ae_eq` | **Weyl's lemma** on `E` | M09, M11, M12, M15 |
+| `IsWeakLaplacian.exists_harmonic_ae_eq` | **Weyl's lemma** on `E` | M09, M11 |
 | `mollify_eq_of_harmonicOnNhd` | mean-value property of harmonic functions | M10, M11 |
 | `IsWeakLaplacian.ae_eq_zero_of_memLp`, `eq_zero_of_harmonicOnNhd_of_memLp` | **Liouville** in `L^p`, `1 ≤ p < ∞` | M11 |
 
@@ -442,7 +442,7 @@ For `z = 0`:
 `Ω u μ h hμ`, filter upwards in `h.ae_mollify_sub_eq_lintegral hμ`. For `R` with `0 < R` and `B̄(x,R) ⊆ Ω`:
 
 `ofReal c · ∫⁻_{B(x,τR)} edist x y^{2−n} dμ`
-- `= ∫⁻_{B(x,τR)} ofReal c · ‖x − y‖ₑ^{2−n} dμ`, by `lintegral_const_mul'` (`ofReal c ≠ ⊤`) and `edist_eq_enorm_sub`;
+- `= ∫⁻_{B(x,τR)} ofReal c · ‖x − y‖ₑ^{2−n} dμ`, by `lintegral_const_mul'` (`ofReal c ≠ ⊤`) and `eDist_eq_eNorm_sub` (`edist_eq_enorm_sub` is deprecated);
 - `≤ ∫⁻_{B(x,τR)} meanValueKernel R (x − y) dμ`, by `setLIntegral_mono` (measurable right side) with `‖x − y‖ < τR`
   on the ball (`mem_ball`, `dist_eq_norm`, `norm_sub_rev`);
 - `≤ ∫⁻ meanValueKernel R (x − y) dμ`, by `setLIntegral_le_lintegral`;
@@ -561,12 +561,12 @@ No measurability of `x ↦ u*η_{R(x)}(x)` is needed: `lintegral_mono` works for
 - For `u ∈ L^∞` (M11's `exists_subharmonic_Linfty_iff`, rv4 F5) the same identity is used with the uniform bound
   `ofReal(mollify R u x − u x) ≤ ofReal((c_E|B₁| + 1)‖u‖_∞)` (`enorm_mollify_le`) instead of the limit.
 
-**M12 (§4.1, regularisation).** `IsWeakLaplacian.isWeakLaplacian_mollify` and `contDiffAt_mollify` give smooth
-subharmonic approximants `v * η_ε` on `{z | B̄(z, ε) ⊆ 𝔻}`. Convergence `v * η_ε → v` a.e. follows from
-`ae_tendsto_mollify`. `L¹` convergence is not provided; request it if needed. M12 also uses
-`isWeakLaplacian_of_contDiffOn` (with `Ω = disc`; its local copy `BrOC.Disc.isWeakLaplacian_withDensity_of_contDiffOn`
-is `isWeakLaplacian_of_contDiffOn` up to `withDensity_indicator`) and M01's `laplacian_mul` (rv1 F7: the M12 fixer
-deletes the `BrOC.Disc` duplicates and imports these modules).
+**M12–M15.** They do not use the mollification. M12 uses `isWeakLaplacian_of_contDiffOn` (called as
+`isWeakLaplacian_of_contDiffOn isOpen_ball … hpos`, `Ω = disc`), `withDensity_laplacian_lt_top`
+(`withDensity_laplacian_lt_top isOpen_ball hu hK hKΩ`), `IsTestFunction.laplacian`, `IsTestFunction.contDiff`,
+`IsTestFunction.integrable`, `IsWeakLaplacian.add_zero`, `.congr_ae`, `.locallyIntegrableOn`, and M01's
+`laplacian_mul`. Their former local copies (`BrOC.Disc.isWeakLaplacian_withDensity_of_contDiffOn`,
+`BrOC.Disc.laplacian_mul`) were deleted by the M12–M17 fixer (rv1 F7); these signatures are kept.
 
 ---
 
@@ -955,10 +955,10 @@ theorem meanValueKernel_mono [Nontrivial E] {R R' : ℝ} (hR : 0 < R) (hRR' : R 
     meanValueKernel R z ≤ meanValueKernel R' z :=
   sorry
 
-/-- Lower bound in the form of condition (2): for `0 < τ < 1` there is `c > 0` with
+/-- Lower bound in the form of condition (2): for `τ < 1` there is `c > 0` with
 `c ∫_{|z|}^{τR} s^{1−n} ds ≤ ψ_{0,R}(z)` for `|z| < τR` (for `n = 2` the integral is
-`log(τR/|z|)`; for `z = 0` and `n ≥ 2` both sides are `∞`). -/
-theorem exists_le_meanValueKernel_lintegral [Nontrivial E] {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1) :
+`log(τR/|z|)`; for `z = 0` and `n ≥ 2` both sides are `∞`; for `τ ≤ 0` there is no such `z`). -/
+theorem exists_le_meanValueKernel_lintegral [Nontrivial E] {τ : ℝ} (hτ1 : τ < 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ R : ℝ, 0 < R → ∀ z : E, ‖z‖ < τ * R →
       ENNReal.ofReal c * ∫⁻ s in Ioo ‖z‖ (τ * R), ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ)) ≤
         meanValueKernel R z :=
@@ -1005,10 +1005,10 @@ theorem exists_ae_lintegral_edist_rpow_le [Nontrivial E] {τ : ℝ} (hτ0 : 0 < 
           ENNReal.ofReal (mollify R u x - u x) :=
   sorry
 
-/-- **Mean-value inequality**, condition (2) form: for `0 < τ < 1` there is `c > 0` such that,
+/-- **Mean-value inequality**, condition (2) form: for `τ < 1` there is `c > 0` such that,
 whenever `Δu = μ` weakly on `Ω`, for a.e. `x` and every `R > 0` with `B̄(x, R) ⊆ Ω`:
-`c ∫₀^{τR} μ(B(x,t)) t^{1−n} dt ≤ u * η_R(x) − u(x)`. -/
-theorem exists_ae_lintegral_measure_ball_le [Nontrivial E] {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1) :
+`c ∫₀^{τR} μ(B(x,t)) t^{1−n} dt ≤ u * η_R(x) − u(x)` (the left side is `0` for `τ ≤ 0`). -/
+theorem exists_ae_lintegral_measure_ball_le [Nontrivial E] {τ : ℝ} (hτ1 : τ < 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ (Ω : Set E) (u : E → ℝ) (μ : Measure E), IsWeakLaplacian Ω u μ →
       (∀ K, IsCompact K → K ⊆ Ω → μ K < ∞) →
       ∀ᵐ x, ∀ R, 0 < R → closedBall x R ⊆ Ω →
@@ -1091,8 +1091,7 @@ hypothesis `hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞` (README §2.4;
 
 - **M11.** Liouville (`IsWeakLaplacian.ae_eq_zero_of_memLp`) and the identity / kernel limits needed for the
   Newtonian representation are provided here. Nothing is requested from M11.
-- **M12.** If `L¹_loc` convergence of `v * η_ε → v` is needed for the §4.1 regularisation, request it
-  (`tendsto_mollify_L1`); it is not in this scaffold.
+- **M12.** Nothing (M12 does not use the mollification; see §9).
 - **Root file / README.** Done: `BrunaOrtegaCerda.lean` imports `BrunaOrtegaCerda.MeanValue` (which imports
   `WeakLaplacian` and all of M01).
 - **M10 (rv6 F5).** `exists_ae_lintegral_measure_ball_le` now takes only `hτ1 : τ < 1` (rv1 F2); M10 §5.4 calls

@@ -18,7 +18,7 @@ Notation: `n = finrank ℝ E ≥ 2`, `δ = bdist Ω`, `μ*_λ = localMaximal Ω 
 
 * **(b) ⇒ (c)**: `μ*_λ ≤ T_λ μ` pointwise (`localMaximal_le_localPotential`), hence
   `lintegral_localMaximal_rpow_lt_top`.  Both functions are monotone in `λ`
-  (`localMaximal_mono`, `localPotential_mono` and the integrated forms).
+  (`localMaximal_mono`, `localPotential_mono` and the integrated forms, in M00's `Basic.lean`).
 * **`p = 1`** (`section32_one`): for every `λ ∈ (0, 1)`, `T_λ μ ∈ L¹(Ω) ⟺ μ*_λ ∈ L¹(Ω) ⟺
   ∫ δ² dμ < ∞`.  By Tonelli on `{(x, y) : |x − y| < λδ(x)}` (`lintegral_lintegral_ball_swap`),
   `B(y, λ/(1+λ) δ(y)) ⊆ {x : |x − y| < λδ(x)} ⊆ B(y, λ/(1−λ) δ(y))`, and
@@ -75,30 +75,6 @@ omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- `truncMaximal μ R x` is monotone in `R`. -/
 theorem truncMaximal_mono (μ : Measure E) {R R' : ℝ} (h : R ≤ R') (x : E) :
     truncMaximal μ R x ≤ truncMaximal μ R' x := by
-  sorry
-
-omit [FiniteDimensional ℝ E] [BorelSpace E] in
-/-- `μ*_λ(x)` is monotone in `λ` (since `δ(x) ≥ 0`). -/
-theorem localMaximal_mono (Ω : Set E) (μ : Measure E) (x : E) {lam lam' : ℝ} (h : lam ≤ lam') :
-    localMaximal Ω lam μ x ≤ localMaximal Ω lam' μ x := by
-  sorry
-
-omit [FiniteDimensional ℝ E] [BorelSpace E] in
-/-- `T_λ μ(x)` is monotone in `λ` (since `δ(x) ≥ 0`). -/
-theorem localPotential_mono (Ω : Set E) (μ : Measure E) (x : E) {lam lam' : ℝ} (h : lam ≤ lam') :
-    localPotential Ω lam μ x ≤ localPotential Ω lam' μ x := by
-  sorry
-
-/-- Integrated monotonicity of `μ*_λ` in `λ`: `∫_Ω (μ*_λ)^p ≤ ∫_Ω (μ*_{λ'})^p` for `λ ≤ λ'`. -/
-theorem lintegral_localMaximal_rpow_mono (Ω : Set E) (μ : Measure E) {p : ℝ} (hp : 0 ≤ p)
-    {lam lam' : ℝ} (h : lam ≤ lam') :
-    ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localMaximal Ω lam' μ x ^ p := by
-  sorry
-
-/-- Integrated monotonicity of `T_λ μ` in `λ`: `∫_Ω (T_λ μ)^p ≤ ∫_Ω (T_{λ'} μ)^p` for `λ ≤ λ'`. -/
-theorem lintegral_localPotential_rpow_mono (Ω : Set E) (μ : Measure E) {p : ℝ} (hp : 0 ≤ p)
-    {lam lam' : ℝ} (h : lam ≤ lam') :
-    ∫⁻ x in Ω, localPotential Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localPotential Ω lam' μ x ^ p := by
   sorry
 
 omit [FiniteDimensional ℝ E] in

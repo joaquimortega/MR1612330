@@ -7,13 +7,15 @@ The paper proves: if `u ∈ L^p(Ω)` is subharmonic with `Δu = μ`, then `T_λ 
 `public import BrunaOrtegaCerda.Domain.Distance`, `@[expose] public noncomputable section`.
 
 **Depends on.**
-- M00 (`Defs.lean`): `bdist`, `localPotential`, `IsWeakLaplacian`. (`Basic.lean`): `closedBall_subset_of_lt_bdist`.
+- M00 (`Defs.lean`): `bdist`, `localPotential`, `IsWeakLaplacian`. (`Basic.lean`): `closedBall_subset_of_lt_bdist`,
+  `ennreal_rpow_le_rpow_of_nonpos` (the shared `ℝ≥0∞` antitonicity for exponents `≤ 0`, rv6 F1/F4).
 - M01 (`Foundations/Mollifier.lean`): `mollify`, `mollifierMass`, `mollifierMass_pos`, `enorm_mollify_le`.
 - M02 (`MeanValue.lean`): `exists_ae_lintegral_edist_rpow_le` (mean-value inequality, §3.3 form).
 - M05 (`Domain/Distance.lean`): `bdist_nonneg`, `bdist_eq_zero_of_notMem`, `continuous_bdist`, `measurable_bdist`,
   `ball_subset_of_le_one`, `bdist_comparable`, `setOf_dist_lt_subset_ball`.
 - Mathlib:
-  - `lintegral_mul_norm_pow_le` (Hölder with exponents `a + b = 1`, covers `p = 1`);
+  - `ENNReal.lintegral_mul_norm_pow_le` (Hölder with exponents `a + b = 1`, covers `p = 1`; namespace `ENNReal`,
+    not opened in `Section33.lean`);
   - `Measure.addHaar_ball_of_pos`, `measure_ball_lt_top`;
   - `lintegral_lintegral_swap`, `AEMeasurable.comp_snd`, `AEMeasurable.mul`, `Measurable.indicator`;
   - `lintegral_mono`, `lintegral_mono_ae`, `lintegral_add_right'`, `lintegral_const_mul'`, `lintegral_mul_const`,
@@ -21,12 +23,12 @@ The paper proves: if `u ∈ L^p(Ω)` is subharmonic with `Δu = μ`, then `T_λ 
   - `ae_restrict_of_ae`, `Measure.restrict_mono`, `AEStronglyMeasurable.mono_measure`, `AEStronglyMeasurable.eNorm`,
     `AEMeasurable.pow_const`;
   - `ENNReal.rpow_add_le_mul_rpow_add_rpow` (`(a + b)^p ≤ 2^{p−1}(a^p + b^p)`, `1 ≤ p`), `ENNReal.rpow_le_rpow`,
-    `ENNReal.rpow_le_rpow_of_nonpos`, `ENNReal.mul_rpow_of_nonneg`, `ENNReal.rpow_mul`, `ENNReal.rpow_add`, `ENNReal.rpow_neg`,
+    `ENNReal.mul_rpow_of_nonneg`, `ENNReal.rpow_mul`, `ENNReal.rpow_add`, `ENNReal.rpow_neg`,
     `ENNReal.rpow_natCast`, `ENNReal.inv_rpow`, `ENNReal.zero_rpow_of_pos`, `ENNReal.ofReal_rpow_of_pos`, `ENNReal.ofReal_mul`,
     `ENNReal.ofReal_pow`, `ENNReal.ofReal_inv_of_pos`, `ENNReal.ofReal_add`, `ENNReal.ofReal_toReal`, `ENNReal.mul_lt_top`;
   - `Real.eNorm_eq_ofReal_abs`. Mathlib renamed `enorm_*` to `eNorm_*` on 2026-11-06 (the old names are deprecated
     aliases). The notation `‖·‖ₑ` is unchanged.
-  - `lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top`, `MemLp.eLpNorm_lt_top`, `MemLp.aestronglyMeasurable`;
+  - `lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top`, `MemLp.eLpNorm_lt_top`, `LocallyIntegrableOn.aestronglyMeasurable`;
   - `Real.sqrt_pos`, `Real.sqrt_lt'`, `Real.mul_self_sqrt`, `Module.nontrivial_of_finrank_pos`.
 
 **Provides.**
@@ -83,7 +85,7 @@ Statement: for any measure `ν`, any set `S`, `f` a.e.-measurable for `ν.restri
 
 Proof. Write `ν_S = ν.restrict S`, so `ν_S univ = ν S` (`Measure.restrict_apply_univ`). Let `a = 1/p ∈ (0, 1]` and
 `b = 1 − 1/p ∈ [0, 1)`, so `a + b = 1`.
-1. Apply `lintegral_mul_norm_pow_le` with `f := f^p`, `g := 1` and exponents `a`, `b`.
+1. Apply `ENNReal.lintegral_mul_norm_pow_le` with `f := f^p`, `g := 1` and exponents `a`, `b`.
    - Side conditions: `hf.pow_const p`, `aemeasurable_const`, `0 ≤ a`, `0 ≤ b`.
    - It gives `∫⁻ (f^p)^a · 1^b dν_S ≤ (∫⁻ f^p dν_S)^a (∫⁻ 1 dν_S)^b`.
 2. Simplify:
@@ -96,7 +98,8 @@ Proof. Write `ν_S = ν.restrict S`, so `ν_S univ = ν S` (`Measure.restrict_ap
    `← ENNReal.rpow_mul` give `(1/p)·p = 1` and `(1 − 1/p)·p = p − 1` (`field_simp`).
 4. Commute the product (`mul_comm`).
 
-No case distinction is needed. For `p = 1` the exponent `b` is `0`, and `lintegral_mul_norm_pow_le` handles `q = 0`.
+No case distinction is needed. For `p = 1` the exponent `b` is `0`, and `ENNReal.lintegral_mul_norm_pow_le` handles
+`q = 0`.
 The values `ν S = 0` and `ν S = ∞` are allowed.
 
 ## 2. `enorm_mollify_rpow_le`
@@ -133,7 +136,8 @@ Also `δ(x) > 0`, since `0 ≤ dist x y < τ δ(x)`.
 indicator is `0` (`Set.indicator_empty`) and the integral is `0`.
 
 *Case `δ(y) > 0`.* Put `a := τδ(y)/(1+τ) > 0` and `ρ := τ/(1 − τ) · δ(y) > 0`.
-1. For `x ∈ S_y`, (ii) gives `τ δ(x) ≥ a`. Hence `f(x) ≤ ofReal(a)^{−n}` by `ENNReal.rpow_le_rpow_of_nonpos`
+1. For `x ∈ S_y`, (ii) gives `τ δ(x) ≥ a`. Hence `f(x) ≤ ofReal(a)^{−n}` by `ennreal_rpow_le_rpow_of_nonpos` (M00;
+   `ENNReal.rpow_le_rpow_of_nonpos` does not exist, rv6 F1)
    (`0 < ofReal a ≤ ofReal(τδ(x))`, exponent `−n ≤ 0`).
 2. `S_y ⊆ ball y ρ`, by `setOf_dist_lt_subset_ball hτ1 y` (M05).
 3. Therefore `S_y.indicator f ≤ (ball y ρ).indicator (fun _ ↦ ofReal(a)^{−n})` pointwise. Check it by cases `x ∈ S_y`,
@@ -212,7 +216,8 @@ Proof.
 ## 6. `exists_lintegral_localPotential_rpow_le` ((a) ⇒ (b), quantitative)
 
 Statement (`[Nontrivial E]`, `1 ≤ p`, `λ ∈ (0,1)`): `∃ C : ℝ, ∀ Ω u μ, IsWeakLaplacian Ω u μ → hμ →
-AEStronglyMeasurable u (volume.restrict Ω) → ∫⁻ x in Ω, T_λμ(x)^p ≤ ofReal C · ∫⁻ x in Ω, ‖u x‖ₑ^p`.
+∫⁻ x in Ω, T_λμ(x)^p ≤ ofReal C · ∫⁻ x in Ω, ‖u x‖ₑ^p`. (rv6 F6: the former hypothesis
+`AEStronglyMeasurable u (volume.restrict Ω)` is dropped; it follows from `h.1 : LocallyIntegrableOn u Ω`.)
 
 **Constants.**
 - `τ = √λ`.
@@ -223,7 +228,9 @@ AEStronglyMeasurable u (volume.restrict Ω) → ∫⁻ x in Ω, T_λμ(x)^p ≤ 
   `ENNReal.rpow_ne_top_of_ne_zero` (`ofReal c ≠ 0`), `V₁ < ⊤`, `2^{p−1} < ⊤` (`ENNReal.rpow_lt_top_of_nonneg`).
 - `C := K.toReal`, so `ofReal C = K` (`ENNReal.ofReal_toReal`).
 
-**Proof.** Fix `Ω u μ h hμ hu`, and put `g(y) := ‖u y‖ₑ^p`. Then `g` is a.e.-measurable on `Ω`
+**Proof.** Fix `Ω u μ h hμ`. First `hu : AEStronglyMeasurable u (volume.restrict Ω) := h.1.aestronglyMeasurable`
+(`LocallyIntegrableOn.aestronglyMeasurable`, which needs only `SecondCountableTopology E`, true for the
+finite-dimensional `E`; no hypothesis on `Ω`). Put `g(y) := ‖u y‖ₑ^p`. Then `g` is a.e.-measurable on `Ω`
 (`hu.eNorm.aemeasurable.pow_const p`, or `(hu.aemeasurable.eNorm).pow_const p`). Let
 `F(x) := ofReal(τδ(x))^{−n} · ∫⁻_{B(x,τδ(x))} g`.
 
@@ -258,7 +265,7 @@ Statement: the pinned one, without `hΩ` (see §0).
 
 Proof.
 1. `haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (by omega)`.
-2. Obtain `C` from §6 (`hp`, `hlam`). Apply it to `Ω u μ hΔ hμ hu.aestronglyMeasurable`.
+2. Obtain `C` from §6 (`hp`, `hlam`). Apply it to `Ω u μ hΔ hμ` (no measurability argument since rv6 F6).
 3. `∫⁻_Ω ‖u‖ₑ^p < ⊤`:
    - `(ENNReal.ofReal p).toReal = p` (`ENNReal.toReal_ofReal`, `p ≥ 0`);
    - `lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top` with `ofReal p ≠ 0` (`ENNReal.ofReal_pos.2`, `p > 0`),
@@ -338,13 +345,12 @@ theorem exists_ae_localPotential_le [Nontrivial E] {lam : ℝ} (hlam : lam ∈ I
   sorry
 
 /-- **(a) ⇒ (b), quantitative**: for `1 ≤ p` and `0 < λ < 1` there is `C` (depending on `n`,
-`p`, `λ`) with `∫_Ω (T_λ μ)^p ≤ C ∫_Ω |u|^p` whenever `Δu = μ` weakly on `Ω`, `μ` finite on the
-compact subsets of `Ω` and `u` a.e.-strongly measurable on `Ω`. -/
+`p`, `λ`) with `∫_Ω (T_λ μ)^p ≤ C ∫_Ω |u|^p` whenever `Δu = μ` weakly on `Ω` and `μ` is finite on
+the compact subsets of `Ω` (`u` is a.e.-strongly measurable on `Ω`, being locally integrable). -/
 theorem exists_lintegral_localPotential_rpow_le [Nontrivial E] {p : ℝ} (hp : 1 ≤ p) {lam : ℝ}
     (hlam : lam ∈ Ioo (0 : ℝ) 1) :
     ∃ C : ℝ, ∀ (Ω : Set E) (u : E → ℝ) (μ : Measure E), IsWeakLaplacian Ω u μ →
       (∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) →
-      AEStronglyMeasurable u (volume.restrict Ω) →
       ∫⁻ x in Ω, localPotential Ω lam μ x ^ p ≤ ENNReal.ofReal C * ∫⁻ x in Ω, ‖u x‖ₑ ^ p :=
   sorry
 
@@ -394,8 +400,9 @@ hypothesis `hΩ : IsOpen Ω`. (`hn` is kept for `Nontrivial E`.)
 
 ## 10. Requests
 
-- **Root file / README owner.** `BrunaOrtegaCerda.lean` should import `BrunaOrtegaCerda.Section33`.
+- **Root file / README owner.** Done: `BrunaOrtegaCerda.lean` imports `BrunaOrtegaCerda.Section33`.
 - **M09.** `section33` no longer takes `hΩ`; call it as `section33 hn hμ hp hu hΔ hlam`.
-  `exists_lintegral_localPotential_rpow_le` gives the norm bound if needed. The Tonelli lemmas of §3–§4 can be reused
+  `exists_lintegral_localPotential_rpow_le` gives the norm bound if needed; since rv6 F6 it is applied as
+  `hC Ω u μ hΔ hμ` (no measurability argument). The Tonelli lemmas of §3–§4 can be reused
   for the Fubini steps of §3.5 (p. 580), which have the same shape with `B(y, εδ(y))`.
 - None to M00, M02, M05: everything used is in their scaffolds.

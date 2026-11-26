@@ -42,13 +42,13 @@ Mathlib and `BrunaOrtegaCerda.Basic` (hence `Defs`), so that both module and pla
 | `lintegral_compl_ball_edist_rpow` (`∫_{\|x−y\| ≥ r} \|x−y\|^{-s} = σ_n r^{n−s}/(s−n)`) | M08 (`δ³/\|x−y\|^{n+1}`), M09 |
 | `lintegral_ball_log_rpow` (`∫_{B(x,r)} log(r/\|x−y\|)^p = σ_n Γ(p+1) n^{-p-1} rⁿ`) | M08, M09 (`n = 2`, p. 580), M10 |
 | `locallyIntegrable_norm_rpow`, `locallyIntegrable_log_norm` | M08, M11 |
-| `laplacian_comp_sub_left/right`, `laplacian_comp_smul`, `laplacian_comp_normSq`, `laplacian_mul` | M02, M08, M09 (`Δ[Φ((x−y)/τδ(y)) K(x,y)]`), M10 (Kelvin) |
+| `laplacian_comp_sub_left/right`, `laplacian_comp_smul`, `laplacian_comp_normSq`, `laplacian_mul` | M02, M08, M09 (`Δ[Φ((x−y)/τδ(y)) K(x,y)]`), M10 (Kelvin); `laplacian_mul` also M12, M13 (`laplacian_mul hf hg`, gradient form; replaces the deleted `BrOC.Disc.laplacian_mul`) |
 | `laplacian_eq_zero_of_notMem_tsupport`, `tsupport_laplacian_subset`, `hasCompactSupport_laplacian`, `contDiff_laplacian`, `continuousOn_laplacian` | everyone |
-| `integral_mul_laplacian_eq` (Green's identity), `integrable_mul_of_continuousOn` | M02, M08, M10, M12, M13 |
+| `integral_mul_laplacian_eq` (Green's identity), `integrable_mul_of_continuousOn` | M02, M08, M10 |
 | `abs_sub_taylor_two_le` | M08 (the Taylor polynomial `h_x` of §3.4) |
-| `iteratedFDeriv_two_apply_same`, `laplacian_eq_sum_fderiv_fderiv`, `integral_mul_fderiv_fderiv_eq` | helpers (second directional derivatives, one-direction Green); M08, M10, M12 |
-| `mollifier`, `mollify` and their API (`integral_mollifier`, `mollifier_le`, `mollifier_eq_max`, `enorm_mollify_le`, `ae_tendsto_mollify`, `tendsto_mollify_of_continuousAt`, `contDiffAt_mollify`, `laplacian_mollify`, `mollify_congr_ae`, `tendsto_mollify_atTop_of_memLp`) | M02, M07, M10, M11, M12 |
-| `contDiff_integral_kernel_mul`, `fderiv_integral_kernel_mul_apply`, `laplacian_integral_kernel_mul` | M02, M09, M12 |
+| `iteratedFDeriv_two_apply_same`, `laplacian_eq_sum_fderiv_fderiv`, `integral_mul_fderiv_fderiv_eq` | helpers (second directional derivatives, one-direction Green); M08, M10 |
+| `mollifier`, `mollify` and their API (`integral_mollifier`, `mollifier_le`, `mollifier_eq_max`, `enorm_mollify_le`, `ae_tendsto_mollify`, `tendsto_mollify_of_continuousAt`, `contDiffAt_mollify`, `laplacian_mollify`, `mollify_congr_ae`, `tendsto_mollify_atTop_of_memLp`) | M02, M07, M10, M11 |
+| `contDiff_integral_kernel_mul`, `fderiv_integral_kernel_mul_apply`, `laplacian_integral_kernel_mul` | M02, M09 |
 | `fundSol` (`Γ`), `fundSol_of_finrank_eq_two`, `fundSol_neg`, `fundSol_sub_comm`, `fundSol_smul_of_ne_two`, `fundSol_smul_of_eq_two`, `contDiffOn_fundSol`, `laplacian_fundSol`, `harmonicOnNhd_fundSol`, `locallyIntegrable_fundSol`, `norm_fderiv_fundSol` | M08, M09, M10, M11 |
 | `exists_norm_iteratedFDeriv_fundSol_le` (`‖D^kΓ(x)‖ ≤ C_k ‖x‖^{2−n−k}`), `norm_iteratedFDeriv_fundSol_smul` (homogeneity) | M08, M10 |
 | `integral_fundSol_mul_laplacian` (`Φ(x) = ∫ Γ(x − y) ΔΦ(y) dy`) | M08, M09, M10, M11 |
@@ -1528,8 +1528,9 @@ theorem fundSol_le_fundSolReg [Nontrivial E] {ε : ℝ} (hε : 0 < ε) {x : E} (
   sorry
 
 /-- `Γ_ε ≤ G(ε²)` on `B̄(0, ε)`, `G(ε²)` being the value of `Γ` on the sphere of radius `ε`.
-(Outside `B(0, ε)`, `Γ_ε = Γ ≥ G(ε²)`.) -/
-theorem fundSolReg_le {ε : ℝ} (hε : 0 < ε) {x : E} (hx : ‖x‖ ≤ ε) :
+(Outside `B(0, ε)`, `Γ_ε = Γ ≥ G(ε²)`.  For `ε = 0` the hypothesis forces `x = 0` and both sides
+are `G(0)`.) -/
+theorem fundSolReg_le {ε : ℝ} {x : E} (hx : ‖x‖ ≤ ε) :
     fundSolReg ε x ≤ fundProfile E (ε ^ 2) :=
   sorry
 
@@ -1542,6 +1543,12 @@ theorem fundSolReg_mono [Nontrivial E] {ε ε' : ℝ} (hε : 0 < ε) (hεε' : �
 theorem fundSolReg_sub_fundSol_smul [Nontrivial E] {ε : ℝ} (hε : 0 < ε) {x : E} (hx : x ≠ 0) :
     fundSolReg ε x - fundSol x =
       ε ^ (2 - (finrank ℝ E : ℝ)) * (fundSolReg 1 (ε⁻¹ • x) - fundSol (ε⁻¹ • x)) :=
+  sorry
+
+/-- `Γ_ε − Γ` is integrable: it vanishes off `B̄(0, ε)`, where `Γ` is integrable and `Γ_ε` is
+continuous. -/
+theorem integrable_fundSolReg_sub_fundSol [Nontrivial E] {ε : ℝ} (hε : 0 < ε) :
+    Integrable fun x : E ↦ fundSolReg ε x - fundSol x :=
   sorry
 
 /-- `‖Γ_ε − Γ‖_{L¹} ≤ ε²` (the integrand vanishes off `B(0, ε)` and is at most `G(ε²) − Γ`
@@ -1607,7 +1614,7 @@ computation appears earlier. The computation is `lintegral_ball_log_rpow`:
 - **README owner.** Done: README §3 lists `Foundations/Calculus.lean`, `Foundations/Radial.lean`,
   `Foundations/Mollifier.lean`, `Foundations/Fundamental.lean`.
 - **Root file.** Done: the root imports `BrunaOrtegaCerda.MeanValue`, which imports all four files.
-- **M12/M13 (rv1 F7).** `laplacian_mul` (this module) and M02's `isWeakLaplacian_of_contDiffOn` are the shared
-  versions; the M12 fixer deletes `BrOC.Disc.laplacian_mul` and derives its lemmas from these (a plain file may
-  import these modules). The "used by M12" entries of the Provides table refer to that.
+- **M12/M13 (rv1 F7).** Done: `laplacian_mul` (this module, called as `laplacian_mul hf hg`) and M02's
+  `isWeakLaplacian_of_contDiffOn` are the shared versions; `BrOC.Disc.laplacian_mul` was deleted by the M12–M17
+  fixer, and `Disc/Calculus.lean` imports `Foundations/Calculus.lean`. M13 also uses `contDiff_laplacian`.
 - None to other modules.

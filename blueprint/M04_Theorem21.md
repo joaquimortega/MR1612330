@@ -168,7 +168,7 @@ ENNReal.ofReal_ne_top`), so `μ(B(x,t)) ofReal t^{α−n} = ∞` (`ENNReal.top_m
 3. Given `μ`. *Case A*: some ball `B(x₀, r₀)` has `μ = ∞`. Then `μ*_α ≡ ∞` (§1.7), so
    `∫ (μ*_α)^p = ∫ ∞ = ∞ · volume univ = ∞` (`ENNReal.top_rpow_of_pos`, `lintegral_const`, `volume univ ≠ 0`
    because `0 < ω ≤ volume univ`), and the right side is `ofReal C · ∞ = ∞` (`ENNReal.mul_top`, `ofReal C ≠ 0`).
-4. *Case B*: all balls have finite mass (`push_neg`, `lt_top_iff_ne_top`). `SigmaFinite μ` (§1.8), hence `SFinite μ̃` (instance). Then
+4. *Case B*: all balls have finite mass (`push Not` — `push_neg` is deprecated — and `lt_top_iff_ne_top`). `SigmaFinite μ` (§1.8), hence `SFinite μ̃` (instance). Then
    `∫ (T_α μ)^p = ∫ (ofReal(n−α) A(μ̃))^p` (§1.3) `= ofReal(n−α)^p ∫ A(μ̃)^p` (`ENNReal.mul_rpow_of_nonneg`,
    `lintegral_const_mul'` with `ENNReal.rpow_ne_top_of_nonneg`)
    `≤ ofReal(n−α)^p ofReal C₀ ∫_E C(μ̃)^p` ((CMS) with `U = univ`, hypothesis §1.4, `Measure.restrict_univ`)

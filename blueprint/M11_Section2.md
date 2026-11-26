@@ -12,10 +12,11 @@ are in `Defs.lean` (M00); Theorem 2.1 is M04.
 
 **Depends on.**
 - M00 (`Defs.lean`): `IsWeakLaplacian`, `IsTestFunction`, `rieszPotential`, `fracMaximal`. `Basic.lean`:
-  `measurable_rieszPotential`.
+  `measurable_rieszPotential`, `ennreal_rpow_le_rpow_of_nonpos` (the shared `ℝ≥0∞` antitonicity, rv4 F1).
 - M01:
   - `Radial.lean`: `sphereArea`, `sphereArea_pos`, `lintegral_compl_ball_comp_norm_sub`.
-  - `Mollifier.lean`: `mollify`, `ae_tendsto_mollify`, `tendsto_mollify_atTop_of_memLp`.
+  - `Mollifier.lean`: `mollify`, `ae_tendsto_mollify`, `tendsto_mollify_atTop_of_memLp`, `enorm_mollify_le`,
+    `mollifierMass` (for the `L^∞` forms).
   - `Fundamental.lean`: `fundSol`, `fundSol_sub_comm`, `integral_fundSol_mul_laplacian`.
   - `Calculus.lean`: `laplacian_eq_zero_of_notMem_tsupport`.
 - M02:
@@ -65,8 +66,14 @@ are in `Defs.lean` (M00); Theorem 2.1 is M04.
     `Nat.cast_add_one_pos`;
   - `Continuous.bounded_above_of_compact_support`, `ContDiff.continuous`, `isClosed_tsupport`;
   - order and algebra: `edist_self`, `edist_comm`, `mem_closedBall`, `abs_of_nonpos`, `nonpos_iff_eq_zero`,
-    `Nat.one_le_iff_ne_zero`, `ENNReal.toReal_nonneg`, `mul_le_mul_of_nonneg_left`, `add_le_add_right`,
-    `le_iSup_of_le`, `eq_top_iff`, `top_unique`, `mul_ne_zero`, `le_max_left`.
+    `Nat.one_le_iff_ne_zero`, `ENNReal.toReal_nonneg`, `mul_le_mul_of_nonneg_left`, `add_le_add_left`
+    (`add_le_add_left : b ≤ c → ∀ a, b + a ≤ c + a` in this Mathlib; `add_le_add_right` is the other orientation,
+    rv4 F2), `le_iSup_of_le`, `eq_top_iff`, `top_unique`, `mul_ne_zero`, `le_max_left`;
+  - for the `L^∞` forms (§7a) and the `L¹_loc` form of the converse: `ae_le_eLpNormEssSup`, `eLpNorm_exponent_top`,
+    `MemLp.eLpNorm_ne_top`, `ENNReal.ofReal_le_iff_le_toReal`, `ENNReal.toReal_le_of_le_ofReal`,
+    `memLp_top_of_bound`, `Measure.addHaar_ball_of_pos`, `ENNReal.le_div_iff_mul_le`, `ENNReal.ofReal_div_of_pos`,
+    `ae_restrict_iUnion_iff`, `Metric.iUnion_closedBall_nat`, `ae_lt_top'`, `locallyIntegrable_iff`,
+    `locallyIntegrableOn_univ`, `le_abs_self`, `neg_abs_le`.
 
 **Provides.**
 
@@ -74,12 +81,14 @@ are in `Defs.lean` (M00); Theorem 2.1 is M04.
 |---|---|---|
 | `subharmonic_Lp_plane` | **main**: `n = 2` ⇒ `u = 0` a.e., `μ = 0` | comparator |
 | `subharmonic_Lp_newtonian` | **main**: `n ≥ 3` ⇒ `−u = c_n T₂μ` a.e., `T₂μ ∈ L^p`, `p > n/(n−2)` unless `μ = 0` | comparator |
-| `exists_subharmonic_Lp_iff` | claim 5: `∃ u` ⟺ `T₂μ ∈ L^p` (`n ≥ 3`) | comparator (proposed), M04 corollary |
-| `subharmonic_Lp_of_rieszPotential` | converse: `−c_n T₂μ` is an `L^p` solution | comparator (proposed) |
+| `exists_subharmonic_Lp_iff` | claim 5: `∃ u` ⟺ `T₂μ ∈ L^p` (`n ≥ 3`) | comparator (README main results), M04 corollary |
+| `subharmonic_Lp_of_rieszPotential` | converse: `−c_n T₂μ` is an `L^p` solution | comparator (README main results) |
+| `exists_subharmonic_Linfty_iff`, `exists_subharmonic_Linfty_iff_of_eq_two` (added, rv4 F5) | claim 5 at `p = ∞`: a bounded `u` exists iff `T₂μ` is bounded a.e. (`n ≥ 3`), iff `μ = 0` (`n = 2`) | optional comparator additions (README decision) |
 | `exists_subharmonic_Lp_iff_of_eq_two`, `exists_subharmonic_Lp_iff_fracMaximal` | `n = 2`: `∃ u ⟺ μ = 0`; `n ≥ 3`, `p > 1`: `∃ u ⟺ μ*_2 ∈ L^p` | formalization.yaml |
 | `harmonic_Lp_eq_zero`, `weakHarmonic_Lp_ae_eq_zero`, `subharmonic_Lp_unique`, `subharmonic_Lp_nonpos` | claims 1, 2 | — |
 | `subharmonic_Lp_ae_eq_integral_fundSol`, `subharmonic_Lp_dominates`, `subharmonic_Lp_exponent` | claim 4 in M01's normalisation; the domination `|u| ≳ |x|^{2−n}`; the exponent | — |
 | `measure_lt_top_of_rieszPotential_lt_top`, `measure_singleton_eq_zero_of_rieszPotential_lt_top`, `ae_rieszPotential_lt_top`, `setLIntegral_rieszPotential_lt_top`, `measure_ball_mul_le_rieszPotential`, `lintegral_compl_ball_edist_rpow_eq_top` | facts on `T_α μ` for any measure | anyone |
+| `integrable_fundSol_mul_laplacian`, `isWeakLaplacian_newtonPotential` | the converse under the weaker hypothesis "`T₂μ` integrable on compact sets" (generalized from `T₂μ ∈ L^p`, so that it covers `L^∞`) | — |
 
 ---
 
@@ -123,7 +132,8 @@ The roles are: `u * η_R ↔ h_R` (both `≥ u`, nondecreasing in `R`, tending t
 **Conventions.**
 - `E` is a finite-dimensional real inner product space, `n = finrank ℝ E`, `volume` its Lebesgue measure.
 - `p : ℝ`, `1 ≤ p`, and "`u ∈ L^p`" is `MemLp u (ENNReal.ofReal p) volume` (README §2.5). Since
-  `ENNReal.ofReal p ≠ ∞`, this builds in `p < ∞`, which the claims need (N11-1). M02's lemmas take `p : ℝ≥0∞`; pass
+  `ENNReal.ofReal p ≠ ∞`, this builds in `p < ∞`, which claims 1–4 need (N11-1). Claim 5 also holds at `p = ∞`;
+  it is stated separately with `MemLp u ∞ volume` (§7a). M02's lemmas take `p : ℝ≥0∞`; pass
   `ENNReal.one_le_ofReal.2 hp` and `ENNReal.ofReal_ne_top`.
 - "Subharmonic `u` with `Δu = μ`" is `IsWeakLaplacian univ u μ` (README §2.3).
 - Local finiteness on `Ω = univ` is `hμ : ∀ K : Set E, IsCompact K → μ K < ∞` (README §2.4 with the vacuous
@@ -154,17 +164,21 @@ helpers. The 23 `sorry`s, each estimated at ≤ 50 lines of Lean, are listed bel
 - §6: `exists_measure_ball_pos`, `measure_ball_mul_le_rieszPotential`, `lintegral_compl_ball_edist_rpow_eq_top`,
   `subharmonic_Lp_dominates`, `div_lt_of_lintegral_rieszPotential_rpow_lt_top`;
 - §7: `measure_lt_top_of_rieszPotential_lt_top`, `setLIntegral_rieszPotential_lt_top`, `memLp_newtonPotential`,
-  `integrable_fundSol_mul_laplacian`, `isWeakLaplacian_newtonPotential`.
+  `integrable_fundSol_mul_laplacian`, `isWeakLaplacian_newtonPotential`;
+- §7a (`p = ∞`, rv4 F5): `exists_ae_lintegral_iSup_meanValueKernel_le`, `memLp_top_newtonPotential`,
+  `exists_subharmonic_Linfty_iff` (`exists_subharmonic_Linfty_iff_of_eq_two` is proved in the scaffold).
 
 **Instances.** `exists_measure_ball_pos` omits `[InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E]`;
 `measure_ball_mul_le_rieszPotential`, `measure_singleton_eq_zero_of_rieszPotential_lt_top` and
 `measure_lt_top_of_rieszPotential_lt_top` omit `[FiniteDimensional ℝ E]` (`omit … in`). Statements that mention
 `volume`, `fundSol`, `sphereArea` or `meanValueKernel` need `[FiniteDimensional ℝ E]`.
 
-**Antitonicity of `ℝ≥0∞` powers with a nonpositive exponent** is used three times (§§7–8). It is a two-line inline
-`have` (do not import `Harmonic/LayerCake.lean`, a plain file):
-for `a ≤ b` and `z ≤ 0`, `b ^ z ≤ a ^ z`:
-`rw [← neg_neg z, ENNReal.rpow_neg, ENNReal.rpow_neg]; exact ENNReal.inv_le_inv.2 (ENNReal.rpow_le_rpow hab (neg_nonneg.2 hz))`.
+**Antitonicity of `ℝ≥0∞` powers with a nonpositive exponent** is used twice (§6, `measure_ball_mul_le_rieszPotential`,
+and §7, `measure_lt_top_of_rieszPotential_lt_top`). Use M00's shared lemma
+`BrOC.ennreal_rpow_le_rpow_of_nonpos (hxy : x ≤ y) (hz : z ≤ 0) : y ^ z ≤ x ^ z` (`Basic.lean`, a module, already
+imported; rv4 F1, rv6 F4; M03's plain-file copy was deleted). Mathlib has no `ENNReal.rpow_le_rpow_of_nonpos`.
+(The earlier inline snippet `rw [← neg_neg z, ENNReal.rpow_neg, ENNReal.rpow_neg]` did not compile: the second
+rewrite hits the term produced by the first; the M00 proof passes explicit arguments.)
 
 ---
 
@@ -175,7 +189,7 @@ for `a ≤ b` and `z ≤ 0`, `b ^ z ≤ a ^ z`:
 **`newtonConst_pos`** (`3 ≤ n`). With `Nontrivial E` (from `hn`): `(n : ℝ) − 2 > 0` and `sphereArea_pos`, so
 `inv_pos.2 (mul_pos _ sphereArea_pos)`.
 
-**`neg_fundSol_eq`** (`n ≠ 2`). Unfold `fundSol`; `if_neg hn` leaves `−(‖z‖^{2−n}) / ((n−2)σ_n)`. Then
+**`neg_fundSol_eq`** (`n ≠ 2`). Unfold `fundSol`; `ite_eq_right hn` (`if_neg` is deprecated) leaves `−(‖z‖^{2−n}) / ((n−2)σ_n)`. Then
 `neg_div`, `neg_neg`, `div_eq_inv_mul`; the result is `newtonConst E * ‖z‖^{2−n}` by definition (`rfl`).
 (If `σ_n = 0`, both sides are `0`; no case split is needed since the rewriting is an identity.)
 
@@ -186,7 +200,8 @@ Rewrite `fundSol (x − y) = −(−fundSol (x − y))` and use `neg_fundSol_eq 
   and `0 ^ s` is `⊤` for `s < 0` (`ENNReal.zero_rpow_of_neg`) or `0` for `s > 0` (`ENNReal.zero_rpow_of_pos`);
   `toReal` of either is `0` (`ENNReal.toReal_top`).
 - `x ≠ y`: `edist x y = ofReal ‖x − y‖` (`edist_dist`, `dist_eq_norm`), `‖x − y‖ > 0`, so
-  `ofReal ‖x − y‖ ^ s = ofReal (‖x − y‖ ^ s)` (`ENNReal.ofReal_rpow_of_pos`) and `toReal_ofReal` (`Real.rpow_nonneg`).
+  `ofReal ‖x − y‖ ^ s = ofReal (‖x − y‖ ^ s)` (`ENNReal.ofReal_rpow_of_pos`) and `ENNReal.toReal_ofReal`
+  (`Real.rpow_nonneg`).
 
 **`enorm_fundSol_sub_le`** (`3 ≤ n`). By the previous lemma (`n ≠ 2`),
 `‖fundSol (x − y)‖ₑ = ‖c t‖ₑ` with `c = newtonConst E > 0`, `t = (edist x y ^ s).toReal ≥ 0` (`eNorm_neg`). Then
@@ -221,7 +236,8 @@ hypothesis), `hu.sub hv : MemLp (u − v) (ofReal p) volume` (`MemLp.sub`; `u �
 
 Notation: `g k := (k : ℝ) + 1`; `hgpos : 0 < g k` (`Nat.cast_add_one_pos`);
 `hg : Tendsto g atTop atTop` (`Filter.tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop`);
-`g` is monotone (`add_le_add_right (Nat.cast_le.2 hkl) 1`).
+`g` is monotone (`add_le_add_left (Nat.cast_le.2 hkl) 1`, which gives `k + 1 ≤ l + 1` in this Mathlib; or
+`by gcongr`. `add_le_add_right` would give `1 + k ≤ 1 + l` and fails to elaborate here, rv4 F2).
 
 **`ae_ofReal_neg_eq_lintegral_iSup`** (`[Nontrivial E]`, `hμ`).
 1. Filter upwards in `h.ae_mollify_sub_eq_lintegral (fun K hK _ ↦ hμ K hK)`. Fix such an `x`. For each `k`, the
@@ -320,7 +336,7 @@ rewrite the right side with `integral_fundSol_eq_neg_rieszPotential hn hfin`. Ap
 
 ## 6. `p > n/(n − 2)` unless `μ = 0`
 
-**`exists_measure_ball_pos`.** By contradiction (`push_neg`): `μ (ball 0 ρ) = 0` for every `ρ > 0`
+**`exists_measure_ball_pos`.** By contradiction (`push Not`; `push_neg` is deprecated in this Mathlib, rv4 F4): `μ (ball 0 ρ) = 0` for every `ρ > 0`
 (`nonpos_iff_eq_zero`). Then `μ univ = μ (⋃ₖ ball 0 (k + 1)) = 0` (`Metric.iUnion_ball_nat_succ`,
 `measure_iUnion_null`), so `μ = 0` (`Measure.measure_univ_eq_zero`).
 
@@ -331,7 +347,7 @@ rewrite the right side with `integral_fundSol_eq_neg_rieszPotential hn hfin`. Ap
 `edist x y ≤ edist x a + edist a y ≤ edist a x + edist a x = 2 · edist a x` (`edist_triangle`, `edist_comm`,
 `two_mul`; `edist a y = ofReal (dist a y) ≤ ofReal (dist a x) = edist a x` by `edist_dist`,
 `ENNReal.ofReal_le_ofReal`, `dist_comm`, `hy.le.trans hx`), and then the antitonicity of `t ↦ t^{α−n}`
-(`α − n ≤ 0`; inline `have`, §0). (If `x = a`, then `ρ ≤ 0` and the ball is empty; no case split is needed.)
+(`α − n ≤ 0`; `ennreal_rpow_le_rpow_of_nonpos`, M00, §0). (If `x = a`, then `ρ ≤ 0` and the ball is empty; no case split is needed.)
 
 **`lintegral_compl_ball_edist_rpow_eq_top`** (`[Nontrivial E]`, `ρ > 0`, `s ≤ n`). Let
 `f t := ENNReal.ofReal t ^ (−s)` (measurable: `ENNReal.measurable_ofReal.pow_const _`) and `a := (n : ℝ) − 1 − s`,
@@ -391,14 +407,19 @@ matches by `newtonConst_eq`, `rfl`), `lintegral_rieszPotential_rpow_lt_top_of_su
 
 ## 7. The converse: Newtonian potentials in `L^p` are solutions
 
-Throughout, `hT : ∫⁻ x, T₂μ(x)^p < ∞`. **No** local finiteness hypothesis is assumed, since it follows from `hT`.
+Throughout (except where `hT` is said to be local), `hT : ∫⁻ x, T₂μ(x)^p < ∞`. **No** local finiteness
+hypothesis is assumed, since it follows from `hT`. The two Fubini lemmas `integrable_fundSol_mul_laplacian` and
+`isWeakLaplacian_newtonPotential` only need the local form `hT : ∀ K, IsCompact K → ∫⁻ x in K, T₂μ(x) < ∞`
+(generalized from `T₂μ ∈ L^p` so that they also serve the `L^∞` case, §7a); for `T₂μ ∈ L^p`, `1 ≤ p`, pass
+`fun K hK ↦ setLIntegral_rieszPotential_lt_top hp hT hK`.
 
 **`measure_lt_top_of_rieszPotential_lt_top`** (`α ≤ n`).
 1. `hK.isBounded.subset_closedBall x₀` gives `r` with `K ⊆ closedBall x₀ r`. Put `ρ := max r 1 > 0`, so
    `K ⊆ closedBall x₀ ρ` (`closedBall_subset_closedBall (le_max_left _ _)`).
 2. `b := (ofReal ρ)^{α−n} > 0` (`ENNReal.rpow_pos (ENNReal.ofReal_pos.2 hρ) ENNReal.ofReal_ne_top`).
 3. `b · μ K = ∫⁻_K b dμ ≤ ∫⁻_K edist x₀ y ^ {α−n} dμ ≤ T_α μ(x₀) < ∞`. The middle step: for `y ∈ K`,
-   `edist x₀ y = ofReal (dist x₀ y) ≤ ofReal ρ` (`mem_closedBall`, `dist_comm`); then antitonicity (§0) and
+   `edist x₀ y = ofReal (dist x₀ y) ≤ ofReal ρ` (`mem_closedBall`, `dist_comm`); then antitonicity
+   (`ennreal_rpow_le_rpow_of_nonpos`, §0) and
    `setLIntegral_mono' hK.measurableSet`.
 4. `ENNReal.lt_top_of_mul_ne_top_right _ hb.ne'`.
 
@@ -419,7 +440,7 @@ Throughout, `hT : ∫⁻ x, T₂μ(x)^p < ∞`. **No** local finiteness hypothes
   (`ENNReal.rpow_le_rpow`, `ENNReal.mul_rpow_of_nonneg`, `lintegral_const_mul`, `ENNReal.mul_lt_top`,
   `ENNReal.rpow_lt_top_of_nonneg hp.le eNorm_ne_top`).
 
-**`integrable_fundSol_mul_laplacian`** (`3 ≤ n`, `1 ≤ p`, `[SFinite μ]`, `Φ` a test function on `univ`).
+**`integrable_fundSol_mul_laplacian`** (`3 ≤ n`, `[SFinite μ]`, local `hT`, `Φ` a test function on `univ`).
 Let `F (x, y) := fundSol (x − y) · ΔΦ(x)`.
 1. **Measurability.** `hΔ : Continuous (Δ Φ) := (hΦ.laplacian.contDiff (k := 0)).continuous`. By
    `fundSol_sub_eq_neg_toReal`, `F = fun z ↦ −(c (edist z.1 z.2 ^ s).toReal) · ΔΦ z.1` (`funext`). It is measurable:
@@ -435,32 +456,38 @@ Let `F (x, y) := fundSol (x − y) · ΔΦ(x)`.
      (`laplacian_eq_zero_of_notMem_tsupport`). So `‖ΔΦ x‖ₑ ≤ K.indicator (fun _ ↦ ofReal M) x`.
    - Therefore `∫⁻ ‖F‖ₑ ≤ ∫⁻ K.indicator (fun x ↦ ofReal M · ofReal c · T₂μ x)`
      `= ofReal M · ofReal c · ∫⁻_K T₂μ` (`lintegral_indicator (isClosed_tsupport _).measurableSet`,
-     `lintegral_const_mul'`) `< ∞` (`setLIntegral_rieszPotential_lt_top hp hT hΦ.hasCompactSupport`,
-     `ENNReal.mul_lt_top`).
+     `lintegral_const_mul'`) `< ∞` (`hT K hΦ.hasCompactSupport`, `ENNReal.mul_lt_top`).
 3. `Integrable` is the conjunction `⟨AEStronglyMeasurable, HasFiniteIntegral⟩` (a `def`; use `⟨_, _⟩`).
 
-**`isWeakLaplacian_newtonPotential`** (`3 ≤ n`, `1 ≤ p`). `Nontrivial E`; `c := newtonConst E`;
+**`isWeakLaplacian_newtonPotential`** (`3 ≤ n`, local `hT`). `Nontrivial E`; `c := newtonConst E`;
 `v x := −(c (T₂μ x).toReal)`.
-1. `hfin := ae_rieszPotential_lt_top (by linarith) hT`; `obtain ⟨x₀, hx₀⟩ := hfin.exists`.
+1. `hfin : ∀ᵐ x, T₂μ(x) < ∞`. For each `k : ℕ`, `hT (closedBall 0 k) (isCompact_closedBall 0 k) |>.ne` and
+   `ae_lt_top (measurable_rieszPotential 2 μ)` (on `volume.restrict (closedBall 0 k)`) give
+   `∀ᵐ x ∂volume.restrict (closedBall 0 k), T₂μ(x) < ∞`; `ae_restrict_iUnion_iff` and
+   `Metric.iUnion_closedBall_nat` (with `Measure.restrict_univ`) give `hfin`. (For `T₂μ ∈ L^p` this is also
+   `ae_rieszPotential_lt_top`.) `obtain ⟨x₀, hx₀⟩ := hfin.exists`.
 2. `μ` is finite on compact sets: `measure_lt_top_of_rieszPotential_lt_top (α := 2) _ hx₀`. Hence
    `have : IsFiniteMeasureOnCompacts μ := ⟨…⟩`, and `SFinite μ` follows by `inferInstance` (σ-compact `E`,
    `SigmaFinite.of_isFiniteMeasureOnCompacts`). (Alternatively build `IsRadonOn univ μ` and use
    `IsRadonOn.sigmaFinite isOpen_univ`.)
-3. Local integrability:
-   `((memLp_newtonPotential (by linarith) c hT).locallyIntegrable (ENNReal.one_le_ofReal.2 hp)).locallyIntegrableOn univ`.
+3. Local integrability: `locallyIntegrableOn_univ.2` and `locallyIntegrable_iff.2`: for compact `K`,
+   `IntegrableOn v K` is `⟨measurability, ∫⁻_K ‖v‖ₑ < ∞⟩`; `v` is measurable as in `memLp_newtonPotential`, and
+   `‖v x‖ₑ ≤ ‖c‖ₑ T₂μ(x)` (as there) gives `∫⁻_K ‖v‖ₑ ≤ ‖c‖ₑ ∫⁻_K T₂μ < ∞` (`lintegral_mono`,
+   `lintegral_const_mul'`, `hT K hK`, `ENNReal.mul_lt_top`).
 4. Identity, for a test function `Φ` on `univ`:
    - `∫ v ΔΦ = ∫ x, (∫ y, fundSol (x − y) ∂μ) · ΔΦ x`
      (`integral_congr_ae`, with `hfin` and `integral_fundSol_eq_neg_rieszPotential hn`);
    - `= ∫ x, ∫ y, fundSol (x − y) · ΔΦ x ∂μ` (`integral_mul_const`, pointwise in `x`);
    - `= ∫ y, ∫ x, fundSol (x − y) · ΔΦ x ∂volume ∂μ`
-     (`integral_integral_swap (integrable_fundSol_mul_laplacian hn hp hT hΦ)`);
+     (`integral_integral_swap (integrable_fundSol_mul_laplacian hn hT hΦ)`);
    - `= ∫ y, Φ y ∂μ`: pointwise in `y`, `fundSol (x − y) = fundSol (y − x)` (`fundSol_sub_comm`) and
      `integral_fundSol_mul_laplacian (hΦ.contDiff (k := 2)) hΦ.hasCompactSupport y`.
 
    No integrability of `Φ` with respect to `μ` is needed: the last step is a pointwise equality of integrands.
 
-**`subharmonic_Lp_of_rieszPotential`** (main form; proved). `⟨memLp_newtonPotential (by linarith) _ hT,
-isWeakLaplacian_newtonPotential hn hp hT⟩`; the constant matches by `newtonConst_eq` (`rfl`).
+**`subharmonic_Lp_of_rieszPotential`** (main form; proved; statement unchanged). `⟨memLp_newtonPotential
+(by linarith) _ hT, isWeakLaplacian_newtonPotential hn fun _ hK ↦ setLIntegral_rieszPotential_lt_top hp hT hK⟩`;
+the constant matches by `newtonConst_eq` (`rfl`).
 
 **`exists_subharmonic_Lp_iff`** (proved).
 - (⇒) `lintegral_rieszPotential_rpow_lt_top_of_subharmonic hn hp hμ hu h`.
@@ -469,6 +496,63 @@ isWeakLaplacian_newtonPotential hn hp hT⟩`; the constant matches by `newtonCon
 **`exists_subharmonic_Lp_iff_of_eq_two`** (proved).
 - (⇒) `(subharmonic_Lp_plane hn hp hμ hu h).2`.
 - (⇐) `rintro rfl`. Take `u = 0`: `MemLp.zero`, and `isWeakLaplacian_zero_iff.2 ⟨locallyIntegrableOn_zero, fun Φ _ ↦ by simp⟩`.
+
+## 7a. `p = ∞`: claim 5 for bounded solutions (rv4 F5)
+
+The paper announces `1 ≤ p ≤ ∞` (p. 571) and its conclusion "the question is equivalent to `T₂μ ∈ L^p`" survives
+at `p = ∞`, although Liouville, `u ≤ 0`, uniqueness and the representation fail there (N11-1). The `p < ∞`
+assumption is used only by the argument `u * η_R → 0`; for bounded `u` the uniform bound
+`|u * η_R − u| ≲ ‖u‖_∞` replaces it. (Classically: Riesz decomposition plus Liouville for harmonic functions
+bounded below; for `n = 2`, bounded subharmonic functions on `ℝ²` are constant.)
+
+**`exists_ae_lintegral_iSup_meanValueKernel_le`** (`[Nontrivial E]`, `hμ`, `hu : MemLp u ∞ volume`, `h`).
+1. *Bound on `u`.* `M := (eLpNorm u ∞ volume).toReal ≥ 0`. `ae_le_eLpNormEssSup` (with `eLpNorm_exponent_top`)
+   gives `∀ᵐ x, ‖u x‖ₑ ≤ eLpNorm u ∞ volume`, and `hu.eLpNorm_ne_top` with the
+   rewriting (`Real.eNorm_eq_ofReal_abs`, `ENNReal.ofReal_le_iff_le_toReal`) gives `hM : ∀ᵐ x, |u x| ≤ M`.
+2. *Uniform bound on the mollifications.* Let `M₁ := (mollifierMass E)⁻¹ · volume.real (ball 0 1) · M`. For every
+   `x` and `R > 0`, `|mollify R u x| ≤ M₁`:
+   - `‖mollify R u x‖ₑ ≤ ofReal(c_E R^{−n}) ∫⁻_{B(x,R)} ‖u‖ₑ` (`enorm_mollify_le hR`, M01);
+   - `∫⁻_{B(x,R)} ‖u‖ₑ ≤ ofReal M · volume (B(x,R))` (`lintegral_mono_ae (ae_restrict_of_ae …)` from `hM`,
+     `setLIntegral_const`);
+   - `volume (B(x,R)) = ofReal(Rⁿ) · volume (ball 0 1)` (`Measure.addHaar_ball_of_pos`), and
+     `volume (ball 0 1) = ofReal (volume.real (ball 0 1))` (`ofReal_measureReal`, finite);
+   - so `‖mollify R u x‖ₑ ≤ ofReal(c_E R^{−n} M Rⁿ V₁) = ofReal M₁` (`ENNReal.ofReal_mul`, `R^{−n} Rⁿ = 1`), i.e.
+     `|mollify R u x| ≤ M₁` (`Real.eNorm_eq_ofReal_abs`, `ENNReal.ofReal_le_ofReal_iff`, `M₁ ≥ 0`).
+3. `C := M₁ + M`. Filter upwards in `h.ae_mollify_sub_eq_lintegral (fun K hK _ ↦ hμ K hK)` and `hM`. For each `k`,
+   with `R = k + 1` (`Nat.cast_add_one_pos`, `subset_univ`): `a k := ∫⁻ y, meanValueKernel (k + 1) (x − y) ∂μ =
+   ofReal (mollify (k+1) u x − u x) ≤ ofReal C` (`ENNReal.ofReal_le_ofReal`; `mollify … ≤ M₁` by `le_abs_self`,
+   `−u x ≤ M` by `neg_abs_le` and `hM`; `linarith`).
+4. Monotone convergence as in §3, step 5 (`lintegral_iSup`; measurable and monotone in `k` by
+   `measurable_meanValueKernel`, `meanValueKernel_mono`): `∫⁻ ⨆_k … = ⨆_k a k ≤ ofReal C` (`iSup_le`).
+
+**`memLp_top_newtonPotential`** (any `c`, `hC : ∀ᵐ x, T₂μ(x) ≤ ofReal C`). `v x := −(c (T₂μ x).toReal)`.
+- `AEStronglyMeasurable` as in `memLp_newtonPotential`.
+- A.e. bound: `(T₂μ x).toReal ≤ max C 0` (`ENNReal.toReal_le_of_le_ofReal (le_max_right _ _)` after
+  `ofReal C ≤ ofReal (max C 0)`), so `‖v x‖ = |c| (T₂μ x).toReal ≤ |c| · max C 0` (`norm_neg`, `norm_mul`,
+  `Real.norm_eq_abs`, `ENNReal.toReal_nonneg`).
+- `memLp_top_of_bound hmeas (|c| * max C 0) hbound`.
+
+**`exists_subharmonic_Linfty_iff`** (`3 ≤ n`, `hμ`; the review's statement verbatim).
+- (⇒) `Nontrivial E` from `hn`. From `⟨u, hu, h⟩`, `exists_ae_lintegral_iSup_meanValueKernel_le hμ hu h` gives `C`
+  with `∀ᵐ x, ∫⁻ ⨆_k … ≤ ofReal C`; rewrite the left side with `lintegral_iSup_meanValueKernel_of_three_le hn μ x`:
+  `ofReal(c_n) · T₂μ(x) ≤ ofReal C`. With `c_n = newtonConst E > 0` (`newtonConst_pos hn`):
+  `T₂μ(x) ≤ ofReal C / ofReal c_n = ofReal (C / c_n)` (`ENNReal.le_div_iff_mul_le` with `ofReal c_n ≠ 0`
+  (`ENNReal.ofReal_pos.2`), `≠ ∞`; `mul_comm`; `ENNReal.ofReal_div_of_pos (newtonConst_pos hn)`). Take
+  `C' := C / newtonConst E`.
+- (⇐) From `⟨C, hC⟩`, take `u := fun x ↦ −(newtonConst E * (T₂μ x).toReal)`:
+  `memLp_top_newtonPotential _ hC`, and `isWeakLaplacian_newtonPotential hn hT'` with the local bound
+  `hT' K hK : ∫⁻_K T₂μ ≤ ∫⁻_K ofReal C = ofReal C · volume K < ∞` (`lintegral_mono_ae (ae_restrict_of_ae hC)`,
+  `setLIntegral_const`, `ENNReal.mul_lt_top ENNReal.ofReal_lt_top hK.measure_lt_top`). This direction does not use
+  `hμ` (local finiteness follows from `T₂μ(x₀) < ∞`, as in §7).
+
+**`exists_subharmonic_Linfty_iff_of_eq_two`** (`n = 2`, `hμ`; proved in the scaffold).
+- (⇒) From `⟨u, hu, h⟩`, `exists_ae_lintegral_iSup_meanValueKernel_le` gives `C`; with
+  `lintegral_iSup_meanValueKernel_of_eq_two` the a.e. bound reads `∞ · μ univ ≤ ofReal C`. Take one point
+  (`Filter.Eventually.exists`); if `μ univ ≠ 0` the left side is `∞` (`ENNReal.top_mul`), contradicting
+  `ofReal C ≠ ∞` (`top_le_iff`). So `μ univ = 0`, i.e. `μ = 0` (`Measure.measure_univ_eq_zero`).
+- (⇐) `μ = 0`: `u = 0`, `MemLp.zero`, `isWeakLaplacian_zero_iff`.
+
+`hμ` is necessary in both `⇒` directions (`u = 0`, `μ = ∞ • δ₀`, N11-3).
 
 ## 8. `Section2Maximal.lean`
 
@@ -501,9 +585,10 @@ public import BrunaOrtegaCerda.Basic
 
 See `blueprint/M11_Section2.md`.  Paper: pp. 572–573 (TeX l. 91–137).
 
-Throughout, `1 ≤ p < ∞` (`p : ℝ`, `MemLp u (ENNReal.ofReal p) volume`; the claims are false for
-`p = ∞`, NOTEBOOK N2-3), `Δu = μ` weakly on `E` (`IsWeakLaplacian univ u μ`) and `μ` is finite on
-compact sets.
+Throughout, `1 ≤ p < ∞` (`p : ℝ`, `MemLp u (ENNReal.ofReal p) volume`), `Δu = μ` weakly on `E`
+(`IsWeakLaplacian univ u μ`) and `μ` is finite on compact sets.  Liouville, `u ≤ 0`, uniqueness
+and the representation are false for `p = ∞` (constants, NOTEBOOK N11-1); claim 5 survives at
+`p = ∞` (item 6).
 
 1. A (weakly) harmonic function in `L^p(E)` vanishes (`harmonic_Lp_eq_zero`,
    `weakHarmonic_Lp_ae_eq_zero`, from M02's Liouville); hence `u` is determined by `μ`
@@ -515,6 +600,10 @@ compact sets.
    `−c_n T₂μ` solves `Δu = μ` whenever `T₂μ ∈ L^p` (`subharmonic_Lp_of_rieszPotential`).
 5. Hence, for `n ≥ 3`, a subharmonic `u ∈ L^p(E)` with `Δu = μ` exists iff `T₂μ ∈ L^p(E)`
    (`exists_subharmonic_Lp_iff`); for `n = 2` iff `μ = 0`.
+6. `p = ∞` (p. 571 announces `1 ≤ p ≤ ∞`): a bounded `u` with `Δu = μ` exists iff `T₂μ` is
+   bounded (`n ≥ 3`, `exists_subharmonic_Linfty_iff`), resp. iff `μ = 0` (`n = 2`,
+   `exists_subharmonic_Linfty_iff_of_eq_two`): the bound `|u * η_R − u| ≲ ‖u‖_∞` replaces the
+   limit `u * η_R → 0`.
 
 **Route** (README §2.7, NOTEBOOK N11-2).  Instead of the Green decomposition in `B(0, R)` and the
 least harmonic majorants `h_R`, we use M02's a.e. identity
@@ -779,17 +868,19 @@ theorem memLp_newtonPotential {p : ℝ} (hp : 0 < p) {μ : Measure E} (c : ℝ)
     MemLp (fun x ↦ -(c * (rieszPotential 2 μ x).toReal)) (ENNReal.ofReal p) volume :=
   sorry
 
-/-- Fubini's hypothesis for `∫∫ Γ(x − y) ΔΦ(x) dx dμ(y)`, `T₂μ ∈ L^p`, `p ≥ 1`. -/
-theorem integrable_fundSol_mul_laplacian (hn : 3 ≤ finrank ℝ E) {p : ℝ} (hp : 1 ≤ p)
-    {μ : Measure E} [SFinite μ] (hT : ∫⁻ x, rieszPotential 2 μ x ^ p < ∞) {Φ : E → ℝ}
+/-- Fubini's hypothesis for `∫∫ Γ(x − y) ΔΦ(x) dx dμ(y)`, when `T₂μ` is integrable on compact
+sets (e.g. `T₂μ ∈ L^p`, `p ≥ 1`, by `setLIntegral_rieszPotential_lt_top`, or `T₂μ` bounded). -/
+theorem integrable_fundSol_mul_laplacian (hn : 3 ≤ finrank ℝ E) {μ : Measure E} [SFinite μ]
+    (hT : ∀ K : Set E, IsCompact K → ∫⁻ x in K, rieszPotential 2 μ x < ∞) {Φ : E → ℝ}
     (hΦ : IsTestFunction univ Φ) :
     Integrable (Function.uncurry fun x y ↦ fundSol (x - y) * Δ Φ x) (volume.prod μ) :=
   sorry
 
-/-- The Newtonian potential `−c_n T₂μ` solves `Δu = μ` weakly on `E` when `T₂μ ∈ L^p`, `p ≥ 1`,
-`n ≥ 3` (Fubini and `Φ = Γ * ΔΦ`; no finiteness hypothesis on `μ` is needed). -/
-theorem isWeakLaplacian_newtonPotential (hn : 3 ≤ finrank ℝ E) {p : ℝ} (hp : 1 ≤ p)
-    {μ : Measure E} (hT : ∫⁻ x, rieszPotential 2 μ x ^ p < ∞) :
+/-- The Newtonian potential `−c_n T₂μ` solves `Δu = μ` weakly on `E` when `T₂μ` is integrable
+on compact sets (e.g. `T₂μ ∈ L^p`, `p ≥ 1`, or `T₂μ` bounded), `n ≥ 3` (Fubini and `Φ = Γ * ΔΦ`;
+no finiteness hypothesis on `μ` is needed). -/
+theorem isWeakLaplacian_newtonPotential (hn : 3 ≤ finrank ℝ E) {μ : Measure E}
+    (hT : ∀ K : Set E, IsCompact K → ∫⁻ x in K, rieszPotential 2 μ x < ∞) :
     IsWeakLaplacian univ (fun x ↦ -(newtonConst E * (rieszPotential 2 μ x).toReal)) μ :=
   sorry
 
@@ -802,7 +893,8 @@ theorem subharmonic_Lp_of_rieszPotential (hn : 3 ≤ finrank ℝ E) {p : ℝ} (h
         (rieszPotential 2 μ x).toReal)) (ENNReal.ofReal p) volume ∧
       IsWeakLaplacian univ (fun x ↦ -((((finrank ℝ E : ℝ) - 2) *
         (finrank ℝ E * volume.real (ball (0 : E) 1)))⁻¹ * (rieszPotential 2 μ x).toReal)) μ :=
-  ⟨memLp_newtonPotential (by linarith) _ hT, isWeakLaplacian_newtonPotential hn hp hT⟩
+  ⟨memLp_newtonPotential (by linarith) _ hT,
+    isWeakLaplacian_newtonPotential hn fun _ hK ↦ setLIntegral_rieszPotential_lt_top hp hT hK⟩
 
 /-! ## Claim 5: existence of subharmonic `L^p` solutions -/
 
@@ -823,6 +915,47 @@ theorem exists_subharmonic_Lp_iff_of_eq_two (hn : finrank ℝ E = 2) {p : ℝ} (
   refine ⟨fun ⟨_, hu, h⟩ ↦ (subharmonic_Lp_plane hn hp hμ hu h).2, ?_⟩
   rintro rfl
   exact ⟨0, MemLp.zero, isWeakLaplacian_zero_iff.2 ⟨locallyIntegrableOn_zero, fun Φ _ ↦ by simp⟩⟩
+
+/-! ## `p = ∞`: claim 5 for bounded solutions -/
+
+/-- **`L^∞` form of the limit identity** (any `n ≥ 1`): if `u ∈ L^∞(E)` and `Δu = μ` weakly on `E`
+(`μ` finite on compact sets), there is `C` with `∫ sup_k ψ_{0,k+1}(x − y) dμ(y) ≤ C` for a.e. `x`
+(M02's identity, `|u * η_R(x)| ≤ c_E |B₁| ‖u‖_∞` uniformly in `R`, monotone convergence). -/
+theorem exists_ae_lintegral_iSup_meanValueKernel_le [Nontrivial E] {u : E → ℝ} {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → μ K < ∞) (hu : MemLp u ∞ volume)
+    (h : IsWeakLaplacian univ u μ) :
+    ∃ C : ℝ, ∀ᵐ x, ∫⁻ y, ⨆ k : ℕ, meanValueKernel ((k : ℝ) + 1) (x - y) ∂μ ≤ ENNReal.ofReal C :=
+  sorry
+
+/-- `c · T₂μ ∈ L^∞` when `T₂μ` is bounded a.e. -/
+theorem memLp_top_newtonPotential {μ : Measure E} (c : ℝ) {C : ℝ}
+    (hC : ∀ᵐ x, rieszPotential 2 μ x ≤ ENNReal.ofReal C) :
+    MemLp (fun x ↦ -(c * (rieszPotential 2 μ x).toReal)) ∞ volume :=
+  sorry
+
+/-- **§2, claim 5 for `p = ∞`, `n ≥ 3`** (p. 571 announces `1 ≤ p ≤ ∞`; NOTEBOOK N11-1): there is
+a bounded `u` with `Δu = μ` weakly on `E` iff the Riesz potential `T₂μ` is bounded a.e. -/
+theorem exists_subharmonic_Linfty_iff (hn : 3 ≤ finrank ℝ E) {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → μ K < ∞) :
+    (∃ u : E → ℝ, MemLp u ∞ volume ∧ IsWeakLaplacian univ u μ) ↔
+      ∃ C : ℝ, ∀ᵐ x, rieszPotential 2 μ x ≤ ENNReal.ofReal C :=
+  sorry
+
+/-- **§2, claim 5 for `p = ∞`, `n = 2`**: there is a bounded `u` with `Δu = μ` weakly on `E` iff
+`μ = 0`. -/
+theorem exists_subharmonic_Linfty_iff_of_eq_two (hn : finrank ℝ E = 2) {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → μ K < ∞) :
+    (∃ u : E → ℝ, MemLp u ∞ volume ∧ IsWeakLaplacian univ u μ) ↔ μ = 0 := by
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  refine ⟨fun ⟨_, hu, h⟩ ↦ ?_, ?_⟩
+  · obtain ⟨C, hC⟩ := exists_ae_lintegral_iSup_meanValueKernel_le hμ hu h
+    simp_rw [lintegral_iSup_meanValueKernel_of_eq_two hn μ] at hC
+    obtain ⟨_, hx⟩ := hC.exists
+    refine Measure.measure_univ_eq_zero.1 (by_contra fun hne ↦ ?_)
+    rw [ENNReal.top_mul hne, top_le_iff] at hx
+    exact ENNReal.ofReal_ne_top hx
+  · rintro rfl
+    exact ⟨0, MemLp.zero, isWeakLaplacian_zero_iff.2 ⟨locallyIntegrableOn_zero, fun Φ _ ↦ by simp⟩⟩
 
 end BrOC
 ```
@@ -879,9 +1012,9 @@ end BrOC
 
 All items were checked against the render of PDF pp. 3–4 (journal pp. 572–573) and the TeX lines given.
 
-**N11-1 (G; p. 572, l. 97–103, and p. 573, l. 122–137). The claims of §2 tacitly need `p < ∞`.** This extends and
-corrects M02's N2-3. §1 announces `1 ≤ p ≤ ∞` (p. 571, l. 26, checked on the render), but every claim of §2 fails for `p = ∞`, and the
-counterexamples are the **constants**:
+**N11-1 (G; p. 572, l. 97–103, and p. 573, l. 122–137). The Liouville-type claims of §2 tacitly need `p < ∞`.**
+This extends and corrects M02's N2-3. §1 announces `1 ≤ p ≤ ∞` (p. 571, l. 26, checked on the render). At `p = ∞`
+the following claims fail, and the counterexamples are the **constants**:
 - "if `h` is harmonic in `L^p(ℝⁿ)` … `h ≡ 0`": `h ≡ 1`;
 - "any such `u` is non-positive": `u ≡ 1` (subharmonic, `Δu = 0`);
 - "completely determined by its Laplacian" and "they are exactly those Newtonian potentials": `u ≡ −1` has
@@ -893,8 +1026,18 @@ counterexamples are the **constants**:
 theorem: the potential of `σ` is `Γ` outside the sphere and `Γ(r₀)` inside). It is a Newtonian potential in every
 `L^p`, `p > n/(n−2)`, consistent with all the claims.
 
-The formalization uses `p : ℝ` with `MemLp u (ENNReal.ofReal p)`, which excludes `p = ∞` by construction.
-Classification: G (implicit hypothesis).
+**What survives at `p = ∞`** (rv4 F5; the earlier wording "every claim of §2 fails" was too strong). Claim 5 —
+the paper's conclusion "the question is equivalent to `T₂μ ∈ L^p`", which §1 announces for `1 ≤ p ≤ ∞` in the words
+"having a Newtonian potential in `L^p(ℝⁿ)`" — holds at `p = ∞`: a bounded `u` with `Δu = μ` exists iff `T₂μ` is
+bounded (`n ≥ 3`), iff `μ = 0` (`n = 2`). So do the exponent claim `p > n/(n − 2)` (trivially) and the converse
+(`T₂μ ∈ L^∞ ⇒ −c_n T₂μ` solves `Δu = μ`, by the same Fubini argument since `L^∞ ⊂ L¹_loc`). The `p < ∞` assumption
+is needed by the paper's *argument* (`h_R → 0`), not by these conclusions: for bounded `u`, M02's identity with
+`|u * η_R − u| ≲ ‖u‖_∞` gives `c_n T₂μ ≤ C` a.e., resp. `∞ · μ(E) ≤ C`.
+
+The formalization uses `p : ℝ` with `MemLp u (ENNReal.ofReal p)` for claims 1–5, which excludes `p = ∞` by
+construction, and states claim 5 at `p = ∞` separately (`exists_subharmonic_Linfty_iff`,
+`exists_subharmonic_Linfty_iff_of_eq_two`, §7a). Classification: G (implicit hypothesis) for the Liouville-type
+claims.
 
 **N11-2 (D, route; p. 572, l. 102–114; p. 573, l. 115–126).** The Green decomposition
 `u = h_R + ∫_{|y|≤R} G_R(·, y) dμ(y)` with least harmonic majorants is replaced by M02's a.e. identity
@@ -962,19 +1105,20 @@ correct: at `p = n/(n−2)` the integral diverges logarithmically.
 
 ## 11. Requests
 
-- **Root file** (owner of `BrunaOrtegaCerda.lean`): add `import BrunaOrtegaCerda.Section2` and
-  `import BrunaOrtegaCerda.Section2Maximal`.
+- **Root file** (owner of `BrunaOrtegaCerda.lean`): done (`import BrunaOrtegaCerda.Section2`,
+  `import BrunaOrtegaCerda.Section2Maximal`).
 - **README** (§3 table, dependency graph, main results):
   - M11's files are `Section2.lean` (a `module`) and `Section2Maximal.lean` (plain; it imports `Theorem21.lean`).
   - The dependencies are `M11 ◄─ M02` and `M04` (the latter only for `Section2Maximal.lean`).
-  - Proposed additions to the comparator list: `BrOC.exists_subharmonic_Lp_iff` (claim 5, the bridge to Theorem 2.1)
-    and `BrOC.subharmonic_Lp_of_rieszPotential` (the "exactly those" converse). Both use only `Defs.lean` and
-    Mathlib notions, like `subharmonic_Lp_plane` and `subharmonic_Lp_newtonian`.
+  - Done (rv4 F7): README "Main results" lists `BrOC.exists_subharmonic_Lp_iff` (claim 5, the bridge to Theorem
+    2.1) and `BrOC.subharmonic_Lp_of_rieszPotential` (the "exactly those" converse).
+  - New optional candidates (rv4 F5): `BrOC.exists_subharmonic_Linfty_iff`, `BrOC.exists_subharmonic_Linfty_iff_of_eq_two`
+    (claim 5 at `p = ∞`). They use only `Defs.lean` and Mathlib notions; README decides whether to list them.
 - **M02 owner.**
   - N2-3: the `p = ∞` counterexample for `n ≥ 3` should be a constant (`u ≡ −1`, or `h ≡ 1`), not `max(Γ, −1)`
-    (see N11-1).
+    (see N11-1). Done (= rv1 F3; M02 N2-3 now uses the constants and is merged into N11-1).
   - M02's doc cites Mathlib names that are deprecated in this Mathlib: `edist_eq_enorm_sub` → `eDist_eq_eNorm_sub`,
-    `ofReal_norm_eq_enorm` → `ofReal_norm`, `enorm_eq_ofReal_abs` → `Real.eNorm_eq_ofReal_abs`.
+    `ofReal_norm_eq_enorm` → `ofReal_norm`, `enorm_eq_ofReal_abs` → `Real.eNorm_eq_ofReal_abs`. Done (fixA).
   - Nothing is requested in the Lean files: every M02 statement used here has the needed form.
 - **M01 owner (optional).** `neg_fundSol_eq` and `fundSol_sub_eq_neg_toReal` (stated here, `n ≠ 2`) are facts about
   `fundSol` that could live in `Foundations/Fundamental.lean`. If another wave-3 module (M08, M10) also needs them,

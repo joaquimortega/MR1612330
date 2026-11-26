@@ -14,13 +14,14 @@ from [Swe]; see §7 for what is and is not formalized of §3.6.
 | `Ball/Green.lean` | `ballBracketSq`, `ballGreen`; Kelvin reflection, harmonicity of the regular part, representation formula; the kernel identity; far/near/`L¹` bounds; measurability | `MeanValue`, `Domain.Distance` |
 | `Ball/Carleson.lean` | `σ`-finiteness on open sets; dyadic tail integral; Carleson bounds for interior balls; (3) ⟺ Carleson | `Basic`, `Domain.Boundary` |
 | `Ball/Potential.lean` | `ballGreenPotential`; near/far parts; boundedness; Fubini integrability; `Δ G[μ] = μ` (sufficiency) | `Ball.Green`, `Ball.Carleson` |
-| `Ball/Necessity.lean` | `convexRamp`; chain rule for `Δ`; `w_ζ`; the test functions; Carleson necessity; necessity of (2) on any open set | `MeanValue`, `Domain.Distance` |
+| `Ball/Necessity.lean` | `convexRamp`; chain rule for `Δ`; `w_ζ`; the test functions; Carleson necessity; necessity of (2) on any set `Ω` | `MeanValue`, `Domain.Distance` |
 | `Theorem35.lean` | `theorem3_5_ball` | `Ball.Potential`, `Ball.Necessity` |
 
 **Depends on.**
-- M00. `Defs.lean`: `IsTestFunction`, `IsWeakLaplacian`, `bdist`, `IsCarlesonOn`, `IsRadonOn`. `Basic.lean`:
-  `closedBall_subset_of_lt_bdist`, `bdist_ball_zero_one`, `IsRadonOn.sigmaFinite`, `lowerSemicontinuous_lintegral`,
-  `lowerSemicontinuous_measure_ball`.
+- M00. `Defs.lean`: `IsTestFunction`, `IsWeakLaplacian`, `bdist`, `IsCarlesonOn`. `Basic.lean` (rv6 F2: `IsRadonOn`
+  lives there now and is not used here): `closedBall_subset_of_lt_bdist`, `bdist_ball_zero_one`, `sigmaFinite_restrict`
+  (replaces this module's former `sigmaFinite_restrict_of_isOpen`, rv6 F4), `ennreal_rpow_le_rpow_of_nonpos` (the
+  shared `ℝ≥0∞` antitonicity, rv6 F1/F4), `lowerSemicontinuous_lintegral`, `lowerSemicontinuous_measure_ball`.
 - M01:
   - `fundSol`, `fundProfile`, `fundSol_eq_fundProfile`, `hasDerivAt_fundProfile`, `fundSol_sub_comm`, `contDiffOn_fundSol`,
     `laplacian_fundSol`, `locallyIntegrable_fundSol`, `integral_fundSol_mul_laplacian`;
@@ -54,8 +55,10 @@ from [Swe]; see §7 for what is and is not formalized of §3.6.
     `integral_eq_lintegral_of_nonneg_ae`, `integral_mul_const`, `MeasureTheory.integral_sub_left_eq_self`,
     `setIntegral_eq_integral_of_forall_compl_eq_zero` (`Bochner/Set.lean`), `IntegrableOn.of_bound`,
     `IntegrableOn.locallyIntegrableOn`, `Continuous.integrable_of_hasCompactSupport`;
-  - power functions: `integrableOn_Ioo_rpow_iff`, `lintegral_ofReal_ne_top_iff_integrable`, `Real.rpow_le_rpow_of_nonpos`,
-    `ENNReal.rpow_le_rpow_of_nonpos`, `ENNReal.ofReal_rpow_of_pos`, `ENNReal.rpow_ne_top_of_ne_zero`,
+  - power functions: `intervalIntegral.integrableOn_Ioo_rpow_iff` (`0 < t → (IntegrableOn (·^s) (Ioo 0 t) ↔ −1 < s)`),
+    `lintegral_ofReal_ne_top_iff_integrable`, `Real.rpow_le_rpow_of_nonpos` (there is no
+    `ENNReal.rpow_le_rpow_of_nonpos`; use M00's `ennreal_rpow_le_rpow_of_nonpos`), `ENNReal.ofReal_rpow_of_pos`,
+    `ENNReal.rpow_ne_top_of_ne_zero`,
     `ENNReal.continuous_mul_const`, `ENNReal.ofReal_div_of_pos`;
   - semicontinuity and measures: `LowerSemicontinuous.isOpen_preimage`, `LowerSemicontinuous.inf`,
     `IsOpen.lowerSemicontinuous_indicator`, `Continuous.comp_lowerSemicontinuous`, `IsOpen.measure_eq_zero_iff`,
@@ -66,11 +69,10 @@ from [Swe]; see §7 for what is and is not formalized of §3.6.
 | Lean name | content | used by |
 |---|---|---|
 | `theorem3_5_ball` | **Theorem 3.5** for the unit ball | main result |
-| `isCarlesonOn_iff_cond3` | §3.6: (3) ⟺ `δ dμ` Carleson (unit ball, every `λ`) | claim of p. 581 |
-| `exists_cond2_of_bounded` | necessity of (2) on **any open** `Ω` | claim of p. 581; M09 if useful |
+| `isCarlesonOn_iff_cond3` | §3.6: (3) ⟺ `δ dμ` Carleson (unit ball, every `λ`, **any** `μ`: no local finiteness, rv6 F7) | claim of p. 581 |
+| `exists_cond2_of_bounded` | necessity of (2) on **any** `Ω` (no openness, rv6 F8) | claim of p. 581; M09 if useful |
 | `ballGreen`, `integral_ballGreen_mul_laplacian`, the kernel estimates | Green function of the ball | anyone working on `B` |
 | `lintegral_compl_ball_edist_rpow_le` | tail integral for an arbitrary measure | M08/M09 (Schur-type sums) |
-| `sigmaFinite_restrict_of_isOpen` | `μ` finite on compacts of open `Ω` ⇒ `μ\|_Ω` `σ`-finite | M06–M09 (Fubini) |
 | `laplacian_real_comp`, `integral_laplacian_eq_zero` | chain rule for `Δ`; `∫ ΔΦ = 0` | anyone |
 
 **Notation.** `B = ball (0:E) 1`, `n = finrank ℝ E`, `σ = σ_n = sphereArea E`, `V₁ = volume B = ofReal(σ/n)`,
@@ -119,7 +121,7 @@ This matches the printed (2) (p. 581, TeX l. 613–616; checked on the render): 
     reflected term) and Fubini. Fubini is justified by the Carleson property (`∫_B δ dμ < ∞`) and local finiteness.
   - Splitting at `λδ/2` instead of `λδ` avoids the covering argument of E-20: on `B(x, λδ(x)/2)` the extra piece
     `∫_{λδ}^{[x,y]} s^{1−n}` is dominated by `∫_{|x−y|}^{λδ} s^{1−n}`.
-- **Necessity of (2)** (§5), on any open `Ω`. Take M02's a.e. mean-value inequality with `R = √λ δ(x)`; then
+- **Necessity of (2)** (§5), on any `Ω` (openness not needed, rv6 F8). Take M02's a.e. mean-value inequality with `R = √λ δ(x)`; then
   `u * η_R ≤ M` gives the bound a.e. Lower semicontinuity of the left side upgrades it to every `x` (M02 N2-2).
 - **Necessity of Carleson** (§4). For `ξ ∈ ∂B` and `r > 0`, let `ζ = (1 + r)ξ` and
   `w_ζ(y) = (1 − ‖y‖²)‖y − ζ‖^{−n}`. This function is superharmonic, `Δw_ζ = −2n(‖ζ‖² − 1)‖y − ζ‖^{−n−2}`, vanishes
@@ -234,14 +236,18 @@ Then `‖G‖ₑ = ofReal(−G)`, by `Real.eNorm_eq_ofReal_abs` and `abs_of_nonp
 1. On `Ioo 0 ρ`, `ofReal(s)^q = ofReal(s^q)` (`ENNReal.ofReal_rpow_of_pos`, `setLIntegral_congr_fun measurableSet_Ioo`).
 2. `lintegral_ofReal_ne_top_iff_integrable` (measurable, nonnegative on the set) then gives
    `IntegrableOn (·^q) (Ioo 0 ρ)`.
-3. This contradicts `integrableOn_Ioo_rpow_iff hρ`, which requires `−1 < q`.
+3. This contradicts `intervalIntegral.integrableOn_Ioo_rpow_iff hρ`, which requires `−1 < q`.
+
+(rv6 F4: this is M03's `Harmonic.lintegral_Ioo_rpow_eq_top` with the integrand `ofReal (s ^ q)` instead of
+`ofReal s ^ q`; the two agree on `Ioo 0 ρ` by `ENNReal.ofReal_rpow_of_pos`. M03's file is plain and cannot be
+imported by this module, so both stay, with cross-reference docstrings.)
 
 **`lintegral_Ioo_rpow_le_of_le_mul`** (`q ≤ 0`, `0 ≤ r < ρ/2`, `1 ≤ K`, `b ≤ Kρ`). Write `w(s) = ofReal(s)^q`. Note
 `ρ > 0`.
 1. `Ioo r b ⊆ Ioo r ρ ∪ Ico ρ (Kρ)`, so `∫⁻_{Ioo r b} w ≤ ∫⁻_{Ioo r ρ} w + ∫⁻_{Ico ρ (Kρ)} w` (`lintegral_mono_set`,
    `lintegral_union_le`).
 2. `∫⁻_{Ico ρ (Kρ)} w ≤ ofReal(ρ)^q · ofReal((K − 1)ρ)`: `w(s) ≤ ofReal(ρ)^q` for `s ≥ ρ`
-   (`ENNReal.rpow_le_rpow_of_nonpos`, `0 < ofReal ρ ≤ ofReal s`); then `setLIntegral_mono'`, `setLIntegral_const`,
+   (`ennreal_rpow_le_rpow_of_nonpos`, M00, `0 < ofReal ρ ≤ ofReal s`); then `setLIntegral_mono'`, `setLIntegral_const`,
    `Real.volume_Ico`.
 3. `∫⁻_{Ioo r ρ} w ≥ ∫⁻_{Ioo (ρ/2) ρ} w ≥ ofReal(ρ)^q · ofReal(ρ/2)`: `Ioo (ρ/2) ρ ⊆ Ioo r ρ`, and
    `w(s) ≥ ofReal(ρ)^q` for `0 < s ≤ ρ`.
@@ -284,7 +290,7 @@ Since `ofReal C ≠ 0`, the right side is `⊤` (`ENNReal.mul_top`).
 4. `vol(B(y,t)) = ofReal(tⁿ) V₁` (`Measure.addHaar_ball_of_pos`), and `ofReal(tⁿ) · ofReal(t)^{1−n} = ofReal t` for
    `t > 0` (`ENNReal.ofReal_pow`, `ENNReal.rpow_natCast`, `← ENNReal.rpow_add`). Hence the integral is
    `V₁ ∫⁻_{Ioo 0 3} ofReal t = V₁ ofReal(9/2)`, by `ofReal_integral_eq_lintegral_ofReal` backwards and `integral_id`
-   (or `intervalIntegral.integral_id`).
+   (the root name; there is no `intervalIntegral.integral_id`, rv6 F1).
 5. `V₁ = ofReal(σ/n)`, by `volume_real_ball_eq 0 zero_le_one`, `ENNReal.ofReal_toReal measure_ball_lt_top.ne`.
    Total: `ofReal(σ⁻¹) ofReal(σ/n) ofReal(9/2) = ofReal(9/(2n))` (`ENNReal.ofReal_mul`, `field_simp`, `σ > 0`).
 
@@ -298,12 +304,10 @@ hence measurable. Combine with `Measurable.comp` and `Measurable.sub`.
 
 ## 2. `Ball/Carleson.lean`
 
-### 2.1 `sigmaFinite_restrict_of_isOpen`
-`IsRadonOn Ω (μ.restrict Ω)` holds:
-- `μ.restrict Ω Ωᶜ = μ(Ωᶜ ∩ Ω) = 0` (`Measure.restrict_apply hΩ.measurableSet.compl`);
-- `μ.restrict Ω K ≤ μ K < ∞` for compact `K ⊆ Ω` (`Measure.restrict_apply_le`).
-
-Then apply `IsRadonOn.sigmaFinite _ hΩ` (M00 `Basic.lean`).
+### 2.1 `sigmaFinite_restrict_of_isOpen` — deleted (rv6 F4)
+It had the same statement as M06's `sigmaFinite_restrict`. The shared lemma is now M00's
+`BrOC.sigmaFinite_restrict (hΩo : IsOpen Ω) (hμ) : SigmaFinite (μ.restrict Ω)` (`Basic.lean`, M00 §4.4); this
+module uses it as `sigmaFinite_restrict isOpen_ball hμ`.
 
 ### 2.2 `lintegral_compl_ball_edist_rpow_le` (any `ν`; `ρ > 0`, `a < s`, `0 ≤ s`, `K ≥ 0`)
 1. For `y ∉ ball x ρ`, `d := dist x y ≥ ρ` and `edist x y = ofReal d` (`edist_dist`). M05's
@@ -355,7 +359,7 @@ Let `C_g ≥ 0` come from §2.3 with `κ = λ`. Put `C₃ := 2ⁿ C_g/λ`. Fix `
 `x := (1 − r)ξ ∈ B`, so `δ(x) = r` (`bdist_ball_zero_one`, `norm_smul`). Then
 `ball ξ r ∩ B ⊆ S₁ ∪ ball x (λr)`, with `S₁ := (B ∖ ball x (λr)) ∩ ball ξ r`.
 1. On `S₁`: `dist x y ≤ dist x ξ + dist ξ y < 2r`. The integrand of (3) at `x` is
-   `≥ ofReal r · ofReal δ(y) · ofReal(2r)^{−n}` (`ENNReal.rpow_le_rpow_of_nonpos`). So
+   `≥ ofReal r · ofReal δ(y) · ofReal(2r)^{−n}` (`ennreal_rpow_le_rpow_of_nonpos`, M00). So
    `ofReal r · ofReal(2r)^{−n} · ν(S₁) ≤ ofReal C` (`setLIntegral_mono'`, `lintegral_mono_set`, `lintegral_const_mul'`),
    i.e. `ν(S₁) ≤ ofReal(2ⁿ C r^{n−1})`. If `C ≤ 0` both sides are `0`; otherwise divide (`ENNReal.mul_le_iff_le_inv`,
    `ENNReal.ofReal_mul`, `Real.rpow_natCast`, `Real.rpow_sub_one`).
@@ -370,12 +374,23 @@ Let `C_g ≥ 0` come from §2.3 with `κ = λ`. Put `C₃ := 2ⁿ C_g/λ`. Fix `
 3. `measure_mono`, `measure_union_le`, `ENNReal.ofReal_add` (for `C ≥ 0`; for `C < 0` everything is `0`) give
    `ν(ball ξ r ∩ B) ≤ ofReal(2ⁿ(1 + κ⁻¹) C r^{n−1})`.
 
-**`withDensity_ball_lt_top_of_cond3`** (`[Nontrivial E]`, `hμ`).
-`ν(B) ≤ ν(ball 0 λ) + ν(B ∖ ball 0 λ)` (`measure_union_le`, `B ⊆ ball 0 λ ∪ (B ∖ ball 0 λ)`).
+**`withDensity_ball_lt_top_of_cond3`** (`[Nontrivial E]`; no local finiteness of `μ`, rv6 F7: (3) alone bounds
+`ν(B)`). `ν(B) ≤ ν(ball 0 λ) + ν(B ∖ ball 0 λ)` (`measure_union_le`, `B ⊆ ball 0 λ ∪ (B ∖ ball 0 λ)`).
 - (3) at `0`: `δ(0) = 1` and `edist 0 y < 1` for `y ∈ B`, so the integrand is `≥ ofReal δ(y)`. Hence
   `ν(B ∖ ball 0 λ) ≤ ofReal C < ⊤` (`withDensity_apply`; `ball 0 (λ · 1) = ball 0 λ`).
-- `ν(ball 0 λ) ≤ μ(closedBall 0 λ) < ⊤`: use `δ ≤ 1` (`setLIntegral_mono'`, `setLIntegral_const`); `closedBall 0 λ ⊆ B`
-  is compact and `hμ` applies.
+- (3) at a point of depth `κ/2`. Let `κ := (1 − λ)/(1 + λ) ∈ (0, 1)`, `e` a unit vector (`Nontrivial E`,
+  `exists_norm_eq E zero_le_one`) and `x₁ := (1 − κ/2) • e`. Then `‖x₁‖ = 1 − κ/2 < 1` and
+  `δ(x₁) = κ/2` (`bdist_ball_zero_one`).
+  - For `y ∈ ball 0 λ`: `‖x₁ − y‖ ≥ ‖x₁‖ − ‖y‖ > 1 − κ/2 − λ ≥ λκ/2 = λδ(x₁)`; the last inequality is
+    `1 − λ ≥ κ(1 + λ)/2 = (1 − λ)/2` (`field_simp`, `nlinarith`). With `λ < 1`, `ball 0 λ ⊆ B ∖ ball x₁ (λδ(x₁))`.
+  - For `y ∈ B`: `‖x₁ − y‖ < 2`, so `edist x₁ y ^ (−n) ≥ ofReal 2 ^ (−n)` (`ennreal_rpow_le_rpow_of_nonpos`, M00).
+  - (3) at `x₁` and `lintegral_mono_set`/`lintegral_mono` give
+    `ofReal(κ/2) · ofReal(2)^{−n} · ∫⁻_{ball 0 λ} ofReal δ dμ ≤ ofReal C`, i.e.
+    `ν(ball 0 λ) ≤ ofReal(2^{n+1} C/κ) < ⊤` (`withDensity_apply _ measurableSet_ball`, `lintegral_const_mul'`,
+    `ENNReal.le_div_iff_mul_le`).
+
+  Hence `ν(B) ≤ ofReal C + ofReal(2^{n+1}C/κ) < ⊤`, for every `μ`. (The earlier route bounded `ν(ball 0 λ)` by
+  `μ(closedBall 0 λ)` and needed `hμ`.)
 
 **`isCarlesonOn_of_cond3`.** Obtain `C₃` from `h3` and put `C₃' := max C₃ 0`, so the hypothesis also holds with
 `C₃'`. Let `N := (ν B).toReal` (finite by the previous lemma) and `C := max (2ⁿ(1 + κ⁻¹)C₃') N`. For `ξ ∈ frontier B`
@@ -384,8 +399,9 @@ and `r > 0`:
 - `r ≥ 1`: `ν(ball ξ r ∩ B) ≤ ν(B) = ofReal N ≤ ofReal(C r^{n−1})` (`ENNReal.ofReal_toReal`, `Real.one_le_rpow`,
   `le_max_right`).
 
-### 2.6 `isCarlesonOn_iff_cond3`
-`⟨cond3_of_isCarlesonOn · hlam, isCarlesonOn_of_cond3 hμ hlam⟩`.
+### 2.6 `isCarlesonOn_iff_cond3` (any `μ`)
+`⟨cond3_of_isCarlesonOn · hlam, isCarlesonOn_of_cond3 hlam⟩` (no `hμ` since rv6 F7; `cond3_of_isCarlesonOn` never
+needed it).
 
 ---
 
@@ -427,7 +443,7 @@ Let `C₂` come from `h2`, `C_n` from §3.1, `C_f` from §3.2. Put `C := max C_n
 - For `x ∈ closedBall 0 (1 − 2η)`: `‖x‖ ≤ 1 − 2η ≤ 1` and `dist x y ≥ ‖y‖ − ‖x‖ > η > 0`, so `x ≠ y`.
 - §1.8 gives `‖G x y‖ₑ ≤ ofReal(2/σ) · ofReal(1 − ‖x‖) · ofReal(1 − ‖y‖) · edist x y^{−n}
   ≤ ofReal(2/σ) · ofReal(1 − ‖y‖) · ofReal(η)^{−n}`. Here `ofReal(1 − ‖x‖) ≤ 1`, and
-  `edist x y ≥ ofReal η` gives `edist^{−n} ≤ ofReal(η)^{−n}` (`ENNReal.rpow_le_rpow_of_nonpos`).
+  `edist x y ≥ ofReal η` gives `edist^{−n} ≤ ofReal(η)^{−n}` (`ennreal_rpow_le_rpow_of_nonpos`, M00).
 - `setLIntegral_mono'` (`measurableSet_closedBall`), `setLIntegral_const`, and
   `volume (closedBall 0 (1 − 2η)) ≤ volume (closedBall 0 1)` (`measure_mono`, `closedBall_subset_closedBall`).
 - If `1 − 2η < 0` the ball is empty and the integral is `0`.
@@ -453,7 +469,7 @@ Let `C₂` come from `h2`, `C_n` from §3.1, `C_f` from §3.2. Put `C := max C_n
    - Hence `∫⁻_y F dμ_B < ⊤` (`ENNReal.add_lt_top`, `ENNReal.mul_lt_top`, `lintegral_const_mul'`).
 
 ### 3.5 `isWeakLaplacian_ballGreenPotential` (`[Nontrivial E]`, `hμ`, Carleson, the bound `hC`)
-`haveI := sigmaFinite_restrict_of_isOpen isOpen_ball hμ`. Write `u := ballGreenPotential μ`.
+`haveI := sigmaFinite_restrict isOpen_ball hμ` (M00). Write `u := ballGreenPotential μ`.
 1. *Bound.* For `x ∈ B`: `‖u x‖ₑ ≤ ∫⁻ ‖G x y‖ₑ dμ_B ≤ ofReal C` (`eNorm_integral_le_lintegral_eNorm`, `hC`).
 2. *Measurability.* `u = fun x ↦ ∫ y, G x y ∂μ_B` is strongly measurable
    (`StronglyMeasurable.integral_prod_right measurable_ballGreen.stronglyMeasurable`).
@@ -485,7 +501,8 @@ Let `C₂` come from `h2`, `C_n` from §3.1, `C_f` from §3.2. Put `C := max C_n
   `convexRamp t = convexRamp 2 + ∫₂ᵗ 1 ≥ t − 2`: split with `intervalIntegral.integral_add_adjacent_intervals`; on
   `[2, t]` the integrand is `1` (`one_of_one_le`), and `convexRamp 2 ≥ 0`.
 - `deriv_deriv_convexRamp_nonneg`: `deriv convexRamp = smoothTransition ∘ (· − 1)` is monotone
-  (`Real.smoothTransition.monotone.comp (monotone_id.sub_const 1)`), so `Monotone.deriv_nonneg`.
+  (`Real.smoothTransition.monotone.comp fun _ _ h ↦ sub_le_sub_right h 1`; `Monotone.sub_const` does not exist,
+  rv6 F1), so `Monotone.deriv_nonneg`.
 
 ### 4.2 `laplacian_real_comp` (chain rule; `φ` `C²` at `w x`, `w` `C²` at `x`)
 As in M01 §1.5–1.6. Let `b := stdOrthonormalBasis ℝ E`.
@@ -632,7 +649,7 @@ Let `ψ(s) := ε · convexRamp(s/ε)`, so `Φ = ψ ∘ w_ζ`. Then:
 
 ---
 
-## 5. `Ball/Necessity.lean`: necessity of (2), any open `Ω`
+## 5. `Ball/Necessity.lean`: necessity of (2), any `Ω`
 
 ### 5.1 `lowerSemicontinuous_lintegral_measure_ball`
 `F(x) = ∫⁻ t, f x t` with `f x t := (Ioo 0 (λδ x)).indicator (fun t ↦ μ(ball x t) · ofReal(t)^{1−n}) t`
@@ -663,30 +680,34 @@ Integrability: `integrable_mollifier_mul hR hu` and `integrable_mollifier_mul hR
 Finally `∫ η_R(x − y) dy = 1` (`MeasureTheory.integral_sub_left_eq_self`, `integral_mollifier hR`) and
 `integral_mul_const`.
 
-### 5.4 `exists_cond2_of_bounded` (`[Nontrivial E]`, `Ω` open)
-Let `τ := √λ ∈ (0,1)` and take `c > 0` from `exists_ae_lintegral_measure_ball_le hτ0 hτ1` (M02). Put `C := 2M/c`.
-Write `F(x)` for the left side.
-1. *A.e. bound.* `∀ᵐ x, x ∈ Ω → F x ≤ ofReal C`. Combine (`filter_upwards`):
-   - `hM` turned into `∀ᵐ x, x ∈ Ω → |u x| ≤ M` (`ae_restrict_iff' hΩ.measurableSet`);
-   - M02's statement for `Ω u μ hΔ hμ`.
+### 5.4 `exists_cond2_of_bounded` (`[Nontrivial E]`; any `Ω`, rv6 F8)
+Let `τ := √λ ∈ (0,1)` and take `c > 0` from `exists_ae_lintegral_measure_ball_le hτ1` (M02; one argument since
+rv1 F2 / rv6 F5). Put `C := 2M/c`. Write `F(x)` for the left side, and `U := {x | 0 < δ(x)}`: `U` is open
+(`isOpen_lt continuous_const (continuous_bdist Ω)`) and `U ⊆ Ω` (off `Ω`, `δ = 0`: `bdist_eq_zero_of_notMem`),
+so `U ⊆ interior Ω`. No openness of `Ω` is needed: for `x ∈ Ω ∖ U`, `δ(x) = 0`, `Ioo 0 0 = ∅` and `F x = 0`.
+1. *A.e. bound on `U`.* `∀ᵐ x, x ∈ U → F x ≤ ofReal C`. Combine (`filter_upwards`):
+   - `hM` restricted to `U` (`ae_restrict_of_ae_restrict_of_subset hUΩ hM`) and turned into
+     `∀ᵐ x, x ∈ U → |u x| ≤ M` (`ae_restrict_iff' hU.measurableSet`; `U` is open, so measurable);
+   - M02's statement for `Ω u μ hΔ hμ` (M02 handles arbitrary `Ω`).
 
-   Fix `x ∈ Ω`.
-   - If `δ(x) = 0`: `Ioo 0 0 = ∅`, so `F x = 0`.
-   - Otherwise put `R := τδ(x)`. Then `closedBall x R ⊆ Ω` (`closedBall_subset_of_lt_bdist`), `τR = λδ(x)`
+   Fix `x ∈ U`.
+   - Put `R := τδ(x)`. Then `closedBall x R ⊆ Ω` (`closedBall_subset_of_lt_bdist`), `τR = λδ(x)`
      (`Real.mul_self_sqrt`), and M02 gives `ofReal c · F x ≤ ofReal(u * η_R(x) − u(x))`.
    - `u * η_R(x) ≤ M`, by §5.3 with:
      - `hΔ.1.integrableOn_compact_subset hball (isCompact_closedBall x R)`;
      - the a.e. bound `u ≤ |u| ≤ M` on `closedBall x R` (`ae_restrict_of_ae_restrict_of_subset hball hM`).
    - `−u(x) ≤ M`. So `ofReal c · F x ≤ ofReal(2M)`, i.e. `F x ≤ ofReal(2M/c)` (`ENNReal.mul_le_iff_le_inv`,
      `ENNReal.ofReal_div_of_pos`; if `2M < 0` both sides are `0`).
-2. *Everywhere.* §5.2 with §5.1 and `hΩ`.
+2. *Everywhere.* §5.2 with §5.1 on the open set `U` gives `F x ≤ ofReal C` for `x ∈ U`; for `x ∈ Ω ∖ U`,
+   `F x = 0 ≤ ofReal C` (`lintegral` over `Ioo 0 (λ · 0) = ∅`, `Measure.restrict_empty`).
 
 ---
 
 ## 6. `theorem3_5_ball`
 
 `haveI : Nontrivial E := Module.nontrivial_of_finrank_pos (by omega)`.
-- **(⇒)** Given `⟨u, ⟨M, hM⟩, hΔ⟩`, return `⟨isCarlesonOn_of_bounded hμ hΔ hM, exists_cond2_of_bounded isOpen_ball hμ hΔ hM hlam⟩`.
+- **(⇒)** Given `⟨u, ⟨M, hM⟩, hΔ⟩`, return `⟨isCarlesonOn_of_bounded hμ hΔ hM, exists_cond2_of_bounded hμ hΔ hM hlam⟩`
+  (no `isOpen_ball` argument since rv6 F8).
   (`bdist (ball 0 1)` in (2) is exactly the `δ` of §5.4 with `Ω = B`.)
 - **(⇐)** Given `⟨hcarl, h2⟩`:
   1. Obtain `C` from `exists_lintegral_enorm_ballGreen_le hn hμ hlam hcarl h2`.
@@ -706,7 +727,7 @@ Write `F(x)` for the left side.
 | `\|G_Ω(x,y)\| ∼ \|x−y\|^{2−n}` (`log` for `n = 2`) for `\|x−y\| ≤ λδ(x)`, `∼ δ(x)δ(y)/\|x−y\|ⁿ` otherwise ([Swe]) | **not formalized** for general `Ω`. For the ball: the exact kernel identity `ofReal_neg_ballGreen_eq` and the **upper** bounds `enorm_ballGreen_le_far`, `exists_enorm_ballGreen_le_near` (corrected `n = 2` form, N10-1). The lower bounds are not needed and not stated. |
 | "every bounded subharmonic `u` has a Green decomposition `u = P[u] + G_Ω[μ]`; the first integral is obviously bounded" | **not formalized** (route avoids it, N10-3) |
 | "the question is equivalent to … bounded Green potential" | for the ball, Carleson + (2) ⇒ `G[μ]` bounded (`exists_lintegral_enorm_ballGreen_le`) and `G[μ]` solves the problem; existence ⇒ Carleson + (2). The converse "bounded `G[μ]` ⇒ Carleson" (which needs the lower Green bound) is not stated separately. |
-| "for this part an equivalent condition is (2)" | necessity of (2): **formalized on any open `Ω`** (`exists_cond2_of_bounded`); sufficiency for the near part on the ball (`exists_lintegral_ball_enorm_ballGreen_le`, split at `λδ/2`, N10-2) |
+| "for this part an equivalent condition is (2)" | necessity of (2): **formalized on any `Ω`** (no openness, rv6 F8) (`exists_cond2_of_bounded`); sufficiency for the near part on the ball (`exists_lintegral_ball_enorm_ballGreen_le`, split at `λδ/2`, N10-2) |
 | "(3) holds iff `δ dμ` is Carleson" ([Gar], doubling) | **formalized for the ball**, every `λ ∈ (0,1)` (`isCarlesonOn_iff_cond3`, N10-4). For a general `C²` domain, §2.3–2.4 work verbatim (nearest boundary points, M05). (3) ⇒ Carleson needs inner normal segments (M05 `HasUniformBalls`). Not formalized. |
 | Theorem 3.5 for smooth `Ω` | **formalized for the unit ball** (`theorem3_5_ball`). For general `Ω`: (2) is necessary (formalized). Carleson necessity would need a superharmonic substitute for `w_ζ` (e.g. built from exterior balls); sufficiency needs [Swe]. Open (README §4). |
 
@@ -796,7 +817,10 @@ theorem enorm_ballGreen_le_far {x y : E} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 
         edist x y ^ (-(finrank ℝ E : ℝ)) :=
   sorry
 
-/-- `∫₀^ρ s^q ds = ∞` for `q ≤ −1` and `ρ > 0`. -/
+/-- `∫₀^ρ s^q ds = ∞` for `q ≤ −1` and `ρ > 0`.  (The same fact with the integrand
+`ENNReal.ofReal (s ^ q)` is M03's `BrOC.Harmonic.lintegral_Ioo_rpow_eq_top`, in a plain file that
+this module cannot import; the two integrands agree on `Ioo 0 ρ` by
+`ENNReal.ofReal_rpow_of_pos`.) -/
 theorem lintegral_Ioo_zero_ofReal_rpow_eq_top {q : ℝ} (hq : q ≤ -1) {ρ : ℝ} (hρ : 0 < ρ) :
     ∫⁻ s in Ioo 0 ρ, ENNReal.ofReal s ^ q = ∞ :=
   sorry
@@ -859,11 +883,6 @@ namespace BrOC
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- A measure finite on the compact subsets of an open set `Ω` is `σ`-finite on `Ω`. -/
-theorem sigmaFinite_restrict_of_isOpen {Ω : Set E} (hΩ : IsOpen Ω) {μ : Measure E}
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) : SigmaFinite (μ.restrict Ω) :=
-  sorry
-
 /-- **Tail integral** (dyadic annuli): if `ν(B(x, t)) ≤ K t^a` for all `t ≥ ρ`, with `ρ > 0`,
 `a < s`, `0 ≤ s`, `K ≥ 0`, then
 `∫_{|x−y| ≥ ρ} |x − y|^{−s} dν(y) ≤ 2^a/(1 − 2^{a−s}) · K ρ^{a−s}`. -/
@@ -917,9 +936,10 @@ theorem measure_ball_inter_le_of_cond3 [Nontrivial E] {μ : Measure E} {lam : �
         r ^ ((finrank ℝ E : ℝ) - 1)) :=
   sorry
 
-/-- (3) at the centre and the local finiteness of `μ` give `ν(B) < ∞`. -/
-theorem withDensity_ball_lt_top_of_cond3 [Nontrivial E] {μ : Measure E}
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ ball (0 : E) 1 → μ K < ∞) {lam : ℝ}
+/-- (3) alone gives `ν(B) < ∞` (no local finiteness of `μ`): at the centre it bounds
+`ν(B ∖ B(0, λ))`, and at a point `x₁` with `δ(x₁) = κ/2`, `κ = (1 − λ)/(1 + λ)`, it bounds
+`ν(B(0, λ))`, since `B(0, λ) ⊆ B ∖ B(x₁, λδ(x₁))`. -/
+theorem withDensity_ball_lt_top_of_cond3 [Nontrivial E] {μ : Measure E} {lam : ℝ}
     (hlam : lam ∈ Ioo (0 : ℝ) 1) {C : ℝ}
     (hC : ∀ x ∈ ball (0 : E) 1,
       ∫⁻ y in ball (0 : E) 1 \ ball x (lam * bdist (ball (0 : E) 1) x),
@@ -931,8 +951,7 @@ theorem withDensity_ball_lt_top_of_cond3 [Nontrivial E] {μ : Measure E}
 /-- **(3) ⇒ Carleson** (the "simple doubling argument" of p. 581): for `ξ ∈ ∂B` and `r < 1`,
 condition (3) at `x = (1 − r)ξ` controls `ν(B(ξ, r) ∖ B(x, λr))`, and at
 `x' = (1 − κr)ξ`, `κ = (1 − λ)/(1 + λ)`, it controls `ν(B(x, λr))`. -/
-theorem isCarlesonOn_of_cond3 [Nontrivial E] {μ : Measure E}
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ ball (0 : E) 1 → μ K < ∞) {lam : ℝ}
+theorem isCarlesonOn_of_cond3 [Nontrivial E] {μ : Measure E} {lam : ℝ}
     (hlam : lam ∈ Ioo (0 : ℝ) 1)
     (h3 : ∃ C : ℝ, ∀ x ∈ ball (0 : E) 1,
       ∫⁻ y in ball (0 : E) 1 \ ball x (lam * bdist (ball (0 : E) 1) x),
@@ -942,9 +961,9 @@ theorem isCarlesonOn_of_cond3 [Nontrivial E] {μ : Measure E}
       (μ.withDensity fun y ↦ ENNReal.ofReal (bdist (ball (0 : E) 1) y)) :=
   sorry
 
-/-- **§3.6: (3) holds iff `δ dμ` is a Carleson measure** (unit ball, any `0 < λ < 1`). -/
-theorem isCarlesonOn_iff_cond3 [Nontrivial E] {μ : Measure E}
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ ball (0 : E) 1 → μ K < ∞) {lam : ℝ}
+/-- **§3.6: (3) holds iff `δ dμ` is a Carleson measure** (unit ball, any `0 < λ < 1`, any
+measure `μ`). -/
+theorem isCarlesonOn_iff_cond3 [Nontrivial E] {μ : Measure E} {lam : ℝ}
     (hlam : lam ∈ Ioo (0 : ℝ) 1) :
     IsCarlesonOn (ball (0 : E) 1)
         (μ.withDensity fun y ↦ ENNReal.ofReal (bdist (ball (0 : E) 1) y)) ↔
@@ -1219,7 +1238,7 @@ theorem isCarlesonOn_of_bounded [Nontrivial E] {μ : Measure E}
       (μ.withDensity fun y ↦ ENNReal.ofReal (bdist (ball (0 : E) 1) y)) :=
   sorry
 
-/-! ## Necessity of condition (2) (any open set) -/
+/-! ## Necessity of condition (2) (any set `Ω`) -/
 
 /-- `x ↦ ∫₀^{λδ(x)} μ(B(x, t)) t^{1−n} dt` is lower semicontinuous (any `Ω`, `λ`, `μ`). -/
 theorem lowerSemicontinuous_lintegral_measure_ball (Ω : Set E) (lam : ℝ) (μ : Measure E) :
@@ -1238,9 +1257,9 @@ theorem mollify_le_of_ae_le {R : ℝ} (hR : 0 < R) {u : E → ℝ} {x : E}
     (hM : ∀ᵐ y ∂(volume.restrict (closedBall x R)), u y ≤ M) : mollify R u x ≤ M :=
   sorry
 
-/-- **Necessity of (2)** (any open `Ω`): if `Δu = μ` weakly on `Ω` with `|u| ≤ M` a.e., then
-`∫₀^{λδ(x)} μ(B(x, t)) t^{1−n} dt ≤ C` for every `x ∈ Ω` (`C = 2M/c(√λ)`). -/
-theorem exists_cond2_of_bounded [Nontrivial E] {Ω : Set E} (hΩ : IsOpen Ω) {μ : Measure E}
+/-- **Necessity of (2)** (any `Ω`, open or not): if `Δu = μ` weakly on `Ω` with `|u| ≤ M` a.e.,
+then `∫₀^{λδ(x)} μ(B(x, t)) t^{1−n} dt ≤ C` for every `x ∈ Ω` (`C = 2M/c(√λ)`). -/
+theorem exists_cond2_of_bounded [Nontrivial E] {Ω : Set E} {μ : Measure E}
     (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {u : E → ℝ} (hΔ : IsWeakLaplacian Ω u μ)
     {M : ℝ} (hM : ∀ᵐ x ∂(volume.restrict Ω), |u x| ≤ M) {lam : ℝ}
     (hlam : lam ∈ Ioo (0 : ℝ) 1) :
@@ -1321,7 +1340,8 @@ No covering argument is needed.
 **N10-3 (D, route; p. 581, TeX l. 602–610).** The paper reduces Theorem 3.5 to the boundedness of the Green potential,
 via the Green decomposition `u = P_Ω[u] + G_Ω[μ]` of a bounded subharmonic function. The formalization never uses this
 decomposition (Riesz decomposition and boundary values of bounded subharmonic functions are not available):
-- necessity of (2): M02's a.e. mean-value inequality with `R = √λ δ(x)` and lower semicontinuity (on any open `Ω`);
+- necessity of (2): M02's a.e. mean-value inequality with `R = √λ δ(x)` and lower semicontinuity (on any `Ω`, via the
+  open set `{δ > 0}`);
 - necessity of Carleson: the test functions `Φ_ε = ε · convexRamp(w_ζ/ε)`, `w_ζ(y) = (1 − |y|²)|y − ζ|^{−n}`,
   `ζ = (1 + r)ξ`. They are superharmonic-based and convex-composed, so `∫|ΔΦ_ε| ≤ 2∫_B|Δw_ζ| ≲ 1/r`;
 - sufficiency: the explicit Green potential `G[μ]` of the ball (Kelvin reflection), with `Δ G[μ] = μ` by Fubini.
@@ -1334,7 +1354,9 @@ holds if and only if `dν = δ(y)dμ(y)` is a Carleson measure."
   boundary point.
 - (3) ⇒ Carleson: (3) at `x = (1 − r)ξ` excludes `B(x, λδ(x))` and therefore does not control `ν(B(x, λr))`. One needs
   (3) at a second point `x' = (1 − κr)ξ`, `κ = (1 − λ)/(1 + λ)`, for which `B(x, λr) ⊆ Ω ∖ B(x', λδ(x'))`.
-- Large `r` also needs `ν(Ω) < ∞`. It follows from (3) at a central point and local finiteness of `μ`.
+- Large `r` also needs `ν(Ω) < ∞`. It follows from (3) alone, with no local finiteness of `μ` (rv6 F7): (3) at the
+  centre bounds `ν(B ∖ B(0, λ))`, and (3) at a second point `x₁` of depth `κ/2` bounds `ν(B(0, λ))`, since
+  `B(0, λ) ⊆ B ∖ B(x₁, λδ(x₁))`. So `isCarlesonOn_iff_cond3` holds for every `μ`, as printed.
 
 Not an error; the argument is more than "doubling". Formalized on the ball: `isCarlesonOn_iff_cond3`
 (`cond3_of_isCarlesonOn`, `isCarlesonOn_of_cond3`).
@@ -1357,13 +1379,17 @@ convention (E-19) does not matter there.
 ## 10. Requests
 
 - **Root file / README owner.**
-  - `BrunaOrtegaCerda.lean` should import `BrunaOrtegaCerda.Theorem35` (which imports `Ball.Potential`,
+  - Done: `BrunaOrtegaCerda.lean` imports `BrunaOrtegaCerda.Theorem35` (which imports `Ball.Potential`,
     `Ball.Necessity`, `Ball.Green`, `Ball.Carleson`).
   - README §3, row M10: the files are `Ball/Green.lean`, `Ball/Carleson.lean`, `Ball/Potential.lean`,
     `Ball/Necessity.lean`, `Theorem35.lean`.
   - README "Main results": `theorem3_5_ball` as planned. Suggested additions for the unnumbered claims of §3.6:
-    `isCarlesonOn_iff_cond3` ("(3) ⟺ Carleson", unit ball) and `exists_cond2_of_bounded` ("(2) is necessary", any open set).
+    `isCarlesonOn_iff_cond3` ("(3) ⟺ Carleson", unit ball, any `μ`) and `exists_cond2_of_bounded` ("(2) is necessary",
+    any `Ω`). Both are listed in README; their hypotheses were reduced before the freeze (rv6 F7: no `hμ` in
+    `isCarlesonOn_iff_cond3`; rv6 F8: no `IsOpen Ω` in `exists_cond2_of_bounded`); `comparator/statements.lean`
+    must follow.
   - README §5: pin `theorem3_5_ball` exactly as in `Theorem35.lean` (it matches the plan of the task).
-- **M00, M01, M02, M05.** Nothing requested: every lemma used is in their scaffolds (list in the header).
-- **M09.** `sigmaFinite_restrict_of_isOpen` and `lintegral_compl_ball_edist_rpow_le` (general measure) may be useful for
+- **M00, M01, M02, M05.** Nothing requested: every lemma used is in their scaffolds (list in the header). (M00 now
+  hosts the shared `sigmaFinite_restrict` and `ennreal_rpow_le_rpow_of_nonpos`, rv6 F4.)
+- **M09.** M00's `sigmaFinite_restrict` and `lintegral_compl_ball_edist_rpow_le` (general measure) may be useful for
   §3.5's Fubini and Schur-type estimates.

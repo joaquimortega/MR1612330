@@ -29,6 +29,7 @@ Users import both files.
 | `ennreal_rpow_le_rpow_of_nonpos` | `x ≤ y → z ≤ 0 → y ^ z ≤ x ^ z` in `ℝ≥0∞` (proved in the scaffold) | M03, M04, M06, M07, M10, M11 (rv4 F1, rv6 F4: one shared copy in a `module`) |
 | `sigmaFinite_restrict` | `μ` finite on the compact subsets of an open `Ω` ⇒ `μ\|_Ω` is `σ`-finite | M06, M09, M10 (rv6 F4: replaces M06's and M10's copies) |
 | `IsRadonOn` (structure), `IsRadonOn.ae_mem`, `isRadonOn_zero`, `IsRadonOn.add`, `.smul`, `.restrict`, `.measure_closedBall_lt_top`, `.sigmaFinite` | Radon measures on `Ω` | no scaffold statement (the statements use the inline hypothesis `hμ`, README §2.4); kept as API: a caller with `h : IsRadonOn Ω μ` passes `h.lt_top_of_isCompact` |
+| `localMaximal_mono`, `localPotential_mono`, `lintegral_localMaximal_rpow_mono`, `lintegral_localPotential_rpow_mono` | monotonicity in `λ` (moved from M06 `Section32.lean`, same names and statements) | M06, M09, M13 |
 | `lowerSemicontinuous_lintegral` | Fatou: `x ↦ ∫⁻ f x y dμ(y)` lsc if each `f · y` is lsc | M04, M06, M10 |
 | `lowerSemicontinuous_measure_ball` | `x ↦ μ(B(x,r))` lsc, any `μ` | M03, M04, M06 |
 | `lowerSemicontinuous_/measurable_rieszPotential`, `…fracMaximal`, `…localMaximal`, `…localPotential` | measurability for an arbitrary measure, with no `SFinite` hypothesis | M04, M06, M07, M09 |
@@ -237,7 +238,20 @@ bare `rw [ENNReal.rpow_neg]` twice rewrites the same term), then `ENNReal.inv_le
 `ℝ≥0` versions). It moved here from M03 (`BrOC.Harmonic.ennreal_rpow_le_rpow_of_nonpos`, deleted) so that the
 module files of M07, M10, M11 can use it too.
 
-### 4.5 Lower semicontinuity and measurability
+### 4.5 Monotonicity in `λ` (moved from M06 §2.2–2.3)
+
+**`localMaximal_mono`** (`λ ≤ λ'`). `δ(x) = infDist x Ωᶜ ≥ 0` (`Metric.infDist_nonneg`; M05's `bdist_nonneg` is
+not available here), so `λδ(x) ≤ λ'δ(x)` (`mul_le_mul_of_nonneg_right h`). Unfold `localMaximal` and use
+`biSup_mono fun r hr ↦ ⟨hr.1, hr.2.trans this⟩` (`Ioc 0 (λδ(x)) ⊆ Ioc 0 (λ'δ(x))`). (M06's proof went through
+M04's `localMaximal_eq_truncMaximal`, which `Basic.lean` cannot import.)
+
+**`localPotential_mono`.** With the same inequality, `lintegral_mono_set (Metric.ball_subset_ball this)`. No
+measurability is needed.
+
+**`lintegral_localMaximal_rpow_mono`, `lintegral_localPotential_rpow_mono`** (`0 ≤ p`).
+`lintegral_mono fun x ↦ ENNReal.rpow_le_rpow (… _mono Ω μ x h) hp`.
+
+### 4.6 Lower semicontinuity and measurability
 
 **`lowerSemicontinuous_lintegral`.** Use `lowerSemicontinuous_iff_le_liminf.2`. Fix `x`. For every `y`,
 `f x y ≤ liminf_{x' → x} f x' y` (`lowerSemicontinuous_iff_le_liminf.1 (hf y) x`). Hence:
@@ -507,7 +521,12 @@ See `blueprint/M00_Defs.md`.
 * `IsC2Domain`: balls (hence the disc) are `C²` domains.  (`IsC2Domain.isOpen`, `.isBounded`,
   `.ne_univ`: M05, `Domain/Balls.lean`.)
 * `IsRadonOn`: `μ`-a.e. point lies in `Ω`, `σ`-finiteness on open sets, closed balls inside `Ω`
-  have finite measure, restriction, sums.
+  have finite measure, restriction, sums.  `sigmaFinite_restrict`: a measure finite on the compact
+  subsets of an open `Ω` (the hypothesis of the main statements, README §2.4) has `μ|_Ω`
+  `σ`-finite.
+* `ennreal_rpow_le_rpow_of_nonpos`: `x ↦ x ^ z` is antitone on `ℝ≥0∞` for `z ≤ 0`.
+* Monotonicity in `λ` of `localMaximal` and `localPotential`, pointwise and integrated (shared by
+  M06, M09, M13; moved from `Section32.lean`).
 * Lower semicontinuity (hence measurability, for an arbitrary measure `μ`) of `rieszPotential`,
   `fracMaximal`, `localMaximal`, `localPotential`, via a Fatou-type lemma
   `lowerSemicontinuous_lintegral`.
@@ -519,6 +538,16 @@ open scoped ENNReal NNReal
 @[expose] public noncomputable section
 
 namespace BrOC
+
+/-! ## Powers in `ℝ≥0∞` -/
+
+/-- `x ↦ x ^ z` is antitone on `ℝ≥0∞` for `z ≤ 0` (Mathlib has it only on `ℝ` and `ℝ≥0`).
+Shared by M03, M06, M07, M10, M11 (this file is a `module`, so both plain and module files can
+import it). -/
+theorem ennreal_rpow_le_rpow_of_nonpos {x y : ℝ≥0∞} {z : ℝ} (hxy : x ≤ y) (hz : z ≤ 0) :
+    y ^ z ≤ x ^ z := by
+  rw [← neg_neg z, ENNReal.rpow_neg y (-z), ENNReal.rpow_neg x (-z)]
+  exact ENNReal.inv_le_inv.2 (ENNReal.rpow_le_rpow hxy (neg_nonneg.2 hz))
 
 section RadonOn
 
@@ -573,8 +602,9 @@ section C2
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- A ball is a `C²` domain, with defining function `ρ(x) = ‖x − c‖² − r²`. -/
-theorem isC2Domain_ball (c : E) {r : ℝ} (hr : 0 < r) : IsC2Domain (ball c r) :=
+/-- A ball is a `C²` domain, with defining function `ρ(x) = ‖x − c‖² − r²` (for `r ≤ 0` the ball
+is empty, a `C²` domain with `ρ ≡ 1`). -/
+theorem isC2Domain_ball (c : E) (r : ℝ) : IsC2Domain (ball c r) :=
   sorry
 
 end C2
@@ -615,7 +645,46 @@ theorem IsRadonOn.sigmaFinite [ProperSpace E] [OpensMeasurableSpace E] (h : IsRa
     (hΩ : IsOpen Ω) : SigmaFinite μ :=
   sorry
 
+/-- If `μ` is finite on the compact subsets of the open set `Ω` (of a proper space), then `μ|_Ω`
+is `σ`-finite.  This is the form used with the local-finiteness hypothesis of the main statements
+(README §2.4); shared by M06, M09, M10. -/
+theorem sigmaFinite_restrict [ProperSpace E] [OpensMeasurableSpace E] (hΩo : IsOpen Ω)
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) : SigmaFinite (μ.restrict Ω) :=
+  sorry
+
 end Radon
+
+/-! ## Monotonicity of `μ*_λ` and `T_λ μ` in `λ` -/
+
+section Mono
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
+
+/-- `μ*_λ(x)` is monotone in `λ` (since `δ(x) ≥ 0`). -/
+theorem localMaximal_mono (Ω : Set E) (μ : Measure E) (x : E) {lam lam' : ℝ} (h : lam ≤ lam') :
+    localMaximal Ω lam μ x ≤ localMaximal Ω lam' μ x :=
+  sorry
+
+/-- `T_λ μ(x)` is monotone in `λ` (since `δ(x) ≥ 0`). -/
+theorem localPotential_mono (Ω : Set E) (μ : Measure E) (x : E) {lam lam' : ℝ} (h : lam ≤ lam') :
+    localPotential Ω lam μ x ≤ localPotential Ω lam' μ x :=
+  sorry
+
+variable [FiniteDimensional ℝ E] [BorelSpace E]
+
+/-- Integrated monotonicity of `μ*_λ` in `λ`: `∫_Ω (μ*_λ)^p ≤ ∫_Ω (μ*_{λ'})^p` for `λ ≤ λ'`. -/
+theorem lintegral_localMaximal_rpow_mono (Ω : Set E) (μ : Measure E) {p : ℝ} (hp : 0 ≤ p)
+    {lam lam' : ℝ} (h : lam ≤ lam') :
+    ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localMaximal Ω lam' μ x ^ p :=
+  sorry
+
+/-- Integrated monotonicity of `T_λ μ` in `λ`: `∫_Ω (T_λ μ)^p ≤ ∫_Ω (T_{λ'} μ)^p` for `λ ≤ λ'`. -/
+theorem lintegral_localPotential_rpow_mono (Ω : Set E) (μ : Measure E) {p : ℝ} (hp : 0 ≤ p)
+    {lam lam' : ℝ} (h : lam ≤ lam') :
+    ∫⁻ x in Ω, localPotential Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localPotential Ω lam' μ x ^ p :=
+  sorry
+
+end Mono
 
 /-! ## Lower semicontinuity and measurability of the maximal functions and potentials -/
 
@@ -727,11 +796,12 @@ The value is `0` off `Ω`, and also everywhere when `Ω = univ`.
   `BrunaOrtegaCerda.WeakLaplacian` and `BrunaOrtegaCerda.MeanValue` to the root `BrunaOrtegaCerda.lean`, and the
   M01 file list to README §3.
   All seven files are `module`s importing only Mathlib, `Defs` and each other.
-- **M13 (answer to its request).**
-  - `BrOC.bdist_disc` (`Basic.lean`) and the hypothesis-free `BrOC.measurable_localMaximal` are provided here.
-  - M13's local copies `BrOC.Disc.bdist_disc_eq`, `BrOC.Disc.localMaximal_disc_eq` and
-    `BrOC.Disc.aemeasurable_localMaximal_disc` can be proved from them (`.aemeasurable`) or replaced at
-    integration time.
-  - There is no name clash: a joint import of the merged root and `MeanValue` compiles.
+- **M12–M17 (done).** `BrOC.bdist_disc` (called as `bdist_disc hz`), the hypothesis-free
+  `BrOC.measurable_localMaximal` (`measurable_localMaximal disc λ μ`), `isC2Domain_disc` and, since the
+  coordinator's request after fixB, `BrOC.localMaximal_mono` (`localMaximal_mono disc μ z h`, moved here from
+  M06's `Section32.lean` with the same name and statement, together with `localPotential_mono` and the integrated
+  forms, so that `Disc/Theorem42.lean` need not import `Section32.lean`) are provided here. M13's former local
+  copies (`BrOC.Disc.bdist_disc_eq`, `BrOC.Disc.localMaximal_disc_eq`, `BrOC.Disc.localMaximal_mono`,
+  `BrOC.Disc.aemeasurable_localMaximal_disc`) were deleted by the M12–M17 fixer. These signatures are kept.
 - **M05.** None. The general `bdist` / `IsC2Domain` lemmas are M05's. `Basic.lean` keeps only what M05 does not
   state.
