@@ -435,8 +435,8 @@ a.e.-measurable for `volume.restrict disc`: `AEMeasurable.congr` with
 `hν` is derived from `ha` (6.0; `p ≥ 1` from `hpq`). From `hpq`: `(ofReal p)⁻¹ + q⁻¹ = 1` (`ENNReal.HolderConjugate.inv_add_inv_eq_one`). Two cases.
 - `ofReal p = 1` (then `q⁻¹ = 0`, `q = ∞`, and `p = 1`): `C = C₁ · (∫ν_λ).toReal` with
   `C₁ = (1+2λ)²/(πλ²)`. By 9.2 and `ae_le_eLpNormEssSup` (a.e. on `𝔻`),
-  `∫|f|dν ≤ C₁ ∫_𝔻 ‖f‖ₑ ν_λ ≤ C₁ ‖f‖_∞ ∫ν_λ` (`lintegral_mono_ae`, `lintegral_mul_const'`,
-  `eLpNorm_exponent_top`), and `∫ν_λ = ∫ν_λ^1 < ∞` (`ENNReal.rpow_one`).
+  `∫|f|dν ≤ C₁ ∫_𝔻 ‖f‖ₑ ν_λ ≤ C₁ ‖f‖_∞ ∫ν_λ` (`lintegral_mono_ae`; then `lintegral_const_mul''` with
+  the a.e.-measurability of `ν_λ` above, since the constant `‖f‖_∞` may be `∞`; `eLpNorm_exponent_top`), and `∫ν_λ = ∫ν_λ^1 < ∞` (`ENNReal.rpow_one`).
 - `ofReal p ≠ 1`: then `ofReal p > 1` (from `(ofReal p)⁻¹ < 1`), `p > 1`, `q = ofReal(p/(p−1))` finite
   (`q⁻¹ = 1 − 1/p`), `q.toReal = p/(p−1)` and `(q.toReal).HolderConjugate p`. Hölder
   (`ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict disc) hqp` with `AEMeasurable` of `‖f‖ₑ`
