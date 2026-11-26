@@ -1705,6 +1705,14 @@ printed text wherever the print is right. Here "Printed" cannot be quoted from t
 
 ## Log of issues found during the Lean implementation
 
+### I-01. `ofReal_rpow_two_sub_le` (M04, `Lemma32.lean`): frozen helper false as parsed
+
+- *Problem.* The frozen statement read `ofReal d ^ (2 - m) ≤ ofReal (m - 2) * ∫⁻ t in Ioo d ε, ofReal (t ^ (1 - m)) + ofReal ε ^ (2 - m)`;
+  the binder of `∫⁻` extends over the trailing summand, so for `m = 3`, `d = ε = 1` it says `1 ≤ 0`.
+  A Lean-precedence slip in the scaffold, not an error of the paper (the intended inequality is E-16's corrected display).
+- *Change (approved by the coordinator).* The integral is parenthesised; same name, no other change
+  (`scripts/check_statements.py`, `APPROVED`). Found by the implementation agent of T08.
+
 Empty: the implementation phase has not started. Issues found while proving the frozen statements will be logged
 here as I-entries (as in the companion projects); paper-level findings of that phase will also be added to, or
 update, the entries above.
