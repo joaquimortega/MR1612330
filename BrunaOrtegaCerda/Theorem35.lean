@@ -47,7 +47,19 @@ theorem theorem3_5_ball (hn : 2 ≤ finrank ℝ E) {μ : Measure E}
           (μ.withDensity fun y ↦ ENNReal.ofReal (bdist (ball (0 : E) 1) y)) ∧
         ∃ C : ℝ, ∀ x ∈ ball (0 : E) 1,
           ∫⁻ r in Ioo 0 (lam * bdist (ball (0 : E) 1) x),
-              μ (ball x r) * ENNReal.ofReal r ^ (1 - (finrank ℝ E : ℝ)) ≤ ENNReal.ofReal C :=
-  sorry
+              μ (ball x r) * ENNReal.ofReal r ^ (1 - (finrank ℝ E : ℝ)) ≤ ENNReal.ofReal C := by
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  constructor
+  · rintro ⟨u, ⟨M, hM⟩, hΔ⟩
+    exact ⟨isCarlesonOn_of_bounded hμ hΔ hM, exists_cond2_of_bounded hμ hΔ hM hlam⟩
+  · rintro ⟨hcarl, h2⟩
+    obtain ⟨C, hC⟩ := exists_lintegral_enorm_ballGreen_le hn hμ hlam hcarl h2
+    obtain ⟨hb, hw⟩ := isWeakLaplacian_ballGreenPotential hμ hcarl hC
+    refine ⟨ballGreenPotential μ, ⟨max C 0, ?_⟩, hw⟩
+    refine ae_restrict_of_forall_mem measurableSet_ball fun x hx ↦ ?_
+    have h1 := hb x hx
+    rw [Real.eNorm_eq_ofReal_abs] at h1
+    exact (ENNReal.ofReal_le_ofReal_iff (le_max_right _ _)).1
+      (h1.trans (ENNReal.ofReal_le_ofReal (le_max_left _ _)))
 
 end BrOC
