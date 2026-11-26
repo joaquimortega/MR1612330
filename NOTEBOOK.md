@@ -1750,3 +1750,11 @@ printed text wherever the print is right. Here "Printed" cannot be quoted from t
   `Domain/Balls.lean`, `exists_isCompact_approx_support` in `Section35Kernel.lean`) use
   `IsCompact.exists_forall_le'`. Found by a library search over the project lemmas whose statements use only
   Mathlib notions.
+
+### I-07. `ae_tendsto_mollify_of_locallyIntegrable`, `ae_tendsto_mollify` (M01, `Foundations/Mollifier.lean`): unused instance argument
+
+- *Problem.* After I-05 the Lebesgue differentiation theorem for the mollifier no longer uses `[Nontrivial E]`
+  (it was needed only to call `mollifier_le_div_volume`); the `unusedArguments` linter of `#lint` flags
+  `ae_tendsto_mollify_of_locallyIntegrable` and then `ae_tendsto_mollify`.
+- *Change (quality pass).* The instance argument is dropped from both (statements strengthened); the callers
+  (`MeanValue.lean`, `Section2.lean`) are unchanged. Found by `#lint in BrunaOrtegaCerda` in the final quality pass.
