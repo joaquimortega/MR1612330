@@ -30,6 +30,19 @@ open scoped ENNReal NNReal
 
 namespace BrOC
 
+section RadonOn
+
+variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
+
+/-- A positive Borel measure on `Ω`: it does not charge the complement of `Ω` and it is finite on
+the compact subsets of `Ω`.  (Not used in the main statements, which only assume local finiteness;
+see `blueprint/README.md` §2.4.) -/
+structure IsRadonOn (Ω : Set E) (μ : Measure E) : Prop where
+  measure_compl : μ Ωᶜ = 0
+  lt_top_of_isCompact : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞
+
+end RadonOn
+
 /-! ## The boundary distance `bdist` -/
 
 section bdist
