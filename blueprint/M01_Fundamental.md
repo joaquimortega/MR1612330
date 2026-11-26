@@ -1211,7 +1211,7 @@ theorem mollifier_eq_max {R : ℝ} (hR : 0 < R) {x : E} (hx : ‖x‖ ≤ R / 2)
 
 /-- The bound used for the Lebesgue differentiation theorem:
 `η_R ≤ K / vol(B̄(0, R))` with `K = c_E vol(B(0,1))`. -/
-theorem mollifier_le_div_volume [Nontrivial E] {R : ℝ} (hR : 0 < R) (x : E) :
+theorem mollifier_le_div_volume {R : ℝ} (hR : 0 < R) (x : E) :
     mollifier R x ≤
       (mollifierMass E)⁻¹ * volume.real (ball (0 : E) 1) / volume.real (closedBall (0 : E) R) :=
   sorry

@@ -35,6 +35,8 @@ and `Δ(u * η_R) = u * Δη_R` where `B(x, R) ⊆ Ω`, and `u * η_R(x) → 0` 
   `lintegral_mollifier_rpow_le`, `enorm_mollify_le_eLpNorm` (Hölder step of
   `tendsto_mollify_atTop_of_memLp`; the case `p = 1` uses `enorm_mollify_le`).
 * `tendsto_mollify_of_continuousAt` is proved directly (not via `convolution_tendsto_right`).
+* The unused instance `[Nontrivial E]` of `mollifier_le_div_volume` was dropped (approved change,
+  NOTEBOOK I-05).
 -/
 
 open MeasureTheory Metric Set Filter Module Topology
@@ -229,7 +231,7 @@ theorem mollifier_eq_max {R : ℝ} (hR : 0 < R) {x : E} (hx : ‖x‖ ≤ R / 2)
 
 /-- The bound used for the Lebesgue differentiation theorem:
 `η_R ≤ K / vol(B̄(0, R))` with `K = c_E vol(B(0,1))`. -/
-theorem mollifier_le_div_volume [Nontrivial E] {R : ℝ} (hR : 0 < R) (x : E) :
+theorem mollifier_le_div_volume {R : ℝ} (hR : 0 < R) (x : E) :
     mollifier R x ≤
       (mollifierMass E)⁻¹ * volume.real (ball (0 : E) 1) / volume.real (closedBall (0 : E) R) := by
   have h1 : volume.real (closedBall (0 : E) R) =

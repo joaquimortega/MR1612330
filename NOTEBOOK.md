@@ -1727,6 +1727,17 @@ printed text wherever the print is right. Here "Printed" cannot be quoted from t
 - *Change (approved by the coordinator).* Hypothesis dropped, `ζ` explicit; the caller in `lintegral_u1_le`
   updated. Found by the implementation agent of T19.
 
-Empty: the implementation phase has not started. Issues found while proving the frozen statements will be logged
-here as I-entries (as in the companion projects); paper-level findings of that phase will also be added to, or
-update, the entries above.
+### I-04. `IsRadonOn.sigmaFinite` (M00, `Basic.lean`): unused instance argument
+
+- *Problem.* The frozen helper carried `[OpensMeasurableSpace E]`, which its proof (through
+  `sigmaFinite_of_null_compl`) never uses; the `unusedArguments` linter of `#lint` flags it.
+- *Change (quality pass).* The instance argument is dropped (statement strengthened); the callers are unchanged
+  (the instance was inferred). Found by `#lint in BrunaOrtegaCerda` in the final quality pass.
+
+### I-05. `mollifier_le_div_volume` (M01, `Foundations/Mollifier.lean`): unused instance argument
+
+- *Problem.* The frozen helper carried `[Nontrivial E]`, which its proof never uses (the bound
+  `η_R ≤ c_E R^{−n}` and `vol(B̄(0, R)) = Rⁿ vol(B(0, 1))` hold in every dimension); the `unusedArguments`
+  linter of `#lint` flags it.
+- *Change (quality pass).* The instance argument is dropped (statement strengthened); its only caller is
+  unchanged. Found by `#lint in BrunaOrtegaCerda` in the final quality pass.

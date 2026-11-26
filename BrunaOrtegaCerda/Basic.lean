@@ -31,7 +31,9 @@ See `blueprint/M00_Defs.md`.
 
 * `IsRadonOn.sigmaFinite` and `sigmaFinite_restrict` both go through the new helper
   `sigmaFinite_of_null_compl` (a measure with `ν Ωᶜ = 0`, finite on compact subsets of the open
-  `Ω`, is `σ`-finite), with the exhaustion of the blueprint.
+  `Ω`, is `σ`-finite), with the exhaustion of the blueprint.  The unused instance
+  `[OpensMeasurableSpace E]` of `IsRadonOn.sigmaFinite` was dropped (approved change,
+  NOTEBOOK I-04).
 * New helpers `lowerSemicontinuous_measure_ball_mul` (`x ↦ μ(B(x, r)) * c`, `c ≠ ∞`) and
   `exists_lt_measure_ball_mul` (left-continuity step of `lowerSemicontinuous_localMaximal`).
 * `lowerSemicontinuous_localPotential` is proved directly (no indicator-of-open-set lemma).
@@ -252,7 +254,7 @@ theorem sigmaFinite_of_null_compl [ProperSpace E] (hΩ : IsOpen Ω) {ν : Measur
       · exact mem_sUnion.2 ⟨Ωᶜ, Or.inl rfl, hx⟩
 
 /-- A Radon measure on an open subset of a proper space is `σ`-finite. -/
-theorem IsRadonOn.sigmaFinite [ProperSpace E] [OpensMeasurableSpace E] (h : IsRadonOn Ω μ)
+theorem IsRadonOn.sigmaFinite [ProperSpace E] (h : IsRadonOn Ω μ)
     (hΩ : IsOpen Ω) : SigmaFinite μ := by
   exact sigmaFinite_of_null_compl hΩ h.measure_compl h.lt_top_of_isCompact
 
