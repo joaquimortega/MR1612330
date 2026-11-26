@@ -66,6 +66,19 @@ theorem abs_discKernel_le {z ζ : ℂ} (hz : z ∈ disc) (hζ : ζ ∈ disc) :
         (1 + Real.log (‖1 - conj ζ * z‖ / ‖ζ - z‖)) := by
   sorry
 
+/-- **(★) Bound uniform in `ζ`**: `|K(z, ζ)| ≤ (16/π)(1 + log 2 + |log |z − ζ||)` on `𝔻 × 𝔻`
+(from (5), `(1 − |ζ|²)/|1 − ζ̄ z| ≤ 2` and `|1 − ζ̄ z| ≤ 2`). -/
+theorem abs_discKernel_le_log {z ζ : ℂ} (hz : z ∈ disc) (hζ : ζ ∈ disc) :
+    |discKernel z ζ| ≤ 16 / Real.pi * (1 + Real.log 2 + |Real.log ‖z - ζ‖|) := by
+  sorry
+
+/-- **(★★) Bound in the second variable**:
+`|K(z, ζ)| ≤ (4/π)(1 − |z|)⁻² (1 + log 2 + |log |z − ζ||)` on `𝔻 × 𝔻`
+(from (5), `|1 − ζ̄ z| ≥ 1 − |z|` and `1 − |ζ|² ≤ 1`). -/
+theorem abs_discKernel_le_log' {z ζ : ℂ} (hz : z ∈ disc) (hζ : ζ ∈ disc) :
+    |discKernel z ζ| ≤ 4 / Real.pi * (1 - ‖z‖)⁻¹ ^ 2 * (1 + Real.log 2 + |Real.log ‖z - ζ‖|) := by
+  sorry
+
 /-- **`Δ_z K(·, ζ) = δ_ζ`** against `C²` functions with compact support in `𝔻`. -/
 theorem integral_discKernel_mul_laplacian {ζ : ℂ} (hζ : ζ ∈ disc) {Φ : ℂ → ℝ}
     (hΦ : ContDiff ℝ 2 Φ) (hc : HasCompactSupport Φ) (hs : tsupport Φ ⊆ disc) :

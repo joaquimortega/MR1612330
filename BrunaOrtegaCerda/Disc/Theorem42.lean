@@ -45,8 +45,9 @@ theorem lowerSemicontinuous_measure_ball {r : ℂ → ℝ} (hr : Continuous r) (
     LowerSemicontinuous fun w ↦ μ (ball w (r w)) := by
   sorry
 
-/-- `μ*_λ` is a.e.-measurable on `𝔻` (it agrees there with `w ↦ μ(D(w, λ(1 − |w|)))`). -/
-theorem aemeasurable_localMaximal_disc {lam : ℝ} (hlam : 0 < lam) (μ : Measure ℂ) :
+/-- `μ*_λ` is a.e.-measurable on `𝔻` (for `λ > 0` it agrees there with
+`w ↦ μ(D(w, λ(1 − |w|)))`; for `λ ≤ 0` it is `0`). -/
+theorem aemeasurable_localMaximal_disc (lam : ℝ) (μ : Measure ℂ) :
     AEMeasurable (localMaximal disc lam μ) (volume.restrict disc) := by
   sorry
 
@@ -107,7 +108,52 @@ theorem setLIntegral_one_add_log_rpow_le {p : ℝ} (hp : 0 < p) (a : ℂ) {R : �
       ENNReal.ofReal (2 * Real.pi * (1 + 2 * p) ^ p * R ^ 2) := by
   sorry
 
+/-- **Hölder in `ζ`** (§3.5 of the paper): `(∫_B g dμ)^p ≤ μ(B)^{p−1} ∫_B g^p dμ`, `p ≥ 1`. -/
+theorem rpow_setLIntegral_le {p : ℝ} (hp : 1 ≤ p) (μ : Measure ℂ) (B : Set ℂ) {g : ℂ → ℝ≥0∞}
+    (hg : AEMeasurable g (μ.restrict B)) :
+    (∫⁻ x in B, g x ∂μ) ^ p ≤ μ B ^ (p - 1) * ∫⁻ x in B, g x ^ p ∂μ := by
+  sorry
+
 /-! ## §3 The two terms -/
+
+/-- **`u₂`, pointwise step**: for `z, ζ ∈ 𝔻` and `0 < ε < 1`,
+`(1 − |ζ|²)²/|1 − ζ̄ z|² ≤ 4/(π ε²) ∫_{D(ζ, ε(1 − |ζ|))} |1 − w̄ z|⁻² dA(w)`. -/
+theorem ofReal_div_le_setLIntegral {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) {z ζ : ℂ}
+    (hz : z ∈ disc) (hζ : ζ ∈ disc) :
+    ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2 / ‖1 - conj ζ * z‖ ^ 2) ≤
+      ENNReal.ofReal (4 / (Real.pi * ε ^ 2)) *
+        ∫⁻ w in ball ζ (ε * (1 - ‖ζ‖)), ENNReal.ofReal (‖1 - conj w * z‖⁻¹ ^ 2) := by
+  sorry
+
+/-- **`μ(E_w) ≤ μ*_λ(w)`** (p. 583): for `w ∈ 𝔻`, `0 < ε < 1`, `ε/(1 − ε) ≤ λ`,
+`μ{ζ ∈ 𝔻 : |w − ζ| < ε(1 − |ζ|)} ≤ μ*_λ(w)`. -/
+theorem measure_Ew_le_localMaximal {ε lam : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
+    (hlam : ε / (1 - ε) ≤ lam) (μ : Measure ℂ) {w : ℂ} (hw : w ∈ disc) :
+    μ.restrict disc {ζ | ‖w - ζ‖ < ε * (1 - ‖ζ‖)} ≤ localMaximal disc lam μ w := by
+  sorry
+
+/-- **`u₁`, inner integral** (step 3 of `lintegral_u1_le`): for `ζ ∈ 𝔻`, `0 < ε ≤ 1/16`,
+`∫_{z ∈ 𝔻, |ζ − z| < ε(1 − |z|)} μ(D(z, ε(1 − |z|)))^{p−1} (1 + log(ε(1 − |z|)/|ζ − z|))^p dA(z)
+  ≤ μ(D(ζ, ε₂(1 − |ζ|)))^{p−1} · 2π(1 + 2p)^p ε′² (1 − |ζ|)²`,
+with `ε′ = ε/(1 − ε)`, `ε₂ = 2ε/(1 − ε)`. -/
+theorem lintegral_inner_u1_le {p ε : ℝ} (hp : 1 ≤ p) (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 16)
+    (μ : Measure ℂ) {ζ : ℂ} (hζ : ζ ∈ disc) :
+    ∫⁻ z in disc, {z | ‖ζ - z‖ < ε * (1 - ‖z‖)}.indicator
+        (fun z ↦ μ (ball z (ε * (1 - ‖z‖))) ^ (p - 1) *
+          ENNReal.ofReal (1 + Real.log (ε * (1 - ‖z‖) / ‖ζ - z‖)) ^ p) z ≤
+      μ (ball ζ (2 * ε / (1 - ε) * (1 - ‖ζ‖))) ^ (p - 1) *
+        ENNReal.ofReal (2 * Real.pi * (1 + 2 * p) ^ p * (ε / (1 - ε)) ^ 2 * (1 - ‖ζ‖) ^ 2) := by
+  sorry
+
+/-- **`u₁`, second Tonelli step** (steps 4–5 of `lintegral_u1_le`, "repeat the same argument",
+p. 580): for `0 < ε₂ < 1` with `2ε₂/(1 − ε₂) ≤ λ`,
+`∫_𝔻 μ(D(ζ, ε₂(1 − |ζ|)))^{p−1} |D(ζ, ε₂(1 − |ζ|))| dμ(ζ) ≤ ∫_𝔻 (μ*_λ)^p dA`. -/
+theorem lintegral_measure_ball_rpow_mul_volume_le {p ε₂ lam : ℝ} (hp : 1 ≤ p) (hε0 : 0 < ε₂)
+    (hε1 : ε₂ < 1) (hlam : 2 * ε₂ / (1 - ε₂) ≤ lam) {μ : Measure ℂ}
+    (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞) :
+    ∫⁻ ζ in disc, μ (ball ζ (ε₂ * (1 - ‖ζ‖))) ^ (p - 1) * volume (ball ζ (ε₂ * (1 - ‖ζ‖))) ∂μ ≤
+      ∫⁻ w in disc, localMaximal disc lam μ w ^ p := by
+  sorry
 
 /-- **The term `u₂`** (p. 583): sub-mean value, `E_w ⊂ D(w, λ(1 − |w|))`, Lemma 4.1. -/
 theorem lintegral_u2_le {p lam : ℝ} (hp : 1 < p) (hlam0 : 0 < lam) (hlam1 : lam ≤ 1 / 2) :

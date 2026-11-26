@@ -3,12 +3,12 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Disc.Theorem42
+import BrunaOrtegaCerda.Disc.Decomposition
 
 /-!
-# Lemma 4.3 and the `L²` energy criterion (M13, §4.2, p. 584)
+# The biharmonic Green function and Lemma 4.3 (M13, §4.2, p. 584)
 
-See `blueprint/M13_Section42.md`, §§4–7.
+See `blueprint/M13_Section42.md`, §4.
 
 * `biharmonicGreen`:
   `G(z, η) = (16π)⁻¹ {|z − η|² log |(z − η)/(1 − η̄ z)|² + (1 − |z|²)(1 − |η|²)}`; symmetric,
@@ -19,9 +19,7 @@ See `blueprint/M13_Section42.md`, §§4–7.
 * `integral_discKernel_mul_eq_integral_green`: for `u ∈ L²(𝔻)` with `Δu = μ`,
   `∫_𝔻 K(z, η) u(z) dA(z) = ∫_𝔻 G(η, ζ) dμ(ζ)` (extended Green identity with `regGreen`, `s → 0`).
 * `BrOC.lemma4_3`: `H(ζ, η) = ∫_𝔻 K(z, ζ) K(z, η) dA(z) = G(ζ, η)` (the case `u = K(·, ζ)`).
-* `energy_identity`, `l2_criterion`, `l2_criterion_localMaximal`: `∫ 𝕂[μ]² = ∬ G dμ dμ`, and
-  `Δu = μ` has an `L²(𝔻)` solution iff `∬ (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄ η|² dμ dμ < ∞` iff
-  `μ*_λ ∈ L²(𝔻)`.
+* The energy identity and the `L²` criterion are in `Disc/Energy.lean`.
 -/
 
 open MeasureTheory Metric Set Filter Complex
@@ -104,6 +102,31 @@ theorem laplacian_regGreen_eq {s : ℝ} (hs : 0 < s) {z η : ℂ} (hsz : s < ‖
     (h : 1 - conj η * z ≠ 0) : Δ (fun w ↦ regGreen s w η) z = discKernel z η := by
   sorry
 
+/-- `Θ_s(x) = |x|² (−S_s(|x|²))`, the smoothing of `|x|² log |x|²` used in `regGreen`. -/
+def regSq (s : ℝ) (x : ℂ) : ℝ :=
+  ‖x‖ ^ 2 * -OC.sFun (s ^ 2 / 4) (s ^ 2) (‖x‖ ^ 2)
+
+/-- `Δ(|x|² log |x|²) = 4 log |x|² + 8` for `x ≠ 0`. -/
+theorem laplacian_normSq_mul_log {x : ℂ} (hx : x ≠ 0) :
+    Δ (fun y : ℂ ↦ ‖y‖ ^ 2 * Real.log (‖y‖ ^ 2)) x = 4 * Real.log (‖x‖ ^ 2) + 8 := by
+  sorry
+
+/-- `|ΔΘ_s(x) − (4 log |x|² + 8)| ≤ C (1 + |log s| + |log |x||)` for `0 < |x| < s ≤ 1`
+(scaling `OC.sFun_scale`). -/
+theorem exists_abs_laplacian_regSq_sub_le :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℝ, 0 < s → s ≤ 1 → ∀ x : ℂ, x ≠ 0 → ‖x‖ < s →
+      |Δ (regSq s) x - (4 * Real.log (‖x‖ ^ 2) + 8)| ≤
+        C * (1 + |Real.log s| + |Real.log ‖x‖|) := by
+  sorry
+
+/-- For `z ≠ η` in `𝔻`:
+`Δ_z regGreen s z η − K(z, η) = (16π)⁻¹ (ΔΘ_s(z − η) − (4 log |z − η|² + 8))`. -/
+theorem laplacian_regGreen_sub_eq {s : ℝ} (hs : 0 < s) {z η : ℂ} (hz : z ∈ disc)
+    (hη : η ∈ disc) (hzη : z ≠ η) :
+    Δ (fun w ↦ regGreen s w η) z - discKernel z η =
+      (16 * Real.pi)⁻¹ * (Δ (regSq s) (z - η) - (4 * Real.log (‖z - η‖ ^ 2) + 8)) := by
+  sorry
+
 /-- Near the pole: `|Δ_z regGreen s z η − K(z, η)| ≤ C (1 + |log s| + |log |z − η||)` for
 `0 < |z − η| < s ≤ 1`, `z, η ∈ 𝔻` (`C` does not depend on `η`). -/
 theorem exists_abs_laplacian_regGreen_sub_le :
@@ -150,62 +173,6 @@ namespace Disc
 theorem integral_biharmonicGreen_mul_bilaplacian {η : ℂ} (hη : η ∈ disc) {Φ : ℂ → ℝ}
     (hΦ : IsTestFunction disc Φ) :
     ∫ z, biharmonicGreen z η * Δ (Δ Φ) z = Φ η := by
-  sorry
-
-/-! ## §7 Energy -/
-
-/-- `‖K(·, ζ)‖_{L²(𝔻)}` is bounded uniformly in `ζ ∈ 𝔻`. -/
-theorem exists_eLpNorm_discKernel_le :
-    ∃ C : ℝ, ∀ ζ ∈ disc,
-      eLpNorm (fun z ↦ discKernel z ζ) 2 (volume.restrict disc) ≤ ENNReal.ofReal C := by
-  sorry
-
-/-- **Energy of a compactly supported piece**: for `μ_r = μ|_{|ζ| ≤ r}`, `r < 1`,
-`𝕂[μ_r] ∈ L²(𝔻)` and `∫ 𝕂[μ_r]² = ∬ G dμ_r dμ_r`. -/
-theorem energy_restrict_closedBall {μ : Measure ℂ}
-    (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞) {r : ℝ} (hr : r < 1) :
-    MemLp (discSolution (μ.restrict (closedBall 0 r))) 2 (volume.restrict disc) ∧
-      ∫ z in disc, discSolution (μ.restrict (closedBall 0 r)) z ^ 2 =
-        ∫ ζ in closedBall (0 : ℂ) r, ∫ η in closedBall (0 : ℂ) r, biharmonicGreen ζ η ∂μ ∂μ := by
-  sorry
-
-/-- If `∬ G dμ dμ < ∞` (`μ` locally finite on `𝔻`), then `𝕂[μ] ∈ L²(𝔻)` solves `Δu = μ`
-(truncation and Fatou). -/
-theorem memLp_discSolution_of_energy {μ : Measure ℂ}
-    (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞)
-    (hG : ∫⁻ ζ in disc, ∫⁻ η in disc, ENNReal.ofReal (biharmonicGreen ζ η) ∂μ ∂μ < ∞) :
-    MemLp (discSolution μ) 2 (volume.restrict disc) ∧ IsWeakLaplacian disc (discSolution μ) μ ∧
-      ∫ z in disc, discSolution μ z ^ 2 ≤
-        ∫ ζ in disc, ∫ η in disc, biharmonicGreen ζ η ∂μ ∂μ := by
-  sorry
-
-/-- **The energy identity** (p. 584): if `Δu = μ` has a solution in `L²(𝔻)`, then
-`∬ G dμ dμ < ∞` and `∫_𝔻 𝕂[μ]² dA = ∬ H dμ dμ = ∬ G dμ dμ`. -/
-theorem energy_identity {μ : Measure ℂ}
-    (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞)
-    (hu : ∃ u : ℂ → ℝ, MemLp u 2 (volume.restrict disc) ∧ IsWeakLaplacian disc u μ) :
-    MemLp (discSolution μ) 2 (volume.restrict disc) ∧
-      ∫⁻ ζ in disc, ∫⁻ η in disc, ENNReal.ofReal (biharmonicGreen ζ η) ∂μ ∂μ < ∞ ∧
-        ∫ z in disc, discSolution μ z ^ 2 =
-          ∫ ζ in disc, ∫ η in disc, biharmonicGreen ζ η ∂μ ∂μ := by
-  sorry
-
-/-- **The `L²` criterion** (p. 584): `Δu = μ` has a solution `u ∈ L²(𝔻)` iff
-`∬ (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄ η|² dμ(ζ) dμ(η) < ∞`. -/
-theorem l2_criterion {μ : Measure ℂ} (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞) :
-    (∃ u : ℂ → ℝ, MemLp u 2 (volume.restrict disc) ∧ IsWeakLaplacian disc u μ) ↔
-      ∫⁻ ζ in disc, ∫⁻ η in disc,
-          ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2 * (1 - ‖η‖ ^ 2) ^ 2 / ‖1 - conj ζ * η‖ ^ 2) ∂μ ∂μ <
-        ∞ := by
-  sorry
-
-/-- **"Its equivalence with the condition `μ*_λ ∈ L²(𝔻)` can be checked directly"** (p. 584):
-for `0 < λ < 1`, `∬ (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄ η|² dμ dμ < ∞` iff `μ*_λ ∈ L²(𝔻)`. -/
-theorem l2_criterion_localMaximal {lam : ℝ} (hlam0 : 0 < lam) (hlam1 : lam < 1)
-    {μ : Measure ℂ} :
-    (∫⁻ ζ in disc, ∫⁻ η in disc,
-        ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2 * (1 - ‖η‖ ^ 2) ^ 2 / ‖1 - conj ζ * η‖ ^ 2) ∂μ ∂μ < ∞) ↔
-      ∫⁻ z in disc, localMaximal disc lam μ z ^ (2 : ℝ) < ∞ := by
   sorry
 
 end Disc
