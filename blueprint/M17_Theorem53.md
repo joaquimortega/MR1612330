@@ -620,7 +620,7 @@ has `hb i = ha i`, `hbfin r hr = (hfin r hr).preimage Subtype.val_injective.injO
 Case `p = 1` (`hp.eq_or_lt`): `obtain ⟨g, hgA, hg⟩ := zeroSeq_A_subtype le_rfl a s ⟨f, hfA1, hf⟩`;
 `⟨g, hgA.memB, hg⟩` (M15 `MemA.memB`).
 Case `1 < p`:
-1. `u := fun z ↦ Real.log ‖f z‖`; `hu : IntegrableOn u disc` from `hfA1.2.2` (`memLp_one_iff_integrable`).
+1. `u := fun z ↦ Real.log ‖f z‖`; `hu : IntegrableOn u disc` from `hfA1.2.2` (`ENNReal.ofReal_one`, `memLp_one_iff_integrable`).
 2. `μ := diracSum a`, `hμ := diracSum_lt_top hfin`, `hΔ : IsWeakLaplacian disc u (diracSum a)` (M15,
    "`Δ log|f| = 2πΣδ_{a_i}`", Request 6).
 3. `hup := memLp_max_log_norm_of_memB hfB` (8.2).
@@ -1048,11 +1048,12 @@ names so the implementers can cite them):
 5. `theorem IsZeroSeqOf.finite_norm_le {ι : Type*} {f : ℂ → ℂ} {a : ι → ℂ} (h : IsZeroSeqOf f a) :
    ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite` (zeros of `f ≢ 0` on the connected disc are isolated and of finite order;
    `AnalyticOnNhd.eqOn_zero_of_preconnected_of_frequently_eq_zero`, compactness of `closedBall 0 r`).
-6. `Δ log|f| = 2π Σ δ_{a_i}` for the measure `Stab.diracSum a = Measure.sum fun i ↦ ENNReal.ofReal (2 * π) •
-   Measure.dirac (a i)` (defined in `Zeros/Theorem53.lean`): `theorem IsZeroSeqOf.isWeakLaplacian_log_norm {ι}
-   {f : ℂ → ℂ} {a : ι → ℂ} (h : IsZeroSeqOf f a) : IsWeakLaplacian disc (fun z ↦ Real.log ‖f z‖) (Stab.diracSum a)`
-   — or M15's own `zeroMeasure a` together with `zeroMeasure a = Stab.diracSum a` (ideally definitional: please
-   use the same form, or move `diracSum`/`zeroCount` and §7a's lemmas into M15 and let M17 import them).
+6. `Δ log|f| = 2π Σ δ_{a_i}`: `theorem IsZeroSeqOf.isWeakLaplacian_log_norm {ι} {f : ℂ → ℂ} {a : ι → ℂ}
+   (h : IsZeroSeqOf f a) : IsWeakLaplacian disc (fun z ↦ Real.log ‖f z‖) (zeroMeasure a)`. M15 cannot import
+   M17 (cycle), so please define `zeroMeasure a := Measure.sum fun i ↦ ENNReal.ofReal (2 * Real.pi) •
+   Measure.dirac (a i)`, **the same body as `Stab.diracSum a`** (`Zeros/Theorem53.lean`), so that
+   `Stab.diracSum a = zeroMeasure a` is `rfl`. (Alternatively the coordinator moves `diracSum`, `zeroCount` and
+   §7a into an M15 file and M17 imports them.)
 7. **Dedup notice.** §7a (`exists_isZeroSeqOf_log_norm_ae_eq`: `Δv = 2πΣδ_{b_i}` ⇒ `v = log|g|` a.e.) is the
    "converse" listed in README for M15. M17 states and plans it here because the a.e. form (for `v` without a
    continuous representative) is what Theorem 5.3 needs. If M15 proves the same statement, keep one copy.
