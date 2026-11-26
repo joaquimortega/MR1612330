@@ -1,0 +1,42 @@
+{
+  "challenge_module": "BrOCChallenge",
+  "solution_module": "BrOCSolution",
+  "theorem_names": [
+    "BrOC.theorem2_1",
+    "BrOC.subharmonic_Lp_plane",
+    "BrOC.subharmonic_Lp_newtonian",
+    "BrOC.subharmonic_Lp_of_rieszPotential",
+    "BrOC.exists_subharmonic_Lp_iff",
+    "BrOC.exists_subharmonic_Linfty_iff",
+    "BrOC.exists_subharmonic_Linfty_iff_of_eq_two",
+    "BrOC.lemma3_2",
+    "BrOC.theorem3_1",
+    "BrOC.theorem3_1_one",
+    "BrOC.theorem3_3",
+    "BrOC.theorem3_4",
+    "BrOC.remark3_4",
+    "BrOC.theorem3_5_ball",
+    "BrOC.isCarlesonOn_iff_cond3",
+    "BrOC.exists_cond2_of_bounded",
+    "BrOC.lemma4_1",
+    "BrOC.disc_decomposition",
+    "BrOC.theorem4_2",
+    "BrOC.lemma4_3",
+    "BrOC.theorem4_4",
+    "BrOC.theorem4_4_e_one_counterexample",
+    "BrOC.dyadic_iff",
+    "BrOC.theorem5_1_A",
+    "BrOC.theorem5_1_W",
+    "BrOC.theorem5_2",
+    "BrOC.theorem5_3",
+    "BrOC.radialCondition_iff_exists_memA",
+    "BrOC.radialCondition_iff_exists_memB",
+    "BrOC.zeroSeq_A_subtype",
+    "BrOC.zeroSeq_A_hyperbolic"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
