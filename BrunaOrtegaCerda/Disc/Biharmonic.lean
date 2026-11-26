@@ -53,14 +53,9 @@ def biharmonicGreen (z η : ℂ) : ℝ :=
   (16 * Real.pi)⁻¹ *
     (‖z - η‖ ^ 2 * Real.log (‖z - η‖ ^ 2 / ‖1 - conj η * z‖ ^ 2) + (1 - ‖z‖ ^ 2) * (1 - ‖η‖ ^ 2))
 
-/-- `|1 − η̄ z| = |1 − z̄ η|`. -/
-theorem norm_one_sub_conj_mul_comm' (a b : ℂ) : ‖1 - conj a * b‖ = ‖1 - conj b * a‖ := by
-  rw [← norm_conj]
-  simp [mul_comm]
-
 theorem biharmonicGreen_comm (z η : ℂ) : biharmonicGreen z η = biharmonicGreen η z := by
   unfold biharmonicGreen
-  rw [norm_sub_rev z η, norm_one_sub_conj_mul_comm' η z]
+  rw [norm_sub_rev z η, OC.mk_norm_one_sub_conj_mul_comm η z]
   ring
 
 theorem green_alg_aux {Z D P : ℝ} (hD : 0 < D) (h : Z = D ^ 2 - P) :
@@ -98,7 +93,7 @@ theorem biharmonicGreen_comparable {z η : ℂ} (hz : z ∈ disc) (hη : η ∈ 
         (16 * Real.pi)⁻¹ * ((1 - ‖z‖ ^ 2) ^ 2 * (1 - ‖η‖ ^ 2) ^ 2 / ‖1 - conj z * η‖ ^ 2) := by
   have hD : 0 < ‖1 - conj η * z‖ := OC.norm_one_sub_conj_mul_pos hη hz
   have key := OC.norm_one_sub_conj_mul_sq_sub η z
-  rw [biharmonicGreen_eq_of_mem hz hη, norm_one_sub_conj_mul_comm' z η]
+  rw [biharmonicGreen_eq_of_mem hz hη, OC.mk_norm_one_sub_conj_mul_comm z η]
   generalize ‖1 - conj η * z‖ = D at hD key ⊢
   have hP : 0 ≤ (1 - ‖z‖ ^ 2) * (1 - ‖η‖ ^ 2) := by
     have := OC.one_sub_normSq_pos hz

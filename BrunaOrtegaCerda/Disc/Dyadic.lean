@@ -24,7 +24,7 @@ needed):
   of the neighbourhoods `U_{kj}`.
 
 ## Implementation notes
-* New helpers: `one_sub_norm_mem_of_mem_dyadicRegion`, `volume_ball_eq_ofReal`, `sigmaPairs`
+* New helpers: `one_sub_norm_mem_of_mem_dyadicRegion`, `sigmaPairs`
   (`mem_sigmaPairs`, `sum_sigmaPairs`, `sum_sigmaPairs_le_tsum`, `sum_le_tsum_of_mem_Icc`: finite
   index sets `{(k, j) : k < K, 1 ≤ j ≤ 2^k, p k j}` and their sums), `ofReal_inv_two_pow`,
   `lintegral_swap_aux`, `dist_lt_of_norm_sub_lt`, `inv_two_pow_mul_rpow_cancel`.
@@ -282,13 +282,6 @@ theorem one_sub_norm_mem_of_mem_dyadicRegion {k j : ℕ} {w : ℂ} (hw : w ∈ d
   rw [pow_succ] at this
   constructor <;> linarith [this.1, this.2]
 
-/-- The area of a disc, as an `ofReal`. -/
-theorem volume_ball_eq_ofReal (z : ℂ) {r : ℝ} (hr : 0 ≤ r) :
-    volume (ball z r) = ENNReal.ofReal (Real.pi * r ^ 2) := by
-  rw [Complex.volume_ball, ENNReal.ofReal_mul Real.pi_pos.le, ENNReal.ofReal_pow hr, mul_comm]
-  congr 1
-  rw [ENNReal.ofReal, ← NNReal.coe_real_pi, Real.toNNReal_coe]
-
 /-- The area of a dyadic region (polar coordinates). -/
 theorem volume_dyadicRegion {k j : ℕ} (hj : j ∈ Finset.Icc 1 (2 ^ k)) :
     volume (dyadicRegion k j) = ENNReal.ofReal (Real.pi * (2 : ℝ)⁻¹ ^ k *
@@ -410,7 +403,7 @@ theorem volume_dyadicNbhd_le (c : ℝ) (k j : ℕ) :
       _ < _ := by linarith
   refine (measure_mono hsub).trans ?_
   rcases le_or_gt 0 ((7 + c) * (2 : ℝ)⁻¹ ^ k) with hr | hr
-  · rw [volume_ball_eq_ofReal _ hr]
+  · rw [OC.volume_ball_complex _ hr]
     apply ENNReal.ofReal_le_ofReal
     rw [pow_mul']
     apply le_of_eq
@@ -620,7 +613,7 @@ theorem card_le_of_nonempty_inter_ball {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ)
   have hP : 0 < Real.pi * δ ^ 2 := by positivity
   have hsum' : (s.card : ℝ≥0∞) * ENNReal.ofReal (Real.pi / 4 * ((1 - lam) ^ 2 * δ ^ 2)) ≤
       ENNReal.ofReal (Real.pi * (29 * δ) ^ 2) :=
-    hlow.trans (hsum.trans_eq (volume_ball_eq_ofReal z (by positivity)))
+    hlow.trans (hsum.trans_eq (OC.volume_ball_complex z (by positivity)))
   rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _),
     ENNReal.ofReal_le_ofReal_iff (by positivity)] at hsum'
   rw [le_div_iff₀ hl2]
@@ -909,7 +902,7 @@ theorem measure_dyadicRegion_le_lintegral {lam : ℝ} (hlam : lam ∈ Ioo (0 : �
       (ball_subset_ball (by nlinarith)).trans (ball_subset_dyadicNbhd c hw)
     calc ENNReal.ofReal (Real.pi * (c * (2 : ℝ)⁻¹ ^ k / 2) ^ 2)
         = volume (ball w (c * (2 : ℝ)⁻¹ ^ k / 2)) :=
-          (volume_ball_eq_ofReal _ (by positivity)).symm
+          (OC.volume_ball_complex _ (by positivity)).symm
       _ = ∫⁻ _ in ball w (c * (2 : ℝ)⁻¹ ^ k / 2), 1 := by simp
       _ = ∫⁻ z in ball w (c * (2 : ℝ)⁻¹ ^ k / 2), f z w := by
           refine setLIntegral_congr_fun measurableSet_ball fun z hz ↦ ?_

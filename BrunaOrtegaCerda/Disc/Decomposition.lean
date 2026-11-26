@@ -75,24 +75,6 @@ theorem harmonicProj_ae_eq_self {h : ℂ → ℝ} (hh : IntegrableOn h disc)
   simp [discSolution] at hz
   linarith
 
-/-- Integrability of a product with a bounded function on the disc. -/
-theorem integrableOn_mul_of_bdd {f g : ℂ → ℝ} (hf : IntegrableOn f disc)
-    (hg : AEStronglyMeasurable g (volume.restrict disc)) {C : ℝ} (hC : ∀ ζ ∈ disc, ‖g ζ‖ ≤ C) :
-    IntegrableOn (fun ζ ↦ f ζ * g ζ) disc := by
-  refine Integrable.mono' (hf.norm.mul_const C) (hf.1.mul hg) ?_
-  filter_upwards [ae_restrict_mem (μ := volume) measurableSet_ball] with ζ hζ
-  rw [norm_mul]
-  exact mul_le_mul_of_nonneg_left (hC ζ hζ) (norm_nonneg _)
-
-/-- `v P(z, ·)` is integrable on `𝔻` for `v ∈ L¹(𝔻)`, `z ∈ 𝔻`. -/
-theorem integrableOn_mul_harmonicBergmanKernel {v : ℂ → ℝ} (hv : IntegrableOn v disc) {z : ℂ}
-    (hz : z ∈ disc) : IntegrableOn (fun ζ ↦ v ζ * harmonicBergmanKernel z ζ) disc := by
-  refine integrableOn_mul_of_bdd hv ?_ (C := 2 / (1 - ‖z‖) ^ 2 + 1) fun ζ hζ ↦ ?_
-  · exact (measurable_harmonicBergmanKernel.comp measurable_prodMk_left).aestronglyMeasurable
-  · rw [Real.norm_eq_abs]
-    exact abs_harmonicBergmanKernel_le_of_norm_le (by simpa using hz) le_rfl
-      (mem_ball_zero_iff.1 hζ).le
-
 /-- `K(z, ·) g` is integrable on `𝔻` for bounded measurable `g`, `z ∈ 𝔻`. -/
 theorem integrableOn_discKernel_mul_of_bdd {g : ℂ → ℝ}
     (hg : AEStronglyMeasurable g (volume.restrict disc)) {C : ℝ} (hC : ∀ ζ ∈ disc, ‖g ζ‖ ≤ C)

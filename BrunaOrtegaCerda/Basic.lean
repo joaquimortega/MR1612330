@@ -20,7 +20,9 @@ See `blueprint/M00_Defs.md`.
   have finite measure, restriction, sums.  `sigmaFinite_restrict`: a measure finite on the compact
   subsets of an open `Ω` (the hypothesis of the main statements, README §2.4) has `μ|_Ω`
   `σ`-finite.
-* `ennreal_rpow_le_rpow_of_nonpos`: `x ↦ x ^ z` is antitone on `ℝ≥0∞` for `z ≤ 0`.
+* `ennreal_rpow_le_rpow_of_nonpos`: `x ↦ x ^ z` is antitone on `ℝ≥0∞` for `z ≤ 0`;
+  `Harmonic.lintegral_Ioo_rpow`, `Harmonic.lintegral_Ioi_rpow`: `∫ t^s` over `(0, b)` and `(d, ∞)`
+  (M03's statements, here so that module files can use them).
 * Monotonicity in `λ` of `localMaximal` and `localPotential`, pointwise and integrated (shared by
   M06, M09, M13; moved from `Section32.lean`).
 * Lower semicontinuity (hence measurability, for an arbitrary measure `μ`) of `rieszPotential`,
@@ -55,6 +57,39 @@ theorem ennreal_rpow_le_rpow_of_nonpos {x y : ℝ≥0∞} {z : ℝ} (hxy : x ≤
     y ^ z ≤ x ^ z := by
   rw [← neg_neg z, ENNReal.rpow_neg y (-z), ENNReal.rpow_neg x (-z)]
   exact ENNReal.inv_le_inv.2 (ENNReal.rpow_le_rpow hxy (neg_nonneg.2 hz))
+
+namespace Harmonic
+
+/-! The one-dimensional power integrals of M03 (namespace `BrOC.Harmonic`), here so that the
+module files of M01 can use them too. -/
+
+/-- `∫_0^b t^s dt = b^{s+1}/(s+1)` for `s > -1`, as a lower integral. -/
+theorem lintegral_Ioo_rpow {b s : ℝ} (hb : 0 ≤ b) (hs : -1 < s) :
+    ∫⁻ t in Ioo 0 b, ENNReal.ofReal (t ^ s) = ENNReal.ofReal (b ^ (s + 1) / (s + 1)) := by
+  rcases hb.eq_or_lt with rfl | hb'
+  · have hs1 : 0 < s + 1 := by linarith
+    simp [Real.zero_rpow hs1.ne']
+  · have hint : IntegrableOn (fun t : ℝ ↦ t ^ s) (Ioo 0 b) :=
+      (intervalIntegral.integrableOn_Ioo_rpow_iff hb').2 hs
+    have hnn : 0 ≤ᵐ[volume.restrict (Ioo 0 b)] fun t : ℝ ↦ t ^ s := by
+      filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      exact Real.rpow_nonneg ht.1.le s
+    rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, integral_Ioc_eq_integral_Ioo.symm,
+      ← intervalIntegral.integral_of_le hb'.le, integral_rpow (Or.inl hs),
+      Real.zero_rpow (by linarith)]
+    simp
+
+/-- `∫_d^∞ t^s dt = d^{s+1}/(-(s+1))` for `d > 0` and `s < -1`, as a lower integral. -/
+theorem lintegral_Ioi_rpow {d s : ℝ} (hd : 0 < d) (hs : s < -1) :
+    ∫⁻ t in Ioi d, ENNReal.ofReal (t ^ s) = ENNReal.ofReal (d ^ (s + 1) / -(s + 1)) := by
+  have hint : IntegrableOn (fun t : ℝ ↦ t ^ s) (Ioi d) := integrableOn_Ioi_rpow_of_lt hs hd
+  have hnn : 0 ≤ᵐ[volume.restrict (Ioi d)] fun t : ℝ ↦ t ^ s := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    exact Real.rpow_nonneg (hd.trans ht).le s
+  rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, integral_Ioi_rpow_of_lt hs hd,
+    neg_div, div_neg]
+
+end Harmonic
 
 section RadonOn
 
@@ -463,5 +498,13 @@ theorem measurable_localPotential (Ω : Set E) (lam : ℝ) (μ : Measure E) :
   exact (lowerSemicontinuous_localPotential Ω lam μ).measurable
 
 end Potentials
+
+/-! ## Closed subsets of the disc -/
+
+/-- A closed subset of `𝔻` lies in a closed disc `|z| ≤ r < 1` (shared by M12, M13, M15). -/
+theorem exists_subset_closedBall_of_subset_disc {K : Set ℂ} (hK : IsClosed K) (h : K ⊆ disc) :
+    ∃ r : ℝ, r < 1 ∧ K ⊆ closedBall 0 r := by
+  obtain ⟨r, hr, hKr⟩ := exists_lt_subset_ball hK h
+  exact ⟨r, hr, hKr.trans ball_subset_closedBall⟩
 
 end BrOC

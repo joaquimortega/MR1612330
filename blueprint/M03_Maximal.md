@@ -56,7 +56,9 @@ the proof of Lemma 3.2.
 **Provides** (used by M04, and available to M06/M09 for any other maximal-function argument):
 `BrOC.Harmonic.{lintegral_Ioo_rpow, lintegral_Ioi_rpow,
 lintegral_Ioo_rpow_eq_top, rpow_eq_lintegral_indicator, lintegral_Ioi_indicator_rpow,
-lintegral_rpow_eq_lintegral_meas_lt, lintegral_rpow_le_of_forall_lintegral_mul_le}` (LayerCake);
+lintegral_rpow_eq_lintegral_meas_lt, lintegral_rpow_le_of_forall_lintegral_mul_le}` (LayerCake;
+`lintegral_Ioo_rpow` and `lintegral_Ioi_rpow` were moved to M00's `Basic.lean` in the quality pass, so
+that the module file `Foundations/Radial.lean` shares them);
 `BrOC.Harmonic.{ballMaximal, hlMaximal, le_ballMaximal, lowerSemicontinuous_ballMaximal,
 measurable_ballMaximal, measurable_hlMaximal, le_hlMaximal, hlMaximal_add_le, hlMaximal_le_of_le,
 exists_disjoint_volume_biUnion_le, mul_volume_lt_hlMaximal_le, mul_volume_lt_hlMaximal_le_indicator, lintegral_hlMaximal_rpow_le}` (Maximal);

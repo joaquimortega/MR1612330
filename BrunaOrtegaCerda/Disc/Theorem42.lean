@@ -78,15 +78,6 @@ theorem localMaximal_disc_eq {lam : ℝ} (hlam : 0 < lam) (μ : Measure ℂ) {z 
   refine le_antisymm (iSup₂_le fun r hr ↦ measure_mono (ball_subset_ball hr.2)) ?_
   exact le_iSup₂_of_le (lam * (1 - ‖z‖)) ⟨hpos, le_rfl⟩ le_rfl
 
-/-- A compact subset of `𝔻` lies in a closed disc of radius `< 1`. -/
-theorem exists_subset_closedBall_of_isCompact {K : Set ℂ} (hK : IsCompact K) (hKd : K ⊆ disc) :
-    ∃ r : ℝ, r < 1 ∧ K ⊆ closedBall 0 r := by
-  rcases K.eq_empty_or_nonempty with h | h
-  · exact ⟨0, by norm_num, by simp [h]⟩
-  · obtain ⟨x, hx, hmax⟩ := hK.exists_isMaxOn h continuous_norm.continuousOn
-    refine ⟨‖x‖, by simpa using hKd hx, fun y hy ↦ ?_⟩
-    simpa using hmax hy
-
 /-- Measure of a small ball around a point of a compact `K ⊆ closedBall 0 R`, given `μ*_λ < ∞`
 a.e. -/
 theorem measure_ball_lt_top_of_ae_localMaximal_lt_top {lam : ℝ} (hlam : 0 < lam) {μ : Measure ℂ}
@@ -138,7 +129,7 @@ theorem measure_lt_top_of_ae_localMaximal_lt_top {lam : ℝ} (hlam : 0 < lam) {�
     (h : ∀ᵐ z ∂(volume.restrict disc), localMaximal disc lam μ z < ∞) :
     ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞ := by
   intro K hK hKd
-  obtain ⟨R, hR, hKR⟩ := exists_subset_closedBall_of_isCompact hK hKd
+  obtain ⟨R, hR, hKR⟩ := exists_subset_closedBall_of_subset_disc hK.isClosed hKd
   have hη0 : 0 < min lam 1 * (1 - R) / 4 := by
     have : 0 < 1 - R := by linarith
     have : 0 < min lam 1 := lt_min hlam one_pos
@@ -275,11 +266,6 @@ theorem ball_subset_ball_of_norm_sub_lt {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε 
   rw [mul_comm, ← mul_div_assoc, lt_div_iff₀ h2]
   nlinarith [h3, h4, hε0]
 
-/-- `|1 − ā b| = |1 − b̄ a|`. -/
-theorem norm_one_sub_conj_mul_comm (a b : ℂ) : ‖1 - conj a * b‖ = ‖1 - conj b * a‖ := by
-  rw [← Complex.norm_conj (1 - conj a * b)]
-  simp [mul_comm]
-
 /-- **Sub-mean value property** of `w ↦ |1 − w̄ z|⁻² = |(1 − z̄ w)⁻¹|²` on a disc inside `𝔻`
 (from `OC.norm_sq_le_lintegral_ball`). -/
 theorem inv_normSq_le_setLIntegral {z ζ : ℂ} (hz : z ∈ disc) {R : ℝ} (hR : 0 < R)
@@ -290,7 +276,7 @@ theorem inv_normSq_le_setLIntegral {z ζ : ℂ} (hz : z ∈ disc) {R : ℝ} (hR 
     refine DifferentiableOn.inv (by fun_prop) fun w hw ↦ ?_
     exact OC.one_sub_conj_mul_ne_zero_of_mem hz (hball hw)
   have := OC.norm_sq_le_lintegral_ball hR hdiff
-  simp only [norm_inv, norm_one_sub_conj_mul_comm z] at this
+  simp only [norm_inv, OC.mk_norm_one_sub_conj_mul_comm z] at this
   simpa [inv_pow] using this
 
 /-- `|1 − ζ̄ z| ≤ 2 (1 − |z|) + |ζ − z|` for `|z| < 1`. -/

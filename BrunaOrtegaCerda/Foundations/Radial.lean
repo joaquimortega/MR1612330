@@ -149,25 +149,10 @@ theorem lintegral_compl_ball_comp_norm_sub [Nontrivial E] (x : E) {r : ℝ} (hr 
 
 /-! ## Standard integrals -/
 
-private theorem lintegral_Ioo_rpow {a r : ℝ} (ha : -1 < a) (hr : 0 ≤ r) :
-    ∫⁻ ρ in Ioo 0 r, ENNReal.ofReal (ρ ^ a) = ENNReal.ofReal (r ^ (a + 1) / (a + 1)) := by
-  have hint : IntegrableOn (fun ρ : ℝ => ρ ^ a) (Ioo 0 r) := by
-    have := (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := r) ha).1
-    exact this.mono_set Ioo_subset_Ioc_self
-  rw [← ofReal_integral_eq_lintegral_ofReal hint
-    (ae_restrict_of_forall_mem measurableSet_Ioo fun ρ hρ => Real.rpow_nonneg hρ.1.le _)]
-  congr 1
-  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hr,
-    integral_rpow (Or.inl ha), Real.zero_rpow (by linarith : a + 1 ≠ 0)]
-  simp
-
+/-- `∫_r^∞ ρ^a dρ = −r^{a+1}/(a+1)` for `a < −1`, `r > 0` (from `Harmonic.lintegral_Ioi_rpow`). -/
 private theorem lintegral_Ici_rpow {a r : ℝ} (ha : a < -1) (hr : 0 < r) :
     ∫⁻ ρ in Ici r, ENNReal.ofReal (ρ ^ a) = ENNReal.ofReal (-(r ^ (a + 1)) / (a + 1)) := by
-  rw [setLIntegral_congr Ioi_ae_eq_Ici.symm,
-    ← ofReal_integral_eq_lintegral_ofReal (integrableOn_Ioi_rpow_of_lt ha hr)
-    (ae_restrict_of_forall_mem measurableSet_Ioi fun ρ hρ =>
-      Real.rpow_nonneg (hr.trans hρ).le _),
-    integral_Ioi_rpow_of_lt ha hr]
+  rw [setLIntegral_congr Ioi_ae_eq_Ici.symm, Harmonic.lintegral_Ioi_rpow hr ha, neg_div, div_neg]
 
 private theorem ofReal_pow_mul_rpow {s ρ : ℝ} (hρ : 0 < ρ) (n : ℕ) (hn : 1 ≤ n) :
     ENNReal.ofReal (ρ ^ (n - 1)) * ENNReal.ofReal ρ ^ (-s) =
@@ -196,7 +181,8 @@ theorem lintegral_ball_edist_rpow [Nontrivial E] (x : E) {r s : ℝ} (hr : 0 ≤
   have h2 : ∫⁻ ρ in Ioo 0 r, ENNReal.ofReal (ρ ^ (finrank ℝ E - 1)) * ENNReal.ofReal ρ ^ (-s) =
       ∫⁻ ρ in Ioo 0 r, ENNReal.ofReal (ρ ^ ((finrank ℝ E : ℝ) - 1 - s)) :=
     setLIntegral_congr_fun measurableSet_Ioo fun ρ hρ => ofReal_pow_mul_rpow hρ.1 _ hn
-  rw [h2, lintegral_Ioo_rpow (by linarith [(by exact_mod_cast hs : s < (finrank ℝ E : ℝ))]) hr,
+  rw [h2, Harmonic.lintegral_Ioo_rpow hr
+    (by linarith [(by exact_mod_cast hs : s < (finrank ℝ E : ℝ))]),
     ← ENNReal.ofReal_mul sphereArea_pos.le]
   congr 1
   have : (finrank ℝ E : ℝ) - 1 - s + 1 = finrank ℝ E - s := by ring

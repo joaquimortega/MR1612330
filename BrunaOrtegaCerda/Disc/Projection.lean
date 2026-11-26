@@ -411,12 +411,6 @@ theorem ae_snd_mem_disc :
   QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_snd
     (ae_restrict_mem measurableSet_ball)
 
-/-- A compact subset of `𝔻` lies in a closed ball of radius `< 1`. -/
-theorem exists_subset_closedBall_of_subset_disc {K : Set ℂ} (hK : IsClosed K) (h : K ⊆ disc) :
-    ∃ r : ℝ, r < 1 ∧ K ⊆ closedBall 0 r := by
-  obtain ⟨r, hr, hKr⟩ := exists_lt_subset_ball hK h
-  exact ⟨r, hr, hKr.trans ball_subset_closedBall⟩
-
 /-- `ℙ v` is weakly harmonic for measurable `v ∈ L¹(𝔻)`. -/
 theorem isWeakLaplacian_harmonicProj_of_measurable {v : ℂ → ℝ} (hvm : Measurable v)
     (hv : IntegrableOn v disc) : IsWeakLaplacian disc (harmonicProj v) 0 := by

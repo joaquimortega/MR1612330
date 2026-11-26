@@ -688,16 +688,6 @@ theorem enorm_le_ofReal_mul_edist_rpow {a c e : ℝ} {x y : E} (hc : 0 ≤ c)
     _ = ENNReal.ofReal c * edist x y ^ e := by
       rw [ENNReal.ofReal_mul hc, edist_dist, ENNReal.ofReal_rpow_of_pos hρ]
 
-/-- `∫_{B(y, R)} |x − y|^{2−n} dx = (σ_n/2) R²`, for every `n ≥ 1`. -/
-theorem lintegral_ball_edist_rpow_two_sub_gen [Nontrivial E] (y : E) {R : ℝ} (hR : 0 ≤ R) :
-    ∫⁻ x in ball y R, edist x y ^ (2 - (finrank ℝ E : ℝ)) =
-      ENNReal.ofReal (sphereArea E / 2 * R ^ 2) := by
-  have h := lintegral_ball_edist_rpow y (r := R) (s := (finrank ℝ E : ℝ) - 2) hR (by linarith)
-  have e1 : (-((finrank ℝ E : ℝ) - 2)) = 2 - (finrank ℝ E : ℝ) := by ring
-  have e2 : (finrank ℝ E : ℝ) - ((finrank ℝ E : ℝ) - 2) = 2 := by ring
-  rw [e1, e2, Real.rpow_two] at h
-  simpa [edist_comm] using h
-
 theorem lintegral_enorm_approxKernel_le [Nontrivial E] :
     ∃ C : ℝ, ∀ (Ω : Set E) (τ : ℝ) (y : E), 0 < τ * bdist Ω y →
       ∫⁻ x, ‖approxKernel Ω τ x y‖ₑ ≤ ENNReal.ofReal (C * (τ * bdist Ω y) ^ 2) := by

@@ -75,20 +75,12 @@ theorem lintegral_zeroMeasure (a : ι → ℂ) (g : ℂ → ℝ≥0∞) :
   ext i
   rw [lintegral_smul_measure, lintegral_dirac, smul_eq_mul]
 
-/-- A compact subset of `𝔻` lies in a closed disc `|z| ≤ r < 1`. -/
-theorem exists_subset_closedBall_of_isCompact {K : Set ℂ} (hK : IsCompact K) (hKd : K ⊆ disc) :
-    ∃ r < 1, K ⊆ closedBall 0 r := by
-  rcases K.eq_empty_or_nonempty with rfl | hne
-  · exact ⟨0, one_pos, empty_subset _⟩
-  obtain ⟨z, hz, hmax⟩ := hK.exists_isMaxOn hne continuous_norm.continuousOn
-  exact ⟨‖z‖, by simpa using hKd hz, fun y hy ↦ by simpa using hmax hy⟩
-
 /-- `2π ∑ δ_{a_i}` is finite on compact subsets of `𝔻` when `a` has finitely many terms in each
 disc `|z| ≤ r < 1`. -/
 theorem zeroMeasure_lt_top {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) :
     ∀ K : Set ℂ, IsCompact K → K ⊆ disc → zeroMeasure a K < ∞ := by
   intro K hK hKd
-  obtain ⟨r, hr, hKr⟩ := exists_subset_closedBall_of_isCompact hK hKd
+  obtain ⟨r, hr, hKr⟩ := exists_subset_closedBall_of_subset_disc hK.isClosed hKd
   calc zeroMeasure a K ≤ zeroMeasure a (closedBall 0 r) := measure_mono hKr
     _ < ∞ := by
       rw [zeroMeasure_apply a measurableSet_closedBall]
@@ -127,7 +119,7 @@ theorem integral_zeroMeasure_eq_sum {a : ι → ℂ} {Φ : ℂ → ℝ} (hΦ : I
 theorem integral_zeroMeasure_eq_finsum {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite)
     {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ) :
     ∫ z, Φ z ∂(zeroMeasure a) = 2 * Real.pi * ∑ᶠ z, (zeroCount a z : ℝ) * Φ z := by
-  obtain ⟨r, hr, hKr⟩ := exists_subset_closedBall_of_isCompact hΦ.hasCompactSupport
+  obtain ⟨r, hr, hKr⟩ := exists_subset_closedBall_of_subset_disc (isClosed_tsupport _)
     hΦ.tsupport_subset
   have hfinK : {i | a i ∈ tsupport Φ}.Finite :=
     (hfin r hr).subset fun i hi ↦ by simpa using hKr hi
@@ -280,7 +272,7 @@ theorem IsZeroSeqOf.isWeakLaplacian_log_norm {f : ℂ → ℂ} {a : ι → ℂ} 
     exact ⟨ball 0 ((1 + ‖z₀‖) / 2), mem_nhdsWithin_of_mem_nhds
       (isOpen_ball.mem_nhds (by simpa using (by linarith : ‖z₀‖ < (1 + ‖z₀‖) / 2))),
       hint.mono_set ball_subset_closedBall⟩
-  · obtain ⟨r, hr, hKr⟩ := Zeros.exists_subset_closedBall_of_isCompact hχ.hasCompactSupport
+  · obtain ⟨r, hr, hKr⟩ := exists_subset_closedBall_of_subset_disc (isClosed_tsupport _)
       hχ.tsupport_subset
     have hrR : r < (1 + r) / 2 := by linarith
     have hsub : tsupport χ ⊆ ball 0 ((1 + r) / 2) := hKr.trans (closedBall_subset_ball hrR)
@@ -519,7 +511,7 @@ theorem exists_isZeroSeqOf_log_norm_ae_eq {a : ι → ℂ} (ha : ∀ i, a i ∈ 
   have hsupp := fun ζ (hζ : ζ ∈ disc) ↦ Zeros.zeroCount_ne_zero_iff hfin hζ
   have hIWL : OC.IsWeakLogModulus disc (zeroCount a) w := by
     refine ⟨fun K hK hKc ↦ ?_, hv'.1, ?_, fun χ hχ hc hs ↦ ?_⟩
-    · obtain ⟨r, hr, hKr⟩ := Zeros.exists_subset_closedBall_of_isCompact hKc hK
+    · obtain ⟨r, hr, hKr⟩ := exists_subset_closedBall_of_subset_disc hKc.isClosed hK
       refine ((hfin r hr).image a).subset fun ζ hζ ↦ ?_
       obtain ⟨i, rfl⟩ := (hsupp ζ (hK hζ.1)).1 hζ.2
       exact ⟨i, by simpa using hKr hζ.1, rfl⟩

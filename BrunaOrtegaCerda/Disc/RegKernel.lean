@@ -17,6 +17,9 @@ supported smooth correction of `log |·|²` (`0` off `B(0, s)`).  It is flat for
 the extended Green identity gives `∫_𝔻 regKernel s z dμ = ∫_𝔻 v k_s(· − z) − ℙv(z)`
 (`integral_regKernel_eq`).  At a.e. `z` (no atom of `μ`, `log |· − z|` locally `μ`-integrable)
 `∫_𝔻 regKernel s z dμ → 𝕂[μ](z)` as `s → 0⁺` (`tendsto_integral_regKernel`).
+
+The integrability lemmas `integrableOn_mul_of_bdd` and `integrableOn_mul_harmonicBergmanKernel`
+(`v P(z, ·) ∈ L¹(𝔻)`) live here; they are shared by `Disc/Decomposition.lean` and M17.
 -/
 
 open MeasureTheory Metric Set Filter Complex
@@ -168,31 +171,17 @@ theorem laplacian_regKernel {s : ℝ} (hs : 0 < s) {z ζ : ℂ} (h : 1 - conj z 
   field_simp
   ring
 
-private theorem re_ratio {w : ℂ} (h : 1 - w ≠ 0) :
-    ((1 + w) / (1 - w)).re = (1 - ‖w‖ ^ 2) / ‖1 - w‖ ^ 2 := by
-  rw [Complex.div_re, Complex.sq_norm, Complex.sq_norm]
-  have hn : Complex.normSq (1 - w) ≠ 0 := by simpa using h
-  simp only [Complex.add_re, Complex.one_re, Complex.sub_re, Complex.add_im, Complex.one_im,
-    Complex.sub_im, Complex.normSq_apply] at hn ⊢
-  field_simp
-  ring
-
-private theorem norm_one_sub_conj_comm (z ζ : ℂ) :
-    ‖1 - conj ζ * z‖ = ‖1 - conj z * ζ‖ := by
-  have : 1 - conj ζ * z = conj (1 - conj z * ζ) := by simp [mul_comm]
-  rw [this, Complex.norm_conj]
-
 private theorem wFun_eq (a b : ℝ) (x : ℂ) :
     OC.wFun a b x = Real.log (‖x‖ ^ 2) + OC.sFun a b (‖x‖ ^ 2) := rfl
 
 /-- Off `ζ = z`, `regKernel s z = K(z, ·) − (4π)⁻¹ W_s(· − z)`. -/
 theorem regKernel_eq_sub_wFun {s : ℝ} {z ζ : ℂ} (hζz : ζ ≠ z) (h : 1 - conj z * ζ ≠ 0) :
     regKernel s z ζ = discKernel z ζ - (4 * Real.pi)⁻¹ * OC.wFun (s ^ 2 / 4) (s ^ 2) (ζ - z) := by
-  have hD : ‖1 - conj ζ * z‖ = ‖1 - conj z * ζ‖ := norm_one_sub_conj_comm z ζ
+  have hD : ‖1 - conj ζ * z‖ = ‖1 - conj z * ζ‖ := OC.mk_norm_one_sub_conj_mul_comm ζ z
   have hnz : 0 < ‖ζ - z‖ := norm_pos_iff.2 (sub_ne_zero.2 hζz)
   have hw : ‖conj z * ζ‖ = ‖z‖ * ‖ζ‖ := by rw [norm_mul, Complex.norm_conj]
   unfold regKernel discKernel
-  rw [hD, wFun_eq, re_ratio h, hw, Real.log_div (by positivity) (by positivity)]
+  rw [hD, wFun_eq, re_div_one_add _ h, hw, Real.log_div (by positivity) (by positivity)]
   field_simp
   ring
 
@@ -230,14 +219,10 @@ theorem exists_abs_regKernel_sub_le :
   rw [hlog] at this
   exact mul_le_mul_of_nonneg_left this (by positivity)
 
+/-- `1 − z̄ζ ≠ 0` for `|z| < 1`, `|ζ| ≤ 1` (from `OC.one_sub_conj_mul_ne_zero`). -/
 private theorem one_sub_conj_mul_ne_zero {z ζ : ℂ} (hz : ‖z‖ < 1) (hζ : ‖ζ‖ ≤ 1) :
-    1 - conj z * ζ ≠ 0 := by
-  intro e
-  have h1 : ‖conj z * ζ‖ < 1 := by
-    rw [norm_mul, Complex.norm_conj]
-    nlinarith [norm_nonneg z, norm_nonneg ζ]
-  have : conj z * ζ = 1 := by linear_combination -e
-  rw [this] at h1; simp at h1
+    1 - conj z * ζ ≠ 0 :=
+  OC.one_sub_conj_mul_ne_zero ((mul_le_of_le_one_right (norm_nonneg z) hζ).trans_lt hz)
 
 /-- `regKernel s z` is flat for `0 < s ≤ (1 − |z|)/2`. -/
 theorem isFlat_regKernel {s : ℝ} (hs : 0 < s) {z : ℂ} (hz : z ∈ disc)
@@ -269,7 +254,7 @@ theorem isFlat_regKernel {s : ℝ} (hs : 0 < s) {z : ℂ} (hz : z ∈ disc)
       rw [hδ]; rw [hρ] at hc; linarith
     have hsz' : s ≤ ‖ζ - z‖ := hsz.trans hzζ
     rw [regKernel_eq_discKernel hs hsz' hζU]
-    have hD : ‖1 - conj ζ * z‖ = ‖1 - conj z * ζ‖ := norm_one_sub_conj_comm z ζ
+    have hD : ‖1 - conj ζ * z‖ = ‖1 - conj z * ζ‖ := OC.mk_norm_one_sub_conj_mul_comm ζ z
     have hw : ‖conj z * ζ‖ ≤ ‖z‖ := by
       rw [norm_mul, Complex.norm_conj]; nlinarith [norm_nonneg z]
     have hD1 : δ ≤ ‖1 - conj z * ζ‖ := by
@@ -318,13 +303,23 @@ theorem isFlat_regKernel {s : ℝ} (hs : 0 < s) {z : ℂ} (hz : z ∈ disc)
           mul_le_mul_of_nonneg_left hq (by positivity)
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg _)
 
-private theorem integrableOn_mul_of_bound {v f : ℂ → ℝ} (hv : IntegrableOn v disc)
-    (hf : AEStronglyMeasurable f (volume.restrict disc)) {C : ℝ}
-    (hC : ∀ ζ ∈ disc, ‖f ζ‖ ≤ C) : IntegrableOn (fun ζ ↦ v ζ * f ζ) disc := by
-  refine (hv.norm.mul_const C).mono' (hv.1.mul hf) ?_
-  filter_upwards [ae_restrict_mem measurableSet_ball] with ζ hζ
+/-- Integrability of a product with a bounded function on the disc. -/
+theorem integrableOn_mul_of_bdd {f g : ℂ → ℝ} (hf : IntegrableOn f disc)
+    (hg : AEStronglyMeasurable g (volume.restrict disc)) {C : ℝ} (hC : ∀ ζ ∈ disc, ‖g ζ‖ ≤ C) :
+    IntegrableOn (fun ζ ↦ f ζ * g ζ) disc := by
+  refine Integrable.mono' (hf.norm.mul_const C) (hf.1.mul hg) ?_
+  filter_upwards [ae_restrict_mem (μ := volume) measurableSet_ball] with ζ hζ
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_left (hC ζ hζ) (norm_nonneg _)
+
+/-- `v P(z, ·)` is integrable on `𝔻` for `v ∈ L¹(𝔻)`, `z ∈ 𝔻`. -/
+theorem integrableOn_mul_harmonicBergmanKernel {v : ℂ → ℝ} (hv : IntegrableOn v disc) {z : ℂ}
+    (hz : z ∈ disc) : IntegrableOn (fun ζ ↦ v ζ * harmonicBergmanKernel z ζ) disc := by
+  refine integrableOn_mul_of_bdd hv ?_ (C := 2 / (1 - ‖z‖) ^ 2 + 1) fun ζ hζ ↦ ?_
+  · exact (measurable_harmonicBergmanKernel.comp measurable_prodMk_left).aestronglyMeasurable
+  · rw [Real.norm_eq_abs]
+    exact abs_harmonicBergmanKernel_le_of_norm_le (by simpa using hz) le_rfl
+      (mem_ball_zero_iff.1 hζ).le
 
 /-- The Green identity for `regKernel`:
 `∫_𝔻 regKernel s z dμ = ∫_𝔻 v k_s(· − z) − ℙ v(z)`. -/
@@ -338,7 +333,7 @@ theorem integral_regKernel_eq {v : ℂ → ℝ} {μ : Measure ℂ} (hv : Integra
   obtain ⟨-, hG⟩ := integral_eq_integral_mul_laplacian_of_isFlat hv hμ hΔ hflat
   rw [hG]
   have hk : IntegrableOn (fun ζ ↦ v ζ * OC.bumpKernel s (ζ - z)) disc :=
-    integrableOn_mul_of_bound hv
+    integrableOn_mul_of_bdd hv
       ((OC.contDiff_bumpKernel s).continuous.comp
         (continuous_id.sub continuous_const)).aestronglyMeasurable
       (C := 4 / (Real.pi * s ^ 2)) fun ζ _ ↦ by
@@ -350,13 +345,7 @@ theorem integral_regKernel_eq {v : ℂ → ℝ} {μ : Measure ℂ} (hv : Integra
               mul_le_mul_of_nonneg_left this (by positivity)
           _ = _ := mul_one _
   have hP : IntegrableOn (fun ζ ↦ v ζ * harmonicBergmanKernel z ζ) disc :=
-    integrableOn_mul_of_bound hv
-      (measurable_harmonicBergmanKernel.comp
-        (measurable_const.prodMk measurable_id)).aestronglyMeasurable
-      (C := 2 / (1 - ‖z‖) ^ 2 + 1) fun ζ hζ ↦ by
-        rw [Real.norm_eq_abs]
-        exact abs_harmonicBergmanKernel_le_of_norm_le hz1 le_rfl
-          (mem_ball_zero_iff.1 hζ).le
+    integrableOn_mul_harmonicBergmanKernel hv hz
   have hcongr : ∫ ζ in disc, v ζ * Δ (regKernel s z) ζ =
       ∫ ζ in disc, (v ζ * OC.bumpKernel s (ζ - z) -
         Real.pi⁻¹ * (v ζ * harmonicBergmanKernel z ζ)) := by

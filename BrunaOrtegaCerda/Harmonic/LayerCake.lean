@@ -10,10 +10,11 @@ import BrunaOrtegaCerda.Basic
 
 Blueprint: `blueprint/M03_Maximal.md`, §§1–3.
 
-* `ENNReal`-valued integrals of `t ^ s` over `(0, b)` and `(d, ∞)` (`lintegral_Ioo_rpow`,
-  `lintegral_Ioi_rpow`, `lintegral_Ioo_rpow_eq_top`).  The antitonicity of `x ↦ x ^ z` on `ℝ≥0∞`
-  for `z ≤ 0` is `BrOC.ennreal_rpow_le_rpow_of_nonpos` (M00, `Basic.lean`, shared with the module
-  files of M07, M10, M11).
+* `ENNReal`-valued integrals of `t ^ s` over `(0, b)` and `(d, ∞)`: `lintegral_Ioo_rpow_eq_top`
+  here; `lintegral_Ioo_rpow` and `lintegral_Ioi_rpow` are in `Basic.lean` (M00, same namespace
+  `BrOC.Harmonic`; shared with the module file `Foundations/Radial.lean`).  The antitonicity of
+  `x ↦ x ^ z` on `ℝ≥0∞` for `z ≤ 0` is `BrOC.ennreal_rpow_le_rpow_of_nonpos` (M00, `Basic.lean`,
+  shared with the module files of M07, M10, M11).
 * The layer cake formula `∫ f^q = ∫₀^∞ q t^{q-1} μ{f > t} dt` for `ℝ≥0∞`-valued `f` (Mathlib has it
   only for real-valued `f`): `rpow_eq_lintegral_indicator`, `lintegral_rpow_eq_lintegral_meas_lt`.
 * `L^p` duality for `ℝ≥0∞`-valued functions, in the form "a bound on all pairings bounds the norm"
@@ -30,32 +31,6 @@ noncomputable section
 namespace BrOC.Harmonic
 
 /-! ## §1. `ENNReal` powers and one-dimensional power integrals -/
-
-/-- `∫_0^b t^s dt = b^{s+1}/(s+1)` for `s > -1`, as a lower integral. -/
-theorem lintegral_Ioo_rpow {b s : ℝ} (hb : 0 ≤ b) (hs : -1 < s) :
-    ∫⁻ t in Ioo 0 b, ENNReal.ofReal (t ^ s) = ENNReal.ofReal (b ^ (s + 1) / (s + 1)) := by
-  rcases hb.eq_or_lt with rfl | hb'
-  · have hs1 : 0 < s + 1 := by linarith
-    simp [Real.zero_rpow hs1.ne']
-  · have hint : IntegrableOn (fun t : ℝ ↦ t ^ s) (Ioo 0 b) :=
-      (intervalIntegral.integrableOn_Ioo_rpow_iff hb').2 hs
-    have hnn : 0 ≤ᵐ[volume.restrict (Ioo 0 b)] fun t : ℝ ↦ t ^ s := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
-      exact Real.rpow_nonneg ht.1.le s
-    rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, integral_Ioc_eq_integral_Ioo.symm,
-      ← intervalIntegral.integral_of_le hb'.le, integral_rpow (Or.inl hs),
-      Real.zero_rpow (by linarith)]
-    simp
-
-/-- `∫_d^∞ t^s dt = d^{s+1}/(-(s+1))` for `d > 0` and `s < -1`, as a lower integral. -/
-theorem lintegral_Ioi_rpow {d s : ℝ} (hd : 0 < d) (hs : s < -1) :
-    ∫⁻ t in Ioi d, ENNReal.ofReal (t ^ s) = ENNReal.ofReal (d ^ (s + 1) / -(s + 1)) := by
-  have hint : IntegrableOn (fun t : ℝ ↦ t ^ s) (Ioi d) := integrableOn_Ioi_rpow_of_lt hs hd
-  have hnn : 0 ≤ᵐ[volume.restrict (Ioi d)] fun t : ℝ ↦ t ^ s := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    exact Real.rpow_nonneg (hd.trans ht).le s
-  rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, integral_Ioi_rpow_of_lt hs hd,
-    neg_div, div_neg]
 
 /-- `∫_0^b t^s dt = ∞` for `b > 0` and `s ≤ -1`.  (M10 has the same fact with the integrand
 `ENNReal.ofReal t ^ s`: `BrOC.lintegral_Ioo_zero_ofReal_rpow_eq_top`, `Ball/Green.lean`.) -/

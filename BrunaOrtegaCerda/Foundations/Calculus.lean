@@ -106,7 +106,8 @@ theorem continuousOn_laplacian {U : Set E} (hU : IsOpen U) {f : E → ℝ}
 
 /-! ## Composition with affine maps -/
 
-private theorem laplacian_comp_smul_aux (f : E → ℝ) (c : ℝ) (y : E) :
+/-- `Δ [f(c • ·)](y) = c² (Δf)(c • y)` (no regularity needed). -/
+theorem laplacian_comp_smul (f : E → ℝ) (c : ℝ) (y : E) :
     Δ (fun y ↦ f (c • y)) y = c ^ 2 * Δ f (c • y) := by
   rw [laplacian_eq_iteratedFDeriv_stdOrthonormalBasis,
     laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
@@ -130,7 +131,7 @@ private theorem laplacian_comp_smul_aux (f : E → ℝ) (c : ℝ) (y : E) :
 /-- `Δ_y [f(x − y)] = (Δf)(x − y)` (no regularity needed). -/
 theorem laplacian_comp_sub_left (f : E → ℝ) (x y : E) :
     Δ (fun y ↦ f (x - y)) y = Δ f (x - y) := by
-  have h1 := laplacian_comp_smul_aux (fun z => f (x + z)) (-1) y
+  have h1 := laplacian_comp_smul (fun z => f (x + z)) (-1) y
   have h2 : Δ (fun z => f (x + z)) (-y) = Δ f (x + -y) := by
     rw [laplacian_eq_iteratedFDeriv_stdOrthonormalBasis,
     laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
@@ -143,11 +144,6 @@ theorem laplacian_comp_sub_right (f : E → ℝ) (x y : E) :
   rw [laplacian_eq_iteratedFDeriv_stdOrthonormalBasis,
     laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
   simp only [iteratedFDeriv_comp_sub]
-
-/-- `Δ [f(c • ·)](y) = c² (Δf)(c • y)` (no regularity needed). -/
-theorem laplacian_comp_smul (f : E → ℝ) (c : ℝ) (y : E) :
-    Δ (fun y ↦ f (c • y)) y = c ^ 2 * Δ f (c • y) :=
-  laplacian_comp_smul_aux f c y
 
 /-! ## Radial functions and products -/
 

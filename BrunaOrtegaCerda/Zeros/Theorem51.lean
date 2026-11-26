@@ -35,9 +35,10 @@ pinned statement in the blueprint and not imported by the scaffold.
 
 ## Implementation notes
 
-* New helper declarations (all with docstrings): `ofReal_inv_two_pow`, `circleAverage_log_norm_le`,
-  `rpow_add_le_two_rpow_mul`, `radialCondition_one_iff`, `ofReal_one_sub_sq_bounds`,
-  `exists_mem_Ico_dyadic`, `tsum_dyadic_rpow_lt_top`.
+* New helper declarations (all with docstrings): `circleAverage_log_norm_le`,
+  `radialCondition_one_iff`, `ofReal_one_sub_sq_bounds`, `exists_mem_Ico_dyadic`,
+  `tsum_dyadic_rpow_lt_top`.  `ofReal (2⁻¹ ^ n) = 2⁻¹ ^ n` is M14's `Disc.ofReal_inv_two_pow`
+  and `(a + b)^p ≤ 2^p (a^p + b^p)` is `rpow_add_le_two_mul` (`Zeros/Classes.lean`).
 * `radialCondition_of_memW`: `(a + b)^p ≤ 2^p (a^p + b^p)` is used (valid for all `p ≥ 0`).
 * `theorem3_1` is indexed 1-based in `List.TFAE.out` (`T.out 1 5`, `T.out 3 1`).
 -/
@@ -163,11 +164,6 @@ theorem exists_memA_of_dyadicCondition {p : ℝ} (hp : 1 ≤ p) {a : ι → ℂ}
 
 /-! ## §3 The class `𝒲_p`: necessity of (7) -/
 
-/-- `ofReal (2⁻¹ ^ n) = 2⁻¹ ^ n`. -/
-theorem ofReal_inv_two_pow (n : ℕ) : ENNReal.ofReal ((2 : ℝ)⁻¹ ^ n) = (2 : ℝ≥0∞)⁻¹ ^ n := by
-  rw [ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_inv_of_pos (by norm_num)]
-  simp
-
 /-- `⨍_{|z| = R} log |f| ≤ (2π)⁻¹ ∫₀^{2π} log⁺ |f(R e^{it})| dt` for `R ∈ (0, 1)`. -/
 theorem circleAverage_log_norm_le {f : ℂ → ℂ} {a : ι → ℂ} (h : IsZeroSeqOf f a) {R : ℝ}
     (hR : R ∈ Ioo (0 : ℝ) 1) :
@@ -184,19 +180,6 @@ theorem circleAverage_log_norm_le {f : ℂ → ℂ} {a : ι → ℂ} (h : IsZero
   refine hmono.trans (le_of_eq ?_)
   rw [Real.circleAverage_def, smul_eq_mul]
   simp [circleMap]
-
-/-- `(a + b)^p ≤ 2^p (a^p + b^p)` for `p ≥ 0`. -/
-theorem rpow_add_le_two_rpow_mul {p : ℝ} (hp : 0 ≤ p) (a b : ℝ≥0∞) :
-    (a + b) ^ p ≤ 2 ^ p * (a ^ p + b ^ p) := by
-  have h1 : a + b ≤ 2 * max a b := by
-    rw [two_mul]; exact add_le_add (le_max_left _ _) (le_max_right _ _)
-  calc (a + b) ^ p ≤ (2 * max a b) ^ p := ENNReal.rpow_le_rpow h1 hp
-    _ = 2 ^ p * max a b ^ p := ENNReal.mul_rpow_of_nonneg _ _ hp
-    _ ≤ 2 ^ p * (a ^ p + b ^ p) := by
-      gcongr
-      rcases le_total a b with h | h
-      · rw [max_eq_right h]; exact le_add_self
-      · rw [max_eq_left h]; exact le_self_add
 
 /-- **Jensen on one annulus** (p. 587, corrected form of the printed "`N(r)(1 − r) ≃ …`"): there
 is `D ≥ 0` with `2^{−k} N_k ≤ 8 ((2π)⁻¹ ∫₀^{2π} log⁺ |f(Re^{it})| dt + D)` for every `k` and every
@@ -265,7 +248,7 @@ theorem exists_annulusCount_le {f : ℂ → ℂ} {a : ι → ℂ} (ha : IsZeroSe
     unfold annulusCount
     rw [← hS, hSfin.encard_eq_coe_toFinset_card]
     simp
-  rw [hN, ← ofReal_inv_two_pow, ← ENNReal.ofReal_natCast,
+  rw [hN, ← Disc.ofReal_inv_two_pow, ← ENNReal.ofReal_natCast,
     ← ENNReal.ofReal_mul (by positivity)]
   apply ENNReal.ofReal_le_ofReal
   rw [e0]
@@ -300,7 +283,7 @@ theorem radialCondition_of_memW {p : ℝ} (hp : 0 ≤ p) {f : ℂ → ℂ} {a : 
     · exact key k k' h
     · exact (key k' k h).symm
   have hIvol : ∀ k, volume (Iv k) = (2 : ℝ≥0∞)⁻¹ ^ (k + 3) := fun k ↦ by
-    rw [hI, Real.volume_Ico, ← ofReal_inv_two_pow]
+    rw [hI, Real.volume_Ico, ← Disc.ofReal_inv_two_pow]
     congr 1
     rw [pow_succ _ (k + 2)]; ring
   have hpt : ∀ k, ∀ R ∈ Iv k, ((2 : ℝ≥0∞)⁻¹ ^ k * annulusCount a k) ^ p ≤
@@ -323,7 +306,7 @@ theorem radialCondition_of_memW {p : ℝ} (hp : 0 ≤ p) {f : ℂ → ℂ} {a : 
         ENNReal.ofReal (8 * D)) ^ p := ENNReal.rpow_le_rpow h1 hp
       _ ≤ 2 ^ p * ((ENNReal.ofReal (8 * (2 * Real.pi)⁻¹) * ENNReal.ofReal
           (∫ t in (0 : ℝ)..2 * Real.pi, Real.posLog ‖f (R * exp (t * I))‖)) ^ p +
-          ENNReal.ofReal (8 * D) ^ p) := rpow_add_le_two_rpow_mul hp _ _
+          ENNReal.ofReal (8 * D) ^ p) := rpow_add_le_two_mul hp _ _
       _ = _ := by rw [ENNReal.mul_rpow_of_nonneg _ _ hp]
   have hterm : ∀ k : ℕ, (2 : ℝ≥0∞)⁻¹ ^ (k + 3) * ((2 : ℝ≥0∞)⁻¹ ^ k * annulusCount a k) ^ p ≤
       2 ^ p * (c * (∫⁻ R in Iv k, Φ R) + d * (2 : ℝ≥0∞)⁻¹ ^ (k + 3)) := fun k ↦ by
@@ -542,7 +525,7 @@ theorem ofReal_one_sub_sq_bounds {k : ℕ} {ζ : ℂ} (hζ : ζ ∈ dyadicAnnulu
   obtain ⟨h1, h2⟩ := Disc.one_sub_norm_mem_of_mem_dyadicAnnulus hζ
   have h0 : 0 ≤ ‖ζ‖ := norm_nonneg ζ
   have hz1 : ‖ζ‖ < 1 := by linarith [(by positivity : (0 : ℝ) < (2 : ℝ)⁻¹ ^ (k + 1))]
-  have e := ofReal_inv_two_pow
+  have e := Disc.ofReal_inv_two_pow
   constructor
   · rw [← e]
     apply ENNReal.ofReal_le_ofReal
@@ -761,7 +744,7 @@ theorem lintegral_circle_discSolution_rpow_lt_top {p : ℝ} (hp : 1 < p) {a : ι
           rw [ENNReal.mul_rpow_of_nonneg _ _ hp0]
           have : ENNReal.ofReal ((1 - (2 : ℝ)⁻¹ ^ (m + 1)) - (1 - (2 : ℝ)⁻¹ ^ m)) ≤
               (2 : ℝ≥0∞)⁻¹ ^ m := by
-            rw [← ofReal_inv_two_pow]
+            rw [← Disc.ofReal_inv_two_pow]
             apply ENNReal.ofReal_le_ofReal
             have : (0 : ℝ) ≤ (2 : ℝ)⁻¹ ^ (m + 1) := by positivity
             linarith
