@@ -42,7 +42,7 @@ section TestFunction
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {Ω Ω' : Set E} {Φ Ψ : E → ℝ}
 
 theorem IsTestFunction.contDiff (hΦ : IsTestFunction Ω Φ) {k : ℕ} : ContDiff ℝ k Φ :=
-  sorry
+  hΦ.1.of_le (by exact_mod_cast le_top)
 
 theorem IsTestFunction.hasCompactSupport (hΦ : IsTestFunction Ω Φ) : HasCompactSupport Φ :=
   hΦ.2.1
@@ -51,54 +51,86 @@ theorem IsTestFunction.tsupport_subset (hΦ : IsTestFunction Ω Φ) : tsupport �
   hΦ.2.2
 
 theorem IsTestFunction.mono (hΦ : IsTestFunction Ω Φ) (h : Ω ⊆ Ω') : IsTestFunction Ω' Φ :=
-  sorry
+  ⟨hΦ.1, hΦ.2.1, hΦ.2.2.trans h⟩
 
 theorem IsTestFunction.add (hΦ : IsTestFunction Ω Φ) (hΨ : IsTestFunction Ω Ψ) :
     IsTestFunction Ω (fun x ↦ Φ x + Ψ x) :=
-  sorry
+  ⟨hΦ.1.add hΨ.1, hΦ.2.1.add hΨ.2.1,
+    (tsupport_add Φ Ψ).trans (union_subset hΦ.2.2 hΨ.2.2)⟩
 
 theorem IsTestFunction.const_mul (hΦ : IsTestFunction Ω Φ) (c : ℝ) :
     IsTestFunction Ω (fun x ↦ c * Φ x) :=
-  sorry
+  ⟨contDiff_const.mul hΦ.1, hΦ.2.1.mul_left, tsupport_mul_subset_right.trans hΦ.2.2⟩
 
 /-- A smooth function times a test function is a test function. -/
 theorem IsTestFunction.mul_left (hΦ : IsTestFunction Ω Φ) {f : E → ℝ}
     (hf : ContDiff ℝ (⊤ : ℕ∞) f) : IsTestFunction Ω (fun x ↦ f x * Φ x) :=
-  sorry
+  ⟨hf.mul hΦ.1, hΦ.2.1.mul_left, tsupport_mul_subset_right.trans hΦ.2.2⟩
 
 /-- A test function on `Ω` is `μ`-integrable when `μ` is finite on the compact subsets of `Ω`. -/
 theorem IsTestFunction.integrable [MeasurableSpace E] [OpensMeasurableSpace E]
     (hΦ : IsTestFunction Ω Φ) {μ : Measure E} (hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞) :
-    Integrable Φ μ :=
-  sorry
+    Integrable Φ μ := by
+  have hK : IsCompact (tsupport Φ) := hΦ.2.1
+  have hfin : IsFiniteMeasure (μ.restrict (tsupport Φ)) :=
+    isFiniteMeasure_restrict.2 (hμ _ hK hΦ.2.2).ne
+  have hc : Continuous Φ := (hΦ.contDiff (k := 0)).continuous
+  obtain ⟨C, hC⟩ := hc.bounded_above_of_compact_support hΦ.2.1
+  have h1 : IntegrableOn Φ (tsupport Φ) μ :=
+    Integrable.of_bound (C := C) hc.aestronglyMeasurable.restrict
+      (ae_of_all _ fun x ↦ by simpa using hC x)
+  exact (integrableOn_iff_integrable_of_support_subset (subset_tsupport Φ)).1 h1
 
 variable [FiniteDimensional ℝ E]
 
 /-- The Laplacian of a test function is a test function. -/
-theorem IsTestFunction.laplacian (hΦ : IsTestFunction Ω Φ) : IsTestFunction Ω (Δ Φ) :=
-  sorry
+theorem IsTestFunction.laplacian (hΦ : IsTestFunction Ω Φ) : IsTestFunction Ω (Δ Φ) := by
+  have h2 : ((⊤ : ℕ∞) : WithTop ℕ∞) + 2 = ((⊤ : ℕ∞) : WithTop ℕ∞) := by
+    rfl
+  exact ⟨contDiff_laplacian (k := (⊤ : ℕ∞)) (h2 ▸ hΦ.1), hasCompactSupport_laplacian hΦ.2.1,
+    (tsupport_laplacian_subset Φ).trans hΦ.2.2⟩
 
 /-- A smooth kernel `ψ` with `tsupport ψ ⊆ B̄(0, R)`, centred at `x` and reflected,
 `y ↦ ψ(x − y)`, is a test function on `Ω` when `B̄(x, R) ⊆ Ω`. -/
 theorem isTestFunction_comp_sub_left {ψ : E → ℝ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) {R : ℝ}
     (hsupp : tsupport ψ ⊆ closedBall 0 R) {x : E} (hx : closedBall x R ⊆ Ω) :
-    IsTestFunction Ω (fun y ↦ ψ (x - y)) :=
-  sorry
+    IsTestFunction Ω (fun y ↦ ψ (x - y)) := by
+  have hsub : tsupport (fun y ↦ ψ (x - y)) ⊆ closedBall x R := by
+    have h1 : tsupport (fun y ↦ ψ (x - y)) = (fun y ↦ x - y) ⁻¹' tsupport ψ :=
+      tsupport_comp_eq_preimage ψ (Homeomorph.subLeft x)
+    intro y hy
+    have := hsupp (h1 ▸ hy)
+    simpa [mem_closedBall, dist_eq_norm, norm_sub_rev] using this
+  refine ⟨hψ.comp (contDiff_const.sub contDiff_id), ?_, hsub.trans hx⟩
+  exact HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall x R)
+    ((subset_tsupport _).trans hsub)
 
 /-- **Cut-off functions**: for `K ⊆ Ω` compact, `Ω` open, there is a test function on `Ω` with
 values in `[0, 1]`, equal to `1` on `K`. -/
 theorem exists_isTestFunction_eq_one (hΩ : IsOpen Ω) {K : Set E} (hK : IsCompact K)
     (hKΩ : K ⊆ Ω) :
-    ∃ Φ : E → ℝ, IsTestFunction Ω Φ ∧ (∀ x, Φ x ∈ Icc (0 : ℝ) 1) ∧ ∀ x ∈ K, Φ x = 1 :=
-  sorry
-
+    ∃ Φ : E → ℝ, IsTestFunction Ω Φ ∧ (∀ x, Φ x ∈ Icc (0 : ℝ) 1) ∧ ∀ x ∈ K, Φ x = 1 := by
+  obtain ⟨V, hV, hKV, hVΩ, hVc⟩ := exists_open_between_and_isCompact_closure hK hΩ hKΩ
+  obtain ⟨f, hf0, hrange, hfV, hf1⟩ := exists_contDiff_support_eq_eq_one_iff (n := (⊤ : ℕ∞))
+    hV hK.isClosed hKV
+  have hts : tsupport f = closure V := by rw [tsupport, hfV]
+  exact ⟨f, ⟨hf0, (hts ▸ hVc : IsCompact (tsupport f)), hts ▸ hVΩ⟩, fun x ↦ hrange (mem_range_self x),
+    fun x hx ↦ (hf1 x).1 hx⟩
 variable [MeasurableSpace E] [BorelSpace E]
 
 /-- `u Φ` is integrable for `u ∈ L¹_loc(Ω)` and a continuous `Φ` with compact support in `Ω`. -/
 theorem integrable_mul_of_locallyIntegrableOn {u φ : E → ℝ} (hu : LocallyIntegrableOn u Ω)
     (hφ : Continuous φ) (hφc : HasCompactSupport φ) (hφΩ : tsupport φ ⊆ Ω) :
     Integrable fun x ↦ u x * φ x :=
-  sorry
+  by
+  have hK : IsCompact (tsupport φ) := hφc
+  have h1 : IntegrableOn u (tsupport φ) :=
+    hu.integrableOn_compact_subset hφΩ hK
+  have h2 : IntegrableOn (fun x ↦ u x * φ x) (tsupport φ) :=
+    h1.mul_continuousOn hφ.continuousOn hK
+  refine (integrableOn_iff_integrable_of_support_subset ?_).1 h2
+  intro x hx
+  exact subset_tsupport φ (right_ne_zero_of_mul hx)
 
 end TestFunction
 
@@ -108,7 +140,17 @@ end TestFunction
 theorem isOpen_setOf_closedBall_subset {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {Ω : Set E} (hΩ : IsOpen Ω) (R : ℝ) :
     IsOpen {x : E | closedBall x R ⊆ Ω} :=
-  sorry
+  by
+  rw [Metric.isOpen_iff]
+  intro x hx
+  rcases lt_or_ge R 0 with hR | hR
+  · exact ⟨1, one_pos, fun y _ ↦ by simp [closedBall_eq_empty.2 hR]⟩
+  · obtain ⟨δ, hδ, hsub⟩ := (isCompact_closedBall x R).exists_cthickening_subset_open hΩ hx
+    refine ⟨δ, hδ, fun y hy ↦ ?_⟩
+    rw [cthickening_closedBall hδ.le hR] at hsub
+    refine subset_trans (closedBall_subset_closedBall' ?_) hsub
+    rw [mem_ball] at hy
+    linarith
 
 section Weak
 
