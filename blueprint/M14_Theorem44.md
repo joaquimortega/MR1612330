@@ -250,7 +250,7 @@ For `‖z‖ < 1/2`, `D(z, λδ(z)) ⊆ D̄(0, ρ)`, `ρ = (1 + λ)/2 < 1`: `‖
 `C = M^{p−1} · π(7 + (1 − λ)⁻¹)²`. For every `μ` (no hypothesis), integrate 5.1 over `𝔻 ∖ D(0,1/2)`
 (measurable, every point satisfies `z ∈ 𝔻`, `1/2 ≤ ‖z‖`; `setLIntegral_mono'`):
 `∫ (μ*)^p ≤ ofReal(M^{p−1}) ∑'_k ∑_j μ(T)^p ∫ 1_{U'_{kj}}` (`lintegral_const_mul'`, `lintegral_tsum` with
-`AEMeasurable` of indicators of open sets, `lintegral_finset_sum`, `lintegral_const_mul`,
+`AEMeasurable` of indicators of open sets, `lintegral_finsetSum`, `lintegral_const_mul`,
 `lintegral_indicator_one`, `Measure.restrict_apply`, `measure_mono`) `≤ ofReal(M^{p−1}) ∑'_k ∑_j μ(T)^p
 ofReal(π(7 + (1−λ)⁻¹)²2^{−2k})` (3.4). Pull out the constants (`ENNReal.tsum_mul_left`, `Finset.mul_sum`)
 and use `ENNReal.ofReal ((2:ℝ)⁻¹ ^ (2k)) = (2:ℝ≥0∞)⁻¹ ^ (2k)` (`ENNReal.ofReal_pow`, `ENNReal.ofReal_inv_of_pos`,
@@ -282,7 +282,7 @@ inverse (`ENNReal.mul_le_iff_le_inv`/`ENNReal.le_div_iff_mul_le`), `(2:ℝ≥0�
 `C = C_{5.5} · M`. If `∫_𝔻 (μ*_λ)^p = ∞` there is nothing to prove. Otherwise `μ*_λ < ∞` a.e. on `𝔻`
 (`ae_lt_top'` with `BrOC.measurable_localMaximal`, then `ENNReal.rpow_lt_top_iff_of_pos`-type, `p > 0`), so
 `μ` is finite on compact subsets of `𝔻` (`measure_lt_top_of_ae_localMaximal_lt_top`, M13) and 5.5 applies. `∑'_k 2^{−2k} ∑_j μ(T)^p = ∑'_k ∑_j 2^{−2k}μ(T)^p ≤ C_{5.5} ∑'_k ∑_j ∫⁻_{U_{kj}} (μ*)^p
-= C_{5.5} ∫⁻ (∑'_k ∑_j 1_{U_{kj}}) (μ*)^p` (`lintegral_tsum`, `lintegral_finset_sum`, `lintegral_indicator`,
+= C_{5.5} ∫⁻ (∑'_k ∑_j 1_{U_{kj}}) (μ*)^p` (`lintegral_tsum`, `lintegral_finsetSum`, `lintegral_indicator`,
 `ENNReal.tsum_mul_right`, `Finset.sum_mul`) `≤ C_{5.5} ∫⁻_𝔻 M (μ*)^p` (4.2; the sum of indicators
 vanishes off `𝔻` because `U_{kj} ⊆ 𝔻`; `lintegral_mono` with `Set.indicator` of `disc`).
 
@@ -345,7 +345,7 @@ If `λ ≤ 0`, `B = D(z, λδ) = ∅` and `ν_λ(z) = 0`. Otherwise `B ⊆ 𝔻`
 `1 − ‖z‖² ≤ 2δ`). With `(1 − ‖z‖²)² ≥ δ²`: the kernel `(1 − ‖z‖²)²/‖1 − z w̄‖⁴ ≥ δ²/(81δ⁴) = 1/(81δ²)` on `B`
 (`div_le_div` monotonicity, `pow_le_pow_left₀`). Hence
 `ν̃(z) ≥ ∫⁻_{B} ofReal(1/(81δ²)) dν = ν(B)/(81 δ²)` (`setLIntegral_mono` after restricting the integral over
-`𝔻` to `B ⊆ 𝔻`: `setLIntegral_mono_set`/`Measure.restrict_mono`), i.e. `ν_λ(z) ≤ 81 ν̃(z)` (ENNReal algebra:
+`𝔻` to `B ⊆ 𝔻`: `lintegral_mono_set`/`Measure.restrict_mono`), i.e. `ν_λ(z) ≤ 81 ν̃(z)` (ENNReal algebra:
 `ENNReal.div_eq_inv_mul`, `ENNReal.ofReal_mul`, `ENNReal.ofReal_inv_of_pos`).
 
 ### 8.2 `berezin_le_u2` (`z ∈ 𝔻`)
@@ -415,7 +415,7 @@ contains a ball `D(z, ε) ⊆ 𝔻`, `ε > 0`, of positive measure. But `‖f w�
 (`ae_le_eLpNormEssSup`), so `volume (D(z,ε) ∩ {‖f‖ₑ > M}) = 0`, contradicting `measure_ball_pos`.
 
 ### 9.6 `theorem4_4_ac` (`(ofReal p).HolderConjugate q`, one `λ ∈ (0,1)` with `∫ν_λ^p < ∞`)
-`hν` is derived from `ha` (6.0; `p ≥ 1` from `hpq`). From `hpq`: `(ofReal p)⁻¹ + q⁻¹ = 1` (`ENNReal.HolderTriple.inv_add_inv_eq_inv`, `inv_one`). Two cases.
+`hν` is derived from `ha` (6.0; `p ≥ 1` from `hpq`). From `hpq`: `(ofReal p)⁻¹ + q⁻¹ = 1` (`ENNReal.HolderConjugate.inv_add_inv_eq_one`). Two cases.
 - `ofReal p = 1` (then `q⁻¹ = 0`, `q = ∞`, and `p = 1`): `C = C₁ · (∫ν_λ).toReal` with
   `C₁ = (1+2λ)²/(πλ²)`. By 9.2 and 9.5, `∫|f|dν ≤ C₁ ∫_𝔻 ‖f‖ₑ ν_λ ≤ C₁ ‖f‖_∞ ∫ν_λ`
   (`lintegral_mono`, `lintegral_const_mul'`, `eLpNorm_exponent_top`), and `∫ν_λ = ∫ν_λ^1 < ∞`
@@ -427,7 +427,7 @@ contains a ball `D(z, ε) ⊆ 𝔻`, `ε > 0`, of positive measure. But `‖f w�
   `Disc.lowerSemicontinuous_measure_ball` with the continuous radius `λ(1 − ‖z‖)`, `.measurable`; denominator
   measurable; `Measurable.div`)):
   `∫‖f‖ₑ ν_λ ≤ (∫‖f‖ₑ^{q'})^{1/q'} (∫ ν_λ^p)^{1/p} = eLpNorm f q · (∫ν_λ^p)^{1/p}`
-  (`eLpNorm_eq_lintegral_rpow_enorm` with `q ≠ 0, ∞`). `C = C₁ · ((∫ν_λ^p)^{1/p}).toReal`.
+  (`eLpNorm_eq_lintegral_rpow_enorm_toReal` with `q ≠ 0, ∞`). `C = C₁ · ((∫ν_λ^p)^{1/p}).toReal`.
 In both cases `ENNReal.ofReal_mul`, `ENNReal.ofReal_toReal` (finite).
 
 ## 10. `Disc/Theorem44.lean` §5 — the counterexample for `p = 1`
@@ -441,7 +441,7 @@ negative number, i.e. `0`. Let `1/2 ≤ ρ < 1`. Region `R = {x + iy : 1/2 < x <
 - `‖z‖² = x² + y² < x² + (1−x)² = 1 − 2x(1 − x) < 1`, so `R ⊆ 𝔻`;
 - `1 − ‖z‖² > 2x(1 − x) ≥ 1 − x` (as `x ≥ 1/2`), so `(1 − ‖z‖²)² ≥ (1 − x)²`;
 - `‖1 − zρ‖ ≤ (1 − xρ) + |y|ρ ≤ (1 − x²) + (1 − x) ≤ 3(1 − x)` (`xρ ≥ x²` as `ρ > x`;
-  `Complex.norm_le_abs_re_add_abs_im`/`Complex.abs_apply` with `re = 1 − xρ`, `im = −yρ`);
+  `Complex.norm_le_abs_re_add_abs_im` with `re = 1 − xρ`, `im = −yρ`);
 so the integrand is `≥ 1/(81(1 − x)²)`. Change variables `ℂ ≅ ℝ × ℝ`
 (`Complex.volume_preserving_equiv_real_prod.symm.lintegral_comp`/`MeasurePreserving.lintegral_comp_emb`,
 `Measure.volume_eq_prod`, `lintegral_prod`): `∫⁻_𝔻 ≥ ∫⁻_{x ∈ (1/2, ρ)} ∫⁻_{y ∈ (x−1, 1−x)} ofReal(1/(81(1−x)²))
@@ -882,26 +882,26 @@ All checked against the PDF render of p. 585 (PDF p. 16) and the TeX (ll. 832–
   (a) for all `λ`, (b), (c) hold, `∫_𝔻 ν̃ dA = ∞` (each atom contributes `≥ 2/81`, 10.1). Correct statement:
   (a) ⟺ (b) for `1 ≤ p < ∞`; (a) ⟺ (e) for `1 < p < ∞`; (a) ⟺ (c) [Lue1]; (d) needs the invariant measure.
 - **N14-2 (T, = E-03). Berezin symbol**, p. 585, l. 846: `(1 − |ζ|²)²` → `(1 − |z|²)²` (Defs' `berezin`).
-- **N14-3 (S/D). Hypotheses on `ν`.** The paper assumes `ν` finite and "in `𝔻`". Formalized: `ν` finite on
+- **N14-3 (S/D). Hypotheses on `ν`** (p. 585, l. 851; (b) ll. 857–858). The paper assumes `ν` finite and "in `𝔻`". Formalized: `ν` finite on
   compact subsets of `𝔻` (`hν`, used only for (b) ⇒ (a) and for Tonelli); `ν(𝔻ᶜ)` is irrelevant. Each of
   (a), (c), (e) implies `ν(𝔻) < ∞` (`measure_disc_lt_top_of_bergmanRatio`; `ν̃(z) ≥ (1−|z|²)²ν(𝔻)/16`;
   `f ≡ 1` in (c)). (b) "`(1 − |z|²)² Δu = ν`" is formalized as `Δu = (1 − |z|²)^{−2} ν|𝔻` (equivalent: the
   multiplier is smooth and positive on `𝔻`, so it maps test functions onto test functions).
-- **N14-4 (G). "For `0 < λ < 1`" in (a)** is ambiguous (some/all); both readings are formalized and shown
+- **N14-4 (G). "For `0 < λ < 1`" in (a)** (p. 585, l. 855) is ambiguous (some/all); both readings are formalized and shown
   equivalent (through Theorem 3.1).
-- **N14-5 (S). §4.4 "using the independence in `λ`"** (p. 585, l. 881): not needed. For every fixed
+- **N14-5 (S). §4.4 "using the independence in `λ`"** (p. 585, ll. 881–882): not needed. For every fixed
   `λ ∈ (0, 1)`, `μ*_λ ∈ L^p ⟺ ∑ 2^{−2k}∑_j μ(T_{kj})^p < ∞`, with constants depending on `λ`, by packing
   (`≤ 3364/(1 − λ)²` regions meet `D(z, λ(1 − |z|))`), Tonelli and Hölder. The paper's appeal to the
   independence in `λ` suggests comparing `μ(D(z, λ(1−|z|)))` with a single `μ(T_{kj})`, which is impossible
   for `λ < 1` (`diam T_{kj} ≈ 2π·2^{−k}` exceeds `2λ(1 − |z|)`); neighbouring regions are needed.
-- **N14-6 (G). §4.4: the origin and local finiteness.** The regions `T_{kj}` cover `𝔻 ∖ {0}` only. The
+- **N14-6 (G). §4.4: the origin and local finiteness** (p. 585, ll. 876–880). The regions `T_{kj}` cover `𝔻 ∖ {0}` only. The
   equivalence needs `μ` finite on compact subsets of `𝔻` (counterexample `μ = ∞·δ₀`: dyadic sum `0`,
   `μ*_λ = ∞` on `D(0, λ/(1+λ))`). Implicit in "positive measure" (Radon), so G-minor.
-- **N14-7 (S). (a) ⟺ (e) for `1 < p` and (a) ⇒ (c)** are cited ([Lue2], [Zhu], [Lue1]); they are proved
+- **N14-7 (S). (a) ⟺ (e) for `1 < p` and (a) ⇒ (c)** (p. 585, ll. 869–871) are cited ([Lue2], [Zhu], [Lue1]); they are proved
   here from Lemma 4.1 (via `ν̃ ≤ 4∫(1 − |ζ|²)²|1 − ζ̄z|^{−2} dμ_ν`), the pointwise bound `ν_λ ≤ 81ν̃`, and the
   sub-mean value property, with explicit constants.
-- **N14-8 (T, editorial, = SOURCE_DIFFERENCES §3).** The printed label "e)" lost its parenthesis.
-- **N14-9 (S). (a) at `p = 1` ⟺ `ν(𝔻) < ∞`** (claimed in E-02): `πλ²/(1+2λ)² ν(𝔻) ≤ ∫ν_λ ≤
+- **N14-8 (T, editorial, = SOURCE_DIFFERENCES §3).** p. 585, l. 865: the printed label "e)" lost its parenthesis.
+- **N14-9 (S). (a) at `p = 1` ⟺ `ν(𝔻) < ∞`** (p. 585, ll. 854–856; claimed in E-02): `πλ²/(1+2λ)² ν(𝔻) ≤ ∫ν_λ ≤
   π(1+λ)²λ²/(1−λ)² ν(𝔻)` (9.3, 9.4).
 
 ---

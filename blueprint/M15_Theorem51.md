@@ -41,7 +41,7 @@ statement.
   `OC.integral_mul_laplacian_eq_zero_of_harmonicOnNhd` (`Potential/Fundamental.lean`);
   `OC.norm_one_sub_conj_mul_sq_sub`, `OC.norm_one_sub_conj_mul_pos` (`Foundations/DiscGeometry.lean`).
 - Mathlib: Jensen's formula `MeromorphicOn.circleAverage_log_norm` (`Analysis/Complex/JensenFormula.lean`),
-  `MeromorphicOn.extract_zeros_poles`, `MeromorphicOn.extract_zeros_poles_log`, `HarmonicOnNhd.circleAverage_eq`,
+  `MeromorphicOn.extract_zeros_poles`, `MeromorphicOn.extract_zeros_poles_log`, `InnerProductSpace.HarmonicOnNhd.circleAverage_eq`,
   others named in the proofs. The pattern of `exists_jensen` follows `MMO.sum_log_div_le_circleAverage`
   (`../MR2006561/MarcoMassanedaOrtega/SamplingSufficiency.lean`, copied there from `../MR1682065`); here
   the function is only holomorphic on `𝔻`, so the closed disc `|z| ≤ R < 1` is used.
@@ -118,7 +118,7 @@ If `r < 0` the set is empty. Let `0 ≤ r < 1`, `B = closedBall 0 r ⊆ 𝔻` (`
 - The zeros `Z = {z ∈ B | f z = 0}` are finite: `f` is analytic on `B` (1.1), so the divisor
   `MeromorphicOn.divisor f B` has finite support (`Function.locallyFinsuppWithin.finiteSupport` with
   `isCompact_closedBall`), and every `z ∈ Z` lies in it: `divisor f B z = (analyticOrderAt f z).untop₀`-type
-  value (`AnalyticOnNhd.divisor_apply`), with `analyticOrderAt f z ≠ 0` (`f z = 0`, analytic:
+  value (`MeromorphicOn.AnalyticOnNhd.divisor_apply`), with `analyticOrderAt f z ≠ 0` (`f z = 0`, analytic:
   `analyticOrderAt_eq_zero`) and `≠ ⊤` (1.1). This is `MMO.finite_inter_closedBall_of_eq_zero` /
   `MMO.one_le_divisor_of_eq_zero` with `univ` replaced by `B`.
 - For `i` with `‖a i‖ ≤ r`: `a i ∈ 𝔻`, `analyticOrderAt f (a i) = encard {j | a j = a i} ≥ 1` (contains `i`),
@@ -130,8 +130,8 @@ Let `m = (analyticOrderAt f 0).toNat` (finite by 1.1-type argument with `hz`) an
 `C = Real.log ‖meromorphicTrailingCoeffAt f 0‖`. Fix `R ∈ (0, 1)`, `B = closedBall 0 |R| = closedBall 0 R ⊆ 𝔻`,
 `f` analytic, hence meromorphic, on `B`. Jensen (`MeromorphicOn.circleAverage_log_norm hR.ne'`):
 `⨍_{|z|=R} log|f| = ∑ᶠ u, d(u) log(R‖0 − u‖⁻¹) + d(0) log R + C` with `d = divisor f B`.
-- `d(0) = m` (`AnalyticOnNhd.divisor_apply`, `0 ∈ B`; the order is finite and equals `m`).
-- Every term of the finsum is `≥ 0`: `d(u) ≥ 0` (`AnalyticOnNhd.divisor_nonneg`); for `u ∈ B ∖ {0}`,
+- `d(0) = m` (`MeromorphicOn.AnalyticOnNhd.divisor_apply`, `0 ∈ B`; the order is finite and equals `m`).
+- Every term of the finsum is `≥ 0`: `d(u) ≥ 0` (`MeromorphicOn.AnalyticOnNhd.divisor_nonneg`); for `u ∈ B ∖ {0}`,
   `R‖u‖⁻¹ ≥ 1` (`Real.log_nonneg`); for `u = 0` the log is `log (R · 0⁻¹) = log 0 = 0`; for `u ∉ B`, `d(u) = 0`.
   So `∑ᶠ ≥ 0` (`finsum_nonneg`).
 Hence `m log R + C ≤ ⨍ log|f|` (`m` and `C` do not depend on `R`).
@@ -194,7 +194,7 @@ circle bridge 1.7′ converts `ofReal (∫₀^{2π} …)` into `∫⁻_{(0,2π]}
   `∫⁻_{(1/2,1)} ofReal(I_f)^p ≤ 2(2π)^{p−1}∫⁻_{s∈(0,1)} ofReal s ∫⁻_t ofReal(g(circleMap 0 s t))^p
   = 2(2π)^{p−1}∫⁻_𝔻 ofReal(g)^p` (`OC.lintegral_ball_eq_lintegral_circle` with the measurable
   `disc.indicator (ofReal g ^ p)`), finite because `MemLp g (ofReal p)` gives `∫⁻_𝔻 ‖g‖ₑ^p < ∞`
-  (`MemLp.eLpNorm_lt_top`, `eLpNorm_eq_lintegral_rpow_enorm`, `p ≠ 0, ∞`; `‖g‖ₑ = ofReal g` for `g ≥ 0`).
+  (`MemLp.eLpNorm_lt_top`, `eLpNorm_eq_lintegral_rpow_enorm_toReal`, `p ≠ 0, ∞`; `‖g‖ₑ = ofReal g` for `g ≥ 0`).
 
 ### 2.3 `MemW.memW_one` (`1 ≤ p`)
 Hölder on `(0, 1)` (measure `1`): `∫⁻ ofReal(I_f) ≤ (∫⁻ ofReal(I_f)^p)^{1/p}` (`ENNReal.lintegral_mul_le_Lp_mul_Lq`
@@ -268,7 +268,7 @@ finite as in 1.2. `MeromorphicOn.extract_zeros_poles` gives `g` analytic and zer
 `ae (volume.restrict U) ≤ codiscreteWithin U` (`ae_restrict_le_codiscreteWithin isOpen_ball.measurableSet`),
 the identity holds a.e. on `U`. Take `F = ` the finite support of `D` (`Set.Finite.toFinset`;
 `finsum_eq_sum_of_support_subset`). For `u ∈ F ⊆ U`, `D u = analyticOrderAt f u` (as an integer;
-`MeromorphicOn.AnalyticOnNhd.divisor_apply`-type lemma `AnalyticOnNhd.divisor_apply`) `= zeroCount a u`
+`MeromorphicOn.AnalyticOnNhd.divisor_apply`) `= zeroCount a u`
 (`IsZeroSeqOf`, finite fibre `IsZeroSeqOf.finite_setOf_eq`, `Set.Finite.cast_ncard_eq`).
 
 ### 3.6 `IsZeroSeqOf.isWeakLaplacian_log_norm`
@@ -280,7 +280,7 @@ the identity holds a.e. on `U`. Take `F = ` the finite support of `D` (`Set.Fini
 - For a test function `χ`: `tsupport χ ⊆ closedBall 0 r ⊆ U = ball 0 R` with `r < R < 1`. Then
   `∫ log‖f‖ Δχ = ∑_{u∈F} zeroCount a u · ∫ log‖z − u‖ Δχ + ∫ log‖g‖ Δχ` (`Δχ = 0` off `tsupport χ ⊆ U`:
   `OC.laplacian_eq_zero_of_notMem_tsupport`; the a.e. identity of 3.5 on `U`, `integral_congr_ae` after
-  `setIntegral_eq_integral_of_forall_compl_eq_zero`; `integral_add`, `integral_finset_sum` with the
+  `setIntegral_eq_integral_of_forall_compl_eq_zero`; `integral_add`, `integral_finsetSum` with the
   integrability of `log‖· − u‖ Δχ` as in M12 §1.5). The logs give `2π∑_{u∈F} zeroCount a u · χ(u)`
   (`OC.integral_log_norm_sub_mul_laplacian`); the last integral is `0`
   (`OC.integral_mul_laplacian_eq_zero_of_harmonicOnNhd isOpen_ball` with `log‖g‖` harmonic on `U`:
@@ -295,7 +295,7 @@ the identity holds a.e. on `U`. Take `F = ` the finite support of `D` (`Set.Fini
   `∫ vΔχ = ∫χ dμ = 2π∑_{i∈F} χ(a_i)` (`hv.2`, 3.2: if `a_i ∈ tsupport χ ⊆ ball 0 r` then `i ∈ F`), and
   `∫ log‖· − a_i‖Δχ = 2πχ(a_i)` (`OC.logKernel (a i)`.2). Integrability as in `OC.IsWeakLogModulus.ballwise`
   (`LocallyIntegrable.integrable_smul_right_of_hasCompactSupport`, `OC.laplacian_testFunction`). Hence
-  `∫ wΔχ = 0` (`integral_sub`, `integral_finset_sum`, `Finset.mul_sum`).
+  `∫ wΔχ = 0` (`integral_sub`, `integral_finsetSum`, `Finset.mul_sum`).
 - `OC.weylLaplacian (ball 0 r) isOpen_ball w` gives `h` harmonic on `ball 0 r` with `w = h` a.e.; rearrange.
 
 ### 3.8 `eqOn_harmonic_add_sum_log`
@@ -343,8 +343,8 @@ For `p ≥ 1`, a finite set `s`, `b_k ∈ (0, ∞)` with `∑_{s} b_k ≤ B`, an
 `ENNReal.div_rpow_of_nonneg`, `ENNReal.rpow_sub`, simplification `b/B' · (y B'/b)^p = B'^{p−1} b^{1−p} y^p`),
 and `B'^{p−1} ≤ B^{p−1}` (`ENNReal.rpow_le_rpow`, `p − 1 ≥ 0`). Series: apply the finite form to
 `Finset.range N` with `B` (`ENNReal.sum_le_tsum`), bound the right side by the full series, and take `⨆ N`
-on the left (`ENNReal.tsum_eq_iSup_nat`, `ENNReal.iSup_rpow`-type: `x ↦ x^p` is monotone and continuous,
-`ENNReal.continuous_rpow_const`, `Monotone.map_iSup_of_continuousAt`).
+on the left: `(∑' y)^p = ⨆ N (∑_{<N} y)^p` (`ENNReal.tsum_eq_iSup_nat`; `x ↦ x^p` is monotone and
+continuous: `ENNReal.rpow_le_rpow`, `ENNReal.continuous_rpow_const`, `Monotone.map_iSup_of_continuousAt`).
 
 ### 4.1 `hardy_left` (`p ≥ 1`)
 `ε = 1/(2p)`, `b_k = 2^{−(m−k)ε}` for `k < m`; `B = ∑_{d≥1} 2^{−dε} = 1/(2^ε − 1)`;
@@ -376,7 +376,7 @@ Note `0 ≤ r < 1`. `h(ζ) = 1_𝔻(ζ) ofReal((1 − |ζ|²)²/(1 − r²|ζ|²
 `h(ζ) ≤ 4δ²/max(δ, 1−r) ≤ 4 min(2^{−k}, 2^{m+1−2k})`. Use `4·2^{−k}` for `k < m` and `4·2^{m+1−2k} =
 8·2^{−(k−m)}·2^{−k}` for `k ≥ m` (write `k = m + k'`): `∑'_i 1_{A_k}(a_i)h(a_i) ≤ c_k N_k`
 (`tsum_indicator_dyadicAnnulus_le`). Split `∑'_k = ∑_{k<m} + ∑'_{k'} (m + k')`
-(`ENNReal.sum_add_tsum_nat_add`/`sum_add_tsum_nat_add'`).
+(`ENNReal.summable.sum_add_tsum_nat_add m`).
 
 ## 5. `Zeros/Theorem51.lean` §1–§2 — counting and `𝒜_p`
 
@@ -416,8 +416,8 @@ hu.1.ae_eq hae.symm⟩` (`MemLp.ae_eq`, `Filter.EventuallyEq` from the `∀ᵐ` 
 ### 6.1a `exists_annulusCount_le` (Jensen on one annulus)
 `m`, `C` from `exists_jensen ha`; `D = m log 2 + |C| ≥ 0`. For `R ∈ (0,1)`,
 `⨍_{|z|=R} log|f| ≤ ⨍_{|z|=R} log⁺|f| = I_f(R)/(2π)` (`Real.circleAverage_mono` with
-`MeromorphicOn.circleIntegrable_log_norm`, `MeromorphicOn.circleIntegrable_posLog_norm`, `Real.log_le_posLog`
-(`le_max_right`); `Real.circleAverage_def`, `circleMap`, `zero_add` to match `f (↑R * exp (↑t * I))`).
+`MeromorphicOn.circleIntegrable_log_norm`, `MeromorphicOn.circleIntegrable_posLog_norm`, `log x ≤ log⁺ x` by `le_max_right`
+(`Real.posLog_def`); `Real.circleAverage_def`, `circleMap`, `zero_add` to match `f (↑R * exp (↑t * I))`).
 Fix `k`; `s_k = {i | a i ∈ A_k}` (finite: `⊆ {i | ‖a i‖ ≤ 1 − 2^{−k−1}}`, `ha.finite_norm_le`), so
 `N_k = #s_k`. For `R ∈ I_k = Ico (1 − 2^{−k−2}) (1 − 2^{−k−3})` and `i ∈ s_k`: `0 < ‖a i‖ ≤ 1 − 2^{−k−1} < R`,
 and with `x = 2^{−k−2} ≤ 1/4`: `log(R/‖a i‖) ≥ log((1 − x)/(1 − 2x)) ≥ log(1 + x) ≥ x/(1 + x) ≥ x/2 = 2^{−k−3}`
@@ -447,7 +447,7 @@ hence `K ≤ (4π)⁻¹(1 − |ζ|²)²/D² ≤ (2π)⁻¹(1 − |ζ|²)²/D²`.
 ### 6.3 `lintegral_circle_inv_normSq` (`ζ ∈ 𝔻`, `|r| ≤ 1`)
 `G(z) = Re((1 + ζ̄z)/(1 − ζ̄z))` is harmonic on `{z | 1 − ζ̄z ≠ 0}` (as in M12 §1.2:
 `harmonicOnNhd_poissonPart ζ` divided by `1 − |ζ|² > 0`, or directly `AnalyticAt.harmonicAt_re`), which
-contains `closedBall 0 |r|` (`‖ζ̄z‖ ≤ ‖ζ‖|r| < 1`, `OC.one_sub_conj_mul_ne_zero`). `HarmonicOnNhd.circleAverage_eq`:
+contains `closedBall 0 |r|` (`‖ζ̄z‖ ≤ ‖ζ‖|r| < 1`, `OC.one_sub_conj_mul_ne_zero`). `InnerProductSpace.HarmonicOnNhd.circleAverage_eq`:
 `⨍_{|z|=|r|} G = G(0) = 1`. On the circle `|z| = |r|`, `G(z) = (1 − r²|ζ|²)/‖1 − ζ̄z‖²` (the identity
 `Re((1 + w)/(1 − w)) = (1 − |w|²)/|1 − w|²`, M12 §1.1). Hence
 `⨍ ‖1 − ζ̄z‖⁻² = (1 − r²|ζ|²)⁻¹` (`Real.circleAverage_congr_sphere`, `Real.circleAverage_smul`/const mul),
@@ -1023,7 +1023,7 @@ All checked against the PDF renders of pp. 586–588 (PDF pp. 17–19) and the T
 
 - **N15-1 (T, = E-07).** p. 586, ll. 920–921: "`n_{jk}` the number of points of `Z` in `T_{kj}`",
   `N_k = ∑_j n_{jk}`: read `n_{kj}` (as in (6), §4.4, Theorem 5.2).
-- **N15-2 (E, = E-17). Jensen step**, p. 587, l. 943: "`N(r)(1 − r) ≃ ∫₀^r log(r/|ζ|) dμ(ζ) = ∫₀^{2π} log|f(re^{iθ})| dθ`".
+- **N15-2 (E, = E-17). Jensen step**, p. 587, ll. 943–950: "`N(r)(1 − r) ≃ ∫₀^r log(r/|ζ|) dμ(ζ) = ∫₀^{2π} log|f(re^{iθ})| dθ`".
   The two-sided `≃` is false (one zero on `|ζ| = r`: right side `0`, left side `2π(1 − r)`), and the equality
   needs the normalisation `f(0) = 1` (a constant otherwise). What holds and suffices:
   `N(r) log(R/r) ≤ ∫_{|ζ|<R} log(R/|ζ|) dμ = ∫₀^{2π} log|f(Re^{iθ})| dθ + const` for `r < R < 1`. Our proof uses
@@ -1031,11 +1031,11 @@ All checked against the PDF renders of pp. 586–588 (PDF pp. 17–19) and the T
   "and hence `∫₀¹ N(r)^p(1−r)^p dr < ∞`, which is easily seen to be equivalent to (7)" (the passage from a
   circle-wise bound to the `dr`-integral needs either the monotonicity of `r ↦ ∫ log⁺|f(re^{iθ})|dθ` or the
   averaging over `R`).
-- **N15-3 (G). "Assume without loss of generality that `f(0) = 1`"** (p. 587, l. 941): if `f(0) = 0` one
+- **N15-3 (G). "Assume without loss of generality that `f(0) = 1`"** (p. 587, l. 939): if `f(0) = 0` one
   divides by `z^m`, which changes the zero sequence at the origin and `log⁺|f|` by `m log(1/|z|)`;
   harmless because (6), (7) ignore the origin and `∫₀¹(log 1/r)^p dr < ∞`. Formalized via Jensen's formula
   with the trailing coefficient (`m log R + C`, 1.3–1.4), without normalising.
-- **N15-4 (G). Sufficiency of (7) for `p = 1`.** p. 587, last line: "the result follows using Hardy's and
+- **N15-4 (G). Sufficiency of (7) for `p = 1`.** p. 587, ll. 981–985 (last line): "the result follows using Hardy's and
   Hölder's inequalities" from `∫u⁺ ≲ ∫₀^r N + N(r)(1 − r) + (1 − r)^{−1}∫_r^1 N(t)(1 − t) dt`. For `p = 1`,
   `∫₀¹ (1 − r)^{−1}∫_r^1 N(t)(1 − t) dt dr = ∫₀¹ N(t)(1 − t) log(1/(1 − t)) dt`, which is not controlled by
   (7) at `p = 1` (`⟺ ∫ N(t)(1 − t) dt < ∞`): Hardy's inequality for the averaging operator fails at `p = 1`
@@ -1043,33 +1043,33 @@ All checked against the PDF renders of pp. 586–588 (PDF pp. 17–19) and the T
   The pointwise bound `u⁺ ≲ u₂` itself loses a logarithm at `p = 1`
   (`∫_𝔻 (1 − |ζ|²)²|1 − ζ̄z|^{−2} dA(z) ≍ (1 − |ζ|)² log(1/(1 − |ζ|))`). The case `p = 1` follows instead from
   `(7)_{p=1} = (6)_{p=1}` and `𝒜_1 ⊂ 𝒲_1` (the paper's own `𝒲_1 = 𝒜_1`), as done in 6.11.
-- **N15-5 (S). Constants in the sufficiency** (p. 587): with the corrected `K` (`1/4π`, E-01),
+- **N15-5 (S). Constants in the sufficiency** (p. 587, ll. 966–975): with the corrected `K` (`1/4π`, E-01),
   `𝕂[μ]⁺(z) ≤ (2π)⁻¹ ∫_𝔻 (1 − |ζ|²)²/|1 − ζ̄z|² dμ` (the diagonal `ζ = z` needs `K(z,z) = (1 + |z|²)/(4π)`,
   where "`log s + 1 − s ≤ 0`" does not apply; it still satisfies the bound), and the circle average is exact:
   `∫₀^{2π} |1 − ζ̄re^{it}|^{−2} dt = 2π/(1 − r²|ζ|²) ≤ 2π/(1 − r|ζ|)`.
-- **N15-6 (G). `log|f| = 𝕂[μ]` only almost everywhere** (p. 587): the `f` obtained from `u = 𝕂[μ]` satisfies
+- **N15-6 (G). `log|f| = 𝕂[μ]` only almost everywhere** (p. 587, ll. 952–956): the `f` obtained from `u = 𝕂[μ]` satisfies
   `log|f| = u` a.e. on `𝔻`; the circle integrals of `log⁺|f|` and `u⁺` agree for a.e. `r` (polar Fubini, 1.6),
   which is enough for the `dr`-integral in `𝒲_p`.
-- **N15-7 (G). "(7) implies `∑ 2^{−2k}N_k < ∞`"** (p. 587): true for `p ≥ 1` (6.7: `x ≤ 1 + x^p`); the
+- **N15-7 (G). "(7) implies `∑ 2^{−2k}N_k < ∞`"** (p. 587, ll. 957–965): true for `p ≥ 1` (6.7: `x ≤ 1 + x^p`); the
   equivalence with `∫(1 − |ζ|)²dμ < ∞` needs finitely many zeros at the origin (6.6), as does the whole
   sufficiency (the origin lies in no `T_{kj}` / annulus).
-- **N15-8 (T/G). "The only way to have equality above is that all `n_{kj}` are equal"** (p. 588, l. 1000):
+- **N15-8 (T/G). "The only way to have equality above is that all `n_{kj}` are equal"** (p. 588, l. 999):
   true for `p > 1` (strict convexity, 7.3); for `p = 1` equality always holds. Formalized for `p > 1`.
-- **N15-9 (S). "Only in this case conditions (6), (7) are the same"**: formalized as the sufficient direction
+- **N15-9 (S). "Only in this case conditions (6), (7) are the same"** (p. 588, l. 1000): formalized as the sufficient direction
   (7.4: angularly uniform ⇒ (6) ⟺ (7)); the converse ("only") is a heuristic, not a theorem (a sequence can be
   non-uniform on finitely many annuli, or non-uniform with both series converging).
-- **N15-10 (S). "(7) is the necessary and sufficient condition on a sequence of radii"** (p. 588): necessity
+- **N15-10 (S). "(7) is the necessary and sufficient condition on a sequence of radii"** (p. 588, ll. 1001–1003): necessity
   for `ℬ_p` (hence `𝒜_p`) is `radialCondition_radii_of_memB`; sufficiency is Theorem 5.2 (M16), which gives
   `𝒜_p ⊂ ℬ_p`.
-- **N15-11 (G). "`log⁺|f|` can be replaced by `|log|f||` in `𝒲_p`" and "`𝒜_1 = 𝒲_1`"** (p. 586): the
+- **N15-11 (G). "`log⁺|f|` can be replaced by `|log|f||` in `𝒲_p`" and "`𝒜_1 = 𝒲_1`"** (p. 586, ll. 905–910): the
   "negative part controlled by the positive part" is Jensen's lower bound
   `⨍_{|z|=r} log|f| ≥ m log r + C` (not just the sub-mean value at `0`, which fails when `f(0) = 0`), and the
   `|log|` version needs `∫₀¹ log(1/r)^p dr < ∞` (2.4). Precise statements: `memW_iff_abs_log`,
   `memA_one_iff_memW_one`.
-- **N15-12 (S). "Vanishes exactly at `Z` ⟺ `Δ log|f| = μ`"** (p. 586): formalized in both directions
+- **N15-12 (S). "Vanishes exactly at `Z` ⟺ `Δ log|f| = μ`"** (p. 586, ll. 912–916): formalized in both directions
   (`IsZeroSeqOf.isWeakLaplacian_log_norm`, `exists_isZeroSeqOf_log_norm_ae_eq`); the converse needs `u ∈ L¹_loc` and
   gives `log|f| = u` a.e.
-- **N15-13 (S). Theorem 5.1, `𝒜_p` part**, "the restatement of Theorem 3.1 in Subsection 4.4": also uses
+- **N15-13 (S). Theorem 5.1, `𝒜_p` part** (p. 587, l. 936), "the restatement of Theorem 3.1 in Subsection 4.4": also uses
   `μ(T_{kj}) = 2π n_{kj}` (constant `(2π)^p` in (6)) and the two directions of `Δ log|f| = μ`.
 
 ---
