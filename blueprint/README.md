@@ -68,8 +68,10 @@ the correction and who checked it.
    test functions `Φ ∈ C_c^∞(Ω)`). "There is a subharmonic `u ∈ L^p(Ω)` with `Δu = μ`" is formalized as
    `∃ u, MemLp u p (volume.restrict Ω) ∧ IsWeakLaplacian Ω u μ`: since `μ ≥ 0`, such `u` has a subharmonic
    representative and `L^p` does not see null sets (NOTEBOOK D-entry). Pointwise values of `u` are never used.
-4. **Measures** are `μ : Measure E`; "a positive measure on `Ω`" is `IsRadonOn Ω μ` (no mass on `Ωᶜ`,
-   finite on compacts of `Ω`).
+4. **Measures** are `μ : Measure E`; "a positive measure on `Ω`" is formalized by the local finiteness
+   hypothesis `hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞` (needed: `IsWeakLaplacian Ω 0 (∞ • δ_a)` holds by the
+   Bochner convention). Mass outside `Ω` is invisible to every statement, so `μ Ωᶜ = 0` is not assumed
+   (decision of 2026-11-26; `IsRadonOn` remains available in `Defs.lean`/`Basic.lean` but statements use `hμ`).
 5. **`ℝ≥0∞`** for maximal functions, potentials, counts and sums. For `f : E → ℝ≥0∞`, "`f ∈ L^p(Ω)`" is
    `∫⁻ x in Ω, f x ^ p < ∞` with `p : ℝ`, `1 ≤ p`. Real functions use `MemLp _ (ENNReal.ofReal p)`.
    Constants are `C : ℝ` (with `0 < C` or `0 ≤ C` when needed) and are uniform: `∃ C, ∀ …`.
@@ -120,7 +122,7 @@ the correction and who checked it.
 | # | Doc | Lean files (under `BrunaOrtegaCerda/`) | Content | Paper |
 |---|---|---|---|---|
 | M00 | `M00_Defs.md` | `Defs.lean`, `Basic.lean` | definitions; sanity lemmas (`bdist` of the disc and ball, `IsC2Domain` of balls, measurability); main statements list | — |
-| M01 | `M01_Fundamental.md` | `Foundations/Radial.lean`, `Foundations/Fundamental.lean` | radial functions on `E` (Laplacian, polar integrals `∫ f(‖x‖)`), radial mollifiers, fundamental solution `Γ`, derivative bounds of `Γ` up to order 3, Green's symmetric identity for `C²_c`, representation `Φ = Γ * ΔΦ` | — |
+| M01 | `M01_Fundamental.md` | `Foundations/Calculus.lean`, `Foundations/Radial.lean`, `Foundations/Mollifier.lean`, `Foundations/Fundamental.lean` | radial functions on `E` (Laplacian, polar integrals `∫ f(‖x‖)`), radial mollifiers, fundamental solution `Γ`, derivative bounds of `Γ` up to order 3, Green's symmetric identity for `C²_c`, representation `Φ = Γ * ΔΦ` | — |
 | M02 | `M02_WeakLaplacian.md` | `WeakLaplacian.lean`, `MeanValue.lean` | API of `IsWeakLaplacian` (restriction, linearity, mollification `Δ(u * η) = μ * η`), radial test functions `ψ_{r,R}`, the a.e. mean-value inequality; Weyl's lemma on `E` (weakly harmonic `L¹_loc` ⇒ smooth harmonic a.e.) | §§2, 3.3 |
 | M03 | `M03_Maximal.md` | `Harmonic/LayerCake.lean`, `Harmonic/Maximal.lean`, `Harmonic/Tent.lean` | layer cake and `L^p` duality in `ℝ≥0∞`; Hardy–Littlewood maximal theorem in `L^q(E)`, `q > 1`; tents, `C(ν)`, nontangential maximal function, Carleson embedding; `L^p` duality for `ℝ≥0∞` functions | [CMS §6] |
 | M04 | `M04_Theorem21.md` | `Theorem21.lean`, `Lemma32.lean` | Theorem 2.1, Lemma 3.2 | pp. 573–575 |
@@ -191,7 +193,7 @@ M17 ◄─ M12 M15
 
 ```lean
 theorem theorem3_1 (hn : 2 ≤ finrank ℝ E) {Ω : Set E} (hΩ : IsC2Domain Ω) {μ : Measure E}
-    (hμ : IsRadonOn Ω μ) {p : ℝ} (hp : 1 ≤ p) :
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {p : ℝ} (hp : 1 ≤ p) :
     List.TFAE
       [∃ u : E → ℝ, MemLp u (ENNReal.ofReal p) (volume.restrict Ω) ∧ IsWeakLaplacian Ω u μ,
        ∃ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ x in Ω, localPotential Ω lam μ x ^ p < ∞,
@@ -200,7 +202,7 @@ theorem theorem3_1 (hn : 2 ≤ finrank ℝ E) {Ω : Set E} (hΩ : IsC2Domain Ω)
        ∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p < ∞]
 
 theorem theorem3_1_one (hn : 2 ≤ finrank ℝ E) {Ω : Set E} (hΩ : IsC2Domain Ω) {μ : Measure E}
-    (hμ : IsRadonOn Ω μ) :
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) :
     (∃ u : E → ℝ, MemLp u 1 (volume.restrict Ω) ∧ IsWeakLaplacian Ω u μ) ↔
       ∫⁻ x, ENNReal.ofReal (bdist Ω x ^ 2) ∂μ < ∞
 ```
