@@ -6,13 +6,22 @@ energy, Lemma 4.3, `H ≃ …`, the `L²` criterion), p. 584 (PDF p. 15), TeX ll
 **Lean files.** `BrunaOrtegaCerda/Disc/Theorem42.lean` (Theorem 4.2),
 `BrunaOrtegaCerda/Disc/Biharmonic.lean` (`G`, `regGreen`, the pairing, Lemma 4.3, `Δ²G = δ`),
 `BrunaOrtegaCerda/Disc/Energy.lean` (energy identity and `L²` criteria; split from `Biharmonic.lean`
-for the 1500-line limit). Imports: `Decomposition ← Theorem42`, `Decomposition ← Biharmonic`,
-`Biharmonic + Theorem42 ← Energy`.
+for the 1500-line limit). Imports: `Decomposition + Section32 (M06) ← Theorem42`,
+`Decomposition ← Biharmonic`, `Biharmonic + Theorem42 ← Energy`.
 Main statements: `BrOC.theorem4_2`, `BrOC.lemma4_3`. Internal lemmas in namespace `BrOC.Disc`.
 
 **Depends on.**
-- M00 (`Defs.lean`): `disc`, `bdist`, `localMaximal`, `discKernel`, `discSolution`,
-  `harmonicProj`, `IsWeakLaplacian`, `IsTestFunction`.
+- M00 (`Defs.lean`, `Basic.lean`): `disc`, `bdist`, `localMaximal`, `discKernel`, `discSolution`,
+  `harmonicProj`, `IsWeakLaplacian`, `IsTestFunction`; `BrOC.bdist_disc` (`δ(z) = 1 − ‖z‖` on `𝔻`),
+  `BrOC.measurable_localMaximal` (`μ*_λ` is measurable on `ℂ`, any `λ`, any `μ`).
+- M06 (`Section32.lean`, imported by `Disc/Theorem42.lean`): `BrOC.localMaximal_mono`
+  (`localMaximal_mono (Ω) (μ) (x) (h : λ ≤ λ')`, used with `Ω = disc`).
+- M02 (`WeakLaplacian.lean`, via M12's `Disc/Decomposition.lean`): `BrOC.IsTestFunction.laplacian`.
+- M01 (`Foundations/Calculus.lean`, via M12's `Disc/Calculus.lean`): `BrOC.laplacian_mul` (only as
+  an alternative in 4.4).
+(rv3 F1/F2, rv2 #10: the former local copies `Disc.bdist_disc_eq`, `Disc.localMaximal_mono`,
+`Disc.lowerSemicontinuous_measure_ball`, `Disc.aemeasurable_localMaximal_disc` were deleted in favour of
+these upstream lemmas.)
 - M12 (`Disc/Calculus.lean`, `Disc/Kernel.lean`, `Disc/Projection.lean`, `Disc/Flat.lean`,
   `Disc/RegKernel.lean`, `Disc/Decomposition.lean`):
   `BrOC.lemma4_1`; `BrOC.disc_decomposition`; `BrOC.Disc.abs_discKernel_le`,
@@ -21,12 +30,12 @@ Main statements: `BrOC.theorem4_2`, `BrOC.lemma4_3`. Internal lemmas in namespac
   `harmonicProj_bounded`, `isWeakLaplacian_harmonicProj`, `IsFlat`,
   `integral_eq_integral_mul_laplacian_of_isFlat`, `lintegral_one_sub_normSq_sq_lt_top`,
   `measure_lt_top_of_lintegral`, `sigmaFinite_restrict_disc`, `IsFlat.integrable`,
-  `laplacian_comp_normSq_mul`, `laplacian_mul`, `fderiv_log_normSq_apply`, `sq_div_two_le_and_le_sq`,
+  `laplacian_comp_normSq_mul`, `fderiv_log_normSq_apply`, `sq_div_two_le_and_le_sq`,
   `mul_abs_log_le`, `abs_discKernel_le_log`, `isWeakLaplacian_discSolution`,
   `stronglyMeasurable_discSolution`, `ae_integrable_discKernel`, `discSolution_minimal`,
   `disc_decomposition`, `harmonicProj_bounded`, `isWeakLaplacian_harmonicProj`.
 - **Not** M09: Theorem 4.2 is proved directly in the disc (the `u₁` term by the Hölder–Fubini
-  argument of §3.5 redone here). This changes the planned graph `M13 ◄─ M09 M12` to `M13 ◄─ M12`.
+  argument of §3.5 redone here).
 - Vendored `OC`: `OC.norm_sq_le_lintegral_ball` (sub-mean value of `|g|²`, `Foundations/LocalEstimates.lean`),
   `OC.lintegral_ball_comp_norm_sub` (`Foundations/Polar.lean`), `OC.sFun`, `OC.wFun`, `OC.sFun_of_ge`,
   `OC.sFun_scale`, `OC.contDiff_sFun`, `OC.exists_abs_sFun_le`, `OC.exists_abs_wFun_bump_le`,
@@ -39,10 +48,10 @@ Main statements: `BrOC.theorem4_2`, `BrOC.lemma4_3`. Internal lemmas in namespac
 **Provides.** `BrOC.theorem4_2` (+ `BrOC.Disc.theorem4_2_abs`), `BrOC.lemma4_3`,
 `BrOC.Disc.biharmonicGreen` (+ comparability, positivity, `Δ_z G = K`, `Δ²G = δ`),
 `BrOC.Disc.integral_discKernel_mul_eq_integral_green`, `BrOC.Disc.energy_identity`,
-`BrOC.Disc.l2_criterion`, `BrOC.Disc.l2_criterion_localMaximal`; helpers on `μ*_λ` in the disc:
-`localMaximal_disc_eq`, `localMaximal_mono`, `aemeasurable_localMaximal_disc`,
-`lowerSemicontinuous_measure_ball`, `measure_lt_top_of_ae_localMaximal_lt_top`,
-`lintegral_one_sub_sq_lt_top_of_localMaximal` (useful for M14, M15).
+`BrOC.Disc.energy_identity_lintegral`, `BrOC.Disc.l2_criterion`, `BrOC.Disc.l2_criterion_localMaximal`;
+helpers on `μ*_λ` in the disc: `localMaximal_disc_eq`, `measure_lt_top_of_ae_localMaximal_lt_top`,
+`lintegral_one_sub_sq_lt_top_of_localMaximal` (useful for M14, M15). (Measurability and monotonicity of
+`μ*_λ` are M00's `BrOC.measurable_localMaximal` and M06's `BrOC.localMaximal_mono`.)
 
 ---
 
@@ -74,8 +83,9 @@ energy identity rigorously.
 
 **§4.2 claims.**
 - `∫ 𝕂[μ]² = ∬ H dμ dμ` (p. 584): `energy_identity`, under the hypothesis that `Δu = μ` has an `L²`
-  solution (equivalently `∬ G < ∞`); the paper's formal Fubini is not absolutely convergent in general
-  (NOTEBOOK N13-6).
+  solution (equivalently `∬ G < ∞`), and `energy_identity_lintegral`, the same identity in `[0, ∞]`
+  under `∫(1 − |ζ|²)² dμ < ∞` only (the hypothesis that makes `𝕂[μ]` meaningful); the paper's formal
+  Fubini is not absolutely convergent in general (NOTEBOOK N13-6).
 - "`H ≃ (1 − |ζ|²)(1 − |η|²)²/|1 − ζ̄η|²`" is wrong (missing square; E-04); proved corrected:
   `(32π)⁻¹ A ≤ G ≤ (16π)⁻¹ A`, `A = (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄η|²` (`biharmonicGreen_comparable`).
 - The criterion "`∬ A dμ dμ < ∞` iff there is `u ∈ L²(𝔻)` with `Δu = μ`": `l2_criterion`.
@@ -91,37 +101,38 @@ Notation as in M12 §0. `δ(z) = 1 − |z|`, `D(z, r) = ball z r`, `ν = μ.rest
 
 ## 1. `Disc/Theorem42.lean` — `μ*_λ` in the disc
 
-### 1.1 `bdist_disc_eq` (`z ∈ 𝔻`: `bdist disc z = 1 − ‖z‖`)
+### 1.1 `δ(z) = 1 − ‖z‖` on `𝔻` (no local lemma)
 
-`bdist disc z = infDist z discᶜ`. (≤) the point `w = z/‖z‖` (`w = 1` if `z = 0`) satisfies `‖w‖ = 1`,
-so `w ∈ discᶜ` and `dist z w = 1 − ‖z‖` (`infDist_le_dist_of_mem`). (≥) `le_infDist`
-(complement nonempty): for `‖w‖ ≥ 1`, `dist z w ≥ ‖w‖ − ‖z‖ ≥ 1 − ‖z‖` (`norm_sub_norm_le`).
-(M00 plans `BrOC.bdist_disc` with the same content; this local copy can be proved by it.)
+M00's `BrOC.bdist_disc (hz : z ∈ disc) : bdist disc z = 1 − ‖z‖` (`Basic.lean`). (The former local copy
+`Disc.bdist_disc_eq` was deleted, rv3 F2.)
 
 ### 1.2 `localMaximal_disc_eq` (`λ > 0`, `z ∈ 𝔻`: `μ*_λ(z) = μ(D(z, λ(1 − ‖z‖)))`)
 
 Unfold `localMaximal`; `finrank ℝ ℂ = 2` (`Complex.finrank_real_complex`), so the exponent is
-`(2 : ℝ) − 2 = 0` and `ENNReal.rpow_zero`, `mul_one`. With 1.1, the supremum is over
+`(2 : ℝ) − 2 = 0` and `ENNReal.rpow_zero`, `mul_one`. With `BrOC.bdist_disc` (1.1), the supremum is over
 `r ∈ Ioc 0 (λ(1 − ‖z‖))` of `μ(ball z r)`: `≤` by `measure_mono (ball_subset_ball hr.2)`
 (`iSup₂_le`), `≥` by taking `r = λ(1 − ‖z‖) > 0` (`le_iSup₂_of_le`).
 
-### 1.3 `lowerSemicontinuous_measure_ball`, `aemeasurable_localMaximal_disc`, `localMaximal_mono`
+### 1.3 Measurability and monotonicity of `μ*_λ` (no local lemmas)
 
-- LSC: fix `w`, `t < μ(ball w (r w))` (so `r w > 0`). `ball w (r w) = ⋃ₙ ball w (r w − r w/(n+2))`
-  (increasing), so by `tendsto_measure_iUnion_atTop` some `ρ < r w` has `t < μ(ball w ρ)`. For `w′`
-  with `dist w′ w < (r w − ρ)/2` and `|r w′ − r w| < (r w − ρ)/2` (continuity of `r`, an
-  `eventually` in `𝓝 w`), `ball w ρ ⊆ ball w′ (r w′)`, so `t < μ(ball w′ (r w′))`.
-  (`lowerSemicontinuous_iff_le_liminf` or the definition `∀ t < f w, ∀ᶠ w′ in 𝓝 w, t < f w′`.)
-- `aemeasurable_localMaximal_disc` (any `λ`): if `λ ≤ 0`, `μ*_λ = 0` (`Ioc 0 (λδ) = ∅` as `δ ≥ 0`,
-  `iSup_emptyset`/`ciSup_const`); if `λ > 0`, on `𝔻`, `μ*_λ = (w ↦ μ(ball w (λ(1 − ‖w‖))))` (1.2), which is
-  measurable (`LowerSemicontinuous.measurable` with `r w = λ(1 − ‖w‖)`); `AEMeasurable.congr`
-  with `ae_restrict_mem measurableSet_ball` (`(ae_restrict_iff' measurableSet_ball).2`).
-- `localMaximal_mono`: `bdist ≥ 0` (`infDist_nonneg`), so `Ioc 0 (λ δ) ⊆ Ioc 0 (λ′ δ)`;
-  `iSup₂_mono'`/`biSup_mono`.
+- *Measurability*: M00's `BrOC.measurable_localMaximal disc λ μ : Measurable (localMaximal disc λ μ)`
+  (on all of `ℂ`, any `λ`, any `μ`); in particular `(measurable_localMaximal disc λ μ).aemeasurable` for
+  any measure, e.g. `volume.restrict disc`.
+- *Measurability of `w ↦ μ(D(w, ε(1 − ‖w‖)))` on `𝔻`* (`ε > 0`; used in 3.2 and by M14): on `𝔻` this
+  function **is** `localMaximal disc ε μ` (1.2, pointwise for every `w ∈ 𝔻`). So in a (set) integral over
+  `𝔻` rewrite it first (`setLIntegral_congr_fun measurableSet_ball (fun w hw ↦ (localMaximal_disc_eq hε μ hw).symm)`,
+  or inside an integrand restricted to `𝔻` by an indicator) and then use `measurable_localMaximal`; for an
+  a.e.-measurability statement w.r.t. `ν.restrict disc` (any `ν`) use
+  `(measurable_localMaximal disc ε μ).aemeasurable.congr` with
+  `(ae_restrict_iff' measurableSet_ball).2 (ae_of_all _ fun w hw ↦ localMaximal_disc_eq hε μ hw)`.
+  (The former variable-radius lemma `Disc.lowerSemicontinuous_measure_ball` was deleted, rv3 F1; M00's
+  `BrOC.lowerSemicontinuous_measure_ball` has a constant radius and is not needed here.)
+- *Monotonicity*: M06's `BrOC.localMaximal_mono disc μ z (h : λ ≤ λ′) : μ*_λ(z) ≤ μ*_{λ′}(z)`
+  (`Section32.lean`).
 
 ### 1.4 `measure_lt_top_of_ae_localMaximal_lt_top` (`λ > 0`)
 
-Let `λ′ = min λ 1`, so `μ*_{λ′} ≤ μ*_λ` (1.3). `K ⊆ 𝔻` compact lies in `closedBall 0 R`, `R < 1`
+Let `λ′ = min λ 1`, so `μ*_{λ′} ≤ μ*_λ` (`localMaximal_mono disc μ w (min_le_left λ 1)`, 1.3). `K ⊆ 𝔻` compact lies in `closedBall 0 R`, `R < 1`
 (max of the norm on `K`). Put `η = λ′(1 − R)/4`. For `w₀ ∈ K`: `ball w₀ η ⊆ 𝔻` has positive volume,
 and the set of `w ∈ 𝔻` with `μ*_λ(w) = ∞` is null, so there is `w ∈ ball w₀ η` with `μ*_λ(w) < ∞`
 (`Measure.exists_mem_of_measure_ne_zero_of_ae` / argue by `ae_iff` and
@@ -132,7 +143,8 @@ Cover `K` by finitely many such balls (`IsCompact.elim_finite_subcover` with the
 
 ### 1.5 `lintegral_one_sub_sq_lt_top_of_localMaximal` (`1 ≤ p`, `λ > 0`)
 
-1. `μ*_λ < ∞` a.e. on `𝔻` (`ae_lt_top'` with 1.3; `∫⁻ (μ*_λ)^p < ∞` and `p > 0`), so `μ` is locally
+1. `μ*_λ < ∞` a.e. on `𝔻` (`ae_lt_top'` with `(measurable_localMaximal disc λ μ).aemeasurable.pow_const p`,
+   1.3; `∫⁻ (μ*_λ)^p < ∞` and `p > 0`), so `μ` is locally
    finite on `𝔻` (1.4) and `ν` is σ-finite (`sigmaFinite_restrict_disc`).
 2. `∫⁻_𝔻 μ*_λ dA < ∞`: for `p = 1` directly; for `p > 1` Hölder (`ENNReal.lintegral_mul_le_Lp_mul_Lq`
    with the constant `1`, `volume disc = π`).
@@ -181,16 +193,19 @@ and `(1 − ‖ζ‖²)/D ≤ 2`.
   `|K| ≤ 4/π (1 + log(1 + 2/ε)) (1 − ‖ζ‖²)²/D²` (`div_pow`).
 In each case keep one summand (`le_add_right`/`le_add_left`, `ENNReal.ofReal_mul`).
 
-### 2.5 `setLIntegral_one_add_log_rpow_le` (`p > 0`, `R > 0`) and `rpow_setLIntegral_le`
+### 2.5 `setLIntegral_one_add_log_rpow_le` (`p > 0`, any `R`) and `rpow_setLIntegral_le`
 
 `rpow_setLIntegral_le` (Hölder, `p ≥ 1`): for `p = 1` equality (`μ B ^ 0 = 1`); for `p > 1` let `q` be
 the conjugate exponent (`Real.HolderConjugate.conjExponent`), apply `ENNReal.lintegral_mul_le_Lp_mul_Lq`
 on `μ.restrict B` with `f = 1`, `g`: `∫_B g ≤ μ(B)^{1/q} (∫_B g^p)^{1/p}`; raise to `p`
 (`ENNReal.rpow_le_rpow`, `ENNReal.mul_rpow_of_nonneg`, `← ENNReal.rpow_mul`, `p/q = p − 1`).
 
-`setLIntegral_one_add_log_rpow_le`:
+`setLIntegral_one_add_log_rpow_le` (no hypothesis on `R`, rv3 F7):
 
-`OC.lintegral_ball_comp_norm_sub a R` with `F s = ofReal(1 + log(R/s))^p` (measurable):
+*Case `R ≤ 0`*: `ball a R = ∅` (`Metric.ball_eq_empty`), the left side is `0` (`Measure.restrict_empty`,
+`lintegral_zero_measure`), `zero_le`.
+
+*Case `R > 0`*: `OC.lintegral_ball_comp_norm_sub a R` with `F s = ofReal(1 + log(R/s))^p` (measurable):
 `= ofReal(2π) ∫⁻_{s∈(0,R)} ofReal s · F s`. For `0 < s < R`: `log(R/s) ≤ 2p (R/s)^{1/(2p)}`
 (`Real.log_le_rpow_div` with exponent `1/(2p)`) and `1 ≤ (R/s)^{1/(2p)}`, so
 `F s ≤ ofReal((1 + 2p)^p (R/s)^{1/2})` (`ENNReal.ofReal_rpow_of_nonneg`, `Real.mul_rpow`,
@@ -227,7 +242,10 @@ for Tonelli).
 
 `R(z) = εδ(z)`, `g_z(ζ) = ofReal(1 + log(R(z)/‖ζ − z‖))`, `u₁(z) = ∫⁻_{D(z,R(z))} g_z dμ`,
 `N(z) = μ(D(z, R(z)))`, `R′(ζ) = ε′δ(ζ)`, `ρ₂(ζ) = ε₂δ(ζ)`, `N₂(ζ) = μ(D(ζ, ρ₂(ζ)))`
-(`N`, `N₂` measurable by 1.3). `C := 2(1 + 2p)^p ε′²/ε₂²`.
+(`N`, `N₂` are `localMaximal disc ε μ`, `localMaximal disc ε₂ μ` on `𝔻` by 1.2, hence measurable after
+rewriting as in 1.3; do this rewrite — `setLIntegral_congr_fun measurableSet_ball` in `z`, resp. in `ζ` —
+before each Tonelli step, so that the integrands are built from `measurable_localMaximal`).
+`C := 2(1 + 2p)^p ε′²/ε₂²`.
 1. *Hölder* (`z ∈ 𝔻`): `u₁(z)^p ≤ N(z)^{p−1} ∫⁻_{D(z,R(z))} g_z^p dμ` (`rpow_setLIntegral_le`).
 2. *Tonelli*: `∫⁻_𝔻 N(z)^{p−1} ∫⁻_{D(z,R(z))} g_z^p dμ dA = ∫⁻ ζ, ∫⁻_{z∈𝔻} 1[‖ζ − z‖ < R(z)] N(z)^{p−1} g_z(ζ)^p dA dν`
    (`D(z, R(z)) ⊆ 𝔻`).
@@ -246,9 +264,9 @@ for Tonelli).
 
 ### 3.3 `theorem4_2_abs`
 
-`λ′ = min λ (1/2)`; `∫⁻ (μ*_{λ′})^p ≤ ∫⁻ (μ*_λ)^p < ∞` (1.3, `lintegral_mono`, `ENNReal.rpow_le_rpow`).
-Local finiteness: `μ*_λ < ∞` a.e. on `𝔻` (`ae_lt_top'` with `aemeasurable_localMaximal_disc`, `p > 0`),
-then 1.4. With `ε = λ′/8` and `C₀` from 2.4: for `z ∈ 𝔻`,
+`λ′ = min λ (1/2)`; `∫⁻ (μ*_{λ′})^p ≤ ∫⁻ (μ*_λ)^p < ∞` (`localMaximal_mono disc μ z (min_le_left _ _)`,
+`lintegral_mono`, `ENNReal.rpow_le_rpow`). Local finiteness: `μ*_λ < ∞` a.e. on `𝔻` (`ae_lt_top'` with
+`(measurable_localMaximal disc λ μ).aemeasurable`, `p > 0`), then 1.4. With `ε = λ′/8` and `C₀` from 2.4: for `z ∈ 𝔻`,
 `∫⁻_𝔻 ‖K(z, ζ)‖ₑ dμ ≤ ofReal C₀ (u₁(z) + u₂(z))` (`lintegral_mono`, `lintegral_add_left`,
 `lintegral_indicator` with `D(z, εδ(z)) ⊆ 𝔻` so `ν` and `μ` agree on it). Then
 `(a + b)^p ≤ 2^{p−1}(a^p + b^p)` (`ENNReal.rpow_add_le_mul_rpow_add_rpow`) and 3.1, 3.2 (with `λ′`).
@@ -298,7 +316,8 @@ Near `z`, `G(w, η) = (16π)⁻¹(‖w − η‖² L(w) + (1 − ‖w‖²)(1 �
    `Real.log_pow`), so `ΔL(z) = 0`.
 2. Translate (`OC.lap_comp_sub`) and apply `laplacian_comp_normSq_mul` (M12) with `c = id` at
    `x = z − η` for `x ↦ ‖x‖² L(x + η)`: `Δ(‖w − η‖² L)(z) = ‖x‖² · 0 + 4 L(z) + 4 DL(z)[z − η]`.
-   (Or directly `laplacian_mul` with `f = ‖· − η‖²`, `Df(z)h = 2⟨z − η, h⟩`.)
+   (Or directly M01's `BrOC.laplacian_mul` with `f = ‖· − η‖²`, `∇f(z) = 2(z − η)`, and
+   `inner_gradient_left`.)
 3. `fderiv_log_normSq_apply` (M12): `D(log‖g‖²)(z)[h] = 2 Re(g′(z) h / g(z))`. So
    `DL(z)[z − η] = 2 + 2 Re(conj η (z − η)/(1 − conj η z))`.
 4. `Δ[(1 − ‖w‖²)(1 − ‖η‖²)] = −4(1 − ‖η‖²)` (`OC.lap_const_mul_normSq`).
@@ -335,7 +354,8 @@ Near `z`, `G(w, η) = (16π)⁻¹(‖w − η‖² L(w) + (1 − ‖w‖²)(1 �
     `x ≠ 0`, `Real.deriv_log`).
   * `exists_abs_laplacian_regSq_sub_le`: `ΔΘ_s(x) = 4(σ + 3tσ′ + t²σ″)(t)`, `t = ‖x‖²`,
     `σ = −S_s` (same lemma with `F(t) = tσ(t)`). By `OC.sFun_scale`
-  (`a = 1/4`, `b = 1`, `ε = s`), `σ(t) = log s² − S₁(t/s²)`, `tσ′(t) = −τ S₁′(τ)`, `t²σ″(t) = −τ² S₁″(τ)`,
+  (`a = 1/4`, `b = 1`, `ε = s`; it produces `sFun (s ^ 2 * (1/4)) (s ^ 2 * 1)`, while `regSq` uses
+  `sFun (s ^ 2 / 4) (s ^ 2)`: rewrite with `congr 1 <;> ring`, rv3 F11), `σ(t) = log s² − S₁(t/s²)`, `tσ′(t) = −τ S₁′(τ)`, `t²σ″(t) = −τ² S₁″(τ)`,
   `τ = t/s² ∈ [0, 1)`, `S₁ = OC.sFun (1/4) 1` smooth (`OC.contDiff_sFun`), so these are bounded by
   `M = max_{[0,1]} (|S₁| + |S₁′| + |S₁″|)` (`IsCompact.exists_bound_of_continuousOn`). Hence
   `|ΔΘ_s − ΔT| ≤ 4(2|log s| + 5M) + 8|log‖x‖| + 8 ≤ C(1 + |log s| + |log‖x‖|)`, `C = 8 + 20M`. (The
@@ -366,13 +386,17 @@ M12's extended Green identity with `Ψ = regGreen s · η` (flat, 4.5):
 ### 4.7 `BrOC.lemma4_3`
 
 4.6 with `μ = dirac ζ`, `u = K(·, ζ)`: `hμ` (dirac is finite), `memLp_two_discKernel_left hζ`,
-`isWeakLaplacian_discKernel hζ`. `(dirac ζ).restrict disc = dirac ζ` (`Measure.restrict_dirac`,
-`ζ ∈ disc`), `integral_dirac`: `∫_𝔻 K(z, η) K(z, ζ) dA = G(η, ζ)`. Then `mul_comm` under the integral,
+`isWeakLaplacian_discKernel hζ`. `(dirac ζ).restrict disc = dirac ζ` (`MeasureTheory.restrict_dirac`,
+which needs `[MeasurableSingletonClass ℂ]` and `[Decidable (ζ ∈ disc)]` (`Classical.dec`) and gives
+`if ζ ∈ disc then dirac ζ else 0`; `if_pos hζ`), `integral_dirac`: `∫_𝔻 K(z, η) K(z, ζ) dA = G(η, ζ)`. Then `mul_comm` under the integral,
 unfold `biharmonicGreen η ζ`, `norm_sub_rev`, `mul_comm` (`(1 − ‖η‖²)(1 − ‖ζ‖²)`).
 
 ### 4.8 `integral_biharmonicGreen_mul_bilaplacian` (`Δ²_z G(·, η) = δ_η`)
 
-`Φ` a test function, `χ = ΔΦ` (`C^∞`, compact support, `tsupport χ ⊆ tsupport Φ ⊆ 𝔻`). For `0 < s ≤ s₁`:
+`Φ` a test function, `χ = ΔΦ`: a test function on `𝔻` by M02's `BrOC.IsTestFunction.laplacian hΦ`
+(`C^∞` also by M01's `BrOC.contDiff_laplacian`; compact support `OC.hasCompactSupport_laplacian`,
+`tsupport χ ⊆ tsupport Φ ⊆ 𝔻` by `OC.tsupport_laplacian_subset`; rv3 F9), so `ContDiff ℝ 2 χ` and
+`ContDiff ℝ 2 (Δχ)` (apply it twice) as needed by `OC.integral_mul_laplacian_of_contDiffOn`. For `0 < s ≤ s₁`:
 `∫ regGreen s z η Δχ(z) = ∫ Δ_z regGreen s z η χ(z)` (`OC.integral_mul_laplacian_of_contDiffOn` on `Ω_η`).
 Let `s → 0`: the left side tends to `∫ G(z, η) Δ²Φ(z)` (`|regGreen − G| ≤ C 1_{ball η s}` on `𝔻`,
 `Δ²Φ` bounded, integrals over `𝔻` because `Δ²Φ = 0` off `𝔻`), the right side to `∫ K(z, η) ΔΦ(z)`
@@ -401,8 +425,15 @@ right side is bounded by its `L²(ball ζ 2)` norm, which does not depend on `ζ
    `= ∫_η ∫_ζ G(η, ζ) dμ_r dμ_r` (4.6 with `u = 𝕂μ_r`, for `η ∈ closedBall 0 r ⊆ 𝔻`). Note
    `(μ_r).restrict disc = μ_r`. Rewrite with `biharmonicGreen_comm` / Fubini order as in the statement.
 
-### 5.3 `memLp_discSolution_of_energy` (`hμ`, `∬ G < ∞`)
+### 5.3 `memLp_discSolution_of_energy` (`∬ G < ∞`; no local-finiteness hypothesis, rv3 F8)
 
+0. *Local finiteness* (first step of both `lintegral_one_sub_sq_lt_top_of_energy` and
+   `memLp_discSolution_of_energy`): on `𝔻²`, `A(ζ, η) ≤ 32π G(ζ, η)` (`biharmonicGreen_comparable`, first
+   half; `A` with `‖1 − conj ζ η‖`, exactly the integrand of `measure_lt_top_of_energy`), so
+   `∬ ofReal A ≤ ofReal(32π) ∬ ofReal G < ∞` (`setLIntegral_mono'` twice with `measurableSet_ball`,
+   `ENNReal.ofReal_le_ofReal`, `ENNReal.ofReal_mul`, `lintegral_const_mul'`), and
+   `measure_lt_top_of_energy` (stated before these lemmas in `Energy.lean`) gives
+   `hμ : ∀ K, IsCompact K → K ⊆ disc → μ K < ∞`.
 1. *`hfin`* (helper `lintegral_one_sub_sq_lt_top_of_energy`): if `ν = 0` everything is `0`. Otherwise some `closedBall 0 r₀`, `r₀ < 1`, has
    `0 < μ(closedBall 0 r₀) < ∞` (`𝔻 = ⋃ₙ closedBall 0 (1 − 1/(n+2))`, `measure_iUnion_null_iff`). For
    `η ∈ closedBall 0 r₀`, `ζ ∈ 𝔻`: `G(ζ, η) ≥ (32π)⁻¹ A ≥ (128π)⁻¹ (1 − r₀²)² (1 − ‖ζ‖²)²` (`D ≤ 2`), so
@@ -424,7 +455,10 @@ right side is bounded by its `L²(ball ζ 2)` norm, which does not depend on `ζ
    for `0 ≤ r < 1`, `B = closedBall 0 r`, and `η ∈ B`:
    `∫_𝔻 G(η, ζ) dμ(ζ) = ∫_𝔻 K(z, η) u(z) dA` (4.6) `= ∫_𝔻 K(z, η) 𝕂μ(z) dA`, because
    `∫_𝔻 K(z, η) ℙu(z) dA = ∫ G(η, ·) d0 = 0` (4.6 with `u := ℙu`, `μ := 0`) and `integral_add`.
-   Integrate over `η ∈ B` w.r.t. `μ` and swap (Fubini on `(volume.restrict disc).prod (μ.restrict B)`,
+   Integrate over `η ∈ B` w.r.t. `μ` (the Bochner comparison below needs
+   `η ↦ ∫_𝔻 G(η, ζ) dμ(ζ)` to be `μ|B`-integrable: it is measurable and bounded by
+   `π⁻¹ ∫_𝔻 (1 − ‖ζ‖)² dμ(ζ) ≤ π⁻¹ ∫_𝔻 (1 − ‖ζ‖²)² dμ < ∞` (`biharmonicGreen_comm`, `biharmonicGreen_le`,
+   `hfin`), and `μ(B) < ∞`; rv3 F10) and swap (Fubini on `(volume.restrict disc).prod (μ.restrict B)`,
    integrable by 5.1 and Cauchy–Schwarz): `∫_{η∈B} ∫_𝔻 G(η, ζ) dμ dμ = ∫_𝔻 𝕂μ · 𝕂μ_B`
    (`𝕂μ_B(z) = ∫_B K(z, η) dμ(η)`) `≤ ‖𝕂μ‖₂ ‖𝕂μ_B‖₂ = ‖𝕂μ‖₂ (∬_{B²} G)^{1/2}` (Cauchy–Schwarz, 5.2).
    As `G ≥ 0`, `X_B := ∬_{B²} G ≤ ∫_{η∈B}∫_𝔻 G`, hence `X_B ≤ ‖𝕂μ‖₂ X_B^{1/2}`, i.e. `X_B ≤ ∫_𝔻 𝕂μ²`.
@@ -433,15 +467,37 @@ right side is bounded by its `L²(ball ζ 2)` norm, which does not depend on `ζ
 4. With 5.3 (step 3) `∫ 𝕂μ² ≤ ∬ G`; together equality (convert the real double integral with
    `integral_eq_lintegral_of_nonneg_ae` twice).
 
+### 5.4a `energy_identity_lintegral` (`hfin : ∫_𝔻 (1 − |ζ|²)² dμ < ∞`; rv3 F13)
+
+`hμ := measure_lt_top_of_lintegral hfin` (M12). Write `L = ∫⁻_𝔻 ‖𝕂μ‖ₑ²`, `R = ∬_{𝔻²} ofReal G dμ dμ`.
+1. *If `L < ∞`*: `𝕂μ` is strongly measurable (`stronglyMeasurable_discSolution hμ`), so
+   `MemLp (discSolution μ) 2 (volume.restrict disc)` (`eLpNorm_eq_lintegral_rpow_enorm_toReal`, `2 ≠ 0, ∞`,
+   `ENNReal.rpow_natCast`; `L < ∞`), and `IsWeakLaplacian disc (discSolution μ) μ`
+   (`isWeakLaplacian_discSolution hfin`). `energy_identity hμ ⟨_, this, _⟩` gives `R < ∞` and
+   `∫_𝔻 𝕂μ² = ∫_𝔻 ∫_𝔻 G dμ dμ` (Bochner). Convert both sides: `L = ofReal (∫_𝔻 𝕂μ²)`
+   (`‖x‖ₑ ^ 2 = ofReal (x ^ 2)`: `Real.enorm_eq_ofReal_abs`, `ENNReal.ofReal_pow`, `sq_abs`; then
+   `ofReal_integral_eq_lintegral_ofReal` with the integrable nonnegative `𝕂μ²`, `MemLp.integrable_sq`), and
+   `R = ofReal (∫_𝔻 ∫_𝔻 G dμ dμ)`: `G ≥ 0` on `𝔻²` (`biharmonicGreen_pos`); since `R < ∞`, for `μ`-a.e.
+   `ζ ∈ 𝔻` the inner lintegral is finite (`ae_lt_top'`, measurability from the continuity of `G` on `𝔻²` /
+   `Measurable.lintegral_prod_right'`), and there `∫_𝔻 G(ζ, ·) dμ = (∫⁻_𝔻 ofReal G(ζ, ·) dμ).toReal`
+   (`integral_eq_lintegral_of_nonneg_ae`); then the same for the outer integral, and
+   `ENNReal.ofReal_toReal` (finite). Hence `L = R`.
+2. *If `R < ∞`*: `memLp_discSolution_of_energy hR` gives `𝕂μ ∈ L²(𝔻)`, hence `L < ∞`
+   (`MemLp.eLpNorm_lt_top`, same conversion), and step 1 applies.
+3. Otherwise `L = R = ∞`.
+`hfin` is needed: for `μ = ∞ · δ₀`, `K(z, ·) ∉ L¹(μ)` for every `z`, so `𝕂μ = 0` (Bochner) and `L = 0`,
+while `R = ∞ · ∞ · G(0, 0) = ∞` (`G(0, 0) = (16π)⁻¹`).
+
 ### 5.5 `l2_criterion`
 
 By 4.2, `(32π)⁻¹ A ≤ G ≤ (16π)⁻¹ A` on `𝔻²` (the statement's `‖1 − conj ζ η‖` is the `D` of 4.2 with
 `z := ζ`), so `∬ ofReal A < ∞ ⟺ ∬ ofReal G < ∞` (`lintegral_mono`, `lintegral_const_mul`).
-(⇒) `energy_identity`. (⇐) `memLp_discSolution_of_energy` (take `u = 𝕂μ`).
+(⇒) `energy_identity` (this direction uses `hμ`). (⇐) `memLp_discSolution_of_energy` (take `u = 𝕂μ`;
+no `hμ` needed).
 
 ### 5.6 `l2_criterion_localMaximal` (`0 < λ < 1`; no local-finiteness hypothesis)
 
-(⇐) `μ*_λ ∈ L²` ⇒ `μ` locally finite on `𝔻` (1.4 via `ae_lt_top'`, `aemeasurable_localMaximal_disc`) and,
+(⇐) `μ*_λ ∈ L²` ⇒ `μ` locally finite on `𝔻` (1.4 via `ae_lt_top'`, `(measurable_localMaximal disc λ μ).aemeasurable`) and,
 by `BrOC.theorem4_2` (`p = 2`, `ENNReal.ofReal 2 = 2`), `𝕂μ ∈ L²(𝔻)` solves `Δu = μ`; then 5.5 (⇒).
 (⇒) Assume `∬ ofReal A < ∞`.
 1. *Local finiteness* (helper `measure_lt_top_of_energy`): for compact `K ⊆ closedBall 0 r`, `r < 1`, `A ≥ (1 − r²)⁴/4` on `K²`
@@ -472,25 +528,9 @@ namespace Disc
 
 /-! ## §1 `μ*_λ` in the disc -/
 
-/-- `δ(z) = 1 − |z|` in the disc (local copy; M00 states `BrOC.bdist_disc`). -/
-theorem bdist_disc_eq {z : ℂ} (hz : z ∈ disc) : bdist disc z = 1 - ‖z‖ := sorry
-
 /-- In the plane, `μ*_λ(z) = μ(D(z, λ(1 − |z|)))` (§4, p. 582). -/
 theorem localMaximal_disc_eq {lam : ℝ} (hlam : 0 < lam) (μ : Measure ℂ) {z : ℂ}
     (hz : z ∈ disc) : localMaximal disc lam μ z = μ (ball z (lam * (1 - ‖z‖))) := sorry
-
-/-- `w ↦ μ(D(w, r(w)))` is lower semicontinuous for continuous `r` (open balls). -/
-theorem lowerSemicontinuous_measure_ball {r : ℂ → ℝ} (hr : Continuous r) (μ : Measure ℂ) :
-    LowerSemicontinuous fun w ↦ μ (ball w (r w)) := sorry
-
-/-- `μ*_λ` is a.e.-measurable on `𝔻` (for `λ > 0` it agrees there with
-`w ↦ μ(D(w, λ(1 − |w|)))`; for `λ ≤ 0` it is `0`). -/
-theorem aemeasurable_localMaximal_disc (lam : ℝ) (μ : Measure ℂ) :
-    AEMeasurable (localMaximal disc lam μ) (volume.restrict disc) := sorry
-
-/-- `μ*_λ` is monotone in `λ`. -/
-theorem localMaximal_mono {lam lam' : ℝ} (h : lam ≤ lam') (μ : Measure ℂ) (z : ℂ) :
-    localMaximal disc lam μ z ≤ localMaximal disc lam' μ z := sorry
 
 /-- If `μ*_λ < ∞` a.e. on `𝔻`, then `μ` is finite on compact subsets of `𝔻`. -/
 theorem measure_lt_top_of_ae_localMaximal_lt_top {lam : ℝ} (hlam : 0 < lam) {μ : Measure ℂ}
@@ -532,8 +572,9 @@ theorem enorm_discKernel_le_split {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 
             (fun ζ ↦ ENNReal.ofReal (1 + Real.log (ε * (1 - ‖z‖) / ‖ζ - z‖))) ζ +
           ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2 / ‖1 - conj ζ * z‖ ^ 2)) := sorry
 
-/-- `∫_{D(a, R)} (1 + log (R/|z − a|))^p dA(z) ≤ 2π (1 + 2p)^p R²` (polar coordinates). -/
-theorem setLIntegral_one_add_log_rpow_le {p : ℝ} (hp : 0 < p) (a : ℂ) {R : ℝ} (hR : 0 < R) :
+/-- `∫_{D(a, R)} (1 + log (R/|z − a|))^p dA(z) ≤ 2π (1 + 2p)^p R²` (polar coordinates; for
+`R ≤ 0` the disc is empty). -/
+theorem setLIntegral_one_add_log_rpow_le {p : ℝ} (hp : 0 < p) (a : ℂ) (R : ℝ) :
     ∫⁻ z in ball a R, ENNReal.ofReal (1 + Real.log (R / ‖z - a‖)) ^ p ≤
       ENNReal.ofReal (2 * Real.pi * (1 + 2 * p) ^ p * R ^ 2) := sorry
 
@@ -776,10 +817,17 @@ theorem energy_restrict_closedBall {μ : Measure ℂ}
       ∫ z in disc, discSolution (μ.restrict (closedBall 0 r)) z ^ 2 =
         ∫ ζ in closedBall (0 : ℂ) r, ∫ η in closedBall (0 : ℂ) r, biharmonicGreen ζ η ∂μ ∂μ := sorry
 
-/-- `∬ G dμ dμ < ∞` implies `∫_𝔻 (1 − |ζ|²)² dμ < ∞` (if `μ|𝔻 ≠ 0`, use `G(ζ, η) ≳ (1 − |ζ|²)²`
-for `η` in a disc `|η| ≤ r₀` of positive mass). -/
+/-- `∬ (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄ η|² dμ dμ < ∞` forces `μ` to be finite on compact subsets of
+`𝔻` (the integrand is `≥ (1 − r²)⁴/4` on `closedBall 0 r × closedBall 0 r`). -/
+theorem measure_lt_top_of_energy {μ : Measure ℂ}
+    (hA : ∫⁻ ζ in disc, ∫⁻ η in disc,
+        ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2 * (1 - ‖η‖ ^ 2) ^ 2 / ‖1 - conj ζ * η‖ ^ 2) ∂μ ∂μ < ∞) :
+    ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞ := sorry
+
+/-- `∬ G dμ dμ < ∞` implies `∫_𝔻 (1 − |ζ|²)² dμ < ∞` (`μ` is locally finite on `𝔻` by
+`measure_lt_top_of_energy`, as `A ≤ 32π G`; if `μ|𝔻 ≠ 0`, use `G(ζ, η) ≳ (1 − |ζ|²)²` for `η` in a
+disc `|η| ≤ r₀` of positive mass). -/
 theorem lintegral_one_sub_sq_lt_top_of_energy {μ : Measure ℂ}
-    (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞)
     (hG : ∫⁻ ζ in disc, ∫⁻ η in disc, ENNReal.ofReal (biharmonicGreen ζ η) ∂μ ∂μ < ∞) :
     ∫⁻ ζ in disc, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂μ < ∞ := sorry
 
@@ -790,10 +838,9 @@ theorem ae_tendsto_discSolution_restrict {μ : Measure ℂ}
       Tendsto (fun n : ℕ ↦ discSolution (μ.restrict (closedBall 0 (1 - 1 / ((n : ℝ) + 2)))) z)
         atTop (𝓝 (discSolution μ z)) := sorry
 
-/-- If `∬ G dμ dμ < ∞` (`μ` locally finite on `𝔻`), then `𝕂[μ] ∈ L²(𝔻)` solves `Δu = μ`
-(truncation and Fatou). -/
+/-- If `∬ G dμ dμ < ∞`, then `𝕂[μ] ∈ L²(𝔻)` solves `Δu = μ` (truncation and Fatou; `μ` is
+locally finite on `𝔻` by `measure_lt_top_of_energy`). -/
 theorem memLp_discSolution_of_energy {μ : Measure ℂ}
-    (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞)
     (hG : ∫⁻ ζ in disc, ∫⁻ η in disc, ENNReal.ofReal (biharmonicGreen ζ η) ∂μ ∂μ < ∞) :
     MemLp (discSolution μ) 2 (volume.restrict disc) ∧ IsWeakLaplacian disc (discSolution μ) μ ∧
       ∫ z in disc, discSolution μ z ^ 2 ≤
@@ -818,6 +865,14 @@ theorem energy_identity {μ : Measure ℂ}
         ∫ z in disc, discSolution μ z ^ 2 =
           ∫ ζ in disc, ∫ η in disc, biharmonicGreen ζ η ∂μ ∂μ := sorry
 
+/-- **The energy identity in `[0, ∞]`** (p. 584, `∫ 𝕂[μ]² dA = ∬ H dμ dμ` with no `L²` hypothesis):
+if `∫_𝔻 (1 − |ζ|²)² dμ < ∞` (so that `𝕂[μ]` is defined a.e.), then
+`∫_𝔻 |𝕂[μ]|² dA = ∬ G dμ dμ` in `[0, ∞]`. -/
+theorem energy_identity_lintegral {μ : Measure ℂ}
+    (hfin : ∫⁻ ζ in disc, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂μ < ∞) :
+    ∫⁻ z in disc, ‖discSolution μ z‖ₑ ^ 2 =
+      ∫⁻ ζ in disc, ∫⁻ η in disc, ENNReal.ofReal (biharmonicGreen ζ η) ∂μ ∂μ := sorry
+
 /-- **The `L²` criterion** (p. 584): `Δu = μ` has a solution `u ∈ L²(𝔻)` iff
 `∬ (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄ η|² dμ(ζ) dμ(η) < ∞`. -/
 theorem l2_criterion {μ : Measure ℂ} (hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞) :
@@ -825,13 +880,6 @@ theorem l2_criterion {μ : Measure ℂ} (hμ : ∀ K : Set ℂ, IsCompact K → 
       ∫⁻ ζ in disc, ∫⁻ η in disc,
           ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2 * (1 - ‖η‖ ^ 2) ^ 2 / ‖1 - conj ζ * η‖ ^ 2) ∂μ ∂μ <
         ∞ := sorry
-
-/-- `∬ (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄ η|² dμ dμ < ∞` forces `μ` to be finite on compact subsets of
-`𝔻` (the integrand is `≥ (1 − r²)⁴/4` on `closedBall 0 r × closedBall 0 r`). -/
-theorem measure_lt_top_of_energy {μ : Measure ℂ}
-    (hA : ∫⁻ ζ in disc, ∫⁻ η in disc,
-        ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2 * (1 - ‖η‖ ^ 2) ^ 2 / ‖1 - conj ζ * η‖ ^ 2) ∂μ ∂μ < ∞) :
-    ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞ := sorry
 
 /-- **Geometric bound** (proof of `l2_criterion_localMaximal`): for `0 < λ < 1` and `ζ, η ∈ 𝔻`,
 `|{z ∈ 𝔻 : ζ, η ∈ D(z, λ(1 − |z|))}| ≤ C_λ (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄ η|²`,
@@ -892,29 +940,26 @@ All checked against the PDF renders of pp. 583–584 (PDF pp. 14–15) and the T
   which is what the next display uses. Counterexample to the printed form: `ζ = η = r → 1`,
   `H = (1 − r²)²/(16π)` vs `(1 − r²)`. Proof: `H = (16π)⁻¹|1 − ζ̄η|² f(t)`, `t = 1 − ρ²`,
   `t²/2 ≤ f(t) = (1 − t) log(1 − t) + t ≤ t²` (here `f ≤ t²` is just `log(1 − t) ≤ −t`).
-- **N13-9 (T/G, minor). Lemma 4.3 proof** (p. 584, ll. 789–793): "`G(ζ, ·)` vanishes to first order on
-  `∂𝔻`" — `G` vanishes together with its gradient (second order in `1 − |z|`:
-  `0 ≤ G(z, η) ≤ π⁻¹(1 − |z|)²`), which is what Green's formula needs; and "by Green's theorem" needs a
-  regularization at the pole (`|z − η|² log|z − η|²`) — supplied by `regGreen` (S).
+- **N13-9 (S/G, minor). Lemma 4.3 proof** (p. 584, ll. 789–793): "by Green's theorem" needs a
+  regularization at the pole (`|z − η|² log|z − η|²` is not `C²` there) — supplied by `regGreen` (S).
+  (The printed "`G(ζ, ·)` vanishes to first order on `∂𝔻`" is standard wording for "`G` and its first
+  derivatives vanish", the Dirichlet data of the biharmonic problem, i.e. `0 ≤ G(z, η) ≤ π⁻¹(1 − |z|)²`;
+  not a typo — rv3.)
 - **N13-10 (S). "Its equivalence with the condition `μ*_λ ∈ L²(𝔻)` can be checked directly"**
   (p. 584, l. 829–830): one direction by Theorem 4.2 with `p = 2`; the other by
   `|{z : ζ, η ∈ D(z, λ(1 − |z|))}| ≤ C_λ (1 − |ζ|²)²(1 − |η|²)²/|1 − ζ̄η|²` (5.6). Requires `λ < 1`.
-- **N13-11 (T, = E-23).** p. 583, l. 762: "from which if follows".
+- **N13-11.** Withdrawn: same item as N12-12 (p. 583, l. 762, "from which if follows", = E-23), filed
+  once in M12.
 
 ---
 
 ## 8. Requests
 
-- **Coordinator**: same `IsRadonOn` question as M12 Requests (M13 statements use the inline local
-  finiteness `∀ K compact ⊆ 𝔻, μ K < ∞`; `theorem4_2`, `theorem4_2_abs` and
-  `l2_criterion_localMaximal` need no hypothesis on `μ`).
-
-- **M00**: `BrOC.Disc.bdist_disc_eq`, `BrOC.Disc.localMaximal_disc_eq` and
-  `BrOC.Disc.aemeasurable_localMaximal_disc` overlap with M00's planned `BrOC.bdist_disc` and
-  `BrOC.measurable_localMaximal`; keep them (they compile without `Basic.lean`) or prove them from
-  M00's lemmas at integration time.
-- **README dependency graph**: M13 depends on M12 only (not on M09): Theorem 4.2 is proved directly in
-  the disc as the task requested.
+- **README dependency graph** (coordinator): `M13 ◄─ M00 M06 M12` (M00 `Basic.lean` for `bdist_disc`,
+  `measurable_localMaximal`; M06 `Section32.lean` for `localMaximal_mono`; not M09: Theorem 4.2 is proved
+  directly in the disc). README §2.5 (rv3 F12): the `p = 2` statements (`discSolution_minimal`,
+  `energy_identity`, `l2_criterion`, …) use the literal `MemLp _ 2`; add "statements at `p = 2` may use the
+  literal `2`" to README §2.5 (`ENNReal.ofReal 2 = 2` by `ENNReal.ofReal_ofNat`).
 - **M14** (Theorem 4.4, §4.4): `theorem4_2`, `l2_criterion_localMaximal`,
   `measure_lt_top_of_ae_localMaximal_lt_top`, `localMaximal_disc_eq`, `lintegral_u2_le` (the
   sub-mean-value/Lemma 4.1 argument) are available.

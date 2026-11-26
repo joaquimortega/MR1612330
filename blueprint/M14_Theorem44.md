@@ -17,8 +17,7 @@ Internal lemmas live in `BrOC.Disc`. Import chain: `Theorem42 ← Dyadic`, `Theo
   `dyadicAnnulus`, `IsWeakLaplacian`; `BrOC.isC2Domain_disc`, `BrOC.bdist_disc`,
   `BrOC.measurable_localMaximal`.
 - M09 (pinned, README §5): `BrOC.theorem3_1` (local-finiteness form `hμ : ∀ K, IsCompact K → K ⊆ Ω → μ K < ∞`).
-- M12/M13 (`Disc/*`): `BrOC.Disc.localMaximal_disc_eq`, `BrOC.Disc.lowerSemicontinuous_measure_ball`,
-  `BrOC.Disc.norm_sub_lt_of_norm_sub_lt`, `BrOC.Disc.rpow_setLIntegral_le`, `BrOC.Disc.lintegral_u2_le`,
+- M12/M13 (`Disc/*`): `BrOC.Disc.localMaximal_disc_eq`, `BrOC.Disc.norm_sub_lt_of_norm_sub_lt`, `BrOC.Disc.rpow_setLIntegral_le`, `BrOC.Disc.lintegral_u2_le`,
   `BrOC.Disc.sigmaFinite_restrict_disc`, `BrOC.Disc.measure_lt_top_of_ae_localMaximal_lt_top`.
 - Vendored `OC`: `OC.lintegral_ball_eq_lintegral_circle` (polar coordinates with angle in `Ioc 0 (2π)`),
   `OC.lintegral_Ioo_ofReal_id`, `OC.one_sub_mul_le_norm_one_sub_conj_mul`.
@@ -31,9 +30,11 @@ Internal lemmas live in `BrOC.Disc`. Import chain: `Theorem42 ← Dyadic`, `Theo
   `zero_notMem_dyadicAnnulus`, `exists_mem_dyadicAnnulus`, `dyadicRegion_eq_empty`,
   `dyadicAnnulus_eq_biUnion`, `disjoint_dyadicAnnulus`, `disjoint_dyadicRegion`, `volume_dyadicRegion`,
   `volume_dyadicRegion_ge`, `norm_sub_le_of_mem_dyadicRegion`, `arg02pi_circleMap`,
-  `circleMap_mem_dyadicRegion_iff`; the parts `theorem4_4_ab`, `theorem4_4_ae`, `theorem4_4_ac`,
-  `lintegral_bergmanRatio_le`, `measure_disc_lt_top_of_bergmanRatio`, `measure_lt_top_of_bergmanRatio`,
-  `enorm_le_setLIntegral_ball` (sub-mean value of `|f|`), `enorm_le_eLpNormEssSup`.
+  `circleMap_mem_dyadicRegion_iff`, `arg02pi_mem_Ioc`, `norm_mul_exp_arg02pi_mul_I` (M17 uses these instead
+  of its former copies, rv7 F5); the parts `theorem4_4_ab`, `theorem4_4_ea`, `theorem4_4_ae`,
+  `theorem4_4_ac`, `lintegral_bergmanRatio_le`, `measure_disc_lt_top_of_bergmanRatio`,
+  `measure_lt_top_of_bergmanRatio`, `enorm_le_setLIntegral_ball` (sub-mean value of `|f|`).
+  (`enorm_le_eLpNormEssSup` was deleted, rv7 F2: 9.6 uses Mathlib's `ae_le_eLpNormEssSup`.)
 
 ---
 
@@ -48,13 +49,16 @@ Internal lemmas live in `BrOC.Disc`. Import chain: `Theorem42 ← Dyadic`, `Theo
 `𝔻` (`hν`), `1 ≤ p`:
 1. TFAE: (a∃) `∃ λ ∈ (0,1), ν_λ ∈ L^p(𝔻)`; (a∀) `∀ λ ∈ (0,1), ν_λ ∈ L^p(𝔻)`; (b) `∃ u ∈ L^p(𝔻)` with
    `Δu = μ_ν` weakly on `𝔻` (i.e. `(1 − |z|²)²Δu = ν`);
-2. for `1 < p`: (a∀) ⟺ (e) `ν̃ ∈ L^p(𝔻)` (`berezin`, with E-03 corrected);
-3. (a∀) ⇒ (c): for every `q` with `1/p + 1/q = 1` (ENNReal; `q = ∞` when `p = 1`) there is `C` with
+2. (e) `ν̃ ∈ L^p(𝔻)` (`berezin`, with E-03 corrected) ⇒ (a∀), for every `p ≥ 1` (rv7 F1; helper
+   `theorem4_4_ea`, which holds for every `p ≥ 0`);
+3. for `1 < p`: (a∀) ⟺ (e);
+4. (a∀) ⇒ (c): for every `q` with `1/p + 1/q = 1` (ENNReal; `q = ∞` when `p = 1`) there is `C` with
    `∫_𝔻 |f| dν ≤ C ‖f‖_{L^q(𝔻)}` for all `f` holomorphic on `𝔻`.
 
 Differences with the printed statement (NOTEBOOK N14-1…N14-5):
 - (d) is dropped (Schatten classes are not formalized, README §4; and (d) is false as printed, E-02).
-- (e) only for `1 < p`; for `p = 1`, (a) ⇏ (e): `BrOC.theorem4_4_e_one_counterexample`.
+- (a) ⇒ (e) only for `1 < p`; for `p = 1`, (a) ⇏ (e): `BrOC.theorem4_4_e_one_counterexample`. The other
+  half (e) ⇒ (a) holds for every `p ≥ 1` and is the second conjunct.
 - (c) ⇒ (a) ([Lue1]) is not formalized (README §4).
 - "finite Borel measure in `𝔻`" is weakened to "finite on compact subsets of `𝔻`" (`hν`, needed only for
   (b) ⇒ (a)); nothing is assumed on `ν(𝔻ᶜ)` (every quantity only sees `ν|𝔻`). The helpers `theorem4_4_ae`,
@@ -144,7 +148,8 @@ By 1.2, `w = ‖w‖e^{iθ}`, `w' = ‖w'‖e^{iθ'}`, so
 `w − w' = (‖w‖ − ‖w'‖)e^{iθ} + ‖w'‖ e^{iθ'}(e^{i(θ−θ')} − 1)` and
 `‖w − w'‖ ≤ |‖w‖ − ‖w'‖| + ‖w'‖·‖exp(I(θ − θ')) − 1‖ ≤ 2^{−k−1} + |θ − θ'|`
 (both norms in `(r_k, r_{k+1}]`, an interval of length `2^{−k−1}`; `‖w'‖ ≤ 1`;
-`Complex.norm_exp_I_mul_ofReal_sub_one_le : ‖exp (I * x) − 1‖ ≤ ‖x‖`; `Complex.norm_exp_ofReal_mul_I`).
+`Real.norm_exp_I_mul_ofReal_sub_one_le : ‖exp (I * x) − 1‖ ≤ ‖x‖` (namespace `Real`, implicit `x`);
+`Complex.norm_exp_ofReal_mul_I`).
 Finally `2^{−k−1} + 2π2^{−k} = (1/2 + 2π)2^{−k} ≤ 7·2^{−k}` (`Real.pi_lt_d2 : π < 3.15`).
 
 ### 3.1′ `circleMap_mem_dyadicRegion_iff` (`0 < s`, `θ ∈ (0, 2π]`)
@@ -160,7 +165,7 @@ For `s ∈ (0, 1)` and `θ ∈ (0, 2π]`, by 3.1′,
 (`setLIntegral_congr_fun` on `Ioc 0 (2π)` and on `Ioo 0 1`). Since `0 ≤ (j−1)τ_k < jτ_k ≤ 2π`, the inner
 integral is `1_{(r_k, r_{k+1}]}(s) · ofReal τ_k` (`Measure.restrict_apply`, `Ioc ∩ Ioc`,
 `Real.volume_Ioc`). The outer integral is `ofReal τ_k · ∫⁻_{(r_k, r_{k+1}]} ofReal s ds =
-ofReal τ_k · ofReal((r_{k+1}² − r_k²)/2)` (`Ioc r_k r_{k+1} ⊆ Ioo 0 1` up to the point `0` when `k = 0`;
+ofReal τ_k · ofReal((r_{k+1}² − r_k²)/2)` (`Ioc r_k r_{k+1} ⊆ Ioo 0 1`, also for `k = 0` where it is `Ioc 0 (1/2)`;
 `ofReal_integral_eq_lintegral_ofReal`, `integral_id`; or `OC.lintegral_Ioo_ofReal_id` twice). Since
 `τ_k/2 = π2^{−k}`, this is the claim (`ENNReal.ofReal_mul`).
 
@@ -343,10 +348,17 @@ If `λ ≤ 0`, `B = D(z, λδ) = ∅` and `ν_λ(z) = 0`. Otherwise `B ⊆ 𝔻`
 `1 − z w̄ = (1 − |z|²) + z(z̄ − w̄)` (`ring`, `Complex.mul_conj`, `Complex.normSq_eq_norm_sq`), so
 `‖1 − z w̄‖ ≤ (1 − ‖z‖²) + ‖z‖‖z − w‖ ≤ 2δ + λδ ≤ 3δ` (`norm_add_le`, `norm_mul`, `Complex.norm_conj`,
 `1 − ‖z‖² ≤ 2δ`). With `(1 − ‖z‖²)² ≥ δ²`: the kernel `(1 − ‖z‖²)²/‖1 − z w̄‖⁴ ≥ δ²/(81δ⁴) = 1/(81δ²)` on `B`
-(`div_le_div` monotonicity, `pow_le_pow_left₀`). Hence
+(`div_le_div₀` or `gcongr`, `pow_le_pow_left₀`). Hence
 `ν̃(z) ≥ ∫⁻_{B} ofReal(1/(81δ²)) dν = ν(B)/(81 δ²)` (`setLIntegral_mono` after restricting the integral over
 `𝔻` to `B ⊆ 𝔻`: `lintegral_mono_set`/`Measure.restrict_mono`), i.e. `ν_λ(z) ≤ 81 ν̃(z)` (ENNReal algebra:
 `ENNReal.div_eq_inv_mul`, `ENNReal.ofReal_mul`, `ENNReal.ofReal_inv_of_pos`).
+
+### 8.1a `theorem4_4_ea` (`0 ≤ p`; no hypothesis on `ν`; (e) ⇒ (a), rv7 F1)
+Fix `λ ∈ (0, 1)`. On `𝔻`, `ν_λ ≤ 81 ν̃` (8.1 with `λ ≤ 1`), so `ν_λ^p ≤ (81 ν̃)^p = 81^p ν̃^p`
+(`ENNReal.rpow_le_rpow` with `0 ≤ p`, `ENNReal.mul_rpow_of_nonneg`). Integrate over `𝔻`
+(`setLIntegral_mono'` with `measurableSet_ball`, no measurability of the integrands needed;
+`lintegral_const_mul'` with `81^p ≠ ∞`: `ENNReal.rpow_ne_top_of_nonneg`): `∫_𝔻 ν_λ^p ≤ 81^p ∫_𝔻 ν̃^p < ∞`
+(`ENNReal.mul_lt_top`). `p ≥ 0` is needed (for `p < 0` the pointwise bound reverses).
 
 ### 8.2 `berezin_le_u2` (`z ∈ 𝔻`)
 `∫⁻_𝔻 ofReal((1−|ζ|²)²/|1 − ζ̄z|²) dμ_ν = ∫⁻_𝔻 ofReal((1−|ζ|²)²/|1 − ζ̄z|²) · ρ(ζ) dν`
@@ -363,7 +375,7 @@ density `ρ`, restrict to `𝔻` twice) `= ∫⁻_𝔻 ofReal(1/|1 − ζ̄z|²)
 (M13; `0 < 1/2 ≤ 1/2`) gives `C` with `∫⁻_𝔻 u₂^p ≤ C ∫⁻_𝔻 (μ*_{1/2})^p` for the locally finite `μ_ν`
 (6.1), where `u₂(z) = ∫⁻_𝔻 ofReal((1−|ζ|²)²/|1 − ζ̄z|²) dμ_ν`. By 8.2, `ν̃^p ≤ 4^p u₂^p` on `𝔻`
 (`ENNReal.rpow_le_rpow`, `ENNReal.mul_rpow_of_nonneg`), so `∫ν̃^p ≤ 4^p C ∫(μ*)^p < ∞`.
-(⇐) For `λ ∈ (0,1)`: `ν_λ^p ≤ 81^p ν̃^p` on `𝔻` (8.1), integrate.
+(⇐) `theorem4_4_ea (zero_le_one.trans hp.le)` (8.1a).
 
 ## 9. `Disc/Theorem44.lean` §4 — (a) ⇒ (c)
 
@@ -384,7 +396,8 @@ and `‖f w‖ ≤ circleAverage ‖f‖ w s` (`Real.norm_circleAverage_le_circl
 ### 9.2 `lintegral_enorm_le_bergmanRatio` (`λ ∈ (0,1)`, `hν`)
 `s = κ = λ/(1 + λ) ∈ (0, 1/2)`; note `s/(1 − s) = λ`, `(1 + s)²/s² = (1 + 2λ)²/λ²`. For `w ∈ 𝔻`:
 `D(w, sδ(w)) ⊆ 𝔻`, so by 9.1
-`‖f w‖ₑ ≤ ofReal((πs²δ(w)²)⁻¹) ∫⁻_z 1_{‖z − w‖ < sδ(w)} ‖f z‖ₑ dA(z)` (`ENNReal.le_inv_mul_iff`-type algebra).
+`‖f w‖ₑ ≤ ofReal((πs²δ(w)²)⁻¹) ∫⁻_z 1_{‖z − w‖ < sδ(w)} ‖f z‖ₑ dA(z)` (`ENNReal.mul_le_iff_le_inv : r ≠ 0 → r ≠ ∞ → (r * a ≤ b ↔ a ≤ r⁻¹ * b)` with
+`r = ofReal(πs²δ(w)²)`).
 Integrate in `ν|𝔻` and swap (`lintegral_lintegral_swap`; `ν|𝔻` σ-finite by `sigmaFinite_restrict_disc hν`;
 the integrand `(w, z) ↦ ofReal((πs²δ(w)²)⁻¹) 1_{S'}(w, z) g(z)` is measurable, `S' = {‖z − w‖ < s(1 − ‖w‖)}` open):
 `∫⁻_𝔻 ‖f‖ₑ dν ≤ ∫⁻_z g(z) ∫⁻_{w ∈ 𝔻} 1_{S'}(w,z) ofReal((πs²δ(w)²)⁻¹) dν(w) dA(z)`. For `(w, z) ∈ S'`:
@@ -407,25 +420,27 @@ and Tonelli as in 9.2 applies: `∫⁻_𝔻 ν_λ = ∫⁻_{w ∈ 𝔻} ∫⁻_{
 (`ENNReal.lintegral_mul_le_Lp_mul_Lq` with `Real.HolderConjugate.conjExponent`, `lintegral_const`,
 `Complex.volume_ball`). Conclude `ν(𝔻) < ∞`.
 
-### 9.5 `enorm_le_eLpNormEssSup` (`f` holomorphic on `𝔻`, `z ∈ 𝔻`)
-Let `M = eLpNormEssSup f (volume.restrict disc)`; suppose `M < ‖f z‖ₑ`. `f` is continuous at `z`
-(`hf.continuousOn.continuousAt (isOpen_ball.mem_nhds hz)`), so `{w | M < ‖f w‖ₑ}` is a neighbourhood of `z`
-(`(continuous_enorm.continuousAt.comp …).eventually (lt_mem_nhds h)`); together with `disc ∈ 𝓝 z` it
-contains a ball `D(z, ε) ⊆ 𝔻`, `ε > 0`, of positive measure. But `‖f w‖ₑ ≤ M` for a.e. `w` in `𝔻`
-(`ae_le_eLpNormEssSup`), so `volume (D(z,ε) ∩ {‖f‖ₑ > M}) = 0`, contradicting `measure_ball_pos`.
+### 9.5 (deleted) `enorm_le_eLpNormEssSup`
+The pointwise bound `|f(z)| ≤ ‖f‖_{L^∞(𝔻)}` is not needed (rv7 F2): 9.6 uses the a.e. bound
+`ae_le_eLpNormEssSup : ∀ᵐ w ∂(volume.restrict disc), ‖f w‖ₑ ≤ eLpNormEssSup f (volume.restrict disc)`
+with `lintegral_mono_ae`.
 
 ### 9.6 `theorem4_4_ac` (`(ofReal p).HolderConjugate q`, one `λ ∈ (0,1)` with `∫ν_λ^p < ∞`)
+*Measurability of `ν_λ`* (used here, in 6.0 and in 9.4; rv7 F7). For `λ > 0` and `z ∈ 𝔻`,
+`ν_λ(z) = localMaximal disc λ ν z / ofReal((1 − ‖z‖)²)` (`localMaximal_disc_eq hλ ν hz`, M13). The right
+side is measurable on `ℂ` (`(BrOC.measurable_localMaximal disc λ ν).div` (M00) with the measurable
+denominator `(by fun_prop : Measurable fun z : ℂ ↦ (1 − ‖z‖) ^ 2).ennreal_ofReal`), so `ν_λ` is
+a.e.-measurable for `volume.restrict disc`: `AEMeasurable.congr` with
+`(ae_restrict_iff' measurableSet_ball).2 (ae_of_all _ …)`. No lower-semicontinuity lemma is needed.
 `hν` is derived from `ha` (6.0; `p ≥ 1` from `hpq`). From `hpq`: `(ofReal p)⁻¹ + q⁻¹ = 1` (`ENNReal.HolderConjugate.inv_add_inv_eq_one`). Two cases.
 - `ofReal p = 1` (then `q⁻¹ = 0`, `q = ∞`, and `p = 1`): `C = C₁ · (∫ν_λ).toReal` with
-  `C₁ = (1+2λ)²/(πλ²)`. By 9.2 and 9.5, `∫|f|dν ≤ C₁ ∫_𝔻 ‖f‖ₑ ν_λ ≤ C₁ ‖f‖_∞ ∫ν_λ`
-  (`lintegral_mono`, `lintegral_const_mul'`, `eLpNorm_exponent_top`), and `∫ν_λ = ∫ν_λ^1 < ∞`
-  (`ENNReal.rpow_one`).
+  `C₁ = (1+2λ)²/(πλ²)`. By 9.2 and `ae_le_eLpNormEssSup` (a.e. on `𝔻`),
+  `∫|f|dν ≤ C₁ ∫_𝔻 ‖f‖ₑ ν_λ ≤ C₁ ‖f‖_∞ ∫ν_λ` (`lintegral_mono_ae`, `lintegral_mul_const'`,
+  `eLpNorm_exponent_top`), and `∫ν_λ = ∫ν_λ^1 < ∞` (`ENNReal.rpow_one`).
 - `ofReal p ≠ 1`: then `ofReal p > 1` (from `(ofReal p)⁻¹ < 1`), `p > 1`, `q = ofReal(p/(p−1))` finite
   (`q⁻¹ = 1 − 1/p`), `q.toReal = p/(p−1)` and `(q.toReal).HolderConjugate p`. Hölder
   (`ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict disc) hqp` with `AEMeasurable` of `‖f‖ₑ`
-  (`hf.continuousOn.aemeasurable isOpen_ball.measurableSet`) and of `ν_λ` (measurable: numerator by
-  `Disc.lowerSemicontinuous_measure_ball` with the continuous radius `λ(1 − ‖z‖)`, `.measurable`; denominator
-  measurable; `Measurable.div`)):
+  (`hf.continuousOn.aemeasurable isOpen_ball.measurableSet`) and of `ν_λ` (above)):
   `∫‖f‖ₑ ν_λ ≤ (∫‖f‖ₑ^{q'})^{1/q'} (∫ ν_λ^p)^{1/p} = eLpNorm f q · (∫ν_λ^p)^{1/p}`
   (`eLpNorm_eq_lintegral_rpow_enorm_toReal` with `q ≠ 0, ∞`). `C = C₁ · ((∫ν_λ^p)^{1/p}).toReal`.
 In both cases `ENNReal.ofReal_mul`, `ENNReal.ofReal_toReal` (finite).
@@ -451,7 +466,7 @@ by `intervalIntegral.integral_comp_sub_left` and `integral_inv_of_pos`), and
 `log(1/2) − log(1−ρ) = log(1/(2(1−ρ)))` (`Real.log_div`, `Real.log_mul`).
 
 ### 10.2 `isFiniteMeasure_berezinCounterexample`, `berezinCounterexample_compl_disc`
-`ν univ = ∑' k, 2⁻¹^k = 2` (`Measure.sum_apply`, `Measure.smul_apply`, `dirac_apply_of_mem`,
+`ν univ = ∑' k, 2⁻¹^k = 2` (`Measure.sum_apply`, `Measure.smul_apply`, `Measure.dirac_apply_of_mem`,
 `ENNReal.tsum_geometric`, `ENNReal.one_sub_inv_two`, `inv_inv`). `ν(𝔻ᶜ) = ∑' 2⁻¹^k · 1_{𝔻ᶜ}(ρ_k) = 0`
 since `ρ_k ∈ 𝔻` (`‖(ρ_k : ℂ)‖ = |ρ_k| = ρ_k < 1`, `Complex.norm_real`).
 
@@ -465,15 +480,20 @@ since `ρ_k ∈ 𝔻` (`‖(ρ_k : ℂ)‖ = |ρ_k| = ρ_k < 1`, `Complex.norm_r
 
 ### 10.4 `BrOC.theorem4_4_e_one_counterexample`
 `ν = berezinCounterexample`. Finite (10.2), so `hν` holds (`measure_lt_top`). (a) for every `λ`: 9.3
-(`lintegral_bergmanRatio_le hλ ν`) with `ν(𝔻) < ∞`. (b): `theorem4_4` with `p = 1` (TFAE, `2 → 3`; `ENNReal.ofReal_one`, `ENNReal.rpow_one` to
+(`lintegral_bergmanRatio_le hλ ν`) with `ν(𝔻) < ∞`. (b): `theorem4_4` with `p = 1` (first conjunct, TFAE
+item 2 ⇒ item 3 in the 1-based numbering of the statement, i.e. `(…).1.out 1 2` in 0-based `List.TFAE.out`
+indices, as in §7; `ENNReal.ofReal_one`, `ENNReal.rpow_one` to
 match `^ (1:ℝ)`). (c) with `q = ⊤`: `(ENNReal.ofReal 1).HolderConjugate ⊤` (`ENNReal.ofReal_one`,
-`ENNReal.HolderConjugate.one_top` or by `⟨by simp⟩`), and the third conjunct of `theorem4_4`.
+`ENNReal.HolderConjugate.one_top` or by `⟨by simp⟩`), and the fourth (last) conjunct of `theorem4_4`
+(`(theorem4_4 le_rfl hν).2.2.2`).
 `∫ν̃ = ∞`: 10.3.
 
 ## 11. `BrOC.theorem4_4` (assembly)
 First conjunct: `theorem4_4_ab hp hν` (the items are definitionally those of `theorem4_4_ab` after unfolding
-`bergmanRatio`, `weightedMeasure`; `simpa only [bergmanRatio, weightedMeasure]`). Second: `theorem4_4_ae`.
-Third: given `q`, `hpq`, (a∀): apply `theorem4_4_ac hpq (λ := 1/2) ⟨by norm_num, by norm_num⟩ (ha _ …)`.
+`bergmanRatio`, `weightedMeasure`; `simpa only [bergmanRatio, weightedMeasure]`). Second ((e) ⇒ (a), every
+`p ≥ 1`): `theorem4_4_ea (zero_le_one.trans hp)` (8.1a; `simpa only [bergmanRatio]`). Third (`1 < p`):
+`theorem4_4_ae`. Fourth: given `q`, `hpq`, (a∀): apply
+`theorem4_4_ac hpq (λ := 1/2) ⟨by norm_num, by norm_num⟩ (ha _ …)`.
 
 ---
 
@@ -749,6 +769,12 @@ theorem theorem4_4_ab {p : ℝ} (hp : 1 ≤ p) {ν : Measure ℂ}
 theorem bergmanRatio_le_berezin {lam : ℝ} (hlam : lam ≤ 1) (ν : Measure ℂ) {z : ℂ}
     (hz : z ∈ disc) : bergmanRatio ν lam z ≤ 81 * berezin ν z
 
+/-- **(e) ⇒ (a)** for every `p ≥ 0` (in particular `p = 1`, where (a) ⇏ (e)): integrate
+`bergmanRatio_le_berezin`. -/
+theorem theorem4_4_ea {p : ℝ} (hp : 0 ≤ p) {ν : Measure ℂ}
+    (he : ∫⁻ z in disc, berezin ν z ^ p < ∞) :
+    ∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ z in disc, bergmanRatio ν lam z ^ p < ∞
+
 /-- **(a) ⇒ (e), pointwise**: `ν̃(z) ≤ 4 ∫_𝔻 (1 − |ζ|²)²/|1 − ζ̄ z|² dμ_ν(ζ)` (the `u₂` of
 Theorem 4.2 for `μ_ν`). -/
 theorem berezin_le_u2 (ν : Measure ℂ) {z : ℂ} (hz : z ∈ disc) :
@@ -786,10 +812,6 @@ theorem lintegral_bergmanRatio_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) (
 theorem measure_disc_lt_top_of_bergmanRatio {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) {p : ℝ}
     (hp : 1 ≤ p) {ν : Measure ℂ} (h : ∫⁻ z in disc, bergmanRatio ν lam z ^ p < ∞) :
     ν disc < ∞
-
-/-- For `f` holomorphic on `𝔻`, `|f(z)| ≤ ‖f‖_{L^∞(𝔻)}` at every `z ∈ 𝔻`. -/
-theorem enorm_le_eLpNormEssSup {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f disc) {z : ℂ}
-    (hz : z ∈ disc) : ‖f z‖ₑ ≤ eLpNormEssSup f (volume.restrict disc)
 
 /-- **Theorem 4.4, (a) ⇒ (c)**, `1 ≤ p < ∞`, `q` the conjugate exponent (`q = ∞` for `p = 1`):
 `ν` is a Carleson measure for the Bergman space `L^q_a(𝔻)`. -/
@@ -842,7 +864,8 @@ theorem theorem4_4_e_one_counterexample :
 `(a_λ)`: `z ↦ (1 − |z|)^{−2} ν(D(z, λ(1 − |z|)))` belongs to `L^p(𝔻)`. Then
 * `(a_λ)` for some `λ ∈ (0, 1)`, `(a_λ)` for all `λ ∈ (0, 1)`, and (b) "there is `u ∈ L^p(𝔻)`
   with `(1 − |z|²)² Δu = ν`" are equivalent;
-* for `1 < p`, they are equivalent to (e) `ν̃ ∈ L^p(𝔻)`;
+* (e) `ν̃ ∈ L^p(𝔻)` implies them, and for `1 < p` they are equivalent to (e) (for `p = 1`,
+  (a) ⇏ (e): `theorem4_4_e_one_counterexample`);
 * they imply (c): `ν` is a Carleson measure for the Bergman space `L^q_a(𝔻)`,
   `1/p + 1/q = 1`. -/
 theorem theorem4_4 {p : ℝ} (hp : 1 ≤ p) {ν : Measure ℂ}
@@ -855,6 +878,9 @@ theorem theorem4_4 {p : ℝ} (hp : 1 ≤ p) {ν : Measure ℂ}
          ∃ u : ℂ → ℝ, MemLp u (ENNReal.ofReal p) (volume.restrict disc) ∧
            IsWeakLaplacian disc u
              ((ν.restrict disc).withDensity fun z ↦ (ENNReal.ofReal ((1 - ‖z‖ ^ 2) ^ 2))⁻¹)] ∧
+      ((∫⁻ z in disc, berezin ν z ^ p < ∞) →
+        ∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ z in disc,
+          (ν (ball z (lam * (1 - ‖z‖))) / ENNReal.ofReal ((1 - ‖z‖) ^ 2)) ^ p < ∞) ∧
       (1 < p →
         ((∀ lam ∈ Ioo (0 : ℝ) 1, ∫⁻ z in disc,
             (ν (ball z (lam * (1 - ‖z‖))) / ENNReal.ofReal ((1 - ‖z‖) ^ 2)) ^ p < ∞) ↔
@@ -879,15 +905,16 @@ All checked against the PDF render of p. 585 (PDF p. 16) and the TeX (ll. 832–
   (finite): (a), (b), (c), (e) hold for every `p` (`ν_λ ≡ πλ²`, `u = −¼ log(1 − |z|²)`, `ν̃` bounded), while
   `T_ν = π Id` on `L²_a` (`∫ w^n (1 − z w̄)^{−2} dA(w) = π z^n`) is not compact. (e) fails for `p = 1`:
   formalized counterexample `BrOC.theorem4_4_e_one_counterexample` with `ν = ∑ 2^{−k} δ_{1 − e^{−2^k}/2}`:
-  (a) for all `λ`, (b), (c) hold, `∫_𝔻 ν̃ dA = ∞` (each atom contributes `≥ 2/81`, 10.1). Correct statement:
-  (a) ⟺ (b) for `1 ≤ p < ∞`; (a) ⟺ (e) for `1 < p < ∞`; (a) ⟺ (c) [Lue1]; (d) needs the invariant measure.
+  (a) for all `λ`, (b), (c) hold, `∫_𝔻 ν̃ dA = ∞` (each atom contributes `≥ 2/81`, 10.1). Only (a) ⇒ (e) fails
+  at `p = 1`; (e) ⇒ (a) holds for every `p` (N14-11). Correct statement: (a) ⟺ (b) for `1 ≤ p < ∞`;
+  (a) ⟺ (e) for `1 < p < ∞`, and (e) ⇒ (a) for all `p ≥ 1`; (a) ⟺ (c) [Lue1]; (d) needs the invariant measure.
 - **N14-2 (T, = E-03). Berezin symbol**, p. 585, l. 846: `(1 − |ζ|²)²` → `(1 − |z|²)²` (Defs' `berezin`).
-- **N14-3 (S/D). Hypotheses on `ν`** (p. 585, l. 851; (b) ll. 857–858). The paper assumes `ν` finite and "in `𝔻`". Formalized: `ν` finite on
+- **N14-3 (S/D). Hypotheses on `ν`** (p. 585, l. 851; (b) ll. 856–857). The paper assumes `ν` finite and "in `𝔻`". Formalized: `ν` finite on
   compact subsets of `𝔻` (`hν`, used only for (b) ⇒ (a) and for Tonelli); `ν(𝔻ᶜ)` is irrelevant. Each of
   (a), (c), (e) implies `ν(𝔻) < ∞` (`measure_disc_lt_top_of_bergmanRatio`; `ν̃(z) ≥ (1−|z|²)²ν(𝔻)/16`;
   `f ≡ 1` in (c)). (b) "`(1 − |z|²)² Δu = ν`" is formalized as `Δu = (1 − |z|²)^{−2} ν|𝔻` (equivalent: the
   multiplier is smooth and positive on `𝔻`, so it maps test functions onto test functions).
-- **N14-4 (G). "For `0 < λ < 1`" in (a)** (p. 585, l. 855) is ambiguous (some/all); both readings are formalized and shown
+- **N14-4 (G). "For `0 < λ < 1`" in (a)** (p. 585, ll. 854–855, the second line of (a)) is ambiguous (some/all); both readings are formalized and shown
   equivalent (through Theorem 3.1).
 - **N14-5 (S). §4.4 "using the independence in `λ`"** (p. 585, ll. 881–882): not needed. For every fixed
   `λ ∈ (0, 1)`, `μ*_λ ∈ L^p ⟺ ∑ 2^{−2k}∑_j μ(T_{kj})^p < ∞`, with constants depending on `λ`, by packing
@@ -903,6 +930,14 @@ All checked against the PDF render of p. 585 (PDF p. 16) and the TeX (ll. 832–
 - **N14-8 (T, editorial, = SOURCE_DIFFERENCES §3).** p. 585, l. 865: the printed label "e)" lost its parenthesis.
 - **N14-9 (S). (a) at `p = 1` ⟺ `ν(𝔻) < ∞`** (p. 585, ll. 854–856; claimed in E-02): `πλ²/(1+2λ)² ν(𝔻) ≤ ∫ν_λ ≤
   π(1+λ)²λ²/(1−λ)² ν(𝔻)` (9.3, 9.4).
+- **N14-10 (T, harmless; rv7).** p. 585, l. 843: "`B(z, w) = (1 − z w̄)^{−2}` is the Bergman kernel for 𝔻".
+  With the unnormalized area measure `dA` used throughout the paper, the Bergman kernel is
+  `π^{−1}(1 − z w̄)^{−2}`; the printed `T_ν` is `π` times the usual Toeplitz operator (hence `T_{dA} = π·Id`
+  in N14-1). It affects only (d), which is not formalized.
+- **N14-11 (S; part of N14-1; rv7 F1).** p. 585, Theorem 4.4 (e) at `p = 1`: the half (e) ⇒ (a) is true for
+  every `p ≥ 1` (indeed `p ≥ 0`), by the pointwise inequality `(1 − |z|)^{−2} ν(D(z, λ(1 − |z|))) ≤ 81 ν̃(z)`,
+  `λ ≤ 1` (8.1); formalized as the second conjunct of `BrOC.theorem4_4` (`Disc.theorem4_4_ea`). Only
+  (a) ⇒ (e) fails at `p = 1` (N14-1).
 
 ---
 
@@ -911,7 +946,11 @@ All checked against the PDF render of p. 585 (PDF p. 16) and the TeX (ll. 832–
 - **M09**: `theorem4_4_ab` is proved from the pinned `BrOC.theorem3_1` (local-finiteness form); its
   implementation must `import BrunaOrtegaCerda.Theorem31`. If M09 adds a disc corollary, any form giving the
   TFAE for `Ω = disc` suffices.
-- **Root / README**: add `BrunaOrtegaCerda.Disc.Dyadic` and `BrunaOrtegaCerda.Disc.Theorem44` to the root;
-  dependency graph `M14 ◄─ M00 M09 M12 M13 OC(Polar)`.
+- **README** (coordinator): dependency graph `M14 ◄─ M00 M09 M12 M13 OC(Polar)` (unchanged); §1 scope and the
+  main-results row of Theorem 4.4: "(a)⟺(b) for `1 ≤ p < ∞`, (e)⇒(a) for `1 ≤ p < ∞`, (a)⇒(e) for
+  `1 < p < ∞`, (a)⇒(c)" (`BrOC.theorem4_4` has the new second conjunct (e) ⇒ (a)).
 - **M15–M17**: the dyadic geometry of `Disc/Dyadic.lean` §§1–3 (partition of `𝔻 ∖ {0}`, areas, diameters)
-  is available.
+  is available; M17 uses it (`arg02pi_mem_Ioc`, `norm_mul_exp_arg02pi_mul_I`,
+  `one_sub_norm_mem_of_mem_dyadicAnnulus`, `dyadicRegion_subset_dyadicAnnulus`, `dyadicRegion_eq_empty`,
+  `dyadicAnnulus_subset_disc`, `zero_notMem_dyadicAnnulus`, `exists_mem_dyadicAnnulus`,
+  `dyadicAnnulus_eq_biUnion`).

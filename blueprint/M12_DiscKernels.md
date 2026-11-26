@@ -5,8 +5,8 @@
 operators `ℙ₀`, `𝕂₀`) is **not formalized** (README §4): its kernels are only described through
 cited estimates ([And], [Pas]).
 
-**Lean files** (import chain `Calculus ← Flat`, `Kernel ← Projection`, `Flat + Projection ← RegKernel
-← Decomposition`): `BrunaOrtegaCerda/Disc/Calculus.lean` (product rules, derivatives, elementary
+**Lean files** (import chain `Foundations.Calculus (M01) ← Calculus ← Flat`, `Kernel ← Projection`,
+`Flat + Projection ← RegKernel`, `RegKernel + WeakLaplacian (M02) ← Decomposition`): `BrunaOrtegaCerda/Disc/Calculus.lean` (product rules, derivatives, elementary
 inequalities), `BrunaOrtegaCerda/Disc/Kernel.lean`, `BrunaOrtegaCerda/Disc/Projection.lean`,
 `BrunaOrtegaCerda/Disc/Flat.lean` (cutoffs, flat functions, extended Green identity),
 `BrunaOrtegaCerda/Disc/RegKernel.lean` (regularized kernel, good points),
@@ -16,8 +16,14 @@ in namespace `BrOC.Disc`.
 
 **Depends on.**
 - M00 (`Defs.lean`): `disc`, `discKernel`, `discSolution`, `harmonicBergmanKernel`,
-  `harmonicProj`, `IsWeakLaplacian`, `IsTestFunction`. (M12 does **not** use M02: everything is
-  2D and comes from the vendored `OC` library.)
+  `harmonicProj`, `IsWeakLaplacian`, `IsTestFunction`.
+- M01 (`Foundations/Calculus.lean`, a module imported by `Disc/Calculus.lean`): `BrOC.laplacian_mul`
+  (product rule `Δ(fg) = f Δg + 2 ⟪∇f, ∇g⟫ + g Δf`, used for `laplacian_comp_normSq_mul`).
+- M02 (`WeakLaplacian.lean`, imported by `Disc/Decomposition.lean`): `BrOC.isWeakLaplacian_of_contDiffOn`,
+  `BrOC.withDensity_laplacian_lt_top` (used for `disc_decomposition_smooth`). Apart from these two
+  imports, everything is 2D and comes from the vendored `OC` library (rv1 F7, rv3 F1/F5: the former
+  local copies `Disc.laplacian_mul` and `Disc.isWeakLaplacian_withDensity_of_contDiffOn` were deleted
+  in favour of the M01/M02 lemmas).
 - Vendored `OC` (`OrtegaCerdaMultipliers/`):
   - `Potential/GlobalKernels.lean`: `OC.kDisc`, `OC.kDisc_eq`, `OC.abs_kDisc_le` (estimate (5)
     with constant `4/π`).
@@ -63,7 +69,7 @@ in namespace `BrOC.Disc`.
   `measure_lt_top_of_lintegral`, `sigmaFinite_restrict_disc`, `IsFlat.integrable`,
   `integral_eq_setIntegral_of_isTestFunction`; `regKernel` and the a.e. lemmas
   `ae_measure_singleton_eq_zero`, `ae_integrableOn_log_norm_sub`, `ae_integrable_discKernel`.
-- Calculus helpers (`Disc/Calculus.lean`): `laplacian_mul`, `laplacian_comp_normSq_mul`,
+- Calculus helpers (`Disc/Calculus.lean`): `laplacian_comp_normSq_mul`,
   `fderiv_comp_normSq_apply`, `fderiv_log_normSq_apply`, `fderiv_re_apply`, `log_one_sub_add_le`,
   `sq_div_two_le_and_le_sq`, `sq_log_le_four_div`, `mul_abs_log_le`; kernel bounds
   `abs_discKernel_le_log` (★), `abs_discKernel_le_log'` (★★).
@@ -229,7 +235,8 @@ Symmetrically, using `D ≥ 1 − ‖z‖` and `1 − ‖ζ‖² ≤ 1`:
   `1 ≤ 2`).
 - `integrableOn_discKernel_right` (`z ∈ 𝔻`): by (★★), dominated by
   `C_z (1 + log 2 + |log ‖ζ − z‖|)`, integrable on `𝔻 ⊆ closedBall z 2` by
-  `OC.integrableOn_log_norm_sub_closedBall z (r := 2)` (`norm_sub_rev`).
+  `OC.integrableOn_log_norm_sub_closedBall z (by norm_num : (0 : ℝ) ≤ 2)` (signature
+  `(ζ : ℂ) {R : ℝ} (hR : 0 ≤ R)`; `norm_sub_rev`).
 
 ### 1.7 `isWeakLaplacian_discKernel`
 
@@ -258,6 +265,10 @@ by `discKernel_eq_kDisc` and `OC.kDisc_eq` (or directly) `4π K = log(1 − t) +
 - `‖z‖²(1 − ‖ζ‖²)²/D² ≤ (1/16)(16/9)(1 − ‖ζ‖²)² = (1/9)(1 − ‖ζ‖²)²`.
 So `4πK ≤ (−9/50 + 1/9)(1 − ‖ζ‖²)² = −(31/450)(1 − ‖ζ‖²)² ≤ −(1/16)(1 − ‖ζ‖²)²`, i.e.
 `K ≤ −(64π)⁻¹(1 − ‖ζ‖²)²` (numerically the best constant is `≈ 2.24/(64π)`).
+Note (rv3 F6): the computation uses only `|z| ≤ 1/4` and `ζ ∈ 𝔻`, `ζ ≠ z` (the bounds `D ∈ [3/4, 5/4]`
+and `t ≥ (3/5)(1 − ‖ζ‖²)` do not need `|ζ| ≥ 3/4`); the hypothesis `3/4 ≤ ‖ζ‖` only serves to
+exclude `ζ = z` (where Lean's `K(z, z) = (1 + ‖z‖²)/4π > 0`). The caller
+`lintegral_lt_top_of_ae_integrable` needs it only for `3/4 < ‖ζ‖`.
 
 ---
 
@@ -335,7 +346,7 @@ Let `ν = volume.restrict disc`, `ṽ = hv.1.mk` (strongly measurable, `ṽ = v`
    (`IsCompact.exists_bound_of_continuousOn` for `‖·‖` plus `max`); there
    `|ℙv(z)| ≤ π⁻¹ (2(1 − r)⁻² + 1) ‖v‖_{L¹(𝔻)}` (2.4 and `norm_integral_le_integral_norm`), so
    `IntegrableOn` on `L` (`Measure.integrableOn_of_bounded`). Conclude with
-   `locallyIntegrableOn_iff` / `IsOpen.locallyIntegrableOn_iff` (`isOpen_ball`).
+   `locallyIntegrableOn_iff` (hypothesis `IsLocallyClosed disc`: `isOpen_ball.isLocallyClosed`).
 3. For a test function `Φ` with `tsupport Φ ⊆ closedBall 0 r ⊆ 𝔻`, `r < 1`:
    `∫ ℙv ΔΦ = π⁻¹ ∫_x ∫_ζ v(ζ) P(x, ζ) ΔΦ(x) dν dx`; the integrand is integrable on
    `volume.prod ν` (bounded by `|v(ζ)| (2(1 − r)⁻² + 1) |ΔΦ(x)|`, `Integrable.mul_prod`), so by
@@ -393,23 +404,21 @@ with `Real.HolderConjugate.two_two`), via `integrable_prod_iff` and `lintegral_p
 
 ### 3.2 `Disc/Calculus.lean`: product rules, derivatives, elementary inequalities
 
-- **`laplacian_mul`** (`f, g` real, `C²` at `ζ`):
-  `Δ(fg)(ζ) = fΔg + gΔf + 2(Df(ζ)1 · Dg(ζ)1 + Df(ζ)I · Dg(ζ)I)`. Proof with the `OC` Wirtinger
-  calculus (`Δ = 4 lap`, `(lap φ z : ℂ) = dz (dbar (cplx φ)) z` for `C²` real `φ`, `OC.dz_dbar_cplx`):
-  `cplx (f g) = cplx f * cplx g`; `OC.dbar_mul`, then `OC.dz_mul` on both products (the functions
-  `dbar (cplx f)` etc. are differentiable at `ζ`: `OC.differentiableAt_dbar`,
-  `OC.differentiableAt_fderiv_of_contDiffAt`), `OC.dz_dbar_cplx`, and for real `f`,
-  `dz (cplx f) = conj (dbar (cplx f))` (`OC.dz_cplx_eq_conj_dbar`): the cross terms give
-  `lap(fg) = f lap g + g lap f + 2 Re(dz (cplx f) · dbar (cplx g))`. Finally
-  `dz (cplx f) = ½(Df 1 − i Df I)`, `dbar (cplx g) = ½(Dg 1 + i Dg I)` (`OC.dz`, `OC.dbar`,
-  `OC.fderiv_cplx`), so `2 Re(…) = ½(Df1·Dg1 + DfI·DgI)`; multiply by 4. (Alternative: Mathlib's
-  `laplacian_eq_iteratedFDeriv_complexPlane` and the Leibniz rule for `iteratedFDeriv`.) ~50 lines.
+- **Product rule.** There is no local product rule: use M01's
+  `BrOC.laplacian_mul (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
+  Δ (fun y ↦ f y * g y) x = f x * Δ g x + 2 * inner ℝ (gradient f x) (gradient g x) + g x * Δ f x`
+  (`E = ℂ`; `Foundations/Calculus.lean`, imported by `Disc/Calculus.lean`). The gradient term is
+  converted with Mathlib's `inner_gradient_left : ⟪∇f x, y⟫ = fderiv 𝕜 f x y` and `real_inner_comm`.
 - **`fderiv_comp_normSq_apply`**: `HasDerivAt.comp_hasFDerivAt` with `hasStrictFDerivAt_norm_sq`;
   `⟪ζ, h⟫_ℝ = ζ.re h.re + ζ.im h.im` (`Complex.inner`); compare `OC.dbar_cplx_comp_normSq`.
-- **`laplacian_comp_normSq_mul`**: `laplacian_mul` with `f = c ∘ ‖·‖²`:
-  `Δf = 4(c′(t) + t c″(t))` (`OC.lap_comp_normSq`, `OC.laplacian_eq_four_mul_lap`) and
-  `Df(ζ)1 · DΨ 1 + Df(ζ)I · DΨ I = 2c′(t)(ζ.re DΨ 1 + ζ.im DΨ I) = 2c′(t) DΨ(ζ)[ζ]`
-  (`fderiv_comp_normSq_apply`; `ζ = ζ.re • 1 + ζ.im • I`, linearity of `DΨ(ζ)`).
+- **`laplacian_comp_normSq_mul`**: `BrOC.laplacian_mul` (M01) with `f = c ∘ ‖·‖²` (`C²` at `ζ`:
+  `hc.comp (contDiff_norm_sq ℝ)`), `g = Ψ`, then `ring` to reorder the three terms:
+  `Δf = 4(c′(t) + t c″(t))` (`OC.lap_comp_normSq`, `OC.laplacian_eq_four_mul_lap`) and the cross term
+  `2⟪∇f(ζ), ∇Ψ(ζ)⟫ = 2 Df(ζ)[∇Ψ(ζ)]` (`inner_gradient_left`)
+  `= 4c′(t)(ζ.re (∇Ψ ζ).re + ζ.im (∇Ψ ζ).im)` (`fderiv_comp_normSq_apply` with `h = ∇Ψ(ζ)`)
+  `= 4c′(t) ⟪ζ, ∇Ψ(ζ)⟫_ℝ` (`Complex.inner : ⟪w, z⟫_ℝ = (z * conj w).re`, `Complex.mul_re`,
+  `Complex.conj_re`, `Complex.conj_im`, `ring`) `= 4c′(t) DΨ(ζ)[ζ]` (`real_inner_comm`,
+  `inner_gradient_left`).
   Check: `c(t) = t`, `Ψ = re` gives `Δ(x(x² + y²)) = 8x = 0 + 4x + 4x`. ✓
 - **`fderiv_log_normSq_apply`** (`g` holomorphic at `z`, `g z ≠ 0`):
   `log ‖g‖² = Real.log ∘ Complex.normSq ∘ g`; chain rule (`Real.hasDerivAt_log`,
@@ -573,7 +582,7 @@ with `S_s = OC.sFun (s²/4) (s²)` (so that `OC.bumpKernel s = OC.kernel (s²/4)
 - **`ae_measure_singleton_eq_zero`**: `ν = μ.restrict disc` is `σ`-finite (3.5). The diagonal
   `Δ = {(z, ζ) | z = ζ}` is measurable (`measurableSet_diagonal`). Tonelli
   (`lintegral_lintegral_swap`, or `Measure.prod_apply` both ways):
-  `∫⁻_{z ∈ 𝔻} ν {z} dA = ∫⁻ ζ, volume (disc ∩ {ζ}) dν = 0` (`Measure.measure_singleton`/`NoAtoms`
+  `∫⁻_{z ∈ 𝔻} ν {z} dA = ∫⁻ ζ, volume (disc ∩ {ζ}) dν = 0` (`MeasureTheory.measure_singleton`, via `NoAtoms`/`NullSingletonClass`
   for `volume` on `ℂ`). Hence `ν {z} = 0` for a.e. `z ∈ 𝔻` (`lintegral_eq_zero_iff`, measurability of
   `z ↦ ν {z}` by `measurable_measure_prodMk_left`), and for `z ∈ 𝔻`, `ν {z} = μ {z}`.
 - **`ae_integrableOn_log_norm_sub`**: for `n ≥ 2`, `R = 1 − 1/n`, `B = ball 0 R`, `μ B < ∞` (`hμ` with
@@ -623,11 +632,11 @@ with `S_s = OC.sFun (s²/4) (s²)` (so that `OC.bumpKernel s = OC.kernel (s²/4)
 - **`disc_decomposition_smooth`**: `Δv` is continuous on `U ⊇ closedBall 0 1` compact, so
   `Δv ≥ −4M` on `closedBall 0 1` for some `M ≥ 0`. Put `v₁ = v + M‖·‖²`, `v₂ = M‖·‖²` (both `C²` on `U`,
   `Δ(M‖·‖²) = 4M` by `OC.lap_const_mul_normSq` and `OC.laplacian_eq_four_mul_lap`), and
-  `μᵢ = (volume.restrict disc).withDensity (ofReal ∘ Δvᵢ)` (`Δv₁ = Δv + 4M ≥ 0`, `Δv₂ = 4M` on `𝔻`).
-  * `IsWeakLaplacian disc vᵢ μᵢ` (`isWeakLaplacian_withDensity_of_contDiffOn`): local integrability (continuous on `𝔻`); for a test function `Φ`,
-    `∫ vᵢ ΔΦ = ∫ Δvᵢ Φ` (`OC.integral_mul_laplacian_of_contDiffOn hU`) `= ∫_𝔻 Δvᵢ Φ`
-    (`Φ = 0` off `𝔻`) `= ∫ Φ dμᵢ` (`integral_withDensity_eq_integral_smul₀`, `ENNReal.toReal_ofReal`
-    with `Δvᵢ ≥ 0` on `𝔻`). Local finiteness of `μᵢ`: bounded density.
+  `μᵢ = volume.withDensity (disc.indicator (ofReal ∘ Δvᵢ)) = (volume.restrict disc).withDensity (ofReal ∘ Δvᵢ)`
+  (`withDensity_indicator measurableSet_ball`; `Δv₁ = Δv + 4M ≥ 0`, `Δv₂ = 4M` on `𝔻`).
+  * `IsWeakLaplacian disc vᵢ μᵢ`: M02's `BrOC.isWeakLaplacian_of_contDiffOn isOpen_ball
+    (hvᵢ.mono (ball_subset_closedBall.trans hcl)) hposᵢ` (it only needs `C²` on `𝔻`). Local finiteness
+    of `μᵢ`: M02's `BrOC.withDensity_laplacian_lt_top isOpen_ball …` (or: bounded density).
   * `vᵢ ∈ L¹(𝔻)` (continuous on the compact closed disc).
   * Apply 5.1 to both, subtract a.e.: `v = (ℙv₁ − ℙv₂) + (𝕂μ₁ − 𝕂μ₂)`; `ℙ` is linear on `L¹(𝔻)`
     (`integral_sub`), and `𝕂μ₁(z) − 𝕂μ₂(z) = ∫_𝔻 K(z, ζ)(Δv(ζ) + 4M) − ∫_𝔻 K(z, ζ) 4M = ∫_𝔻 K(z, ζ) Δv(ζ)`
@@ -649,7 +658,8 @@ with `S_s = OC.sFun (s²/4) (s²)` (so that `OC.bumpKernel s = OC.kernel (s²/4)
      `= ∫_ζ Φ(ζ) dν` (1.5 for `ν`-a.e. `ζ ∈ 𝔻`) `= ∫ Φ dμ` (`setIntegral_eq_integral_of_forall_compl_eq_zero`).
 - **`lintegral_lt_top_of_ae_integrable`**: the set of good `z` in `ball 0 (1/4) ⊆ 𝔻` has full measure
   there and `volume (ball 0 (1/4)) > 0`, so there is `z₀`, `‖z₀‖ < 1/4`, with `K(z₀, ·) ∈ L¹(ν)`
-  (`Measure.exists_mem_of_measure_ne_zero_of_ae` / `ae_iff` + `measure_pos_of_nonempty_interior`).
+  (`Measure.exists_mem_of_measure_ne_zero_of_ae` / `ae_iff` + `Measure.measure_pos_of_nonempty_interior`,
+  `[IsOpenPosMeasure]`).
   Split `𝔻 = closedBall 0 (3/4) ∪ {3/4 < ‖ζ‖ < 1}`: on the first,
   `∫⁻ ofReal((1 − ‖ζ‖²)²) dμ ≤ μ(closedBall 0 (3/4)) < ∞` (`hμ`); on the second,
   `(1 − ‖ζ‖²)² ≤ 64π |K(z₀, ζ)|` (`discKernel_le_neg`), so `≤ ofReal(64π) ∫⁻ ‖K(z₀, ·)‖ₑ dν < ∞`.
@@ -681,19 +691,13 @@ namespace Disc
 
 /-! ## Product rules -/
 
-/-- **Product rule for the Laplacian** of real functions on `ℂ`:
-`Δ(fg) = f Δg + g Δf + 2 ⟨∇f, ∇g⟩`. -/
-theorem laplacian_mul {f g : ℂ → ℝ} {ζ : ℂ} (hf : ContDiffAt ℝ 2 f ζ) (hg : ContDiffAt ℝ 2 g ζ) :
-    Δ (fun w ↦ f w * g w) ζ =
-      f ζ * Δ g ζ + g ζ * Δ f ζ +
-        2 * (fderiv ℝ f ζ 1 * fderiv ℝ g ζ 1 + fderiv ℝ f ζ I * fderiv ℝ g ζ I) := sorry
-
 /-- The derivative of `w ↦ c(|w|²)`: `D[c(|·|²)](ζ)[h] = 2 c′(|ζ|²) ⟨ζ, h⟩`. -/
 theorem fderiv_comp_normSq_apply {c : ℝ → ℝ} {ζ : ℂ} (hc : DifferentiableAt ℝ c (‖ζ‖ ^ 2))
     (h : ℂ) :
     fderiv ℝ (fun w ↦ c (‖w‖ ^ 2)) ζ h = 2 * deriv c (‖ζ‖ ^ 2) * (ζ.re * h.re + ζ.im * h.im) := sorry
 
-/-- **Radial factor times a function**:
+/-- **Radial factor times a function** (M01's product rule `BrOC.laplacian_mul` with
+`f = c(|·|²)`):
 `Δ(c(|ζ|²) Ψ) = c ΔΨ + 4 (c′ + |ζ|² c″) Ψ + 4 c′ DΨ(ζ)[ζ]`. -/
 theorem laplacian_comp_normSq_mul {c : ℝ → ℝ} {Ψ : ℂ → ℝ} {ζ : ℂ} (hc : ContDiff ℝ 2 c)
     (hΨ : ContDiffAt ℝ 2 Ψ ζ) :
@@ -1162,16 +1166,10 @@ theorem harmonicProj_ae_eq_self {h : ℂ → ℝ} (hh : IntegrableOn h disc)
     (hΔ : IsWeakLaplacian disc h 0) :
     ∀ᵐ z ∂(volume.restrict disc), harmonicProj h z = h z := sorry
 
-/-- A function that is `C²` on a neighbourhood of the closed disc with `Δv ≥ 0` on `𝔻` satisfies
-`Δv = (Δv) dA` on `𝔻` weakly (integration by parts, `OC.integral_mul_laplacian_of_contDiffOn`). -/
-theorem isWeakLaplacian_withDensity_of_contDiffOn {v : ℂ → ℝ} {U : Set ℂ} (hU : IsOpen U)
-    (hcl : closedBall (0 : ℂ) 1 ⊆ U) (hv : ContDiffOn ℝ 2 v U) (hpos : ∀ ζ ∈ disc, 0 ≤ Δ v ζ) :
-    IsWeakLaplacian disc v
-      ((volume.restrict disc).withDensity fun ζ ↦ ENNReal.ofReal (Δ v ζ)) := sorry
-
 /-- **The decomposition for smooth `v`** (p. 582, "for smooth `v`"; `Δv` of any sign): if `v` is
 `C²` on a neighbourhood of the closed disc, then `v = ℙ[v] + ∫_𝔻 K(·, ζ) Δv(ζ) dA(ζ)` a.e. on `𝔻`
-(apply `disc_decomposition` to `v + M|z|²` and `M|z|²`). -/
+(apply `disc_decomposition` to `v + M|z|²` and `M|z|²`, with M02's
+`BrOC.isWeakLaplacian_of_contDiffOn`). -/
 theorem disc_decomposition_smooth {v : ℂ → ℝ} {U : Set ℂ} (hU : IsOpen U)
     (hcl : closedBall (0 : ℂ) 1 ⊆ U) (hv : ContDiffOn ℝ 2 v U) :
     ∀ᵐ z ∂(volume.restrict disc),
@@ -1294,32 +1292,25 @@ lists E-01, E-11, E-12 (M13), E-23 for these pages; the entries below confirm an
   `L²(𝔻, (1 − |ζ|²) dA)`) with cited kernel estimates; listed in README §4. Remark: with the stated
   estimates, `∫_𝔻 |1 − ζ̄z|⁻³ dA(z) ≍ (1 − |ζ|²)⁻¹`, so `‖u₂‖₁ ≍ ∫ (1 − |ζ|²)² dμ`, consistent with the
   claim.
-- **N12-12 (T).** p. 583, l. 762: "from which if follows" → "it follows" (= E-23).
+- **N12-12 (T).** p. 583, l. 762: "from which if follows" → "it follows" (= E-23). (Filed once: M13's
+  former N13-11 is the same item.)
+- **N12-13 (D; rv1 N0-6). The diagonal value of `K`.** `discKernel z z = (1 + |z|²)/4π` is a finite junk
+  value (`Real.log 0 = 0`; on paper `K(z, z) = −∞`). Hence `discSolution μ z` is junk at the atoms of `μ`
+  (and is the Bochner value `0` wherever `ζ ↦ K(z, ζ)` is not `μ`-integrable). Atoms are countable, so
+  only Lebesgue-a.e. statements about `𝕂[μ]` are meaningful; all statements of M12 are a.e. (no statement
+  at a fixed `z` without excluding atoms: `ae_measure_singleton_eq_zero`).
 
 ---
 
 ## 8. Requests
 
-- **Coordinator / M00 — `IsRadonOn` vs inline local finiteness (decision needed).** README §2.4 says
-  "a positive measure on `Ω`" is `IsRadonOn Ω μ`, and the task brief asks to use `BrOC.IsRadonOn` in
-  statements. The M12/M13 statements (including the comparator-listed `BrOC.disc_decomposition`) use
-  instead the weaker hypothesis `hμ : ∀ K : Set ℂ, IsCompact K → K ⊆ disc → μ K < ∞` (README §2.8,
-  minimal hypotheses): the field `measure_compl` (`μ 𝔻ᶜ = 0`) is never used, while local finiteness
-  is necessary (`v = 0`, `μ = ∞·δ₀` satisfies `IsWeakLaplacian disc 0 μ` in Lean's Bochner convention,
-  but `∫(1 − |ζ|²)² dμ = ∞`). A caller with `h : IsRadonOn disc μ` passes `h.lt_top_of_isCompact`.
-  If the coordinator prefers `IsRadonOn disc μ` for uniformity, replace `hμ` by `(hμ : IsRadonOn disc μ)`
-  and use `hμ.lt_top_of_isCompact` in the proofs (no other change). `theorem4_2` and
-  `l2_criterion_localMaximal` need no measure hypothesis at all.
-
-- **M00** (`Basic.lean`): M13 uses local copies `BrOC.Disc.bdist_disc_eq` and
-  `BrOC.Disc.localMaximal_disc_eq` (`Disc/Theorem42.lean`); if M00 provides `BrOC.bdist_disc`
-  (planned), the implementer of M13 may prove the local copy by it. No change to `Defs.lean` needed.
+- **M00/M01/M02**: none (M12 cites `BrOC.laplacian_mul` and `BrOC.isWeakLaplacian_of_contDiffOn`,
+  `BrOC.withDensity_laplacian_lt_top` with their current statements). No change to `Defs.lean` needed.
+- **README** (coordinator): §3 lists three files for M12; there are six (`Calculus`, `Kernel`,
+  `Projection`, `Flat`, `RegKernel`, `Decomposition`). Graph: `M12 ◄─ M00 M01 M02 OC`.
 - **M14, M15, M17**: use `disc_decomposition` (a.e.), `isWeakLaplacian_discSolution` (needs only
   `∫_𝔻 (1 − |ζ|²)² dμ < ∞`), `ae_integrable_discKernel`, `solution_memLp_iff`, `lemma4_1`,
-  `harmonicProj_bounded`, `abs_discKernel_le`. M17 (§5.3) needs the decomposition "at `0` of
-  `u ∘ φ_z`" (pointwise values): with our a.e. statements, M17 should derive its `Q[u]` formula
-  directly with the extended Green identity `integral_eq_integral_mul_laplacian_of_isFlat`
-  (flat functions such as `ζ ↦ |z|²(1 − |ζ|²)²/|1 − ζ̄z|²` qualify), or from `disc_decomposition`
-  plus a change of variables.
+  `harmonicProj_bounded`, `abs_discKernel_le`. (M17 derives its `Q[u]` formula directly with the
+  extended Green identity `integral_eq_integral_mul_laplacian_of_isFlat`, as proposed here; done.)
 - **M08**: `BrOC.Disc.schur_test_weighted` is general (any s-finite measure space) and can serve
   the weighted Schur test of Theorem 3.4 if convenient.
