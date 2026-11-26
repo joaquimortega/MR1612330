@@ -241,22 +241,32 @@ theorem laplacian_mul {f g : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (hg 
 
 /-! ## Green's symmetric identity -/
 
+section Integrable
+
+variable [MeasurableSpace E] [BorelSpace E] {Ω : Set E}
+
+/-- `u Φ` is integrable for `u ∈ L¹_loc(Ω)` and a continuous `Φ` with compact support in `Ω`
+(M02's statement, here so that M01's Green identity can use it). -/
+theorem integrable_mul_of_locallyIntegrableOn {u φ : E → ℝ} (hu : LocallyIntegrableOn u Ω)
+    (hφ : Continuous φ) (hφc : HasCompactSupport φ) (hφΩ : tsupport φ ⊆ Ω) :
+    Integrable fun x ↦ u x * φ x := by
+  have hK : IsCompact (tsupport φ) := hφc
+  have h1 : IntegrableOn u (tsupport φ) :=
+    hu.integrableOn_compact_subset hφΩ hK
+  have h2 : IntegrableOn (fun x ↦ u x * φ x) (tsupport φ) :=
+    h1.mul_continuousOn hφ.continuousOn hK
+  refine (integrableOn_iff_integrable_of_support_subset ?_).1 h2
+  intro x hx
+  exact subset_tsupport φ (right_ne_zero_of_mul hx)
+
+end Integrable
+
 /-- Integrability companion of Green's identity: a function continuous on an open set `U` times
 a continuous function with compact support in `U` is integrable. -/
 theorem integrable_mul_of_continuousOn [MeasurableSpace E] [BorelSpace E] {U : Set E}
     (hU : IsOpen U) {f φ : E → ℝ} (hf : ContinuousOn f U) (hφ : Continuous φ)
-    (hφc : HasCompactSupport φ) (hφU : tsupport φ ⊆ U) : Integrable fun x ↦ f x * φ x := by
-  have hc : Continuous fun x ↦ f x * φ x := by
-    rw [continuous_iff_continuousAt]
-    intro x
-    by_cases hx : x ∈ U
-    · exact ((hf.continuousAt (hU.mem_nhds hx)).mul hφ.continuousAt)
-    · have hx' : x ∉ tsupport φ := fun h => hx (hφU h)
-      have h0 : (fun y ↦ f y * φ y) =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
-        filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hx'] with y hy
-        simp [hy]
-      exact continuousAt_const.congr h0.symm
-  exact hc.integrable_of_hasCompactSupport (hφc.mul_left)
+    (hφc : HasCompactSupport φ) (hφU : tsupport φ ⊆ U) : Integrable fun x ↦ f x * φ x :=
+  integrable_mul_of_locallyIntegrableOn (hf.locallyIntegrableOn hU.measurableSet) hφ hφc hφU
 
 /-- Green's identity in one direction `v`: `∫ f ∂_v∂_vΦ = ∫ ∂_v∂_v f Φ` (two integrations by
 parts), for `f ∈ C²(U)`, `Φ ∈ C²_c` with `tsupport Φ ⊆ U`. -/

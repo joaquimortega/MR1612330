@@ -22,7 +22,8 @@ Lemma 4.1), with `ε = λ/8` after reducing to `λ ≤ 1/2`.
 
 ## Implementation notes
 
-* `rpow_setLIntegral_le` was moved to the top of the file (used by §1); statement unchanged.
+* `rpow_setLIntegral_le` was moved to the top of the file (used by §1); statement unchanged.  It is
+  M07's `lintegral_rpow_le_measure_mul` (`Basic.lean`) for `ℂ`.
 * `setLIntegral_one_add_log_rpow_le`: the integral `∫_0^R s (R/s)^{1/2} ds` is bounded by `R²`
   (instead of computed exactly), via the helper `mul_one_add_log_rpow_le`; same stated constant.
 * `lintegral_inner_u1_le`: the frozen hypothesis `ζ ∈ 𝔻` was not needed; dropped and `ζ` made
@@ -42,28 +43,8 @@ namespace Disc
 /-- **Hölder in `ζ`** (§3.5 of the paper): `(∫_B g dμ)^p ≤ μ(B)^{p−1} ∫_B g^p dμ`, `p ≥ 1`. -/
 theorem rpow_setLIntegral_le {p : ℝ} (hp : 1 ≤ p) (μ : Measure ℂ) (B : Set ℂ) {g : ℂ → ℝ≥0∞}
     (hg : AEMeasurable g (μ.restrict B)) :
-    (∫⁻ x in B, g x ∂μ) ^ p ≤ μ B ^ (p - 1) * ∫⁻ x in B, g x ^ p ∂μ := by
-  rcases hp.eq_or_lt with rfl | hp1
-  · simp
-  have hp0 : 0 < p := by linarith
-  have hpq := Real.HolderConjugate.conjExponent hp1
-  set q := Real.conjExponent p
-  have hq : 1 / q = 1 - 1 / p := by
-    have := hpq.inv_add_inv_eq_one
-    rw [one_div, one_div]; linarith
-  have hH := ENNReal.lintegral_mul_le_Lp_mul_Lq (μ.restrict B) hpq hg
-    (aemeasurable_const (b := (1 : ℝ≥0∞)))
-  simp only [Pi.mul_apply, mul_one, ENNReal.one_rpow, lintegral_const, Measure.restrict_apply_univ,
-    one_mul] at hH
-  calc (∫⁻ x in B, g x ∂μ) ^ p ≤ ((∫⁻ x in B, g x ^ p ∂μ) ^ (1 / p) * μ B ^ (1 / q)) ^ p :=
-        ENNReal.rpow_le_rpow hH hp0.le
-    _ = _ := by
-        rw [ENNReal.mul_rpow_of_nonneg _ _ hp0.le, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-          mul_comm (μ B ^ _) _]
-        congr 2
-        · field_simp
-          simp
-        · rw [hq]; field_simp
+    (∫⁻ x in B, g x ∂μ) ^ p ≤ μ B ^ (p - 1) * ∫⁻ x in B, g x ^ p ∂μ :=
+  lintegral_rpow_le_measure_mul μ B hg hp
 
 /-! ## §1 `μ*_λ` in the disc -/
 
