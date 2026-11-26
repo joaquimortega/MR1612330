@@ -142,7 +142,7 @@ the correction and who checked it.
 | M16 | `M16_Theorem52.md` | `Zeros/Random.lean` | Theorem 5.2 (random zeros); "(7) is the exact condition on the radii" | pp. 588–589 |
 | M17 | `M17_Theorem53.md` | `Zeros/Stability.lean`, `Zeros/Theorem53.lean` | §5.3: hyperbolic stability and subsequences for `𝒜_p`; Theorem 5.3 (`ℬ_p`) | pp. 589–590 |
 
-### Dependency graph (planned)
+### Dependency graph (direct imports)
 
 ```
 M00 ◄─ Mathlib
@@ -153,19 +153,19 @@ M04 ◄─ M03
 M05 ◄─ M00
 M06 ◄─ M00 M01 M04 M05
 M07 ◄─ M02 M05
-M08 ◄─ M01 M02 M05 M12
-M09 ◄─ M01 M02 M05 M06 M07 M08
-M10 ◄─ M01 M02 M05
-M11 ◄─ M02 M04
+M08 ◄─ M02 M05 M12
+M09 ◄─ M06 M07 M08
+M10 ◄─ M00 M02 M05
+M11 ◄─ M00 M02 M04
 M12 ◄─ M00 M01 M02 OC
-M13 ◄─ M00 M12
-M14 ◄─ M00 M09 M12 M13 OC
+M13 ◄─ M00 M12 OC
+M14 ◄─ M00 M09 M13 OC
 M15 ◄─ M00 M02 M09 M12 M14 OC
 M16 ◄─ M15
-M17 ◄─ M12 M14 M15
+M17 ◄─ M12 M14 M15 OC
 ```
 
-### Main results (planned names, `comparator/statements.lean`)
+### Main results (`comparator/statements.lean`)
 
 | Paper | Lean |
 |---|---|

@@ -4,6 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import BrunaOrtegaCerda.Defs
+import BrunaOrtegaCerda.Ball.Necessity
+import BrunaOrtegaCerda.Ball.Potential
+import BrunaOrtegaCerda.Ball.Carleson
+import BrunaOrtegaCerda.Ball.Green
+import BrunaOrtegaCerda.WeakLaplacian
+import BrunaOrtegaCerda.Foundations.Fundamental
+import BrunaOrtegaCerda.Foundations.Mollifier
+import BrunaOrtegaCerda.Foundations.Radial
+import BrunaOrtegaCerda.Foundations.Calculus
 import BrunaOrtegaCerda.Basic
 import BrunaOrtegaCerda.MeanValue
 import BrunaOrtegaCerda.Domain.Distance
