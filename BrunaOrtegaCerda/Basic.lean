@@ -133,14 +133,38 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- A ball is a `C²` domain, with defining function `ρ(x) = ‖x − c‖² − r²` (for `r ≤ 0` the ball
 is empty, a `C²` domain with `ρ ≡ 1`). -/
-theorem isC2Domain_ball (c : E) (r : ℝ) : IsC2Domain (ball c r) :=
-  sorry
+theorem isC2Domain_ball (c : E) (r : ℝ) : IsC2Domain (ball c r) := by
+  rcases le_or_gt r 0 with hr | hr
+  · rw [Metric.ball_eq_empty.2 hr]
+    refine ⟨Bornology.isBounded_empty, fun _ => 1, contDiff_const, by ext x; simp, ?_⟩
+    intro x hx
+    simp at hx
+  · have hρ : ∀ x : E, HasFDerivAt (fun x : E => ‖x - c‖ ^ 2 - r ^ 2)
+        (2 • (innerSL ℝ (x - c))) x := fun x => by
+      have := ((hasFDerivAt_id x).sub_const c).norm_sq.sub_const (r ^ 2)
+      simpa using this
+    refine ⟨Metric.isBounded_ball, fun x => ‖x - c‖ ^ 2 - r ^ 2, ?_, ?_, ?_⟩
+    · exact ((contDiff_norm_sq ℝ).comp (contDiff_id.sub contDiff_const)).sub contDiff_const
+    · ext x
+      simp only [mem_ball, dist_eq_norm, mem_ofPred_eq, sub_neg]
+      exact (sq_lt_sq₀ (norm_nonneg _) hr.le).symm
+    · intro x hx h0
+      have h1 := (hρ x).fderiv
+      rw [h0] at h1
+      have h2 := congrArg (fun L : E →L[ℝ] ℝ => L (x - c)) h1
+      simp only [zero_apply, smul_apply, innerSL_apply_apply,
+        real_inner_self_eq_norm_sq, nsmul_eq_mul] at h2
+      have : x = c := sub_eq_zero.1 (norm_eq_zero.1
+        (pow_eq_zero_iff two_ne_zero |>.1 (by push_cast at h2; linarith)))
+      subst this
+      simp at hx
+      nlinarith
 
 end C2
 
 /-- The unit disc is a `C²` domain. -/
-theorem isC2Domain_disc : IsC2Domain disc :=
-  sorry
+theorem isC2Domain_disc : IsC2Domain disc := by
+  exact isC2Domain_ball 0 1
 
 /-! ## Radon measures on `Ω` -/
 
@@ -148,26 +172,32 @@ section Radon
 
 variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E] {Ω Ω' : Set E} {μ ν : Measure E}
 
-theorem IsRadonOn.ae_mem (h : IsRadonOn Ω μ) : ∀ᵐ x ∂μ, x ∈ Ω :=
-  sorry
+theorem IsRadonOn.ae_mem (h : IsRadonOn Ω μ) : ∀ᵐ x ∂μ, x ∈ Ω := by
+  rw [ae_iff]
+  exact h.measure_compl
 
-theorem isRadonOn_zero (Ω : Set E) : IsRadonOn Ω (0 : Measure E) :=
-  sorry
+theorem isRadonOn_zero (Ω : Set E) : IsRadonOn Ω (0 : Measure E) := by
+  exact ⟨by simp, fun K _ _ => by simp⟩
 
-theorem IsRadonOn.add (hμ : IsRadonOn Ω μ) (hν : IsRadonOn Ω ν) : IsRadonOn Ω (μ + ν) :=
-  sorry
+theorem IsRadonOn.add (hμ : IsRadonOn Ω μ) (hν : IsRadonOn Ω ν) : IsRadonOn Ω (μ + ν) := by
+  refine ⟨by simp [hμ.measure_compl, hν.measure_compl], fun K hK hKΩ => ?_⟩
+  rw [add_apply]
+  exact ENNReal.add_lt_top.2 ⟨hμ.lt_top_of_isCompact K hK hKΩ, hν.lt_top_of_isCompact K hK hKΩ⟩
 
-theorem IsRadonOn.smul (hμ : IsRadonOn Ω μ) (c : ℝ≥0) : IsRadonOn Ω ((c : ℝ≥0∞) • μ) :=
-  sorry
+theorem IsRadonOn.smul (hμ : IsRadonOn Ω μ) (c : ℝ≥0) : IsRadonOn Ω ((c : ℝ≥0∞) • μ) := by
+  refine ⟨by simp [hμ.measure_compl], fun K hK hKΩ => ?_⟩
+  rw [smul_apply, smul_eq_mul]
+  exact ENNReal.mul_lt_top ENNReal.coe_lt_top (hμ.lt_top_of_isCompact K hK hKΩ)
 
 /-- Restriction of a Radon measure on `Ω` to a measurable subset `Ω' ⊆ Ω`. -/
 theorem IsRadonOn.restrict (h : IsRadonOn Ω μ) (hΩ' : MeasurableSet Ω') (hsub : Ω' ⊆ Ω) :
-    IsRadonOn Ω' (μ.restrict Ω') :=
-  sorry
+    IsRadonOn Ω' (μ.restrict Ω') := by
+  refine ⟨by rw [Measure.restrict_apply hΩ'.compl]; simp, fun K hK hKΩ => ?_⟩
+  exact (Measure.restrict_apply_le _ _).trans_lt (h.lt_top_of_isCompact K hK (hKΩ.trans hsub))
 
 theorem IsRadonOn.measure_closedBall_lt_top [ProperSpace E] (h : IsRadonOn Ω μ) {x : E} {r : ℝ}
-    (hx : closedBall x r ⊆ Ω) : μ (closedBall x r) < ∞ :=
-  sorry
+    (hx : closedBall x r ⊆ Ω) : μ (closedBall x r) < ∞ := by
+  exact h.lt_top_of_isCompact _ (isCompact_closedBall x r) hx
 
 /-- A Radon measure on an open subset of a proper space is `σ`-finite. -/
 theorem IsRadonOn.sigmaFinite [ProperSpace E] [OpensMeasurableSpace E] (h : IsRadonOn Ω μ)
@@ -191,27 +221,31 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Measurabl
 
 /-- `μ*_λ(x)` is monotone in `λ` (since `δ(x) ≥ 0`). -/
 theorem localMaximal_mono (Ω : Set E) (μ : Measure E) (x : E) {lam lam' : ℝ} (h : lam ≤ lam') :
-    localMaximal Ω lam μ x ≤ localMaximal Ω lam' μ x :=
-  sorry
+    localMaximal Ω lam μ x ≤ localMaximal Ω lam' μ x := by
+  have : lam * bdist Ω x ≤ lam' * bdist Ω x :=
+    mul_le_mul_of_nonneg_right h (Metric.infDist_nonneg)
+  exact biSup_mono fun r hr => ⟨hr.1, hr.2.trans this⟩
 
 /-- `T_λ μ(x)` is monotone in `λ` (since `δ(x) ≥ 0`). -/
 theorem localPotential_mono (Ω : Set E) (μ : Measure E) (x : E) {lam lam' : ℝ} (h : lam ≤ lam') :
-    localPotential Ω lam μ x ≤ localPotential Ω lam' μ x :=
-  sorry
+    localPotential Ω lam μ x ≤ localPotential Ω lam' μ x := by
+  have : lam * bdist Ω x ≤ lam' * bdist Ω x :=
+    mul_le_mul_of_nonneg_right h (Metric.infDist_nonneg)
+  exact lintegral_mono_set (Metric.ball_subset_ball this)
 
 variable [FiniteDimensional ℝ E] [BorelSpace E]
 
 /-- Integrated monotonicity of `μ*_λ` in `λ`: `∫_Ω (μ*_λ)^p ≤ ∫_Ω (μ*_{λ'})^p` for `λ ≤ λ'`. -/
 theorem lintegral_localMaximal_rpow_mono (Ω : Set E) (μ : Measure E) {p : ℝ} (hp : 0 ≤ p)
     {lam lam' : ℝ} (h : lam ≤ lam') :
-    ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localMaximal Ω lam' μ x ^ p :=
-  sorry
+    ∫⁻ x in Ω, localMaximal Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localMaximal Ω lam' μ x ^ p := by
+  exact lintegral_mono fun x => ENNReal.rpow_le_rpow (localMaximal_mono Ω μ x h) hp
 
 /-- Integrated monotonicity of `T_λ μ` in `λ`: `∫_Ω (T_λ μ)^p ≤ ∫_Ω (T_{λ'} μ)^p` for `λ ≤ λ'`. -/
 theorem lintegral_localPotential_rpow_mono (Ω : Set E) (μ : Measure E) {p : ℝ} (hp : 0 ≤ p)
     {lam lam' : ℝ} (h : lam ≤ lam') :
-    ∫⁻ x in Ω, localPotential Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localPotential Ω lam' μ x ^ p :=
-  sorry
+    ∫⁻ x in Ω, localPotential Ω lam μ x ^ p ≤ ∫⁻ x in Ω, localPotential Ω lam' μ x ^ p := by
+  exact lintegral_mono fun x => ENNReal.rpow_le_rpow (localPotential_mono Ω μ x h) hp
 
 end Mono
 
