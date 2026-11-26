@@ -67,8 +67,12 @@ variable {E : Type*} [NormedAddCommGroup E] {Ω : Set E} {x : E} {r : ℝ}
 /-- A closed ball of radius `r < δ(x)` around `x` lies in `Ω` (no hypothesis on `Ω`).
 (The general facts on `bdist` — Lipschitz, positivity, comparability — are in M05,
 `Domain/Distance.lean`.) -/
-theorem closedBall_subset_of_lt_bdist (h : r < bdist Ω x) : closedBall x r ⊆ Ω :=
-  sorry
+theorem closedBall_subset_of_lt_bdist (h : r < bdist Ω x) : closedBall x r ⊆ Ω := by
+  intro y hy
+  by_contra hyΩ
+  have h1 : bdist Ω x ≤ dist x y := Metric.infDist_le_dist_of_mem hyΩ
+  have h2 : dist x y ≤ r := by rw [dist_comm]; exact mem_closedBall.1 hy
+  linarith
 
 end bdist
 
@@ -78,19 +82,48 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Nontrivial E]
 
 /-- The boundary distance in a ball: `δ(x) = r − |x − c|`. -/
 theorem bdist_ball (c : E) {r : ℝ} {x : E} (hx : x ∈ ball c r) :
-    bdist (ball c r) x = r - dist x c :=
-  sorry
+    bdist (ball c r) x = r - dist x c := by
+  have hr : 0 < r := lt_of_le_of_lt dist_nonneg (mem_ball.1 hx)
+  have hne : (ball c r)ᶜ.Nonempty := by
+    obtain ⟨v, hv⟩ := NormedSpace.exists_lt_norm ℝ E r
+    exact ⟨c + v, by simp [mem_ball, dist_eq_norm, not_lt, hv.le]⟩
+  apply le_antisymm
+  · obtain ⟨e, he⟩ : ∃ e : E, ‖e‖ = 1 ∧ x - c = dist x c • e := by
+      by_cases hxc : x = c
+      · obtain ⟨e, he⟩ := NormedSpace.sphere_nonempty (E := E) (x := (0 : E)) (r := 1) |>.2
+          zero_le_one
+        refine ⟨e, by simpa using he, by simp [hxc]⟩
+      · refine ⟨‖x - c‖⁻¹ • (x - c), ?_, ?_⟩
+        · rw [norm_smul, norm_inv, norm_norm,
+            inv_mul_cancel₀ (norm_ne_zero_iff.2 (sub_ne_zero.2 hxc))]
+        · rw [smul_smul, dist_eq_norm, mul_inv_cancel₀ (norm_ne_zero_iff.2 (sub_ne_zero.2 hxc)),
+            one_smul]
+    obtain ⟨he1, he2⟩ := he
+    have hy : c + r • e ∉ ball c r := by
+      simp [mem_ball, dist_eq_norm, norm_smul, he1, abs_of_pos hr]
+    refine (Metric.infDist_le_dist_of_mem hy).trans (le_of_eq ?_)
+    have : x - (c + r • e) = (dist x c - r) • e := by
+      rw [sub_smul, ← he2]; abel
+    rw [dist_eq_norm, this, norm_smul, he1, mul_one, Real.norm_eq_abs,
+      abs_of_nonpos (by linarith [mem_ball.1 hx])]
+    ring
+  · rw [bdist]
+    refine (Metric.le_infDist hne).2 fun y hy => ?_
+    have h1 : r ≤ dist y c := by simpa [mem_ball, not_lt] using hy
+    have := dist_triangle y x c
+    rw [dist_comm x y]
+    linarith [dist_comm x y, dist_triangle_left y c x, dist_comm y x]
 
 /-- The boundary distance in the unit ball: `δ(x) = 1 − ‖x‖`. -/
 theorem bdist_ball_zero_one {x : E} (hx : x ∈ ball (0 : E) 1) :
-    bdist (ball (0 : E) 1) x = 1 - ‖x‖ :=
-  sorry
+    bdist (ball (0 : E) 1) x = 1 - ‖x‖ := by
+  simpa using bdist_ball (0 : E) hx
 
 end bdistBall
 
 /-- The boundary distance in the unit disc: `δ(z) = 1 − |z|`. -/
-theorem bdist_disc {z : ℂ} (hz : z ∈ disc) : bdist disc z = 1 - ‖z‖ :=
-  sorry
+theorem bdist_disc {z : ℂ} (hz : z ∈ disc) : bdist disc z = 1 - ‖z‖ := by
+  simpa using bdist_ball_zero_one (E := ℂ) hz
 
 /-! ## `C²` domains -/
 
