@@ -1720,6 +1720,13 @@ printed text wherever the print is right. Here "Printed" cannot be quoted from t
 - *Change (approved by the coordinator).* `hfin` dropped (statement strengthened); its caller
   `exists_continuousOn_ae_eq` updated. Found by the implementation agent of T23.
 
+### I-03. `Disc.lintegral_inner_u1_le` (M13, `Disc/Theorem42.lean`): unnecessary hypothesis
+
+- *Problem.* The frozen helper assumed `ζ ∈ 𝔻`; the estimate holds for every `ζ` (for `|ζ| ≥ 1` the domain of
+  integration is empty), and the proof used the hypothesis only through a step that does not need it.
+- *Change (approved by the coordinator).* Hypothesis dropped, `ζ` explicit; the caller in `lintegral_u1_le`
+  updated. Found by the implementation agent of T19.
+
 Empty: the implementation phase has not started. Issues found while proving the frozen statements will be logged
 here as I-entries (as in the companion projects); paper-level findings of that phase will also be added to, or
 update, the entries above.
