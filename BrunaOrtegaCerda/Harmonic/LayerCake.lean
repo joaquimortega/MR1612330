@@ -151,6 +151,47 @@ theorem lintegral_rpow_eq_lintegral_meas_lt {α : Type*} [MeasurableSpace α] {�
 
 /-! ## §3. `L^p` duality for `ℝ≥0∞`-valued functions -/
 
+/-- The truncations `1_{S_k} min(h, k)` (`S_k = spanningSets μ k`) increase to `h`. -/
+private theorem iSup_indicator_spanningSets_min {α : Type*} [MeasurableSpace α] (μ : Measure α)
+    [SigmaFinite μ] (h : α → ℝ≥0∞) (x : α) :
+    ⨆ k : ℕ, (spanningSets μ k).indicator (fun x ↦ min (h x) (k : ℝ≥0∞)) x = h x := by
+  refine le_antisymm (iSup_le fun k ↦ ?_) ?_
+  · by_cases hx : x ∈ spanningSets μ k
+    · rw [indicator_of_mem hx]; exact min_le_left _ _
+    · rw [indicator_of_notMem hx]; exact zero_le
+  obtain ⟨k₀, hk₀⟩ : ∃ k₀, x ∈ spanningSets μ k₀ := by
+    have : x ∈ ⋃ k, spanningSets μ k := by rw [iUnion_spanningSets]; trivial
+    exact Set.mem_iUnion.1 this
+  have h1 : h x = ⨆ k : ℕ, min (h x) (k : ℝ≥0∞) := by
+    rw [← inf_iSup_eq, ENNReal.iSup_natCast]
+    exact (inf_top_eq (h x)).symm
+  rw [h1]
+  refine iSup_le fun k ↦ ?_
+  have hxm : x ∈ spanningSets μ (max k k₀) := monotone_spanningSets μ (le_max_right _ _) hk₀
+  calc min (h x) (k : ℝ≥0∞) ≤ min (h x) ((max k k₀ : ℕ) : ℝ≥0∞) :=
+        min_le_min le_rfl (by exact_mod_cast le_max_left _ _)
+    _ = (spanningSets μ (max k k₀)).indicator (fun x ↦ min (h x) ((max k k₀ : ℕ) : ℝ≥0∞)) x :=
+        by rw [indicator_of_mem hxm]
+    _ ≤ _ := le_iSup (fun k : ℕ ↦
+        (spanningSets μ k).indicator (fun x ↦ min (h x) (k : ℝ≥0∞)) x) _
+
+/-- If `a < ∞` and `a ≤ K a^{1/q}` with `p⁻¹ + q⁻¹ = 1` (`p, q > 0`), then `a^{1/p} ≤ K`. -/
+private theorem rpow_le_of_le_mul_rpow {p q : ℝ} (hp0 : 0 < p) (hq0 : 0 < q)
+    (hinv : p⁻¹ + q⁻¹ = 1) {a K : ℝ≥0∞} (hfin : a < ∞) (hab : a ≤ K * a ^ (1 / q)) :
+    a ^ (1 / p) ≤ K := by
+  by_cases h0 : a = 0
+  · rw [h0, ENNReal.zero_rpow_of_pos (by positivity)]; exact zero_le
+  · have hne : a ≠ ∞ := hfin.ne
+    have hsplit : a = a ^ (1 / p) * a ^ (1 / q) := by
+      rw [← ENNReal.rpow_add _ _ h0 hne, one_div, one_div, hinv, ENNReal.rpow_one]
+    have hq0' : a ^ (1 / q) ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.2 h0) hne).ne'
+    have hqt : a ^ (1 / q) ≠ ∞ :=
+      (ENNReal.rpow_lt_top_of_nonneg (by positivity) hne).ne
+    have hab' : a ^ (1 / p) * a ^ (1 / q) ≤ K * a ^ (1 / q) :=
+      hsplit.symm.le.trans hab
+    rw [mul_comm K, mul_comm (a ^ (1 / p))] at hab'
+    exact (ENNReal.mul_le_mul_iff_right hq0' hqt).1 hab'
+
 /-- `L^p` duality, the direction needed: if `∫ h g ≤ K ‖g‖_q` for every measurable `g ≥ 0` with
 `‖g‖_q < ∞`, then `‖h‖_p ≤ K` (`1/p + 1/q = 1`).  No finiteness of `‖h‖_p` is assumed: the proof
 tests against truncations of `h ^ (p - 1)`. -/
@@ -181,22 +222,7 @@ theorem lintegral_rpow_le_of_forall_lintegral_mul_le {α : Type*} [MeasurableSpa
       simp only [hkdef, indicator_of_mem hx, indicator_of_mem hxb]
       exact min_le_min le_rfl (by exact_mod_cast hab)
     · simp only [hkdef, indicator_of_notMem hx]; exact zero_le
-  have hk_sup : ∀ x, ⨆ k, hk k x = h x := by
-    intro x
-    refine le_antisymm (iSup_le fun k ↦ hk_le k x) ?_
-    obtain ⟨k₀, hk₀⟩ : ∃ k₀, x ∈ spanningSets μ k₀ := by
-      have : x ∈ ⋃ k, spanningSets μ k := by rw [iUnion_spanningSets]; trivial
-      exact Set.mem_iUnion.1 this
-    have h1 : h x = ⨆ k : ℕ, min (h x) (k : ℝ≥0∞) := by
-      rw [← inf_iSup_eq, ENNReal.iSup_natCast]
-      exact (inf_top_eq (h x)).symm
-    rw [h1]
-    refine iSup_le fun k ↦ ?_
-    have hxm : x ∈ spanningSets μ (max k k₀) := monotone_spanningSets μ (le_max_right _ _) hk₀
-    calc min (h x) (k : ℝ≥0∞) ≤ min (h x) ((max k k₀ : ℕ) : ℝ≥0∞) :=
-          min_le_min le_rfl (by exact_mod_cast le_max_left _ _)
-      _ = hk (max k k₀) x := by simp only [hkdef, indicator_of_mem hxm]
-      _ ≤ _ := le_iSup (fun k ↦ hk k x) _
+  have hk_sup : ∀ x, ⨆ k, hk k x = h x := iSup_indicator_spanningSets_min μ h
   have hrpow_iSup : ∀ (r : ℝ), 0 < r → ∀ u : ℕ → ℝ≥0∞, (⨆ k, u k) ^ r = ⨆ k, u k ^ r :=
     fun r hr u ↦ (ENNReal.orderIsoRpow r hr).map_iSup u
   set a : ℕ → ℝ≥0∞ := fun k ↦ ∫⁻ x, hk k x ^ p ∂μ
@@ -235,19 +261,7 @@ theorem lintegral_rpow_le_of_forall_lintegral_mul_le {α : Type*} [MeasurableSpa
       exact mul_le_mul' (hk_le k x) le_rfl
     have hH := H g hgm (by rw [hgint]; exact ha_fin k)
     rw [hgint] at hH
-    have hab : a k ≤ K * a k ^ (1 / q) := hlow.trans hH
-    by_cases h0 : a k = 0
-    · rw [h0, ENNReal.zero_rpow_of_pos (by positivity)]; exact zero_le
-    · have hne : a k ≠ ∞ := (ha_fin k).ne
-      have hsplit : a k = a k ^ (1 / p) * a k ^ (1 / q) := by
-        rw [← ENNReal.rpow_add _ _ h0 hne, one_div, one_div, hinv, ENNReal.rpow_one]
-      have hq0' : a k ^ (1 / q) ≠ 0 := (ENNReal.rpow_pos (pos_iff_ne_zero.2 h0) hne).ne'
-      have hqt : a k ^ (1 / q) ≠ ∞ :=
-        (ENNReal.rpow_lt_top_of_nonneg (by positivity) hne).ne
-      have hab' : a k ^ (1 / p) * a k ^ (1 / q) ≤ K * a k ^ (1 / q) :=
-        hsplit.symm.le.trans hab
-      rw [mul_comm K, mul_comm (a k ^ (1 / p))] at hab'
-      exact (ENNReal.mul_le_mul_iff_right hq0' hqt).1 hab'
+    exact rpow_le_of_le_mul_rpow hp0 (by linarith) hinv (ha_fin k) (hlow.trans hH)
   have hint : ∫⁻ x, h x ^ p ∂μ = ⨆ k, a k := by
     have hpt : ∀ x, h x ^ p = ⨆ k, hk k x ^ p := by
       intro x

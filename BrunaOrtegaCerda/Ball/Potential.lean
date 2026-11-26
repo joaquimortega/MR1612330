@@ -230,6 +230,71 @@ theorem lintegral_closedBall_enorm_ballGreen_le {η : ℝ} (hη : 0 < η) {y : E
           mul_le_mul' le_rfl (measure_mono (closedBall_subset_closedBall (by linarith)))
       _ = _ := by ring
 
+/-- The `y`-integral behind `integrable_ballGreen_mul_laplacian`: for `η > 0`,
+`∫_B ∫_{B̄(0, 1 − 2η)} |G(x, y)| dx dμ(y) < ∞` (split at `|y| = 1 − η`: there `μ` is finite and
+`∫ |G(·, y)| ≤ 9/(2n)`; near `∂B`, `∫_{B̄(0, 1 − 2η)} |G(·, y)| ≲ δ(y)` and `δ dμ` is Carleson). -/
+private theorem lintegral_lintegral_enorm_ballGreen_lt_top [Nontrivial E] {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ ball (0 : E) 1 → μ K < ∞)
+    (hcarl : IsCarlesonOn (ball (0 : E) 1)
+      (μ.withDensity fun y ↦ ENNReal.ofReal (bdist (ball (0 : E) 1) y)))
+    {η : ℝ} (hη : 0 < η) :
+    ∫⁻ y in ball (0 : E) 1, (∫⁻ x in closedBall (0 : E) (1 - 2 * η), ‖ballGreen x y‖ₑ) ∂μ < ∞ := by
+  set F : E → ℝ≥0∞ := fun y ↦ ∫⁻ x in closedBall (0 : E) (1 - 2 * η), ‖ballGreen x y‖ₑ
+  have hA₁B : closedBall (0 : E) (1 - η) ⊆ ball (0 : E) 1 := by
+    intro y hy
+    rw [mem_closedBall_zero_iff] at hy
+    rw [mem_ball_zero_iff]
+    linarith
+  have hsub : ball (0 : E) 1 ⊆ closedBall (0 : E) (1 - η) ∪
+      (ball (0 : E) 1 \ closedBall (0 : E) (1 - η)) := by
+    intro y hy
+    by_cases h : y ∈ closedBall (0 : E) (1 - η)
+    · exact Or.inl h
+    · exact Or.inr ⟨hy, h⟩
+  have h1 : ∫⁻ y in closedBall (0 : E) (1 - η), F y ∂μ < ∞ := by
+    calc ∫⁻ y in closedBall (0 : E) (1 - η), F y ∂μ
+        ≤ ∫⁻ _ in closedBall (0 : E) (1 - η), ENNReal.ofReal (9 / (2 * finrank ℝ E)) ∂μ := by
+          refine setLIntegral_mono' measurableSet_closedBall fun y hy ↦ ?_
+          have hyB := hA₁B hy
+          refine le_trans (lintegral_mono_set ?_) (lintegral_enorm_ballGreen_le hyB)
+          intro x hx
+          rw [mem_closedBall_zero_iff] at hx
+          rw [mem_ball_zero_iff]
+          linarith
+      _ = ENNReal.ofReal (9 / (2 * finrank ℝ E)) * μ (closedBall (0 : E) (1 - η)) :=
+          setLIntegral_const _ _
+      _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+          (hμ _ (isCompact_closedBall _ _) hA₁B)
+  have h2 : ∫⁻ y in ball (0 : E) 1 \ closedBall (0 : E) (1 - η), F y ∂μ < ∞ := by
+    set c : ℝ≥0∞ := volume (closedBall (0 : E) 1) * ENNReal.ofReal (2 / sphereArea E) *
+      ENNReal.ofReal η ^ (-(finrank ℝ E : ℝ)) with hc
+    have hcfin : c ≠ ∞ := by
+      rw [hc, ENNReal.ofReal_rpow_of_pos hη]
+      exact ENNReal.mul_ne_top (ENNReal.mul_ne_top (measure_closedBall_lt_top.ne)
+        ENNReal.ofReal_ne_top) ENNReal.ofReal_ne_top
+    calc ∫⁻ y in ball (0 : E) 1 \ closedBall (0 : E) (1 - η), F y ∂μ
+        ≤ ∫⁻ y in ball (0 : E) 1 \ closedBall (0 : E) (1 - η),
+            c * ENNReal.ofReal (bdist (ball (0 : E) 1) y) ∂μ := by
+          refine setLIntegral_mono' (measurableSet_ball.diff measurableSet_closedBall)
+            fun y hy ↦ ?_
+          have hy1 : ‖y‖ < 1 := by simpa using hy.1
+          have hy2 : 1 - η < ‖y‖ := by
+            have := hy.2
+            rw [mem_closedBall_zero_iff, not_le] at this
+            exact this
+          rw [bdist_ball_zero_one hy.1]
+          exact lintegral_closedBall_enorm_ballGreen_le hη hy1.le hy2
+      _ = c * ∫⁻ y in ball (0 : E) 1 \ closedBall (0 : E) (1 - η),
+            ENNReal.ofReal (bdist (ball (0 : E) 1) y) ∂μ := lintegral_const_mul' _ _ hcfin
+      _ ≤ c * ∫⁻ y in ball (0 : E) 1, ENNReal.ofReal (bdist (ball (0 : E) 1) y) ∂μ :=
+          mul_le_mul' le_rfl (lintegral_mono_set sdiff_subset)
+      _ < ∞ := ENNReal.mul_lt_top hcfin.lt_top (lintegral_bdist_lt_top_of_isCarlesonOn hcarl)
+  calc ∫⁻ y in ball (0 : E) 1, F y ∂μ
+      ≤ ∫⁻ y in closedBall (0 : E) (1 - η) ∪ (ball (0 : E) 1 \ closedBall (0 : E) (1 - η)),
+          F y ∂μ := lintegral_mono_set hsub
+    _ ≤ _ + _ := lintegral_union_le _ _ _
+    _ < ∞ := ENNReal.add_lt_top.2 ⟨h1, h2⟩
+
 /-- **Integrability for Fubini**: if `δ dμ` is Carleson and `μ` is finite on the compact subsets
 of `B`, then `(x, y) ↦ G(x, y) ΔΦ(x)` is integrable for `dx × μ|_B`, for every test function `Φ`
 on `B` (split `y` into `|y| ≤ 1 − η`, where `μ` is finite and `∫|G(·, y)| ≤ 9/(2n)`, and
@@ -258,61 +323,7 @@ theorem integrable_ballGreen_mul_laplacian [Nontrivial E] {μ : Measure E}
   set F : E → ℝ≥0∞ := fun y ↦ ∫⁻ x in closedBall (0 : E) (1 - 2 * η), ‖ballGreen x y‖ₑ
   have hmeas : Measurable (Function.uncurry fun x y ↦ ballGreen x y * Δ Φ x) :=
     measurable_ballGreen.mul (hΔc.measurable.comp measurable_fst)
-  have hFfin : ∫⁻ y in ball (0 : E) 1, F y ∂μ < ∞ := by
-    have hA₁B : closedBall (0 : E) (1 - η) ⊆ ball (0 : E) 1 := by
-      intro y hy
-      rw [mem_closedBall_zero_iff] at hy
-      rw [mem_ball_zero_iff]
-      linarith
-    have hsub : ball (0 : E) 1 ⊆ closedBall (0 : E) (1 - η) ∪
-        (ball (0 : E) 1 \ closedBall (0 : E) (1 - η)) := by
-      intro y hy
-      by_cases h : y ∈ closedBall (0 : E) (1 - η)
-      · exact Or.inl h
-      · exact Or.inr ⟨hy, h⟩
-    have h1 : ∫⁻ y in closedBall (0 : E) (1 - η), F y ∂μ < ∞ := by
-      calc ∫⁻ y in closedBall (0 : E) (1 - η), F y ∂μ
-          ≤ ∫⁻ _ in closedBall (0 : E) (1 - η), ENNReal.ofReal (9 / (2 * finrank ℝ E)) ∂μ := by
-            refine setLIntegral_mono' measurableSet_closedBall fun y hy ↦ ?_
-            have hyB := hA₁B hy
-            refine le_trans (lintegral_mono_set ?_) (lintegral_enorm_ballGreen_le hyB)
-            intro x hx
-            rw [mem_closedBall_zero_iff] at hx
-            rw [mem_ball_zero_iff]
-            linarith
-        _ = ENNReal.ofReal (9 / (2 * finrank ℝ E)) * μ (closedBall (0 : E) (1 - η)) :=
-            setLIntegral_const _ _
-        _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-            (hμ _ (isCompact_closedBall _ _) hA₁B)
-    have h2 : ∫⁻ y in ball (0 : E) 1 \ closedBall (0 : E) (1 - η), F y ∂μ < ∞ := by
-      set c : ℝ≥0∞ := volume (closedBall (0 : E) 1) * ENNReal.ofReal (2 / sphereArea E) *
-        ENNReal.ofReal η ^ (-(finrank ℝ E : ℝ)) with hc
-      have hcfin : c ≠ ∞ := by
-        rw [hc, ENNReal.ofReal_rpow_of_pos hη]
-        exact ENNReal.mul_ne_top (ENNReal.mul_ne_top (measure_closedBall_lt_top.ne)
-          ENNReal.ofReal_ne_top) ENNReal.ofReal_ne_top
-      calc ∫⁻ y in ball (0 : E) 1 \ closedBall (0 : E) (1 - η), F y ∂μ
-          ≤ ∫⁻ y in ball (0 : E) 1 \ closedBall (0 : E) (1 - η),
-              c * ENNReal.ofReal (bdist (ball (0 : E) 1) y) ∂μ := by
-            refine setLIntegral_mono' (measurableSet_ball.diff measurableSet_closedBall)
-              fun y hy ↦ ?_
-            have hy1 : ‖y‖ < 1 := by simpa using hy.1
-            have hy2 : 1 - η < ‖y‖ := by
-              have := hy.2
-              rw [mem_closedBall_zero_iff, not_le] at this
-              exact this
-            rw [bdist_ball_zero_one hy.1]
-            exact lintegral_closedBall_enorm_ballGreen_le hη hy1.le hy2
-        _ = c * ∫⁻ y in ball (0 : E) 1 \ closedBall (0 : E) (1 - η),
-              ENNReal.ofReal (bdist (ball (0 : E) 1) y) ∂μ := lintegral_const_mul' _ _ hcfin
-        _ ≤ c * ∫⁻ y in ball (0 : E) 1, ENNReal.ofReal (bdist (ball (0 : E) 1) y) ∂μ :=
-            mul_le_mul' le_rfl (lintegral_mono_set sdiff_subset)
-        _ < ∞ := ENNReal.mul_lt_top hcfin.lt_top (lintegral_bdist_lt_top_of_isCarlesonOn hcarl)
-    calc ∫⁻ y in ball (0 : E) 1, F y ∂μ
-        ≤ ∫⁻ y in closedBall (0 : E) (1 - η) ∪ (ball (0 : E) 1 \ closedBall (0 : E) (1 - η)),
-            F y ∂μ := lintegral_mono_set hsub
-      _ ≤ _ + _ := lintegral_union_le _ _ _
-      _ < ∞ := ENNReal.add_lt_top.2 ⟨h1, h2⟩
+  have hFfin := lintegral_lintegral_enorm_ballGreen_lt_top hμ hcarl hη
   refine ⟨hmeas.aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_eNorm, lintegral_prod_symm _ hmeas.eNorm.aemeasurable]
   simp only [Function.uncurry_apply_pair]

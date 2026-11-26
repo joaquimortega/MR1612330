@@ -469,6 +469,54 @@ theorem integral_approxKernel_mul_laplacian [Nontrivial E] {τ : ℝ} {y : E}
 
 /-! ### Pointwise bounds of the kernels -/
 
+/-- `|Γ_s(x − y)| ≤ K |x − y|^{2−n}` for `s/2 ≤ |x − y| ≤ s`, `n ≥ 2`, with
+`K = ((n − 2)σ_n)⁻¹ + 1` (for `n = 2`: `|log(|x − y|/s)| ≤ log 2 ≤ 1`). -/
+private theorem abs_fundSolLoc_sub_le (hn : 2 ≤ finrank ℝ E) {s : ℝ} (hs : 0 < s) {x y : E}
+    (hρ : s / 2 ≤ dist x y) (hρs : dist x y ≤ s) :
+    |fundSolLoc s (x - y)| ≤
+      ((((finrank ℝ E : ℝ) - 2) * sphereArea E)⁻¹ + 1) * dist x y ^ (2 - (finrank ℝ E : ℝ)) := by
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have hσ := sphereArea_pos (E := E)
+  have hρpos : 0 < dist x y := lt_of_lt_of_le (by positivity) hρ
+  set ρ := dist x y
+  have hnorm : ‖x - y‖ = ρ := (dist_eq_norm x y).symm
+  set K : ℝ := (((finrank ℝ E : ℝ) - 2) * sphereArea E)⁻¹ + 1 with hK
+  have hK0 : 1 ≤ K := by
+    have : 0 ≤ (((finrank ℝ E : ℝ) - 2) * sphereArea E)⁻¹ := by
+      have : (2 : ℝ) ≤ finrank ℝ E := by exact_mod_cast hn
+      apply inv_nonneg.2; apply mul_nonneg <;> linarith
+    linarith
+  by_cases h2 : finrank ℝ E = 2
+  · have hlog : |Real.log (ρ / s)| ≤ Real.log 2 := by
+      have h1 : ρ / s ≤ 1 := (div_le_one hs).2 hρs
+      have h2' : 1 / 2 ≤ ρ / s := by rw [le_div_iff₀ hs]; linarith
+      rw [abs_of_nonpos (Real.log_nonpos (by positivity) h1)]
+      have : Real.log (1 / 2) ≤ Real.log (ρ / s) := Real.log_le_log (by norm_num) h2'
+      rw [one_div, Real.log_inv] at this
+      linarith
+    have hl2 : Real.log 2 ≤ 1 := by
+      have := Real.log_two_lt_d9; linarith
+    have hexp : ρ ^ (2 - (finrank ℝ E : ℝ)) = 1 := by rw [h2]; norm_num
+    rw [hexp, mul_one]
+    simp only [fundSolLoc, h2, ↓reduceIte, fundSol_of_finrank_eq_two h2, ← dist_eq_norm]
+    rw [← sub_div, ← Real.log_div hρpos.ne' hs.ne', abs_div,
+      abs_of_pos (by positivity : 0 < 2 * Real.pi)]
+    rw [div_le_iff₀ (by positivity)]
+    have := Real.pi_gt_three
+    nlinarith [abs_nonneg (Real.log (ρ / s))]
+  · have hne : finrank ℝ E ≠ 2 := h2
+    have hn3 : (2 : ℝ) < finrank ℝ E := by
+      have : 2 < finrank ℝ E := lt_of_le_of_ne hn (Ne.symm hne)
+      exact_mod_cast this
+    simp only [fundSolLoc, hne, ↓reduceIte, sub_zero, fundSol]
+    rw [abs_div, abs_neg, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _),
+      abs_of_pos (by have : 0 < (finrank ℝ E : ℝ) - 2 := by linarith
+                     positivity), hnorm]
+    have : 0 ≤ ρ ^ (2 - (finrank ℝ E : ℝ)) := Real.rpow_nonneg hρpos.le _
+    rw [div_eq_inv_mul]
+    rw [hK]
+    nlinarith
+
 /-- `|r(x, y)| ≤ C s^{−2} |x − y|^{2−n}` for `|x − y| ≥ s/2`, `s = τδ(y) > 0` (`r = 0` for
 `|x − y| > s`). -/
 theorem exists_abs_remKernel_le (hn : 2 ≤ finrank ℝ E) :
@@ -479,7 +527,7 @@ theorem exists_abs_remKernel_le (hn : 2 ≤ finrank ℝ E) :
   obtain ⟨Cψ₀, hCψ⟩ := exists_unitCut_bound (E := E)
   set Cψ := max Cψ₀ 0
   have hσ := sphereArea_pos (E := E)
-  set K : ℝ := (((finrank ℝ E : ℝ) - 2) * sphereArea E)⁻¹ + 1 with hK
+  set K : ℝ := (((finrank ℝ E : ℝ) - 2) * sphereArea E)⁻¹ + 1
   have hK0 : 1 ≤ K := by
     have : 0 ≤ (((finrank ℝ E : ℝ) - 2) * sphereArea E)⁻¹ := by
       have : (2 : ℝ) ≤ finrank ℝ E := by exact_mod_cast hn
@@ -516,38 +564,8 @@ theorem exists_abs_remKernel_le (hn : 2 ≤ finrank ℝ E) :
       have h3 : 0 ≤ ρ ^ (1 - (finrank ℝ E : ℝ)) := Real.rpow_nonneg hρpos.le _
       rw [this]
       nlinarith
-    -- bound on Γ_s
-    have hΓs : |fundSolLoc s (x - y)| ≤ K * ρ ^ (2 - (finrank ℝ E : ℝ)) := by
-      by_cases h2 : finrank ℝ E = 2
-      · have hlog : |Real.log (ρ / s)| ≤ Real.log 2 := by
-          have h1 : ρ / s ≤ 1 := (div_le_one hs).2 hρs
-          have h2' : 1 / 2 ≤ ρ / s := by rw [le_div_iff₀ hs]; linarith
-          rw [abs_of_nonpos (Real.log_nonpos (by positivity) h1)]
-          have : Real.log (1 / 2) ≤ Real.log (ρ / s) := Real.log_le_log (by norm_num) h2'
-          rw [one_div, Real.log_inv] at this
-          linarith
-        have hl2 : Real.log 2 ≤ 1 := by
-          have := Real.log_two_lt_d9; linarith
-        have hexp : ρ ^ (2 - (finrank ℝ E : ℝ)) = 1 := by rw [h2]; norm_num
-        rw [hexp, mul_one]
-        simp only [fundSolLoc, h2, ↓reduceIte, fundSol_of_finrank_eq_two h2, ← dist_eq_norm]
-        rw [← sub_div, ← Real.log_div hρpos.ne' hs.ne', abs_div,
-          abs_of_pos (by positivity : 0 < 2 * Real.pi)]
-        rw [div_le_iff₀ (by positivity)]
-        have := Real.pi_gt_three
-        nlinarith [abs_nonneg (Real.log (ρ / s))]
-      · have hne : finrank ℝ E ≠ 2 := h2
-        have hn3 : (2 : ℝ) < finrank ℝ E := by
-          have : 2 < finrank ℝ E := lt_of_le_of_ne hn (Ne.symm hne)
-          exact_mod_cast this
-        simp only [fundSolLoc, hne, ↓reduceIte, sub_zero, fundSol]
-        rw [abs_div, abs_neg, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _),
-          abs_of_pos (by have : 0 < (finrank ℝ E : ℝ) - 2 := by linarith
-                         positivity), hnorm]
-        have : 0 ≤ ρ ^ (2 - (finrank ℝ E : ℝ)) := Real.rpow_nonneg hρpos.le _
-        rw [div_eq_inv_mul]
-        rw [hK]
-        nlinarith
+    have hΓs : |fundSolLoc s (x - y)| ≤ K * ρ ^ (2 - (finrank ℝ E : ℝ)) :=
+      abs_fundSolLoc_sub_le hn hs hρ hρs
     -- assemble
     unfold remKernel
     have hgψ := (hCψ ((s⁻¹) • (x - y))).1

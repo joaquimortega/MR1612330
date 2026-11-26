@@ -255,6 +255,28 @@ theorem exists_annulusCount_le {f : ℂ → ℂ} {a : ι → ℂ} (ha : IsZeroSe
   have := neg_abs_le C
   nlinarith [abs_nonneg C, le_abs_self C]
 
+/-- `(2^{−k})^{p+1} N^p = 8 · 2^{−k−3} (2^{−k} N)^p` in `ℝ≥0∞`, `p ≥ 0` (the last step of
+`radialCondition_of_memW`). -/
+private theorem inv_two_pow_rpow_add_one_mul {p : ℝ} (hp : 0 ≤ p) (k : ℕ) (N : ℝ≥0∞) :
+    ((2 : ℝ≥0∞)⁻¹ ^ k) ^ (p + 1) * N ^ p =
+      8 * ((2 : ℝ≥0∞)⁻¹ ^ (k + 3) * ((2 : ℝ≥0∞)⁻¹ ^ k * N) ^ p) := by
+  have hne0 : (2 : ℝ≥0∞)⁻¹ ^ k ≠ 0 := by simp
+  have hnetop : (2 : ℝ≥0∞)⁻¹ ^ k ≠ ⊤ := by simp
+  have h8 : (8 : ℝ≥0∞) * (2 : ℝ≥0∞)⁻¹ ^ (k + 3) = (2 : ℝ≥0∞)⁻¹ ^ k := by
+    rw [pow_add]
+    have : (8 : ℝ≥0∞) * (2 : ℝ≥0∞)⁻¹ ^ 3 = 1 := by
+      rw [show (8 : ℝ≥0∞) = 2 ^ 3 by norm_num, ← mul_pow,
+        ENNReal.mul_inv_cancel (by simp) (by simp), one_pow]
+    rw [show (8 : ℝ≥0∞) * ((2 : ℝ≥0∞)⁻¹ ^ k * (2 : ℝ≥0∞)⁻¹ ^ 3) =
+      (8 * (2 : ℝ≥0∞)⁻¹ ^ 3) * (2 : ℝ≥0∞)⁻¹ ^ k by ring, this, one_mul]
+  rw [ENNReal.rpow_add _ _ hne0 hnetop, ENNReal.rpow_one,
+    ENNReal.mul_rpow_of_nonneg _ _ hp]
+  calc ((2 : ℝ≥0∞)⁻¹ ^ k) ^ p * (2 : ℝ≥0∞)⁻¹ ^ k * N ^ p
+      = (2 : ℝ≥0∞)⁻¹ ^ k * (((2 : ℝ≥0∞)⁻¹ ^ k) ^ p * N ^ p) := by ring
+    _ = (8 * (2 : ℝ≥0∞)⁻¹ ^ (k + 3)) *
+        (((2 : ℝ≥0∞)⁻¹ ^ k) ^ p * N ^ p) := by rw [h8]
+    _ = _ := by ring
+
 /-- **Necessity of (7)** (p. 587), via Jensen's formula. -/
 theorem radialCondition_of_memW {p : ℝ} (hp : 0 ≤ p) {f : ℂ → ℂ} {a : ι → ℂ} (hf : MemW p f)
     (ha : IsZeroSeqOf f a) : RadialCondition p a := by
@@ -337,25 +359,7 @@ theorem radialCondition_of_memW {p : ℝ} (hp : 0 ≤ p) {f : ℂ → ℂ} {a : 
     exact ENNReal.mul_lt_top (ENNReal.rpow_ne_top_of_nonneg hp (by simp)).lt_top
       (ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top hcne.lt_top h1,
         ENNReal.mul_lt_top hdne.lt_top h2⟩)
-  have hfinal : ∀ k : ℕ, ((2 : ℝ≥0∞)⁻¹ ^ k) ^ (p + 1) * annulusCount a k ^ p =
-      8 * ((2 : ℝ≥0∞)⁻¹ ^ (k + 3) * ((2 : ℝ≥0∞)⁻¹ ^ k * annulusCount a k) ^ p) := fun k ↦ by
-    have hne0 : (2 : ℝ≥0∞)⁻¹ ^ k ≠ 0 := by simp
-    have hnetop : (2 : ℝ≥0∞)⁻¹ ^ k ≠ ⊤ := by simp
-    have h8 : (8 : ℝ≥0∞) * (2 : ℝ≥0∞)⁻¹ ^ (k + 3) = (2 : ℝ≥0∞)⁻¹ ^ k := by
-      rw [pow_add]
-      have : (8 : ℝ≥0∞) * (2 : ℝ≥0∞)⁻¹ ^ 3 = 1 := by
-        rw [show (8 : ℝ≥0∞) = 2 ^ 3 by norm_num, ← mul_pow,
-          ENNReal.mul_inv_cancel (by simp) (by simp), one_pow]
-      rw [show (8 : ℝ≥0∞) * ((2 : ℝ≥0∞)⁻¹ ^ k * (2 : ℝ≥0∞)⁻¹ ^ 3) =
-        (8 * (2 : ℝ≥0∞)⁻¹ ^ 3) * (2 : ℝ≥0∞)⁻¹ ^ k by ring, this, one_mul]
-    rw [ENNReal.rpow_add _ _ hne0 hnetop, ENNReal.rpow_one,
-      ENNReal.mul_rpow_of_nonneg _ _ hp]
-    calc ((2 : ℝ≥0∞)⁻¹ ^ k) ^ p * (2 : ℝ≥0∞)⁻¹ ^ k * annulusCount a k ^ p
-        = (2 : ℝ≥0∞)⁻¹ ^ k * (((2 : ℝ≥0∞)⁻¹ ^ k) ^ p * annulusCount a k ^ p) := by ring
-      _ = (8 * (2 : ℝ≥0∞)⁻¹ ^ (k + 3)) *
-          (((2 : ℝ≥0∞)⁻¹ ^ k) ^ p * annulusCount a k ^ p) := by rw [h8]
-      _ = _ := by ring
-  simp_rw [RadialCondition, hfinal]
+  simp_rw [RadialCondition, inv_two_pow_rpow_add_one_mul hp]
   rw [ENNReal.tsum_mul_left]
   exact ENNReal.mul_lt_top (by simp) hsum
 
