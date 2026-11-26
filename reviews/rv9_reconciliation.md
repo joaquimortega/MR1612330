@@ -16,6 +16,10 @@ and were not re-reviewed.
 
 **OK to freeze after two small scaffold changes (F1, F2) and some doc fixes.** No blocker, no major.
 
+F1 and F2 are minor by severity, but they **gate the `scaffold-reviewed` tag**. Each deletes a declaration or removes
+instance arguments, which `check_statements.py` (deletions) or the frozen-statement rule (changed elaborated types)
+forbids afterwards. F3 is recommended at the same time.
+
 - The interfaces are consistent. Every project name cited by a doc exists with the form used, and every
   "Depends on" attribution names the right module.
 - The "Lean statements" sections are exact copies of the scaffold.
@@ -49,6 +53,13 @@ Findings, by severity:
 **Method.**
 1. Extract every backticked span and every Lean code line outside the "Lean statements" sections of the 18 docs.
    Keep the identifier-like tokens: 11 746 occurrences, 3 337 distinct.
+
+   The filter keeps only tokens of at least 4 characters that contain `_` or `.` or are camelCase. Single-word
+   lowercase names (`bdist`, `disc`, `mollify`, `section33`, …) were therefore checked in a second pass: 150
+   distinct backticked single words. Those that resolve in the project are `arg02pi`, `bdist`, `berezin`, `cone`,
+   `cutoff`, `disc`, `mollifier`, `mollify`, `nontangential`, `section33`, `section34`, `section35` and `tent`. The
+   rest are file names, keywords, tactics, hypothesis names and structure fields (`centers`, `cover`, `rpos`, …).
+   No single-word citation of a missing project name was found.
 2. Resolve each token with a `MetaM` command in an env importing the root `BrunaOrtegaCerda`:
    - first `env.contains (p ++ tok)` for `p ∈ {BrOC, BrOC.Disc, BrOC.Zeros, BrOC.Harmonic, BrOC.Stab,
      BrOC.RandomZeros, OC, _root_, MeasureTheory, …}`;
@@ -73,7 +84,15 @@ Findings, by severity:
   and no proof step uses one. `MMO.*` (M15 l. 45, 124–125) names a lemma of the companion project as a pattern to
   copy, not as a dependency.
 
-**Dot notation.** Every `h….name` with a project head resolves in the namespace of the hypothesis type. Examples:
+**Dot notation.** For every `h….name` whose head is a local hypothesis, the scan checked that a declaration
+`X.name` exists in a project namespace `X` of the expected kind. It did not check the type of `h` at each call
+site. I checked by hand the sites where several namespaces offer the same last component:
+- `hΦ.mono` (M08 l. 190, `hΦ : IsTestFunction`);
+- `hz.pos` (M08 l. 335, `IsReflection` field);
+- `hf.integrable` (M08 l. 564, `hf : MemLp`, so Mathlib's `MemLp.integrable`);
+- `h.subtype` (M17 l. 18, `DyadicCondition`; already checked by compiling).
+
+The project namespaces that the dot calls resolve to include:
 - `hΩ.isOpen`, `.isBounded`, `.ne_univ`, `.isCompact_closure`, `.exists_reflection`, `.exists_isReflection`,
   `.exists_hasUniformBalls` → `BrOC.IsC2Domain.*`;
 - `hz.integrable_solMeasure`, `.isWeakLaplacian_solMeasure`, `.exists_abs_reflKernel_le_far`, `.le_dist` →
@@ -233,19 +252,59 @@ M06, M08, M09 and M11 use `omit … in`. **M10 is the exception** (F2).
 - Some theorems have `[MeasurableSpace E] [BorelSpace E]` auto-included although their statement contains no
   measure, integral or measurability. Apart from M10, the only one is `IsC2Domain.exists_isReflection`, whose proof
   calls M05's `IsC2Domain.exists_reflection`, and that lemma carries `[BorelSpace E]`, so the instance is used there.
-- Auto-included `[FiniteDimensional ℝ E]` in the M05, M02 (`isTestFunction_comp_sub_left`), M03 and Section35
-  lemmas is needed by their proofs: compactness of closed balls (`ProperSpace`), Besicovitch, Haar measure, or a
-  lemma that carries it. M05 §0 and M03 §0 state this design explicitly.
+- Auto-included `[FiniteDimensional ℝ E]` also remains in some M05, M02 (`isTestFunction_comp_sub_left`), M03 and
+  Section35 lemmas. I did not verify these lemma by lemma. Their placement is a deliberate design: M05 §0 ("instances
+  … appear only where needed"), M03 §0, and rv2/rv8 (F9), which reviewed those modules. The plausible uses are
+  compact closed balls (`ProperSpace`), Besicovitch, Haar measure, or a called lemma that carries the instance.
 
-**Hypotheses with only a vacuous use.** Two checks:
-- A heuristic matched each explicit hypothesis of each declaration against the proof passage of its doc. It is too
-  noisy to be conclusive (the docs reason in mathematical notation, not with hypothesis names). The flagged cases in
-  the main statements and the shared lemmas were checked by hand.
-- The docs and reviews were grepped for "unused / not needed / vacuous / redundant".
+**Hypotheses with only a vacuous use.**
+- A per-declaration heuristic matched hypothesis names against the docs' proof passages. It was inconclusive: the
+  docs reason in mathematical notation, and the script skips declarations without a matching heading. So for all
+  but the main statements, this point rests on rv1–rv8.
+- A grep of docs and reviews for "unused / not needed / vacuous / redundant" found these notes: M04 S-entry
+  `n > 2`, M11 N11-3, M16 "increasing", M17 `0 < δ`, rv1 F2 `hτ0`, rv7 G1 `hg`, rv6 F7 `hμ`. All are already applied
+  in the scaffold. For example, `exists_ae_lintegral_measure_ball_le` takes only `hτ1`,
+  `Zeros.lintegral_zeroMeasure` has no `hg`, and `isCarlesonOn_iff_cond3` has no `hμ`.
+- For the **31 main statements**, where a superfluous hypothesis would become permanent and comparator-visible,
+  every explicit hypothesis was mapped by hand to a named step of the doc's assembly proof. The table below is the
+  result. Four M11 main statements are already proved in the scaffold from helper lemmas without any linter warning,
+  so their hypotheses are used by Lean itself: `subharmonic_Lp_plane`, `subharmonic_Lp_of_rieszPotential`,
+  `exists_subharmonic_Lp_iff` and `exists_subharmonic_Linfty_iff_of_eq_two` (M11 §4, §7).
 
-All the notes found (M04 S-entry `n > 2`, M11 N11-3, M16 "increasing", M17 `0 < δ`, rv1 F2 `hτ0`, rv7 G1 `hg`,
-rv6 F7 `hμ`) are already applied in the scaffold. For example, `exists_ae_lintegral_measure_ball_le` takes only
-`hτ1`, `Zeros.lintegral_zeroMeasure` has no `hg`, and `isCarlesonOn_iff_cond3` has no `hμ`. No new global finding.
+| Main statement (doc §) | explicit hypotheses → where used |
+|---|---|
+| `theorem2_1` (M04 §2.2) | `hα₀`, `hαn`, `hp` → the quantitative §2.1 (←); `hαn.le` → §1.1 (→) |
+| `lemma3_2` (M04 §4.1) | `hp` → the (CMS) constant and Hölder (`1 < p`) |
+| `subharmonic_Lp_plane` (M11 §4, proved) | `hn`, `hp`, `hμ`, `hu`, `h` → `ae_ofReal_neg_eq_lintegral_iSup hp hμ hu h`, `…_of_eq_two hn` |
+| `subharmonic_Lp_newtonian` (M11 §5) | `hn`, `hp`, `hμ`, `hu`, `h` → `ae_ofReal_neg_eq_rieszPotential`, `lintegral_rieszPotential_rpow_lt_top_of_subharmonic`, `subharmonic_Lp_exponent`; `hμ` necessary (N11-3) |
+| `subharmonic_Lp_of_rieszPotential` (M11 §7, proved) | `hn`, `hp`, `hT` → `memLp_newtonPotential`, `isWeakLaplacian_newtonPotential hn` |
+| `exists_subharmonic_Lp_iff` (M11 §7, proved) | `hn`, `hp`, `hμ` → (⇒) `lintegral_rieszPotential_rpow_lt_top_of_subharmonic hn hp hμ` |
+| `exists_subharmonic_Linfty_iff` (M11 §7a) | `hn` → `newtonConst_pos hn`, `…_of_three_le hn`; `hμ` → (⇒) `exists_ae_lintegral_iSup_meanValueKernel_le hμ` |
+| `exists_subharmonic_Linfty_iff_of_eq_two` (M11 §7a, proved) | `hn`, `hμ` → (⇒) as above with `…_of_eq_two` |
+| `theorem3_1` (M09 §10.2) | `hn`, `hΩ`, `hμ`, `hp` → `section33`, `section35`, M06's `lintegral_localPotential_rpow_lt_top_of_localMaximal` |
+| `theorem3_1_one` (M09 §10.3) | `hn`, `hΩ` → `section34`; `hμ` → (⇒) `section33`, `section32_one` |
+| `theorem3_3` (M08 §2.4) | `hn` → `Nontrivial`, the kernel (`n ≥ 2`); `hΩ` → `exists_isReflection`, 2.3 |
+| `theorem3_4` (M08 §3.4) | `hn`, `hΩ` as above; `hq` → the weighted Schur test 3.1 (`1 < q`) |
+| `remark3_4` (M09 §10.4) | `h2` → `hn`, the `n = 2` identities; `hΩ`, `hμ`, `hp` → `theorem3_1`; `hlam` → `η`, `λ'`, `λ₁` |
+| `theorem3_5_ball` (M10 §6) | `hn` → `Nontrivial`, `exists_lintegral_enorm_ballGreen_le hn`; `hμ` → both directions; `hlam` → (⇒) `exists_cond2_of_bounded`, (⇐) the potential bound |
+| `isCarlesonOn_iff_cond3` (M10 §2.6) | `hlam` → `cond3_of_isCarlesonOn`, `isCarlesonOn_of_cond3` (`κ = (1−λ)/(1+λ)`) |
+| `exists_cond2_of_bounded` (M10 §5.4) | `hμ`, `hΔ` → M02's `exists_ae_lintegral_measure_ball_le`; `hM` → the bound `2M`; `hlam` → `τ = √λ < 1`, `τ² = λ` (`Real.mul_self_sqrt` needs `0 ≤ λ`) |
+| `lemma4_1` (M12 §2.3) | `hp` → the conjugate exponent `q`, the Schur weights |
+| `theorem4_2` (M13 §3.4) | `hp`, `hlam`, `hμ` → `lintegral_one_sub_sq_lt_top_of_localMaximal hp.le hlam hμ`, 3.3 |
+| `disc_decomposition` (M12 §5.1) | `hv`, `hμ`, `hΔ` → `lintegral_one_sub_normSq_sq_lt_top hv hμ hΔ`, `ae_measure_singleton_eq_zero hμ`, … |
+| `lemma4_3` (M13 §4.7) | `hζ` → `memLp_two_discKernel_left hζ`, `isWeakLaplacian_discKernel hζ`, `if_pos hζ`; `hη` → 4.6 (`integral_discKernel_mul_eq_integral_green … hη`) |
+| `theorem4_4` (M14 §11) | `hp`, `hν` → `theorem4_4_ab hp hν`, `theorem4_4_ea`, `theorem4_4_ae` |
+| `theorem4_4_e_one_counterexample` | no hypotheses |
+| `dyadic_iff` (M14 §5.7) | `hlam`, `hp`, `hμ` → 5.6, 5.2, 5.3 |
+| `theorem5_1_A` (M15 §5.6) | `hp` → both directions; `ha`, `hfin` → (⇐) `exists_memA_of_dyadicCondition hp ha hfin` |
+| `theorem5_1_W` (M15 §6.11) | `hp` → both; `ha`, `hfin` → (⇐) 6.9/6.10 |
+| `theorem5_2` (M16 §4) | `hp`, `h7`, `hind`, `hunif` → 3.7; `hr0`, `hr1` → `polarSeq_mem_disc`; `hfin` → `finite_norm_polarSeq_le` |
+| `radialCondition_iff_exists_memA/B` (M16 §5.4) | `hp`, `hr0`, `hr1`, `hfin` → (⇒) `theorem5_2`; (⇐) `hr0` for `‖a n‖ = |r n|`, `hp` for `MemB.memW` |
+| `theorem5_3` (M17 §8.4) | `hp` → `memB_one_of_memB hp`, `hp.eq_or_lt`, 7.3 |
+| `zeroSeq_A_subtype` (M17 §1.5) | `hp` → `theorem5_1_A hp` twice |
+| `zeroSeq_A_hyperbolic` (M17 §4.5) | `hp`, `hδ`, `hb`, `hab` → `finite_norm_le_of_pseudoHyp_lt hδ ha hb hab'`, `.of_pseudoHyp_lt hp hδ …`, `theorem5_1_A hp b hb hbfin` |
+
+No main-statement hypothesis is unused or used only vacuously. No new global finding.
 
 ## 7. Build
 
@@ -276,6 +335,11 @@ are at most 392 lines long. The root file lacks both (F5).
   - In M12 l. 541–545 (proof of `laplacian_regKernel`), cite `OC.laplacian_sFun_normSq_sub hs z ζ` for the first
     piece, which is the same computation the doc describes.
   - Optionally add `OC.laplacian_sFun_normSq_sub` to M12's "Depends on" (`Potential/Weyl.lean`).
+
+  A `grep -rn laplacian_sFun_normSq_sub blueprint BrunaOrtegaCerda` (docstrings included) finds no other use: only
+  `Disc/RegKernel.lean:34`, M12 l. 541 and M12 l. 1059. No other module (M13 included) cites the `Disc` name, so
+  the deletion breaks no reference. No project file opens `OC`, so the replacement must be written qualified, as
+  `OC.laplacian_sFun_normSq_sub`.
 
   A deletion after the `scaffold-reviewed` tag is refused by `check_statements.py`, hence "before the freeze".
 
