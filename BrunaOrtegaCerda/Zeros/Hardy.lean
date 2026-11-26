@@ -8,7 +8,7 @@ import BrunaOrtegaCerda.Disc.Dyadic
 /-!
 # Discrete Hardy inequalities and the dyadic discretization (M15, §5.1, p. 587)
 
-See `blueprint/M15_Theorem51.md`, §5.  The paper ends the sufficiency proof of (7) with
+See `blueprint/M15_Theorem51.md`, §4.  The paper ends the sufficiency proof of (7) with
 "the result follows using Hardy's and Hölder's inequalities" applied to
 `∫₀^r N + N(r)(1 − r) + (1 − r)^{−1} ∫_r^1 N(t)(1 − t) dt`.  We discretize at the dyadic radii
 `r ∈ [1 − 2^{−m}, 1 − 2^{−m−1})` and prove the two **discrete Hardy inequalities** needed

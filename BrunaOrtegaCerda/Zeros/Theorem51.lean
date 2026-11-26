@@ -12,7 +12,7 @@ import BrunaOrtegaCerda.Basic
 /-!
 # Theorem 5.1 and the remarks after it (M15, §5.1, pp. 586–588)
 
-See `blueprint/M15_Theorem51.md`, §§4–7.
+See `blueprint/M15_Theorem51.md`, §§5–7.
 
 * `theorem5_1_A`: zero sequences of `𝒜_p` ⟺ (6) — Theorem 3.1 for `μ = 2π ∑ δ_{a_i}` (cited by
   its pinned statement, M09), `dyadic_iff` (M14), `Δ log |f| = μ` and its converse.

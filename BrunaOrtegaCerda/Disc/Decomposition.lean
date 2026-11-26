@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import BrunaOrtegaCerda.Disc.RegKernel
+import BrunaOrtegaCerda.WeakLaplacian
 
 /-!
 # The decomposition `v = ℙ[v] + 𝕂[Δv]` (M12, §4.1, p. 582)
@@ -43,17 +44,10 @@ theorem harmonicProj_ae_eq_self {h : ℂ → ℝ} (hh : IntegrableOn h disc)
     ∀ᵐ z ∂(volume.restrict disc), harmonicProj h z = h z := by
   sorry
 
-/-- A function that is `C²` on a neighbourhood of the closed disc with `Δv ≥ 0` on `𝔻` satisfies
-`Δv = (Δv) dA` on `𝔻` weakly (integration by parts, `OC.integral_mul_laplacian_of_contDiffOn`). -/
-theorem isWeakLaplacian_withDensity_of_contDiffOn {v : ℂ → ℝ} {U : Set ℂ} (hU : IsOpen U)
-    (hcl : closedBall (0 : ℂ) 1 ⊆ U) (hv : ContDiffOn ℝ 2 v U) (hpos : ∀ ζ ∈ disc, 0 ≤ Δ v ζ) :
-    IsWeakLaplacian disc v
-      ((volume.restrict disc).withDensity fun ζ ↦ ENNReal.ofReal (Δ v ζ)) := by
-  sorry
-
 /-- **The decomposition for smooth `v`** (p. 582, "for smooth `v`"; `Δv` of any sign): if `v` is
 `C²` on a neighbourhood of the closed disc, then `v = ℙ[v] + ∫_𝔻 K(·, ζ) Δv(ζ) dA(ζ)` a.e. on `𝔻`
-(apply `disc_decomposition` to `v + M|z|²` and `M|z|²`). -/
+(apply `disc_decomposition` to `v + M|z|²` and `M|z|²`, with M02's
+`BrOC.isWeakLaplacian_of_contDiffOn`). -/
 theorem disc_decomposition_smooth {v : ℂ → ℝ} {U : Set ℂ} (hU : IsOpen U)
     (hcl : closedBall (0 : ℂ) 1 ⊆ U) (hv : ContDiffOn ℝ 2 v U) :
     ∀ᵐ z ∂(volume.restrict disc),

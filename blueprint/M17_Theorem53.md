@@ -2,18 +2,20 @@
 
 **Paper.** §5.3, journal pp. 588–589 (PDF pp. 19–20), TeX ll. 1038–1100. (p. 590 is the reference list.)
 
-**Lean files** (plain files: they import plain OC/M12 files).
-- `BrunaOrtegaCerda/Zeros/Stability.lean`: the dyadic condition as a sum over `ℕ × ℕ`, subsequences,
-  the geometry of dyadic regions under pseudo-hyperbolic perturbation, the abstract transfer lemma,
-  `BrOC.zeroSeq_A_subtype`, `BrOC.zeroSeq_A_hyperbolic`. Imports `BrunaOrtegaCerda.Defs`,
-  `OrtegaCerdaMultipliers.Foundations.DiscGeometry`.
-- `BrunaOrtegaCerda/Zeros/Theorem53.lean`: the kernels `qKernel`, `qOp` (`= Q`), `psiKernel`, the identity
-  for `Q[u]`, the solution `v = 𝕂[ν] + ℙ[u]`, `BrOC.theorem5_3`. Imports `BrunaOrtegaCerda.Disc.Decomposition`,
-  `BrunaOrtegaCerda.Zeros.Stability`.
-- When the proofs are written, both files import M15's `Zeros/Theorem51.lean` (and `Zeros/Classes.lean`,
-  `Zeros/LogModulus.lean`) for the facts listed under "Requests".
+**Lean files** (plain files: they import plain OC/M12/M14/M15 files).
+- `BrunaOrtegaCerda/Zeros/Stability.lean` (§§1.1–1.4, 2–4.4): the dyadic condition as a sum over `ℕ × ℕ`,
+  subsequences, the geometry of dyadic regions under pseudo-hyperbolic perturbation, the abstract transfer
+  lemma. Imports `BrunaOrtegaCerda.Disc.Dyadic` (M14) and `OrtegaCerdaMultipliers.Foundations.DiscGeometry`;
+  it does **not** import M15, so that M14–M16 could use it (rv5 F2).
+- `BrunaOrtegaCerda/Zeros/Theorem53.lean` (§§1.5, 4.5, 5–8): `BrOC.zeroSeq_A_subtype`,
+  `BrOC.zeroSeq_A_hyperbolic` (they need Theorem 5.1), the kernels `qKernel`, `qOp` (`= Q`), `psiKernel`, the
+  identity for `Q[u]`, the solution `v = 𝕂[ν] + ℙ[u]`, `BrOC.theorem5_3`. Imports
+  `BrunaOrtegaCerda.Disc.Decomposition`, `BrunaOrtegaCerda.Zeros.Stability`, M15's
+  `BrunaOrtegaCerda.Zeros.LogModulus` and `BrunaOrtegaCerda.Zeros.Theorem51`.
 
-Helpers live in `BrOC.Stab`.
+Helpers live in `BrOC.Stab`, except the three dot-notation lemmas `BrOC.DyadicCondition.subtype`,
+`BrOC.RadialCondition.subtype`, `BrOC.DyadicCondition.of_pseudoHyp_lt`, which live in namespace `BrOC` so that
+`h.subtype hp s` and `h.of_pseudoHyp_lt …` work for `h : DyadicCondition p a` (rv5 F5; checked by compiling).
 
 **Depends on.**
 - M00: `disc`, `arg02pi`, `dyadicRegion`, `dyadicAnnulus`, `dyadicCount`, `annulusCount`, `DyadicCondition`,
@@ -25,22 +27,26 @@ Helpers live in `BrOC.Stab`.
   `Disc.IsFlat`, `Disc.IsFlat.integrable`, `Disc.integral_eq_integral_mul_laplacian_of_isFlat`,
   `Disc.measure_lt_top_of_lintegral`, `Disc.measurable_harmonicBergmanKernel`,
   `Disc.abs_harmonicBergmanKernel_le_of_norm_le`, `Disc.laplacian_one_sub_normSq_mul_re` (RegKernel).
+- M14 (`Disc/Dyadic.lean`; rv7 F5: M17's former copies of these were deleted): `Disc.arg02pi_mem_Ioc`,
+  `Disc.norm_mul_exp_arg02pi_mul_I`, `Disc.one_sub_norm_mem_of_mem_dyadicAnnulus`,
+  `Disc.dyadicRegion_subset_dyadicAnnulus`, `Disc.dyadicRegion_eq_empty`, `Disc.dyadicAnnulus_subset_disc`,
+  `Disc.zero_notMem_dyadicAnnulus`, `Disc.exists_mem_dyadicAnnulus`, `Disc.dyadicAnnulus_eq_biUnion`.
 - OC (`Foundations/DiscGeometry.lean`, `Foundations/Basic.lean`, `Foundations/Wirtinger.lean`):
   `OC.pseudoHyp`, `OC.pseudoHyp_comm`, `OC.pseudoHyp_nonneg`, `OC.pseudoHyp_zero_right`,
   `OC.one_sub_normSq_comparable`, `OC.pseudoBall_subset_ball`, `OC.norm_one_sub_conj_mul_sq_sub`,
   `OC.one_sub_mul_le_norm_one_sub_conj_mul`, `OC.mobius`, `OC.hasDerivAt_mobius`, `OC.lap_comp_holomorphic`,
   `OC.lap_comp_normSq`, `OC.laplacian_eq_four_mul_lap`.
-- M15 (cited by statement, see "Requests"): `theorem5_1_A` (pinned); `MemA.memB`; `MemB.memW`;
-  `MemW.memA_one`; `IsZeroSeqOf.finite_norm_le`; `IsZeroSeqOf.isWeakLaplacian_log_norm` (for `Stab.diracSum`).
-- OC (`LogModulus.lean`, `LogModulusWeak.lean`): `OC.IsWeakLogModulus`,
-  `OC.exists_analytic_norm_eq_exp_of_isWeakLogModulus`, `OC.weylLaplacian`, `OC.logKernel`,
-  `OC.laplacian_testFunction`.
+- M15 (imported; rv5 F1, rv7 G7: M17's former copies `Stab.diracSum`, `Stab.zeroCount` and the §7a
+  statements were deleted): `theorem5_1_A` (pinned); `MemA.memB`; `MemB.memW`; `MemW.memA_one`;
+  `IsZeroSeqOf.finite_norm_le`; `IsZeroSeqOf.isWeakLaplacian_log_norm`; `zeroMeasure`;
+  `Zeros.zeroMeasure_lt_top`; `exists_isZeroSeqOf_log_norm_ae_eq` (the a.e. converse of
+  `Δ log|f| = 2πΣδ`, M15 §§3.7–3.10).
 
 **Provides.** `BrOC.zeroSeq_A_subtype`, `BrOC.zeroSeq_A_hyperbolic`, `BrOC.theorem5_3`; helpers
-`Stab.DyadicCondition.subtype`, `Stab.RadialCondition.subtype`, `Stab.DyadicCondition.of_pseudoHyp_lt`,
-`Stab.exists_isWeakLaplacian_posPart_memLp`, `Stab.harmonicProj_add_integral_psiKernel`,
-`Stab.ae_eq_qOp_add_integral`, `Stab.memB_of_ae_log_norm_eq`, `Stab.diracSum`, `Stab.zeroCount`,
-`Stab.exists_isZeroSeqOf_log_norm_ae_eq` (the a.e. converse of `Δ log|f| = 2πΣδ`).
+`BrOC.DyadicCondition.subtype`, `BrOC.RadialCondition.subtype`, `BrOC.DyadicCondition.of_pseudoHyp_lt`,
+`Stab.dyadicCount_lt_top`, `Stab.exists_isWeakLaplacian_posPart_memLp`,
+`Stab.harmonicProj_add_integral_psiKernel`, `Stab.ae_eq_qOp_add_integral` (documentation of the corrected
+printed display, off the main route; rv5 F9), `Stab.memB_of_ae_log_norm_eq`, `Stab.zeroMeasure_subtype_le`.
 
 ---
 
@@ -78,11 +84,11 @@ operator of **Lemma 4.1**: no new Schur test is needed (NOTEBOOK N17-4, S).
 `((1−|z|²)/|1−ζ̄z|²)²` is not bounded on `L¹`). We use `ℬ_1 ⊆ 𝒲_1 = 𝒜_1 ⊆ ℬ_1` (M15) and the 𝒜_1 result
 `zeroSeq_A_subtype` (§1). (Equivalently: `theorem5_1_W` and `RadialCondition.subtype`.)
 
-**From `v` to `g ∈ ℬ_p`.** With `ν = diracSum (a ∘ val) = 2π Σ_{i ∈ s} δ_{a_i}`, §7a proves
-"`Δv = 2πΣδ_{b_i}` ⇒ `v = log|g|` a.e. with `IsZeroSeqOf g b`" from OC `LogModulus`. OC needs a `v`
-continuous off the zeros, while `v = 𝕂[ν] + ℙ[u]` is only an a.e. class: we first build a continuous
-representative by Weyl's lemma on balls and gluing (7a.5–7a.7). Then `log⁺|g| = v⁺` a.e. gives `g ∈ ℬ_p`
-(`memB_of_ae_log_norm_eq`).
+**From `v` to `g ∈ ℬ_p`.** With `ν = zeroMeasure (a ∘ val) = 2π Σ_{i ∈ s} δ_{a_i}` (M15), M15's
+`exists_isZeroSeqOf_log_norm_ae_eq` gives "`Δv = 2πΣδ_{b_i}` ⇒ `v = log|g|` a.e. with `IsZeroSeqOf g b`"
+(OC `LogModulus` applied to a representative of `v` continuous off the zeros, built by Weyl's lemma on balls
+and gluing, M15 §§3.7–3.10; this a.e. form is needed because `v = 𝕂[ν] + ℙ[u]` is only an a.e. class).
+Then `log⁺|g| = v⁺` a.e. gives `g ∈ ℬ_p` (`memB_of_ae_log_norm_eq`).
 
 **`u ∈ L¹(𝔻)`.** The decomposition and the Green identity need `u = log|f| ∈ L¹(𝔻)`, not only
 `u⁺ ∈ L^p`: this is `ℬ_p ⊆ ℬ_1 ⊆ 𝒲_1 = 𝒜_1` (M15, "the negative part of a subharmonic function is
@@ -113,14 +119,14 @@ or `simp`).
 `(Subtype.val '' A).encard = A.encard` (`Set.InjOn.encard_image Subtype.val_injective.injOn`), then
 `Set.encard_le_encard` (`encard_mono`) and the monotone cast `ℕ∞ → ℝ≥0∞` (`ENat.toENNReal_le`).
 
-### 1.4 `DyadicCondition.subtype`, `RadialCondition.subtype` (`0 ≤ p`)
+### 1.4 `BrOC.DyadicCondition.subtype`, `BrOC.RadialCondition.subtype` (`0 ≤ p`)
 
 Termwise: `n_{kj}(a|s)^p ≤ n_{kj}(a)^p` (`ENNReal.rpow_le_rpow` (needs `0 ≤ p`), 1.3), `Finset.sum_le_sum`,
 `mul_le_mul_right` (or `gcongr`), `ENNReal.tsum_le_tsum`, `lt_of_le_of_lt`. Same for (7) with `annulusCount`.
 
-### 1.5 `BrOC.zeroSeq_A_subtype`
+### 1.5 `BrOC.zeroSeq_A_subtype` (in `Theorem53.lean`)
 
-Let `⟨f, hfA, hf⟩`. `ha := hf.2.2.1`, `hfin := hf.finite_norm_le` (M15 request 4). `(theorem5_1_A hp a ha
+Let `⟨f, hfA, hf⟩`. `ha := hf.2.2.1`, `hfin := hf.finite_norm_le` (M15). `(theorem5_1_A hp a ha
 hfin).1 ⟨f, hfA, hf⟩ : DyadicCondition p a`, then 1.4 (`0 ≤ p`). For the subsequence `a ∘ val`:
 `ha' i = ha i`, `hfin' r hr = (hfin r hr).preimage Subtype.val_injective.injOn` (the set is
 `Subtype.val ⁻¹' {i | ‖a i‖ ≤ r}`, `Set.Finite.preimage`). Conclude with `(theorem5_1_A hp _ ha' hfin').2`.
@@ -132,38 +138,33 @@ hfin).1 ⟨f, hfA, hf⟩ : DyadicCondition p a`, then 1.4 (`0 ≤ p`). For the s
 Write `h_k = 2·2^{−k}·π` (Lean `2 * (2:ℝ)⁻¹ ^ k * Real.pi`). `z ∈ T_{kj}` means
 `1 − 2^{−k} < |z| ≤ 1 − 2^{−k−1}` and `(j − 1)h_k < arg02pi z ≤ j h_k`.
 
-### 2.1 `arg02pi_mem_Ioc`
+Sections 2.1–2.4 are **M14's** lemmas (`Disc/Dyadic.lean`, imported); M17's former local copies
+(`Stab.arg02pi_mem_Ioc`, `Stab.exp_arg02pi_mul_I`, `Stab.one_sub_norm_mem_of_mem_dyadicRegion`,
+`Stab.index_mem_of_mem_dyadicRegion`, `Stab.mem_disc_of_mem_dyadicRegion`, `Stab.exists_mem_dyadicRegion`)
+were deleted before the freeze (rv7 F5). The references "2.1"–"2.4" below mean these facts.
 
-`toIocMod_mem_Ioc Real.two_pi_pos 0 (arg z) : _ ∈ Ioc 0 (0 + 2π)`; `zero_add`.
+### 2.1 `arg02pi z ∈ (0, 2π]`
 
-### 2.2 `exp_arg02pi_mul_I` (`z ≠ 0`)
+`Disc.arg02pi_mem_Ioc z` (M14 1.1).
 
-`arg02pi z = arg z − toIocDiv two_pi_pos 0 (arg z) • (2π)` (`self_sub_toIocDiv_zsmul`). So
-`exp(arg02pi z · I) = exp(arg z · I) · exp(−n·(2πI))` (`Complex.ofReal_sub`, `sub_mul`, `Complex.exp_sub`,
-`zsmul_eq_mul`, push casts) `= exp(arg z · I)` (`Complex.exp_int_mul_two_pi_mul_I`, after `neg`/`div_one`;
-or use `Complex.exp_mul_I_periodic.sub_zsmul_eq`). And `‖z‖ · exp(arg z · I) = z`
-(`Complex.norm_mul_exp_arg_mul_I`), so `exp(arg z · I) = z/‖z‖` (`eq_div_iff`, `‖z‖ ≠ 0` cast to `ℂ`:
-`Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 hz)`).
+### 2.2 `e^{i arg₀₂π z} = z/|z|` (`z ≠ 0`)
 
-### 2.3 `one_sub_norm_mem_of_mem_dyadicRegion`, `index_mem_of_mem_dyadicRegion`, `mem_disc_of_mem_dyadicRegion`
+From `Disc.norm_mul_exp_arg02pi_mul_I z : (‖z‖ : ℂ) * exp (arg02pi z * I) = z` (M14 1.2):
+`exp (arg02pi z * I) = z / ‖z‖` by `eq_div_iff` (`‖z‖ ≠ 0` cast to `ℂ`:
+`Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 hz)`) and `mul_comm`.
 
-- Radial: from `1 − 2^{−k} < ‖z‖ ≤ 1 − 2^{−k−1}` by `linarith` (`(2:ℝ)⁻¹ ^ (k+1)` as is).
-- Index: `A := arg02pi z ∈ (0, 2π]` (2.1). From `0 < A ≤ j h_k`: `0 < j` (else `j h_k = 0`), so `1 ≤ j`
-  (`Nat.one_le_iff_ne_zero`; cast with `Nat.cast_pos`). From `(j − 1) h_k < A ≤ 2π`:
-  `(j − 1)·2·2^{−k} < 2`, i.e. `(j : ℝ) − 1 < 2^k` (multiply by `2^k/2`, `(2:ℝ)⁻¹ ^ k * 2 ^ k = 1`:
-  `inv_pow`, `inv_mul_cancel₀`), so `j < 2^k + 1` in `ℕ` (`exact_mod_cast`), `j ≤ 2^k`.
-- `‖z‖ ≤ 1 − 2^{−k−1} < 1` (`mem_ball_zero_iff`) and `‖z‖ > 1 − 2^{−k} ≥ 0` so `z ≠ 0`.
+### 2.3 Radial position, index range, membership in `𝔻 ∖ {0}` of a point of `T_{kj}`
 
-### 2.4 `exists_mem_dyadicRegion` (`z ∈ 𝔻`, `z ≠ 0`)
+Let `z ∈ T_{kj}`; then `z ∈ A_k` (`Disc.dyadicRegion_subset_dyadicAnnulus k j hz`).
+- Radial: `2^{−k−1} ≤ 1 − ‖z‖ < 2^{−k}` is `Disc.one_sub_norm_mem_of_mem_dyadicAnnulus` of that.
+- Index: `1 ≤ j ≤ 2^k`: by contradiction, if `j ∉ Finset.Icc 1 (2^k)` then `T_{kj} = ∅`
+  (`Disc.dyadicRegion_eq_empty`), contradicting `hz`; `Finset.mem_Icc`.
+- `z ∈ 𝔻` (`Disc.dyadicAnnulus_subset_disc k`) and `z ≠ 0` (`Disc.zero_notMem_dyadicAnnulus k`, `rintro rfl`).
 
-Let `x = 1 − ‖z‖ ∈ (0, 1)`.
-- *Generation.* `∃ n, (2:ℝ)⁻¹ ^ (n+1) ≤ x` (`exists_pow_lt_of_lt_one hx (by norm_num : (2:ℝ)⁻¹ < 1)`, then
-  `le_of_lt`). Let `k = Nat.find` of this. Then `2^{−k−1} ≤ x` (`Nat.find_spec`), and `x < 2^{−k}`:
-  if `k = 0`, `x < 1 = 2^0`; if `k = k' + 1`, `¬ 2^{−k'−1} ≤ x` by `Nat.find_min`. So
-  `1 − 2^{−k} < ‖z‖ ≤ 1 − 2^{−k−1}`.
-- *Angle.* `A = arg02pi z ∈ (0, 2π]`, `j := ⌈A / h_k⌉₊`. Then `A/h_k > 0`, so `1 ≤ j` (`Nat.one_le_ceil_iff`
-  / `Nat.ceil_pos`); `A/h_k ≤ j` (`Nat.le_ceil`) gives `A ≤ j h_k`; `j < A/h_k + 1` (`Nat.ceil_lt_add_one`,
-  `A/h_k ≥ 0`) gives `(j − 1) h_k < A` (`div_lt_iff₀`, `h_k > 0`). Unfold `dyadicRegion`.
+### 2.4 The regions cover `𝔻 ∖ {0}` (`z ∈ 𝔻`, `z ≠ 0`)
+
+`Disc.exists_mem_dyadicAnnulus hz hz0` gives `k` with `z ∈ A_k`; `Disc.dyadicAnnulus_eq_biUnion k` and
+`Set.mem_iUnion₂` give `j ∈ Finset.Icc 1 (2^k)` with `z ∈ T_{kj}`.
 
 ### 2.5 `one_sub_norm_le_of_pseudoHyp_lt` (`z, w ∈ 𝔻`, `δ < 1`, `ρ(z, w) < δ`)
 
@@ -320,7 +321,7 @@ The summand vanishes unless `x.1 < k₀` and `1 ≤ x.2 ≤ 2^{x.1}`, i.e. outsi
 `pow_le_pow_right₀`). Each term is `< ∞`: `dyadicWeight x ≤ 1`, `dyadicCount b x.1 x.2 < ∞` (1.2), and
 `ENNReal.rpow_lt_top_of_nonneg hp`; `ENNReal.mul_lt_top`, `ENNReal.sum_lt_top`.
 
-### 4.4 `DyadicCondition.of_pseudoHyp_lt` (`p ≥ 1`)
+### 4.4 `BrOC.DyadicCondition.of_pseudoHyp_lt` (`p ≥ 1`)
 
 Let `K` (3.2), `M` (3.5), `k₀` with `δ ≤ 1 − 2^{−k₀}` (if `δ ≤ 0` take `k₀ = 0`; else
 `exists_pow_lt_of_lt_one (sub_pos.2 hδ) (two_inv_lt_one)` gives `2^{−k₀} < 1 − δ`). By 1.1 we must show
@@ -339,11 +340,12 @@ Let `K` (3.2), `M` (3.5), `k₀` with `δ ≤ 1 − 2^{−k₀}` (if `δ ≤ 0` 
   - `hfg`: 4.2 (`hk₀`, `k₀ ≤ x.1` from `w₁ x ≠ 0`; `hab` with `OC.pseudoHyp_comm`).
   So `Σ' w₁ n(b)^p ≤ M^{p−1} M 4^K Σ' dyadicWeight n(a)^p < ∞` (1.1 for `a`; constants finite).
 
-### 4.5 `BrOC.zeroSeq_A_hyperbolic`
+### 4.5 `BrOC.zeroSeq_A_hyperbolic` (in `Theorem53.lean`)
 
 `hab' i : OC.pseudoHyp (a i) (b i) < δ` from `hab i` (`OC.pseudoHyp`, `norm_div`). From `⟨f, hfA, hf⟩`:
 `ha := hf.2.2.1`, `hfin := hf.finite_norm_le` (M15). `hbfin := finite_norm_le_of_pseudoHyp_lt hδ ha hb hab' hfin`
-(4.3). `(theorem5_1_A hp a ha hfin).1 ⟨f, hfA, hf⟩`, 4.4, then `(theorem5_1_A hp b hb hbfin).2`.
+(4.3). `(theorem5_1_A hp a ha hfin).1 ⟨f, hfA, hf⟩`, then `.of_pseudoHyp_lt hp hδ ha hbfin hab'` (4.4),
+then `(theorem5_1_A hp b hb hbfin).2`.
 
 ---
 
@@ -488,112 +490,22 @@ Write `u⁺ = max u 0`, `D⁻² = ‖1 − z conj ζ‖⁻¹ ^ 2`. Case split on
 
 ---
 
-## 7a. From `Δv = 2π Σ δ_{b_i}` to `v = log |g|` a.e. (OC `LogModulus`)
+## 7a. From `Δv = 2π Σ δ_{b_i}` to `v = log |g|` a.e. (moved to M15)
 
-`diracSum b = Measure.sum (fun i ↦ ofReal (2π) • dirac (b i))`, `zeroCount b ζ = {i | b i = ζ}.ncard`.
-Throughout, `hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite`. A compact `K ⊆ 𝔻` lies in `closedBall 0 r` for some
-`r < 1` (`IsCompact.exists_bound_of_continuousOn` for `‖·‖`, or `IsCompact.exists_isMaxOn`; then
-`r := max (sup ‖·‖) 0 < 1`), so `I_K := {i | b i ∈ K}` is finite.
-(This section duplicates what M15 may prove as "the converse of `Δ log|f| = 2πΣδ`". If M15 provides the
-same statement for `diracSum`, the implementer may replace 7a.8 by it; see Requests.)
+The measure `2π Σ δ_{b_i}` is M15's `zeroMeasure b` and the a.e. converse of `Δ log|f| = 2πΣδ` is M15's
+`exists_isZeroSeqOf_log_norm_ae_eq` (`Zeros/LogModulus.lean`; proof in M15 §§3.1–3.3, 3.7–3.10, which is
+the former §7a here with `b → a`, `diracSum → zeroMeasure`). M17's copies 7a.2–7a.8 (`Stab.diracSum`,
+`Stab.zeroCount`, `Stab.diracSum_lt_top`, `Stab.integral_diracSum_eq_sum`, `Stab.integral_diracSum_eq_finsum`,
+`Stab.exists_harmonicOnNhd_ae_eq`, `Stab.eqOn_harmonic_add_sum_log`, `Stab.exists_continuousOn_ae_eq`,
+`Stab.exists_isZeroSeqOf_log_norm_ae_eq`) were deleted before the freeze (rv5 F1, rv7 G7). Only the
+subsequence inequality has no M15 counterpart:
 
-### 7a.1 `diracSum_subtype_le`
+### 7a.1 `zeroMeasure_subtype_le`
 
-`Measure.le_iff`: for measurable `E`, `diracSum (a ∘ val) E = Σ'_{i : s} c·dirac (a i) E`
-(`Measure.sum_apply`) `≤ Σ'_i c·dirac (a i) E` (`ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective`)
-`= diracSum a E`.
-
-### 7a.2 `diracSum_lt_top`
-
-`diracSum b K ≤ diracSum b (closedBall 0 r) = Σ'_i c·(closedBall 0 r).indicator 1 (b i)`
-(`measure_mono`, `Measure.sum_apply`, `Measure.smul_apply`, `Measure.dirac_apply'` with `measurableSet_closedBall`)
-`= c · #{i | ‖b i‖ ≤ r}` (the summand vanishes off the finite set: `tsum_eq_sum`, `Finset.sum_const`)
-`< ∞` (`ENNReal.mul_lt_top`, `ENNReal.natCast_lt_top`).
-
-### 7a.3 `integral_diracSum_eq_sum`
-
-`Φ` is `diracSum b`-integrable (`hΦ.integrable (diracSum_lt_top hbfin)`, M02 `IsTestFunction.integrable`).
-`integral_sum_measure`: `∫Φ d(diracSum b) = Σ'_i ∫Φ d(c • dirac (b i)) = Σ'_i c.toReal · Φ(b i)`
-(`integral_smul_measure`, `integral_dirac`, `ENNReal.toReal_ofReal` (`2π ≥ 0`)). The summand vanishes unless
-`b i ∈ support Φ ⊆ tsupport Φ`, hence unless `i ∈ F` (`hF`): `tsum_eq_sum`, `Finset.mul_sum`.
-
-### 7a.4 `integral_diracSum_eq_finsum`
-
-`K = tsupport Φ` is compact and `⊆ 𝔻`; `F := (finite I_K).toFinset`. By 7a.3,
-`∫Φ d(diracSum b) = 2π Σ_{i∈F} Φ(b i) = 2π Σ_{ζ ∈ F.image b} #{i ∈ F | b i = ζ} · Φ ζ`
-(`Finset.sum_comp`/`Finset.sum_fiberwise_of_maps_to`). For `ζ ∈ F.image b ⊆ K`, `{i | b i = ζ} ⊆ I_K`, so
-`#{i ∈ F | b i = ζ} = zeroCount b ζ` (`Set.ncard_coe_finset`, `Set.ncard_eq_toFinset_card`). Finally
-`Function.support (fun ζ ↦ zeroCount b ζ · Φ ζ) ⊆ F.image b` (if `Φ ζ ≠ 0` then `ζ ∈ K`; if `zeroCount b ζ ≠ 0`
-then `{i | b i = ζ}` is nonempty, `Set.nonempty_of_ncard_ne_zero`), so the `finsum` is the finite sum
-(`finsum_eq_sum_of_support_subset`).
-
-### 7a.5 `exists_harmonicOnNhd_ae_eq` (`r < 1`)
-
-Let `L z = Σ_{i∈F} log ‖z − b i‖` and `f = v − L`.
-- `LocallyIntegrableOn f (ball 0 r)`: `hv.1.mono_set (ball_subset_ball (le_of_lt hr))` (`ball 0 r ⊆ disc`) minus
-  `(locallyIntegrable_finsetSum …).locallyIntegrableOn`, each `log ‖· − b i‖` locally integrable
-  (`OC.logKernel (b i)`.1).
-- For `χ` smooth with compact support, `tsupport χ ⊆ ball 0 r`: `χ` is a test function on `𝔻`, so
-  `∫ v Δχ = ∫χ d(diracSum b) = 2π Σ_{i∈F} χ(b i)` (`hv.2`, 7a.3 with `F`: if `b i ∈ tsupport χ ⊆ ball 0 r`
-  then `‖b i‖ < r`, so `i ∈ F` by `hF`), and `∫ log‖· − b i‖ Δχ = 2π χ(b i)` (`OC.logKernel (b i)`.2).
-  Integrability of each product exactly as in `OC.IsWeakLogModulus.ballwise`
-  (`LocallyIntegrable.integrable_smul_right_of_hasCompactSupport`; `OC.laplacian_testFunction`). Hence
-  `∫ f Δχ = 0` (`integral_sub`, `integral_finsetSum`, `Finset.mul_sum`).
-- `OC.weylLaplacian (ball 0 r) isOpen_ball f hfloc hfΔ` gives `h` harmonic on `ball 0 r` with `f = h` a.e.;
-  rearrange (`filter_upwards`, `linarith`).
-
-### 7a.6 `eqOn_harmonic_add_sum_log`
-
-`U := ball 0 r \ ↑((F ∪ G).image b)` is open (finite set closed: `Finset.finite_toSet`, `Set.Finite.isClosed`,
-`IsOpen.sdiff`) and `ball 0 r \ range b ⊆ U`. On `U` both functions are continuous: `h₁, h₂` are harmonic, hence
-continuous (`InnerProductSpace.HarmonicOnNhd` gives `ContDiffAt ℝ 2` at each point, `.continuousAt`), and
-`log ‖z − b i‖` is continuous at `z ≠ b i` (`ContinuousAt.log`, `norm_ne_zero_iff`, `sub_ne_zero`) for
-`i ∈ F ∪ G`. Both are a.e. equal to `v` on `U` (`ae_restrict_of_ae_restrict_of_subset sdiff_subset`), so a.e.
-equal to each other on `U`; `Measure.eqOn_open_of_ae_eq` (`volume` is an open-positive measure) gives equality
-on `U`.
-
-### 7a.7 `exists_continuousOn_ae_eq` (gluing)
-
-Radii `r_m := 1 − (2:ℝ)⁻¹ ^ (m + 1) ∈ [1/2, 1)`, increasing to `1`; `F_m := (hbfin r_m _).toFinset`
-(`i ∈ F_m ↔ ‖b i‖ ≤ r_m`); `L_m z := Σ_{i∈F_m} log ‖z − b i‖`; `h_m` from 7a.5 (`choose`).
-For `z ∈ 𝔻` let `m(z) := Nat.find (∃ m, ‖z‖ < r_m)` (exists: `exists_pow_lt_of_lt_one`). Define
-`w z := if z ∈ disc then h_{m(z)} z + L_{m(z)} z else v z`.
-1. *Consistency.* For `z ∈ 𝔻 \ range b` and every `m` with `‖z‖ < r_m`: `w z = h_m z + L_m z`.
-   Indeed `m(z) ≤ m` (`Nat.find_min'`) and `z ∈ ball 0 r_{m(z)} \ range b`; apply 7a.6 on `ball 0 r_{m(z)}` to
-   `(h_{m(z)}, F_{m(z)})` and `(h_m, F_m)` (the latter restricted from `ball 0 r_m ⊇ ball 0 r_{m(z)}`:
-   `HarmonicOnNhd.mono`, `ae_restrict_of_ae_restrict_of_subset`).
-2. *Continuity.* Fix `z ∈ 𝔻 \ range b`, `m = m(z)`, `V := ball 0 r_m \ ↑(F_m.image b)` (open, contains `z`).
-   Every `y ∈ V` is in `𝔻 \ range b` (if `y = b i` then `‖b i‖ < r_m`, `i ∈ F_m`, `y ∈ F_m.image b`), so
-   `w = h_m + L_m` on `V` (step 1), and `h_m + L_m` is continuous on `V` (as in 7a.6). Hence `w` is
-   continuous at `z` (`ContinuousOn.continuousAt` + `Filter.EventuallyEq.continuousAt`), so
-   `ContinuousOn w (disc \ range b)` (`ContinuousAt.continuousWithinAt`).
-3. *A.e. equality.* `range b ∩ disc ⊆ ⋃_m ↑(F_m.image b)` is countable, hence `volume`-null
-   (`Set.Countable.measure_zero`). For each `m`, on `ball 0 r_m`: off `range b`, `w = h_m + L_m` (step 1), and
-   `h_m + L_m = v` a.e. (7a.5); so `w = v` a.e. on `ball 0 r_m`. `disc = ⋃_m ball 0 r_m`
-   (`Set.ext`, `Set.mem_iUnion`, `exists_pow_lt_of_lt_one`), and `ae_restrict_iUnion_iff` (countable).
-(~90 lines; the definition of `m(z)` and step 1 may be split off.)
-
-### 7a.8 `exists_isZeroSeqOf_log_norm_ae_eq`
-
-Let `w` from 7a.7, `n := zeroCount b`. Note `Function.support n ∩ disc = range b ∩ disc`: for `ζ ∈ 𝔻`,
-`{i | b i = ζ} ⊆ {i | ‖b i‖ ≤ ‖ζ‖}` is finite, so `ncard ≠ 0 ↔ nonempty` (`Set.ncard_pos`).
-1. `OC.IsWeakLogModulus disc n w`:
-   - `finite_support`: for compact `K ⊆ 𝔻`, `K ∩ support n ⊆ b '' I_K`, finite (`Set.Finite.image`).
-   - `locallyIntegrableOn`: `(hv.congr_ae hw).1` (M02 `IsWeakLaplacian.congr_ae`, `hw.symm`).
-   - `continuousOn`: `disc \ support n = disc \ range b` (above), 7a.7.
-   - `laplacian_eq`: `χ` smooth, compact support in `𝔻` is `IsTestFunction disc χ`;
-     `∫ w Δχ = ∫χ d(diracSum b)` (`(hv.congr_ae hw).2`) `= 2π Σᶠ ζ, n ζ · χ ζ` (7a.4).
-2. `OC.exists_analytic_norm_eq_exp_of_isWeakLogModulus (c := 0)` (with `hΩ z hz := ⟨(1 + ‖z‖)/2, …⟩`) gives `g`
-   analytic on `𝔻`, `‖g z‖ = exp (w z)` for `z ∈ 𝔻` with `n z = 0`, `analyticOrderAt g z = n z` on `𝔻`.
-3. `IsZeroSeqOf g b`: `DifferentiableOn` (`AnalyticOnNhd.differentiableOn`); a nonzero value: the set
-   `closedBall 0 (1/2) ∩ support n` is finite (step 1) while `closedBall 0 (1/2)` is infinite
-   (`infinite_of_mem_nhds 0 (closedBall_mem_nhds 0 one_half_pos)`), so some `z` with `‖z‖ ≤ 1/2`, `n z = 0`
-   has `‖g z‖ = exp (w z) > 0`; `hb`; orders: `(n z : ℕ∞) = {i | b i = z}.encard`
-   (`Set.Finite.cast_ncard_eq`, finiteness for `z ∈ 𝔻`).
-4. `log ‖g z‖ = w z` for `z ∈ 𝔻 \ range b` (`Real.log_exp`); `range b ∩ disc` is null (7a.7 step 3), and
-   `w = v` a.e.: `filter_upwards`.
-
----
+`Measure.le_iff`: for measurable `E`, `zeroMeasure (a ∘ val) E = Σ'_{i : s} c·dirac (a i) E`
+(`Measure.sum_apply`, `c = ofReal (2π)`) `≤ Σ'_i c·dirac (a i) E`
+(`ENNReal.tsum_comp_le_tsum_of_injective Subtype.val_injective`) `= zeroMeasure a E`.
+(Or: `M15`'s `Zeros.zeroMeasure_apply` and `Set.encard_le_encard` for `Subtype.val '' {i : s | a i ∈ E}`.)
 
 ## 8. From `v` to `g ∈ ℬ_p`; Theorem 5.3
 
@@ -621,12 +533,13 @@ Case `p = 1` (`hp.eq_or_lt`): `obtain ⟨g, hgA, hg⟩ := zeroSeq_A_subtype le_r
 `⟨g, hgA.memB, hg⟩` (M15 `MemA.memB`).
 Case `1 < p`:
 1. `u := fun z ↦ Real.log ‖f z‖`; `hu : IntegrableOn u disc` from `hfA1.2.2` (`ENNReal.ofReal_one`, `memLp_one_iff_integrable`).
-2. `μ := diracSum a`, `hμ := diracSum_lt_top hfin`, `hΔ : IsWeakLaplacian disc u (diracSum a)` (M15,
-   "`Δ log|f| = 2πΣδ_{a_i}`", Request 6).
+2. `μ := zeroMeasure a`, `hμ := Zeros.zeroMeasure_lt_top hfin`,
+   `hΔ := hf.isWeakLaplacian_log_norm : IsWeakLaplacian disc u (zeroMeasure a)` (M15,
+   "`Δ log|f| = 2πΣδ_{a_i}`").
 3. `hup := memLp_max_log_norm_of_memB hfB` (8.2).
-4. `ν := diracSum b`; `hνμ := diracSum_subtype_le a s` (7a.1).
+4. `ν := zeroMeasure b`; `hνμ := zeroMeasure_subtype_le a s` (7a.1).
 5. `obtain ⟨v, hvΔ, hvp⟩ := exists_isWeakLaplacian_posPart_memLp hp hu hμ hΔ hup hνμ` (7.3).
-6. `obtain ⟨g, hg, hgv⟩ := exists_isZeroSeqOf_log_norm_ae_eq hb hbfin hvΔ` (7a.8).
+6. `obtain ⟨g, hg, hgv⟩ := exists_isZeroSeqOf_log_norm_ae_eq hb hbfin hvΔ` (M15).
 7. `⟨g, memB_of_ae_log_norm_eq hg.1 hg.2.1 hgv hvp, hg⟩` (8.3).
 
 ---
@@ -640,6 +553,8 @@ namespace BrOC
 
 namespace Stab
 
+/-! ## The dyadic condition as a sum over index pairs -/
+
 /-- The weight of condition (6) on index pairs `(k, j)`: `2^{−2k}` if `1 ≤ j ≤ 2^k`, else `0`. -/
 def dyadicWeight (x : ℕ × ℕ) : ℝ≥0∞ :=
   if 1 ≤ x.2 ∧ x.2 ≤ 2 ^ x.1 then (2 : ℝ≥0∞)⁻¹ ^ (2 * x.1) else 0
@@ -652,11 +567,15 @@ theorem dyadicCondition_iff_tsum {ι : Type*} {p : ℝ} {a : ι → ℂ} :
 theorem dyadicCount_lt_top {ι : Type*} {a : ι → ℂ} (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite)
     (k j : ℕ) : dyadicCount a k j < ∞
 
+/-! ## Subsequences -/
+
 theorem dyadicCount_subtype_le {ι : Type*} (a : ι → ℂ) (s : Set ι) (k j : ℕ) :
     dyadicCount (fun i : s ↦ a i) k j ≤ dyadicCount a k j
 
 theorem annulusCount_subtype_le {ι : Type*} (a : ι → ℂ) (s : Set ι) (k : ℕ) :
     annulusCount (fun i : s ↦ a i) k ≤ annulusCount a k
+
+end Stab
 
 /-- (6) passes to subsequences. -/
 theorem DyadicCondition.subtype {ι : Type*} {p : ℝ} (hp : 0 ≤ p) {a : ι → ℂ}
@@ -666,36 +585,9 @@ theorem DyadicCondition.subtype {ι : Type*} {p : ℝ} (hp : 0 ≤ p) {a : ι �
 theorem RadialCondition.subtype {ι : Type*} {p : ℝ} (hp : 0 ≤ p) {a : ι → ℂ}
     (h : RadialCondition p a) (s : Set ι) : RadialCondition p (fun i : s ↦ a i)
 
-end Stab
-
-/-- **Subsequences of zero sequences of `𝒜_p`** (p. 589, "it is also clear that a subsequence of a
-zero sequence of `𝒜_p(𝔻)` is also a zero sequence of `𝒜_p(𝔻)`"). -/
-theorem zeroSeq_A_subtype {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (s : Set ι) :
-    (∃ f : ℂ → ℂ, MemA p f ∧ IsZeroSeqOf f a) →
-      ∃ g : ℂ → ℂ, MemA p g ∧ IsZeroSeqOf g (fun i : s ↦ a i)
-
 namespace Stab
 
-/-- The argument in `(0, 2π]` lies in `(0, 2π]`. -/
-theorem arg02pi_mem_Ioc (z : ℂ) : arg02pi z ∈ Ioc 0 (2 * Real.pi)
-
-/-- `e^{i arg₀₂π z} = z/|z|` for `z ≠ 0`. -/
-theorem exp_arg02pi_mul_I {z : ℂ} (hz : z ≠ 0) : exp (arg02pi z * I) = z / (‖z‖ : ℂ)
-
-/-- Radial position of a point of `T_{kj}`: `2^{−k−1} ≤ 1 − |z| < 2^{−k}`. -/
-theorem one_sub_norm_mem_of_mem_dyadicRegion {k j : ℕ} {z : ℂ} (hz : z ∈ dyadicRegion k j) :
-    (2 : ℝ)⁻¹ ^ (k + 1) ≤ 1 - ‖z‖ ∧ 1 - ‖z‖ < (2 : ℝ)⁻¹ ^ k
-
-/-- A nonempty `T_{kj}` has `1 ≤ j ≤ 2^k`. -/
-theorem index_mem_of_mem_dyadicRegion {k j : ℕ} {z : ℂ} (hz : z ∈ dyadicRegion k j) :
-    1 ≤ j ∧ j ≤ 2 ^ k
-
-theorem mem_disc_of_mem_dyadicRegion {k j : ℕ} {z : ℂ} (hz : z ∈ dyadicRegion k j) :
-    z ∈ disc ∧ z ≠ 0
-
-/-- The dyadic regions cover `𝔻 \ {0}`. -/
-theorem exists_mem_dyadicRegion {z : ℂ} (hz : z ∈ disc) (hz0 : z ≠ 0) :
-    ∃ k j : ℕ, z ∈ dyadicRegion k j
+/-! ## Geometry of the dyadic regions under pseudo-hyperbolic perturbation -/
 
 /-- **Radial comparability** on pseudo-hyperbolic discs: `ρ(z, w) < δ < 1` implies
 `(1 − δ)/4 · (1 − |z|) ≤ 1 − |w|` (from `OC.one_sub_normSq_comparable`). -/
@@ -726,6 +618,8 @@ theorem exists_int_abs_arg02pi_sub_le {z w : ℂ} (hz : z ≠ 0) (hw : w ≠ 0) 
 theorem card_le_of_forall_exists_mem_Ioc {t : Finset ℕ} {h c η : ℝ} (hh : 0 < h) (hη : 0 ≤ η)
     (ht : ∀ j ∈ t, ∃ β ∈ Ioc (((j : ℝ) - 1) * h) (j * h), |β - c| ≤ η) :
     (t.card : ℝ) ≤ 2 * η / h + 2
+
+/-! ## Near dyadic regions -/
 
 /-- Two index pairs are `δ`-near if their dyadic regions contain points at pseudo-hyperbolic
 distance `< δ`. -/
@@ -775,6 +669,8 @@ theorem exists_card_nearSet_le {δ : ℝ} (hδ : δ < 1) {K : ℕ}
     (hK : ∀ x y : ℕ × ℕ, IsNear δ x y → y.1 < x.1 + K) :
     ∃ M : ℕ, ∀ x : ℕ × ℕ, (nearSet δ K x).card ≤ M
 
+/-! ## Transfer of the dyadic condition -/
+
 /-- **Abstract transfer lemma.** Let `f x ≤ Σ_{y ∈ N x} g y` where `w₁ x ≠ 0`, with `#N x ≤ M`,
 `N` symmetric on the support of `w₁`, and `w₁ x ≤ C w₂ y` for `y ∈ N x`. Then
 `Σ w₁ f^p ≤ M^{p−1} M C Σ w₂ g^p` (`p ≥ 1`). -/
@@ -803,21 +699,13 @@ theorem finite_norm_le_of_pseudoHyp_lt {ι : Type*} {δ : ℝ} (hδ : δ < 1) {a
     (ha : ∀ i, a i ∈ disc) (hb : ∀ i, b i ∈ disc) (hab : ∀ i, OC.pseudoHyp (a i) (b i) < δ)
     (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite
 
+end Stab
+
 /-- **(6) is hyperbolically stable.** -/
 theorem DyadicCondition.of_pseudoHyp_lt {ι : Type*} {p : ℝ} (hp : 1 ≤ p) {δ : ℝ} (hδ : δ < 1)
     {a b : ι → ℂ} (ha : ∀ i, a i ∈ disc) (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite)
     (hab : ∀ i, OC.pseudoHyp (a i) (b i) < δ) (h : DyadicCondition p a) :
     DyadicCondition p b
-
-end Stab
-
-/-- **Hyperbolic stability of the zero sequences of `𝒜_p`** (p. 589): if `(a_n)` is a zero
-sequence of `𝒜_p(𝔻)`, `b_n ∈ 𝔻` and `|(a_n − b_n)/(1 − ā_n b_n)| < δ < 1` for all `n`, then
-`(b_n)` is a zero sequence of `𝒜_p(𝔻)`. (`b_n ∈ 𝔻` is needed: with `b_n = 1/ā_n` the Lean
-quotient is `0`.) -/
-theorem zeroSeq_A_hyperbolic {ι : Type*} {p : ℝ} (hp : 1 ≤ p) {δ : ℝ} (hδ : δ < 1)
-    (a b : ι → ℂ) (hb : ∀ i, b i ∈ disc) (hab : ∀ i, ‖(a i - b i) / (1 - conj (a i) * b i)‖ < δ) :
-    (∃ f : ℂ → ℂ, MemA p f ∧ IsZeroSeqOf f a) → ∃ g : ℂ → ℂ, MemA p g ∧ IsZeroSeqOf g b
 
 end BrOC
 ```
@@ -828,6 +716,8 @@ end BrOC
 namespace BrOC
 
 namespace Stab
+
+/-! ## The kernels -/
 
 /-- The kernel of `Q`: `((1 − |z|²)/|1 − ζ̄z|²)²`. -/
 def qKernel (z ζ : ℂ) : ℝ :=
@@ -867,6 +757,8 @@ theorem qKernel_le {z ζ : ℂ} (hz : z ∈ disc) (hζ : ζ ∈ disc) :
 theorem qKernel_le_of_mem {z ζ : ℂ} (hz : z ∈ disc) (hζ : ζ ∈ disc) :
     qKernel z ζ ≤ 4 / (1 - ‖z‖) ^ 2
 
+/-! ## The Laplacian of `psiKernel z` -/
+
 /-- Off the pole, `4π psiKernel z = (1 − |ζ|²) Re((1 + z̄ζ)/(1 − z̄ζ)) − (1 − |φ_z(ζ)|²)`. -/
 theorem psiKernel_eq {z ζ : ℂ} (h : 1 - conj z * ζ ≠ 0) :
     psiKernel z ζ = (4 * Real.pi)⁻¹ *
@@ -883,6 +775,8 @@ theorem laplacian_psiKernel {z ζ : ℂ} (h : 1 - conj z * ζ ≠ 0) :
 /-- `psiKernel z` is flat for `z ∈ 𝔻`. -/
 theorem isFlat_psiKernel {z : ℂ} (hz : z ∈ disc) : Disc.IsFlat (psiKernel z)
 
+/-! ## The identity for `Q[u]` -/
+
 /-- **`Q[u](z) = ℙ[u](z) + (4π)⁻¹ ∫_𝔻 |z|² ((1 − |ζ|²)/|1 − ζ̄z|)² dμ(ζ)` for every `z ∈ 𝔻`**
 (p. 589; the constant `(4π)⁻¹` is missing in print). -/
 theorem harmonicProj_add_integral_psiKernel {u : ℂ → ℝ} {μ : Measure ℂ}
@@ -898,6 +792,8 @@ theorem ae_eq_qOp_add_integral {u : ℂ → ℝ} {μ : Measure ℂ} (hu : Integr
     ∀ᵐ z ∂(volume.restrict disc), u z = qOp u z + ∫ ζ in disc, (4 * Real.pi)⁻¹ *
       (Real.log (‖ζ - z‖ ^ 2 / ‖1 - conj ζ * z‖ ^ 2) +
         (1 - ‖ζ‖ ^ 2) * (1 - ‖z‖ ^ 2) / ‖1 - conj ζ * z‖ ^ 2) ∂μ
+
+/-! ## The solution `v = 𝕂[ν] + ℙ[u]` -/
 
 /-- **`v = 𝕂[ν] + ℙ[u] ≤ Q[u]` a.e.** when `ν ≤ μ = Δu`. -/
 theorem ae_discSolution_add_harmonicProj_le_qOp {u : ℂ → ℝ} {μ ν : Measure ℂ}
@@ -919,64 +815,13 @@ theorem exists_isWeakLaplacian_posPart_memLp {p : ℝ} (hp : 1 < p) {u : ℂ →
     ∃ v : ℂ → ℝ, IsWeakLaplacian disc v ν ∧
       MemLp (fun z ↦ max (v z) 0) (ENNReal.ofReal p) (volume.restrict disc)
 
-/-- The measure `2π Σ_i δ_{b_i}`. -/
-def diracSum {ι : Type*} (b : ι → ℂ) : Measure ℂ :=
-  Measure.sum fun i ↦ ENNReal.ofReal (2 * Real.pi) • Measure.dirac (b i)
+/-! ## The measure `2π Σ δ` of a subsequence -/
 
-/-- The multiplicity `#{i | b_i = ζ}` (`0` if infinite). -/
-def zeroCount {ι : Type*} (b : ι → ℂ) (ζ : ℂ) : ℕ :=
-  {i | b i = ζ}.ncard
+/-- Passing to a subsequence decreases `2π Σ δ_{a_i}` (M15's `zeroMeasure`). -/
+theorem zeroMeasure_subtype_le {ι : Type*} (a : ι → ℂ) (s : Set ι) :
+    zeroMeasure (fun i : s ↦ a i) ≤ zeroMeasure a
 
-/-- Passing to a subsequence decreases `2π Σ δ`. -/
-theorem diracSum_subtype_le {ι : Type*} (a : ι → ℂ) (s : Set ι) :
-    diracSum (fun i : s ↦ a i) ≤ diracSum a
-
-/-- `2π Σ δ_{b_i}` is finite on compact subsets of `𝔻` when `b` has no accumulation point in `𝔻`. -/
-theorem diracSum_lt_top {ι : Type*} {b : ι → ℂ} (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) :
-    ∀ K : Set ℂ, IsCompact K → K ⊆ disc → diracSum b K < ∞
-
-/-- `∫ Φ d(2π Σ δ_{b_i}) = 2π Σ_{i ∈ F} Φ(b_i)` for any finite `F` containing the indices with
-`b_i ∈ supp Φ`. -/
-theorem integral_diracSum_eq_sum {ι : Type*} {b : ι → ℂ}
-    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ)
-    {F : Finset ι} (hF : ∀ i, b i ∈ tsupport Φ → i ∈ F) :
-    ∫ z, Φ z ∂(diracSum b) = 2 * Real.pi * ∑ i ∈ F, Φ (b i)
-
-/-- `∫ Φ d(2π Σ δ_{b_i}) = 2π Σᶠ_ζ #{i | b_i = ζ} Φ(ζ)` (the form of `OC.IsWeakLogModulus`). -/
-theorem integral_diracSum_eq_finsum {ι : Type*} {b : ι → ℂ}
-    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ) :
-    ∫ z, Φ z ∂(diracSum b) = 2 * Real.pi * ∑ᶠ ζ, (zeroCount b ζ : ℝ) * Φ ζ
-
-/-- On `|z| < r < 1`, `v − Σ_{|b_i| ≤ r} log |z − b_i|` is a.e. a harmonic function (Weyl). -/
-theorem exists_harmonicOnNhd_ae_eq {ι : Type*} {b : ι → ℂ}
-    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {v : ℂ → ℝ}
-    (hv : IsWeakLaplacian disc v (diracSum b)) {r : ℝ} (hr : r < 1) {F : Finset ι}
-    (hF : ∀ i, i ∈ F ↔ ‖b i‖ ≤ r) :
-    ∃ h : ℂ → ℝ, InnerProductSpace.HarmonicOnNhd h (ball 0 r) ∧
-      ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h z + ∑ i ∈ F, Real.log ‖z - b i‖
-
-/-- Two local representatives `h + Σ log |· − b_i|` of the same `v` agree off the points `b_i`. -/
-theorem eqOn_harmonic_add_sum_log {ι : Type*} {b : ι → ℂ} {v h₁ h₂ : ℂ → ℝ} {r : ℝ}
-    {F G : Finset ι} (hh₁ : InnerProductSpace.HarmonicOnNhd h₁ (ball 0 r))
-    (hh₂ : InnerProductSpace.HarmonicOnNhd h₂ (ball 0 r))
-    (hv₁ : ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h₁ z + ∑ i ∈ F, Real.log ‖z - b i‖)
-    (hv₂ : ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h₂ z + ∑ i ∈ G, Real.log ‖z - b i‖) :
-    EqOn (fun z ↦ h₁ z + ∑ i ∈ F, Real.log ‖z - b i‖)
-      (fun z ↦ h₂ z + ∑ i ∈ G, Real.log ‖z - b i‖) (ball 0 r \ range b)
-
-/-- **A representative of `v` continuous off the points `b_i`** (gluing the local
-representatives of `exists_harmonicOnNhd_ae_eq`). -/
-theorem exists_continuousOn_ae_eq {ι : Type*} {b : ι → ℂ}
-    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {v : ℂ → ℝ}
-    (hv : IsWeakLaplacian disc v (diracSum b)) :
-    ∃ w : ℂ → ℝ, w =ᵐ[volume.restrict disc] v ∧ ContinuousOn w (disc \ range b)
-
-/-- **`Δv = 2π Σ δ_{b_i}` ⇒ `v = log |g|` a.e.** for a holomorphic `g` with zero sequence `b`
-(OC `LogModulus` applied to the continuous representative). -/
-theorem exists_isZeroSeqOf_log_norm_ae_eq {ι : Type*} {b : ι → ℂ} (hb : ∀ i, b i ∈ disc)
-    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {v : ℂ → ℝ}
-    (hv : IsWeakLaplacian disc v (diracSum b)) :
-    ∃ g : ℂ → ℂ, IsZeroSeqOf g b ∧ ∀ᵐ z ∂(volume.restrict disc), Real.log ‖g z‖ = v z
+/-! ## From `v` to a function of `ℬ_p` -/
 
 /-- `ℬ_p ⊆ ℬ_1` (`L^p(𝔻) ⊆ L¹(𝔻)`). -/
 theorem memB_one_of_memB {p : ℝ} (hp : 1 ≤ p) {f : ℂ → ℂ} (hf : MemB p f) : MemB 1 f
@@ -993,6 +838,20 @@ theorem memB_of_ae_log_norm_eq {p : ℝ} {g : ℂ → ℂ} (hg : DifferentiableO
     MemB p g
 
 end Stab
+
+/-- **Subsequences of zero sequences of `𝒜_p`** (p. 589, "it is also clear that a subsequence of a
+zero sequence of `𝒜_p(𝔻)` is also a zero sequence of `𝒜_p(𝔻)`"). -/
+theorem zeroSeq_A_subtype {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (s : Set ι) :
+    (∃ f : ℂ → ℂ, MemA p f ∧ IsZeroSeqOf f a) →
+      ∃ g : ℂ → ℂ, MemA p g ∧ IsZeroSeqOf g (fun i : s ↦ a i)
+
+/-- **Hyperbolic stability of the zero sequences of `𝒜_p`** (p. 589): if `(a_n)` is a zero
+sequence of `𝒜_p(𝔻)`, `b_n ∈ 𝔻` and `|(a_n − b_n)/(1 − ā_n b_n)| < δ < 1` for all `n`, then
+`(b_n)` is a zero sequence of `𝒜_p(𝔻)`. (`b_n ∈ 𝔻` is needed: with `b_n = 1/ā_n` the Lean
+quotient is `0`.) -/
+theorem zeroSeq_A_hyperbolic {ι : Type*} {p : ℝ} (hp : 1 ≤ p) {δ : ℝ} (hδ : δ < 1)
+    (a b : ι → ℂ) (hb : ∀ i, b i ∈ disc) (hab : ∀ i, ‖(a i - b i) / (1 - conj (a i) * b i)‖ < δ) :
+    (∃ f : ℂ → ℂ, MemA p f ∧ IsZeroSeqOf f a) → ∃ g : ℂ → ℂ, MemA p g ∧ IsZeroSeqOf g b
 
 /-- **Theorem 5.3** (p. 589). Every subsequence of a zero sequence of `ℬ_p(𝔻)` is a zero sequence
 of `ℬ_p(𝔻)`. (For `p = 1` the paper's Schur argument fails; the proof uses `ℬ_1 = 𝒜_1` and
@@ -1027,6 +886,8 @@ end BrOC
 - **N17-5 (G).** p. 589, TeX ll. 1059–1061 (proof of Theorem 5.3): "if … there is `u`, `u⁺ ∈ L^p(𝔻)`, with
   `Δu = μ`" — the decomposition `u = ℙ[u] + 𝕂[Δu]` used next requires `u ∈ L¹(𝔻)`; for `u = log|f|`,
   `f ∈ ℬ_p`, this is the `𝒜_1 = 𝒲_1` remark of p. 586 (`log⁻|f| ∈ L¹` by the sub-mean value property).
+  The gap is an unstated step, not a missing hypothesis: `u ∈ L¹(𝔻)` does follow from `u⁺ ∈ L^p` and
+  `Δu ≥ 0` (the circle means of a subharmonic function increase, the p. 586 remark; rv5).
   Also `v(z) ≲ ∫|z|²(…)²dν + ℙ[u]` needs `K(z,·) ∈ L¹(ν)` and `ν{z} = 0` (true for a.e. `z`), since the
   bound `K ≤ ψ_z` fails at `ζ = z` (`K(z, z) = (1 + |z|²)/4π` with the convention `log 0 = 0`; in the
   paper `log 0 = −∞` and the bound holds).
@@ -1036,27 +897,21 @@ end BrOC
   are supplied in §§2–4. Also: points `a_n = 0` lie in no `T_{kj}`; they affect only finitely many
   generations (`k < k₀(δ)`). The statement needs `b_n ∈ 𝔻` (implicit in the paper); `0 < δ` is not needed.
 - **N17-7 (T, = E-23).** p. 589, TeX l. 1051: "this later property" → "this latter property".
+- **N17-8 (T; new, rv5).** p. 589, TeX ll. 1090–1091: `v(z) ≲ ∫_𝔻 |z|²(…)² dν(ζ) + ℙ[u]` — the last term
+  should be `ℙ[u](z)` (both print and TeX). Also `≲` is in fact `≤` with the constant `1/4π` (resp. `1/2π` as
+  printed): `ae_discSolution_add_harmonicProj_le_qOp` (7.1) and `harmonicProj_add_integral_psiKernel` (6.1).
 
 ## 11. Requests
 
-To **M15** (exact statements assumed; names are proposals, equivalent forms are fine — please confirm the
-names so the implementers can cite them):
-1. `theorem5_1_A` exactly as pinned.
-2. `theorem MemA.memB {p : ℝ} {f : ℂ → ℂ} (hf : MemA p f) : MemB p f`.
-3. `theorem MemB.memW {p : ℝ} (hp : 1 ≤ p) {f : ℂ → ℂ} (hf : MemB p f) : MemW p f`.
-4. `theorem MemW.memA_one {f : ℂ → ℂ} (hf : MemW 1 f) : MemA 1 f` (`𝒲_1 ⊆ 𝒜_1`).
-5. `theorem IsZeroSeqOf.finite_norm_le {ι : Type*} {f : ℂ → ℂ} {a : ι → ℂ} (h : IsZeroSeqOf f a) :
-   ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite` (zeros of `f ≢ 0` on the connected disc are isolated and of finite order;
-   `AnalyticOnNhd.eqOn_zero_of_preconnected_of_frequently_eq_zero`, compactness of `closedBall 0 r`).
-6. `Δ log|f| = 2π Σ δ_{a_i}`: `theorem IsZeroSeqOf.isWeakLaplacian_log_norm {ι} {f : ℂ → ℂ} {a : ι → ℂ}
-   (h : IsZeroSeqOf f a) : IsWeakLaplacian disc (fun z ↦ Real.log ‖f z‖) (zeroMeasure a)`. M15 cannot import
-   M17 (cycle), so please define `zeroMeasure a := Measure.sum fun i ↦ ENNReal.ofReal (2 * Real.pi) •
-   Measure.dirac (a i)`, **the same body as `Stab.diracSum a`** (`Zeros/Theorem53.lean`), so that
-   `Stab.diracSum a = zeroMeasure a` is `rfl`. (Alternatively the coordinator moves `diracSum`, `zeroCount` and
-   §7a into an M15 file and M17 imports them.)
-7. **Dedup notice.** §7a (`exists_isZeroSeqOf_log_norm_ae_eq`: `Δv = 2πΣδ_{b_i}` ⇒ `v = log|g|` a.e.) is the
-   "converse" listed in README for M15. M17 states and plans it here because the a.e. form (for `v` without a
-   continuous representative) is what Theorem 5.3 needs. If M15 proves the same statement, keep one copy.
-
-To the **coordinator**: add `BrOC.zeroSeq_A_hyperbolic`, `BrOC.zeroSeq_A_subtype` to the main results table
-(§5.3 claims). `Stab.exists_isWeakLaplacian_posPart_memLp` is a reusable "subsolution" lemma.
+None open.
+- **M15**: everything requested is provided with the requested names, in namespace `BrOC` (dot notation
+  checked by compiling a scratch file importing `Zeros/Theorem53.lean`): `theorem5_1_A` (pinned),
+  `MemA.memB`, `MemB.memW (hp : 1 ≤ p)`, `MemW.memA_one`, `IsZeroSeqOf.finite_norm_le`,
+  `IsZeroSeqOf.isWeakLaplacian_log_norm` (with `zeroMeasure`), `exists_isZeroSeqOf_log_norm_ae_eq`,
+  `Zeros.zeroMeasure_lt_top`. M17 imports `Zeros/LogModulus.lean` and `Zeros/Theorem51.lean`; its former
+  copies were deleted (7a).
+- **M14**: the dyadic geometry of `Disc/Dyadic.lean` is imported by `Stability.lean` (§2).
+- **README** (coordinator): dependency graph `M17 ◄─ M12 M14 M15`; §3 row M17: `zeroSeq_A_subtype`,
+  `zeroSeq_A_hyperbolic` are now in `Zeros/Theorem53.lean` (with `theorem5_3`), `Zeros/Stability.lean` holds
+  only the M15-free dyadic lemmas. The main-results table already lists `BrOC.zeroSeq_A_subtype`,
+  `BrOC.zeroSeq_A_hyperbolic` (done).

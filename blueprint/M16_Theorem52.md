@@ -5,15 +5,17 @@
 that all `n_{kj}` are equal … only in this case (6), (7) are the same" is not a precise claim and is not
 formalized.
 
-**Lean file.** `BrunaOrtegaCerda/Zeros/Random.lean` (plain file: when the proofs are written it must import
-M15's plain `Zeros/Theorem51.lean`). Helpers live in namespace `BrOC.RandomZeros` (not `Random`: Mathlib
+**Lean file.** `BrunaOrtegaCerda/Zeros/Random.lean` (plain file; it imports M15's plain
+`Zeros/Theorem51.lean`, which brings `Zeros/Classes.lean` and `Zeros/Jensen.lean`). Helpers live in namespace `BrOC.RandomZeros` (not `Random`: Mathlib
 has a root namespace `Random`, and `open Random` is ambiguous).
 
 **Depends on.**
 - M00 (`Defs.lean`): `disc`, `arg02pi`, `dyadicRegion`, `dyadicAnnulus`, `dyadicCount`, `annulusCount`,
   `DyadicCondition`, `RadialCondition`, `MemA`, `MemB`, `MemW`, `IsZeroSeqOf`.
-- M15 (cited by statement, see "Requests"): `BrOC.theorem5_1_A`, `BrOC.theorem5_1_W` (pinned, README §5);
-  `MemA p f → MemB p f`; `MemB p f → MemW p f`; `IsZeroSeqOf f a → ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite`.
+- M15 (imported): `BrOC.theorem5_1_A`, `BrOC.theorem5_1_W` (pinned, README §5);
+  `BrOC.MemA.memB : MemA p f → MemB p f`; `BrOC.MemB.memW (hp : 1 ≤ p) : MemB p f → MemW p f`;
+  `BrOC.IsZeroSeqOf.finite_norm_le : IsZeroSeqOf f a → ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite` (all in namespace
+  `BrOC`, so `hf.memB`, `hf.memW hp`, `hf.finite_norm_le` work).
 - Mathlib: `ProbabilityTheory.iIndepFun` (`.comp`, `.mgf_sum₀`, `.isProbabilityMeasure`),
   `ProbabilityTheory.mgf`, `MeasureTheory.pdf.IsUniform` (`.measure_preimage`, `.aemeasurable`,
   `.isProbabilityMeasure`), `ProbabilityTheory.HasLaw`, `Measure.infinitePi`, `infinitePi_map_eval`,
@@ -46,8 +48,9 @@ Exactly `P(θ_n ∈ arc_{kj}) = 2^{−k}` (§1), with the convention of `Defs` (
 Measurability: `IsUniform` only gives `AEMeasurable (θ n)`; we carry a.e.-measurability throughout
 (`iIndepFun.mgf_sum₀`, `Measurable.comp_aemeasurable`), no modification of `θ` is needed.
 
-**Hypotheses of `theorem5_2`** (pinned statement minus `[IsProbabilityMeasure P]`):
-- `[IsProbabilityMeasure P]` is **dropped**: it follows from `hind` (`iIndepFun.isProbabilityMeasure`).
+**Hypotheses of `theorem5_2`** (exactly the pinned statement, README §5):
+- No `[IsProbabilityMeasure P]` is assumed: it follows from `hind` (`iIndepFun.isProbabilityMeasure`; the
+  empty intersection gives `P univ = 1`, so `P = 0` is excluded).
 - `hp : 1 ≤ p`: needed by `theorem5_1_A`.
 - `hr0`: needed. `r₀ = −5`, `r_n = 1 − 2^{−n}` (`n ≥ 1`): `hr1`, `hfin` hold, `N_k ≤ 2` so (7) holds
   (`|−5| = 5` lies in no annulus), but `|a₀| = 5`, `a₀ ∉ 𝔻`, so no `IsZeroSeqOf`.
@@ -207,13 +210,13 @@ Put `g = (arcSet k j).indicator (fun _ ↦ (1 : ℝ)) : ℝ → ℝ` (measurable
 - `iIndepFun X P`: `hind.comp (fun _ ↦ g) (fun _ ↦ hg)` (`ProbabilityTheory.iIndepFun.comp`).
 - `AEMeasurable (X n) P`: `hg.comp_aemeasurable (hunif n).aemeasurable`.
 - `X n w ∈ {0, 1}`: `Set.indicator_apply`, `split_ifs`.
-- `∫ X n dP = 2^{−k}`: `∫ g (θ n w) dP = ∫ g d(P.map (θ n))` (`integral_map (hunif n).aemeasurable
-  hg.aestronglyMeasurable`) `= ∫ g d(cond volume (Icc 0 (2π)))` (`(hunif n).map_eq`)
-  `= (cond volume (Icc 0 (2π)) (arcSet k j)).toReal` (`integral_indicator_one (measurableSet_arcSet k j)`,
-  `Measure.real`), and `cond volume s A = (volume s)⁻¹ * volume (s ∩ A)` (`ProbabilityTheory.cond_apply`,
-  `measurableSet_Icc`) `= (2⁻¹)^k` by 1.5–1.6's computation; `ENNReal.toReal_pow`, `ENNReal.toReal_inv`.
-  (Equivalently: `P (θ n ⁻¹' A) = (2⁻¹)^k` by 1.6, but `θ n ⁻¹' A` is only null-measurable, so going
-  through the image measure avoids measurability of the preimage.)
+- `∫ X n dP = 2^{−k}` (reusing 1.6, so that 1.5 is the only place that computes volumes; rv5 F7):
+  `∫ g (θ n w) dP = ∫ g d(P.map (θ n))` (`integral_map (hunif n).aemeasurable hg.aestronglyMeasurable`)
+  `= (P.map (θ n) (arcSet k j)).toReal` (`integral_indicator_one (measurableSet_arcSet k j)`, `Measure.real`)
+  `= (P (θ n ⁻¹' arcSet k j)).toReal` (`Measure.map_apply_of_aemeasurable (hunif n).aemeasurable
+  (measurableSet_arcSet k j)`; no measurability of the preimage is needed)
+  `= ((2:ℝ≥0∞)⁻¹ ^ k).toReal` (`measure_preimage_arcSet (hunif n) hj1 hjk`, 1.6) `= 2^{−k}`
+  (`ENNReal.toReal_pow`, `ENNReal.toReal_inv`).
 - `m = Σ_{n∈F} ∫ X n = #F · 2^{−k}` (`Finset.sum_const`, `nsmul_eq_mul`).
 - `n_{kj}(w)^p = ofReal ((Σ_{n∈F} X n w)^p)`: 3.3 and `(card : ℝ≥0∞) = ofReal (card : ℝ)`
   (`ENNReal.ofReal_natCast`), `card(filter) = Σ_{n∈F} X n w` in `ℝ` (`Finset.natCast_card_filter`), and
@@ -266,7 +269,7 @@ For the finiteness no `hr0` is needed: `|r n| ≤ s ⇒ r n ≤ s` (`le_abs_self
 
 ## 4. `BrOC.theorem5_2`
 
-`haveI := hind.isProbabilityMeasure` (not needed for the steps below, but harmless). By 3.7 (with
+By 3.7 (with
 `zero_le_one.trans hp : 0 ≤ p`), `filter_upwards` with `w` such that
 `DyadicCondition p (polarSeq r (θ · w))`. Apply `(theorem5_1_A hp (polarSeq r (θ · w))
 (polarSeq_mem_disc hr0 hr1 _) (finite_norm_polarSeq_le hfin _)).2 hw`; the sequence is
@@ -303,8 +306,8 @@ iIndepFun_eval_infinitePi isUniform_eval_infinitePi` gives `∀ᵐ ω ∂P, ∃ 
 ### 5.4 `radialCondition_iff_exists_memA`, `radialCondition_iff_exists_memB`
 
 - (⇒, `𝒜_p`): 5.3.
-- (⇒, `ℬ_p`): 5.3 and `MemA p f → MemB p f` (M15).
-- (⇐, both): from `MemA → MemB` (if needed) and `MemB p f → MemW p f` (M15) get `f ∈ 𝒲_p` with zero
+- (⇒, `ℬ_p`): 5.3 and `hfA.memB` (M15's `BrOC.MemA.memB`).
+- (⇐, both): from `MemA.memB` (if needed) and `MemB.memW hp` (M15) get `f ∈ 𝒲_p` with zero
   sequence `a`; `ha : ∀ n, a n ∈ disc` is `hf.2.2.1`; `hfin_a : ∀ s < 1, {n | ‖a n‖ ≤ s}.Finite` is
   `{n | ‖a n‖ ≤ s} = {n | r n ≤ s}` and `hfin` (or M15's `IsZeroSeqOf.finite_norm_le`). Then
   `(theorem5_1_W hp a ha hfin_a).1 ⟨f, hfW, hf⟩ : RadialCondition p a`, and
@@ -318,6 +321,8 @@ iIndepFun_eval_infinitePi isUniform_eval_infinitePi` gives `∀ᵐ ω ∂P, ∃ 
 namespace BrOC
 
 namespace RandomZeros
+
+/-! ## The random sequence and the angular sets -/
 
 /-- The sequence `n ↦ r_n e^{i φ_n}`. -/
 def polarSeq (r φ : ℕ → ℝ) (n : ℕ) : ℂ :=
@@ -353,6 +358,8 @@ theorem measure_preimage_arcSet {Ω' : Type*} [MeasurableSpace Ω'] {P : Measure
     (hθ : MeasureTheory.pdf.IsUniform θ (Icc 0 (2 * Real.pi)) P) {k j : ℕ} (hj1 : 1 ≤ j)
     (hjk : j ≤ 2 ^ k) : P (θ ⁻¹' arcSet k j) = (2 : ℝ≥0∞)⁻¹ ^ k
 
+/-! ## The moment bound -/
+
 /-- `y^p ≤ (1 + ⌈p⌉!) e^y` for `y ≥ 0`, `p ≥ 0`. -/
 theorem rpow_le_mul_exp {p : ℝ} (hp : 0 ≤ p) {y : ℝ} (hy : 0 ≤ y) :
     y ^ p ≤ (1 + ((⌈p⌉₊).factorial : ℝ)) * Real.exp y
@@ -382,6 +389,8 @@ theorem lintegral_rpow_sum_le {Ω' : Type*} [MeasurableSpace Ω'] {P : Measure �
     ∫⁻ w, ENNReal.ofReal ((∑ i ∈ s, X i w) ^ p) ∂P ≤
       ENNReal.ofReal ((1 + ((⌈p⌉₊).factorial : ℝ)) * Real.exp 2 *
         (1 + (∑ i ∈ s, ∫ w, X i w ∂P) ^ p))
+
+/-! ## The dyadic counts of the random sequence -/
 
 /-- The indices whose radius lies in a fixed dyadic annulus form a finite set. -/
 theorem finite_setOf_mem_dyadicAnnulus {r : ℕ → ℝ} (hfin : ∀ s < 1, {n | r n ≤ s}.Finite)
@@ -456,8 +465,8 @@ open RandomZeros in
 /-- **Theorem 5.2** (p. 588). Let `r_n ∈ [0, 1)` be radii with no accumulation point in `[0, 1)`
 satisfying (7), and let `θ_n` be independent random variables, uniformly distributed on
 `[0, 2π]`. Then almost surely `Z(w) = (r_n e^{iθ_n(w)})_n` is the zero sequence of a function of
-`𝒜_p(𝔻)`.  (The paper's "increasing" is not needed; `[IsProbabilityMeasure P]` of the pinned
-statement is dropped: it follows from `hind`.) -/
+`𝒜_p(𝔻)`.  (The paper's "increasing" is not needed.  No `[IsProbabilityMeasure P]` is assumed:
+it follows from `hind`.) -/
 theorem theorem5_2 {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω')
     {p : ℝ} (hp : 1 ≤ p) (r : ℕ → ℝ) (hr0 : ∀ n, 0 ≤ r n) (hr1 : ∀ n, r n < 1)
     (hfin : ∀ s < 1, {n | r n ≤ s}.Finite) (h7 : RadialCondition p (fun n ↦ (r n : ℂ)))
@@ -465,6 +474,8 @@ theorem theorem5_2 {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω')
     (hunif : ∀ n, MeasureTheory.pdf.IsUniform (θ n) (Icc 0 (2 * Real.pi)) P) :
     ∀ᵐ w ∂P, ∃ f : ℂ → ℂ, MemA p f ∧
       IsZeroSeqOf f (fun n ↦ (r n : ℂ) * Complex.exp (θ n w * Complex.I))
+
+/-! ## (7) is the exact condition on the radii (end of §5.1, p. 588) -/
 
 namespace RandomZeros
 
@@ -523,28 +534,28 @@ end BrOC
   the `2^k` values of `j`, while the sum over `j` is still written. (iii) `Σ_l ∫ (N(1−r))^l ≲ ∫ (N(1−r))^p`
   needs a `+1` (or `+∫N(1−r)`). Correction used here: `E n^p ≤ (1 + ⌈p⌉!) e² (1 + m^p)`, `m = E n`
   (exponential moments at `t = 1/max(1, m)`), hence `E X ≤ C_p (2 + Σ_k 2^{−(p+1)k} N_k^p)`. Checked by the
-  proof in §2 (each step elementary). (The binomial `B(N_k, 2^{−k})` is exact: §1.)
+  proof in §2 (each step elementary). (The binomial `B(N_k, 2^{−k})` is exact: §1.) Note (rv5): this
+  correction **differs** from E-14's `E n^p ≤ C_p(m + m^p)` (by Lyapunov interpolation); both suffice, the
+  formal one because `Σ_k 2^{−2k}·2^k = Σ_k 2^{−k} < ∞` absorbs the constant `1`.
 - **N16-2 (D).** The paper's `θ_n` are "uniformly distributed in `[0, 2π]`" and `T_{kj}` uses angles in
   `((j−1)2^{1−k}π, j2^{1−k}π]`. With `arg02pi ∈ (0, 2π]` (Defs) the point `θ = 0` is sent to `2π` (last arc);
   `P(θ_n ∈ arc_{kj}) = 2^{−k}` exactly (§1.5–1.6). Formalization detail, no change of content.
 - **N16-3 (S).** Theorem 5.2 does not need "increasing" radii (p. 588, TeX l. 1007: "a fixed increasing
   sequence of radii"); only `0 ≤ r_n < 1` and no accumulation in `[0, 1)` (the latter is needed: the
   origin is in no dyadic region, so `r ≡ 0` satisfies (7)).
-- **N16-4 (D).** The pinned `theorem5_2` has `[IsProbabilityMeasure P]`; it is implied by
-  `iIndepFun θ P` and is dropped (README §5 allows dropping).
+- **N16-4 (withdrawn; rv5 F3).** No divergence: the paper's `P` is a probability and the pinned
+  `theorem5_2` (README §5) has no `[IsProbabilityMeasure P]`, which follows from `iIndepFun θ P`. Kept only
+  as a remark in the docstring of `theorem5_2`.
 - **N16-5 (S).** The claim at the end of §5.1 ("(7) is the necessary and sufficient condition on the radii
   … for `𝒜_p` (or `ℬ_p`)") is stated as two iffs; its sufficiency part is a corollary of Theorem 5.2
   (proved via an explicit probability space, `Measure.infinitePi`), which the paper announces with "Next we
-  will make this even more precise".
+  will make this even more precise". The paper's own route is deterministic ("only in this case (6), (7) are
+  the same": spread the points of each annulus evenly in angle, so that `n_{kj} ≤ 2^{−k}N_k + 1`); the
+  formalization takes the shorter route through Theorem 5.2 on `⊗ Unif[0, 2π]` (rv5).
 
 ## 8. Requests
 
-To **M15** (exact statements assumed by the proofs here; names are proposals, any equivalent form is fine):
-1. `theorem5_1_A`, `theorem5_1_W` exactly as pinned (README §5).
-2. `theorem MemA.memB {p : ℝ} {f : ℂ → ℂ} (hf : MemA p f) : MemB p f`.
-3. `theorem MemB.memW {p : ℝ} (hp : 1 ≤ p) {f : ℂ → ℂ} (hf : MemB p f) : MemW p f`.
-4. (optional, else use `hfin` directly) `theorem IsZeroSeqOf.finite_norm_le {ι : Type*} {f : ℂ → ℂ}
-   {a : ι → ℂ} (h : IsZeroSeqOf f a) : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite`.
-
-To the **coordinator**: update README §5 (pinned `theorem5_2` without `[IsProbabilityMeasure P]`) and the
-main results table (add `BrOC.radialCondition_iff_exists_memA`, `BrOC.radialCondition_iff_exists_memB`).
+None open. The M15 interface is provided as requested, in namespace `BrOC` (dot notation checked):
+`theorem5_1_A`, `theorem5_1_W` (pinned), `MemA.memB`, `MemB.memW (hp : 1 ≤ p)`, `IsZeroSeqOf.finite_norm_le`;
+`Random.lean` imports `Zeros/Theorem51.lean`. README §5 already pins `theorem5_2` without
+`[IsProbabilityMeasure P]` and lists `radialCondition_iff_exists_memA/B` among the main results (done).

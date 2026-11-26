@@ -46,7 +46,7 @@ the correction and who checked it.
 - Theorem 3.1, Lemma 3.2, Theorems 3.3, 3.4 for bounded **`C²` domains** (`IsC2Domain`; the paper says "smooth").
 - Theorem 3.5 (`p = ∞`) **for the unit ball** of `E`, all `n ≥ 2`. For general smooth domains it rests on the
   Green-function and Poisson-kernel estimates cited from [Swe], which are not in Mathlib: listed as open.
-- Theorem 4.4: (a)⟺(b) for `1 ≤ p < ∞`, (a)⟺(e) for `1 < p < ∞`, (a)⇒(c). (c)⇒(a) [Lue1] and (d)
+- Theorem 4.4: (a)⟺(b) for `1 ≤ p < ∞`, (e)⇒(a) for `1 ≤ p < ∞`, (a)⇒(e) for `1 < p < ∞`, (a)⇒(c). (c)⇒(a) [Lue1] and (d)
   (Schatten classes, [Lue2], [Zhu]) are cited results, not formalized. **Theorem 4.4 is false as printed**
   (`fixed/SOURCE_DIFFERENCES.md` §4, E-02): (d) fails for `ν = dA` (`T_ν = π·Id` is not compact, while (a), (b),
   (c), (e) hold; the Schatten criterion needs the invariant measure `dA/(1−|z|²)²`), and (e) fails for `p = 1`
@@ -73,7 +73,8 @@ the correction and who checked it.
    Bochner convention). Mass outside `Ω` is invisible to every statement, so `μ Ωᶜ = 0` is not assumed
    (decision of 2026-11-26; `IsRadonOn` remains available in `Defs.lean`/`Basic.lean` but statements use `hμ`).
 5. **`ℝ≥0∞`** for maximal functions, potentials, counts and sums. For `f : E → ℝ≥0∞`, "`f ∈ L^p(Ω)`" is
-   `∫⁻ x in Ω, f x ^ p < ∞` with `p : ℝ`, `1 ≤ p`. Real functions use `MemLp _ (ENNReal.ofReal p)`.
+   `∫⁻ x in Ω, f x ^ p < ∞` with `p : ℝ`, `1 ≤ p`. Real functions use `MemLp _ (ENNReal.ofReal p)`
+   (statements at a fixed `p = 2` may use the literal `2`).
    Constants are `C : ℝ` (with `0 < C` or `0 ≤ C` when needed) and are uniform: `∃ C, ∀ …`.
    `edist x y ^ (2 - n)` (ENNReal power) is `∞` at `y = x` when `n > 2` and `1` when `n = 2`.
 6. **Domains.** `IsC2Domain Ω`: bounded, `Ω = {ρ < 0}` for a `C²` function `ρ` with `∇ρ ≠ 0` on `{ρ = 0}`.
@@ -155,12 +156,12 @@ M08 ◄─ M01 M02 M05 M12
 M09 ◄─ M01 M02 M05 M06 M07 M08
 M10 ◄─ M01 M02 M05
 M11 ◄─ M02 M04
-M12 ◄─ M00 M02 OC
-M13 ◄─ M12
+M12 ◄─ M00 M01 M02 OC
+M13 ◄─ M00 M06 M12
 M14 ◄─ M00 M09 M12 M13 OC
 M15 ◄─ M00 M02 M09 M12 M14 OC
 M16 ◄─ M15
-M17 ◄─ M12 M15
+M17 ◄─ M12 M14 M15
 ```
 
 ### Main results (planned names, `comparator/statements.lean`)

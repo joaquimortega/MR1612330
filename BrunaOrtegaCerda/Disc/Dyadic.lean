@@ -9,7 +9,7 @@ import OrtegaCerdaMultipliers.Foundations.Polar
 /-!
 # The dyadic form of `μ*_λ ∈ L^p(𝔻)` (M14, §4.4, p. 585)
 
-See `blueprint/M14_Theorem44.md`, §§1–4.  For `0 < λ < 1`, `1 ≤ p` and `μ` locally finite on `𝔻`,
+See `blueprint/M14_Theorem44.md`, §§1–5.  For `0 < λ < 1`, `1 ≤ p` and `μ` locally finite on `𝔻`,
 `∫_𝔻 (μ*_λ)^p < ∞` iff `∑_k 2^{−2k} ∑_{j=1}^{2^k} μ(T_{kj})^p < ∞` (`BrOC.dyadic_iff`).
 
 The proof is direct, for each fixed `λ` (the paper's "using the independence in `λ`" is not
