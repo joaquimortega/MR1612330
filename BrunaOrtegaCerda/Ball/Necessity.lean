@@ -96,6 +96,19 @@ theorem contDiffOn_ballPoissonLike (ζ : E) :
     ContDiffOn ℝ (⊤ : ℕ∞) (ballPoissonLike ζ) {ζ}ᶜ :=
   sorry
 
+/-- `Δ ‖y − ζ‖^{−n} = 2n ‖y − ζ‖^{−n−2}` for `y ≠ ζ` (radial formula with `t ↦ t^{−n/2}`). -/
+theorem laplacian_norm_sub_rpow_neg {ζ y : E} (hy : y ≠ ζ) :
+    Δ (fun y ↦ ‖y - ζ‖ ^ (-(finrank ℝ E : ℝ))) y =
+      2 * finrank ℝ E * ‖y - ζ‖ ^ (-(finrank ℝ E : ℝ) - 2) :=
+  sorry
+
+/-- `⟪∇(1 − ‖·‖²), ∇‖· − ζ‖^{−n}⟫(y) = 2n ‖y − ζ‖^{−n−2} ⟪y, y − ζ⟫` for `y ≠ ζ`. -/
+theorem inner_gradient_ballPoissonLike_factors {ζ y : E} (hy : y ≠ ζ) :
+    inner ℝ (gradient (fun y : E ↦ 1 - ‖y‖ ^ 2) y)
+        (gradient (fun y ↦ ‖y - ζ‖ ^ (-(finrank ℝ E : ℝ))) y) =
+      2 * finrank ℝ E * ‖y - ζ‖ ^ (-(finrank ℝ E : ℝ) - 2) * inner ℝ y (y - ζ) :=
+  sorry
+
 /-- `Δw_ζ(y) = −2n(‖ζ‖² − 1)‖y − ζ‖^{−n−2}` for `y ≠ ζ`. -/
 theorem laplacian_ballPoissonLike {ζ y : E} (hy : y ≠ ζ) :
     Δ (ballPoissonLike ζ) y =
