@@ -20,3 +20,4 @@ import BrunaOrtegaCerda.Disc.Decomposition
 import BrunaOrtegaCerda.Disc.Theorem42
 import BrunaOrtegaCerda.Disc.Biharmonic
 import BrunaOrtegaCerda.Disc.Energy
+import BrunaOrtegaCerda.Section32
