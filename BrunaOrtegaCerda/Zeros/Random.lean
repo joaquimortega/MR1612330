@@ -164,8 +164,8 @@ theorem polarSeq_mem_disc {r : ℕ → ℝ} (hr0 : ∀ n, 0 ≤ r n) (hr1 : ∀ 
 
 /-- The random sequence has no accumulation point in `𝔻` (hypothesis `hfin` of
 `theorem5_1_A`). -/
-theorem finite_norm_polarSeq_le {r : ℕ → ℝ} (hr0 : ∀ n, 0 ≤ r n)
-    (hfin : ∀ s < 1, {n | r n ≤ s}.Finite) (φ : ℕ → ℝ) :
+theorem finite_norm_polarSeq_le {r : ℕ → ℝ} (hfin : ∀ s < 1, {n | r n ≤ s}.Finite)
+    (φ : ℕ → ℝ) :
     ∀ s < 1, {n | ‖polarSeq r φ n‖ ≤ s}.Finite := by
   sorry
 

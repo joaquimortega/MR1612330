@@ -136,7 +136,7 @@ theorem ae_discSolution_add_harmonicProj_le_qOp {u : ℂ → ℝ} {μ ν : Measu
   sorry
 
 /-- **`Q[u] ≤ (4/π) T(u⁺)`** with `T F(z) = ∫_𝔻 |1 − z ζ̄|⁻² F(ζ) dA(ζ)` (Lemma 4.1). -/
-theorem ofReal_qOp_le {u : ℂ → ℝ} (hu : IntegrableOn u disc) {z : ℂ} (hz : z ∈ disc) :
+theorem ofReal_qOp_le (u : ℂ → ℝ) {z : ℂ} (hz : z ∈ disc) :
     ENNReal.ofReal (qOp u z) ≤ ENNReal.ofReal (4 / Real.pi) *
       ∫⁻ ζ in disc, ENNReal.ofReal (‖1 - z * conj ζ‖⁻¹ ^ 2) * ENNReal.ofReal (max (u ζ) 0) := by
   sorry
