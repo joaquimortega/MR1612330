@@ -212,6 +212,8 @@ Lemma 3.2 is `∫⁻ x in ball a (3ε), truncMaximal μ (5ε) x ^ p` (definition
   if `ε ≤ 0` this is `0`; otherwise it is `ofReal (ε^2/2)` (same computation).
 
 ### 3.5 `ofReal_rpow_two_sub_le` (`0 ≤ d ≤ ε`, `m : ℝ`)
+
+(Implementation: the frozen statement lacked parentheses around the integral and was false as parsed; corrected by an approved change, NOTEBOOK I-01.)
 `ofReal d^{2−m} ≤ ofReal(m−2) ∫⁻ t in Ioo d ε, ofReal (t^{1−m}) + ofReal ε^{2−m}`.
 - `d = ε`: `le_add_self`.
 - `d < ε` (so `ε > 0`), `m ≤ 2`: `ofReal d^{2−m} ≤ ofReal ε^{2−m}` (`ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hdε)`,
@@ -533,7 +535,7 @@ theorem localWeight_univ_le (ε : ℝ) : localWeight ε univ ≤ ENNReal.ofReal 
 for `0 ≤ d ≤ ε`, `d^{2−m} ≤ (m − 2)⁺ ∫_d^ε t^{1−m} dt + ε^{2−m}` (equality for `m > 2`, `d > 0`). -/
 theorem ofReal_rpow_two_sub_le {m d ε : ℝ} (hd : 0 ≤ d) (hdε : d ≤ ε) :
     ENNReal.ofReal d ^ (2 - m) ≤
-      ENNReal.ofReal (m - 2) * ∫⁻ t in Ioo d ε, ENNReal.ofReal (t ^ (1 - m)) +
+      ENNReal.ofReal (m - 2) * (∫⁻ t in Ioo d ε, ENNReal.ofReal (t ^ (1 - m))) +
         ENNReal.ofReal ε ^ (2 - m) := by
   sorry
 
