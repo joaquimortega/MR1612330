@@ -199,17 +199,62 @@ theorem IsRadonOn.measure_closedBall_lt_top [ProperSpace E] (h : IsRadonOn Ω μ
     (hx : closedBall x r ⊆ Ω) : μ (closedBall x r) < ∞ := by
   exact h.lt_top_of_isCompact _ (isCompact_closedBall x r) hx
 
+/-- A measure that does not charge the complement of an open set `Ω` of a proper space and is
+finite on the compact subsets of `Ω` is `σ`-finite. -/
+theorem sigmaFinite_of_null_compl [ProperSpace E] (hΩ : IsOpen Ω) {ν : Measure E}
+    (h0 : ν Ωᶜ = 0) (hK : ∀ K : Set E, IsCompact K → K ⊆ Ω → ν K < ∞) : SigmaFinite ν := by
+  by_cases hc : Ωᶜ = ∅
+  · have hΩu : Ω = univ := by simpa using hc
+    refine Measure.sigmaFinite_of_countable (S := range fun k : ℕ => closedBall (0 : E) k)
+      (countable_range _) ?_ ?_
+    · rintro _ ⟨k, rfl⟩
+      exact hK _ (isCompact_closedBall _ _) (hΩu ▸ subset_univ _)
+    · refine eq_univ_of_forall fun x => ?_
+      obtain ⟨k, hk⟩ := exists_nat_gt (dist x 0)
+      exact mem_sUnion.2 ⟨_, ⟨k, rfl⟩, mem_closedBall.2 hk.le⟩
+  · have hne : Ωᶜ.Nonempty := nonempty_iff_ne_empty.2 hc
+    let K : ℕ → Set E := fun k => closedBall (0 : E) k ∩ {x | ((k : ℝ) + 1)⁻¹ ≤ infDist x Ωᶜ}
+    have hKc : ∀ k, IsCompact (K k) := fun k =>
+      (isCompact_closedBall _ _).inter_right
+        (isClosed_le continuous_const (continuous_infDist_pt _))
+    have hKΩ : ∀ k, K k ⊆ Ω := by
+      intro k x hx
+      by_contra hxΩ
+      have h1 : ((k : ℝ) + 1)⁻¹ ≤ infDist x Ωᶜ := hx.2
+      have h2 : infDist x Ωᶜ = 0 := infDist_zero_of_mem (show x ∈ Ωᶜ from hxΩ)
+      have : (0 : ℝ) < ((k : ℝ) + 1)⁻¹ := by positivity
+      linarith
+    refine Measure.sigmaFinite_of_countable (S := insert Ωᶜ (range K))
+      ((countable_range _).insert _) ?_ ?_
+    · rintro s (rfl | ⟨k, rfl⟩)
+      · rw [h0]; exact ENNReal.zero_lt_top
+      · exact hK _ (hKc k) (hKΩ k)
+    · refine eq_univ_of_forall fun x => ?_
+      by_cases hx : x ∈ Ω
+      · have hpos : 0 < infDist x Ωᶜ :=
+          (hΩ.isClosed_compl.notMem_iff_infDist_pos hne).1 (by simpa using hx)
+        obtain ⟨k, hk⟩ := exists_nat_gt (max (dist x 0) (infDist x Ωᶜ)⁻¹)
+        have hk1 : (infDist x Ωᶜ)⁻¹ < k := (le_max_right _ _).trans_lt hk
+        refine mem_sUnion.2 ⟨K k, Or.inr ⟨k, rfl⟩, ?_, ?_⟩
+        · exact mem_closedBall.2 ((le_max_left _ _).trans_lt hk).le
+        · change ((k : ℝ) + 1)⁻¹ ≤ infDist x Ωᶜ
+          rw [inv_le_comm₀ (by positivity) hpos]
+          linarith
+      · exact mem_sUnion.2 ⟨Ωᶜ, Or.inl rfl, hx⟩
+
 /-- A Radon measure on an open subset of a proper space is `σ`-finite. -/
 theorem IsRadonOn.sigmaFinite [ProperSpace E] [OpensMeasurableSpace E] (h : IsRadonOn Ω μ)
-    (hΩ : IsOpen Ω) : SigmaFinite μ :=
-  sorry
+    (hΩ : IsOpen Ω) : SigmaFinite μ := by
+  exact sigmaFinite_of_null_compl hΩ h.measure_compl h.lt_top_of_isCompact
 
 /-- If `μ` is finite on the compact subsets of the open set `Ω` (of a proper space), then `μ|_Ω`
 is `σ`-finite.  This is the form used with the local-finiteness hypothesis of the main statements
 (README §2.4); shared by M06, M09, M10. -/
 theorem sigmaFinite_restrict [ProperSpace E] [OpensMeasurableSpace E] (hΩo : IsOpen Ω)
-    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) : SigmaFinite (μ.restrict Ω) :=
-  sorry
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) : SigmaFinite (μ.restrict Ω) := by
+  refine sigmaFinite_of_null_compl hΩo
+    (by rw [Measure.restrict_apply hΩo.measurableSet.compl]; simp) fun K hK hKΩ => ?_
+  exact (Measure.restrict_apply_le _ _).trans_lt (hμ K hK hKΩ)
 
 end Radon
 
@@ -256,8 +301,12 @@ measurable, then `x ↦ ∫⁻ f x y dμ(y)` is lower semicontinuous. -/
 theorem lowerSemicontinuous_lintegral {X α : Type*} [TopologicalSpace X]
     [FirstCountableTopology X] [MeasurableSpace α] (μ : Measure α) {f : X → α → ℝ≥0∞}
     (hf : ∀ y, LowerSemicontinuous fun x ↦ f x y) (hm : ∀ x, Measurable (f x)) :
-    LowerSemicontinuous fun x ↦ ∫⁻ y, f x y ∂μ :=
-  sorry
+    LowerSemicontinuous fun x ↦ ∫⁻ y, f x y ∂μ := by
+  rw [lowerSemicontinuous_iff_le_liminf]
+  intro x
+  calc ∫⁻ y, f x y ∂μ ≤ ∫⁻ y, liminf (fun x' => f x' y) (𝓝 x) ∂μ :=
+        lintegral_mono fun y => lowerSemicontinuous_iff_le_liminf.1 (hf y) x
+    _ ≤ _ := lintegral_liminf_le' fun x' => (hm x').aemeasurable
 
 section Semicontinuity
 
@@ -265,8 +314,24 @@ variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E] [OpensMeasurable
 
 /-- `x ↦ μ(B(x, r))` is lower semicontinuous, for any measure `μ`. -/
 theorem lowerSemicontinuous_measure_ball (μ : Measure E) (r : ℝ) :
-    LowerSemicontinuous fun x ↦ μ (ball x r) :=
-  sorry
+    LowerSemicontinuous fun x ↦ μ (ball x r) := by
+  have : (fun x ↦ μ (ball x r)) = fun x ↦ ∫⁻ y, (ball x r).indicator 1 y ∂μ := by
+    ext x; rw [lintegral_indicator_one measurableSet_ball]
+  rw [this]
+  refine lowerSemicontinuous_lintegral μ (fun y => ?_)
+    fun x => measurable_one.indicator measurableSet_ball
+  have : (fun x ↦ (ball x r).indicator (1 : E → ℝ≥0∞) y) =
+      {x | dist x y < r}.indicator (fun _ => (1 : ℝ≥0∞)) := by
+    ext x; simp [indicator, mem_ball, dist_comm]
+  rw [this]
+  exact (isOpen_lt (continuous_id.dist continuous_const)
+    continuous_const).lowerSemicontinuous_indicator zero_le_one
+
+/-- `x ↦ μ(B(x, r)) * c` is lower semicontinuous for `c ≠ ∞`. -/
+theorem lowerSemicontinuous_measure_ball_mul (μ : Measure E) (r : ℝ) {c : ℝ≥0∞} (hc : c ≠ ∞) :
+    LowerSemicontinuous fun x ↦ μ (ball x r) * c :=
+  (ENNReal.continuous_mul_const hc).comp_lowerSemicontinuous
+    (lowerSemicontinuous_measure_ball μ r) fun _ _ h => mul_le_mul_left h c
 
 end Semicontinuity
 
@@ -276,34 +341,61 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Measurabl
   [OpensMeasurableSpace E]
 
 theorem lowerSemicontinuous_rieszPotential (α : ℝ) (μ : Measure E) :
-    LowerSemicontinuous (rieszPotential α μ) :=
-  sorry
+    LowerSemicontinuous (rieszPotential α μ) := by
+  refine lowerSemicontinuous_lintegral μ (fun y => ?_) fun x => ?_
+  · exact (ENNReal.continuous_rpow_const.comp
+      (continuous_id.edist continuous_const)).lowerSemicontinuous
+  · exact (continuous_const.edist continuous_id).measurable.pow_const _
 
-theorem measurable_rieszPotential (α : ℝ) (μ : Measure E) : Measurable (rieszPotential α μ) :=
-  sorry
+theorem measurable_rieszPotential (α : ℝ) (μ : Measure E) : Measurable (rieszPotential α μ) := by
+  exact (lowerSemicontinuous_rieszPotential α μ).measurable
 
 theorem lowerSemicontinuous_fracMaximal (α : ℝ) (μ : Measure E) :
-    LowerSemicontinuous (fracMaximal α μ) :=
-  sorry
+    LowerSemicontinuous (fracMaximal α μ) := by
+  refine lowerSemicontinuous_iSup fun t => lowerSemicontinuous_iSup fun ht => ?_
+  refine lowerSemicontinuous_measure_ball_mul μ t (ENNReal.rpow_ne_top_of_ne_zero ?_ ?_)
+  · simpa using ht
+  · simp
 
-theorem measurable_fracMaximal (α : ℝ) (μ : Measure E) : Measurable (fracMaximal α μ) :=
-  sorry
+theorem measurable_fracMaximal (α : ℝ) (μ : Measure E) : Measurable (fracMaximal α μ) := by
+  exact (lowerSemicontinuous_fracMaximal α μ).measurable
 
 theorem lowerSemicontinuous_localMaximal (Ω : Set E) (lam : ℝ) (μ : Measure E) :
     LowerSemicontinuous (localMaximal Ω lam μ) :=
   sorry
 
 theorem measurable_localMaximal (Ω : Set E) (lam : ℝ) (μ : Measure E) :
-    Measurable (localMaximal Ω lam μ) :=
-  sorry
+    Measurable (localMaximal Ω lam μ) := by
+  exact (lowerSemicontinuous_localMaximal Ω lam μ).measurable
 
 theorem lowerSemicontinuous_localPotential (Ω : Set E) (lam : ℝ) (μ : Measure E) :
-    LowerSemicontinuous (localPotential Ω lam μ) :=
-  sorry
+    LowerSemicontinuous (localPotential Ω lam μ) := by
+  have hρ : Continuous fun x : E => lam * bdist Ω x :=
+    continuous_const.mul (continuous_infDist_pt _)
+  have : localPotential Ω lam μ = fun x ↦ ∫⁻ y, (ball x (lam * bdist Ω x)).indicator
+      (fun y ↦ edist x y ^ (2 - (finrank ℝ E : ℝ))) y ∂μ := by
+    ext x; rw [localPotential, lintegral_indicator measurableSet_ball]
+  rw [this]
+  refine lowerSemicontinuous_lintegral μ (fun y => ?_) fun x => ?_
+  · intro x₀ a ha
+    by_cases hy : y ∈ ball x₀ (lam * bdist Ω x₀)
+    · have hU : ∀ᶠ x in 𝓝 x₀, y ∈ ball x (lam * bdist Ω x) := by
+        have : IsOpen {x : E | dist y x < lam * bdist Ω x} :=
+          isOpen_lt (continuous_const.dist continuous_id) hρ
+        exact this.mem_nhds (by simpa [mem_ball] using hy)
+      have hc : Continuous fun x : E => edist x y ^ (2 - (finrank ℝ E : ℝ)) :=
+        ENNReal.continuous_rpow_const.comp (continuous_id.edist continuous_const)
+      have ha' : a < edist x₀ y ^ (2 - (finrank ℝ E : ℝ)) := by
+        simpa [indicator, hy] using ha
+      filter_upwards [hU, hc.continuousAt.eventually (lt_mem_nhds ha')] with x hx hx'
+      simpa [indicator, hx] using hx'
+    · simp [indicator, hy] at ha
+  · exact ((continuous_const.edist continuous_id).measurable.pow_const _).indicator
+      measurableSet_ball
 
 theorem measurable_localPotential (Ω : Set E) (lam : ℝ) (μ : Measure E) :
-    Measurable (localPotential Ω lam μ) :=
-  sorry
+    Measurable (localPotential Ω lam μ) := by
+  exact (lowerSemicontinuous_localPotential Ω lam μ).measurable
 
 end Potentials
 
