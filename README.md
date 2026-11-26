@@ -5,6 +5,8 @@ A Lean 4 / Mathlib formalization of
 > J. Bruna and J. Ortega-Cerdà, *On `L^p`-solutions of the Laplace equation and zeros of holomorphic functions*,
 > Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) **24** (1997), no. 3, 571–591, MR1612330.
 
+Repository: <https://github.com/joaquimortega/MR1612330> (private).
+
 Given a positive measure `μ` on a domain `Ω ⊆ ℝⁿ`, the paper asks when `Δu = μ` has a solution `u ∈ L^p(Ω)`. On `ℝⁿ`
 (§2) the answer is the `L^p` condition on the Riesz potential `T₂μ`, or equivalently (Theorem 2.1) on a fractional
 maximal function. On a bounded smooth domain (§3, Theorem 3.1) it is a local condition of the same kind in terms of
