@@ -3,7 +3,7 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Defs
+import BrunaOrtegaCerda.Foundations.Calculus
 import OrtegaCerdaMultipliers.Foundations.Wirtinger
 
 /-!
@@ -11,8 +11,8 @@ import OrtegaCerdaMultipliers.Foundations.Wirtinger
 
 See `blueprint/M12_DiscKernels.md`, §1.0.
 
-* `laplacian_mul`, `laplacian_comp_normSq_mul`: the product rule for the Laplacian, and its radial
-  form `Δ(c(|ζ|²) Ψ) = c ΔΨ + 4 (c′ + |ζ|² c″) Ψ + 4 c′ DΨ(ζ)[ζ]`.
+* `laplacian_comp_normSq_mul`: the radial form of the product rule for the Laplacian (M01's
+  `BrOC.laplacian_mul`), `Δ(c(|ζ|²) Ψ) = c ΔΨ + 4 (c′ + |ζ|² c″) Ψ + 4 c′ DΨ(ζ)[ζ]`.
 * `fderiv_comp_normSq_apply`, `fderiv_log_normSq_apply`, `fderiv_re_apply`: directional derivatives
   of `c(|·|²)`, `log |g|²` and `Re F` (`g`, `F` holomorphic).
 * Elementary inequalities: `log(1 − t) + t ≤ −t²/2`, `t²/2 ≤ (1 − t) log(1 − t) + t ≤ t²`,
@@ -30,21 +30,14 @@ namespace Disc
 
 /-! ## Product rules -/
 
-/-- **Product rule for the Laplacian** of real functions on `ℂ`:
-`Δ(fg) = f Δg + g Δf + 2 ⟨∇f, ∇g⟩`. -/
-theorem laplacian_mul {f g : ℂ → ℝ} {ζ : ℂ} (hf : ContDiffAt ℝ 2 f ζ) (hg : ContDiffAt ℝ 2 g ζ) :
-    Δ (fun w ↦ f w * g w) ζ =
-      f ζ * Δ g ζ + g ζ * Δ f ζ +
-        2 * (fderiv ℝ f ζ 1 * fderiv ℝ g ζ 1 + fderiv ℝ f ζ I * fderiv ℝ g ζ I) := by
-  sorry
-
 /-- The derivative of `w ↦ c(|w|²)`: `D[c(|·|²)](ζ)[h] = 2 c′(|ζ|²) ⟨ζ, h⟩`. -/
 theorem fderiv_comp_normSq_apply {c : ℝ → ℝ} {ζ : ℂ} (hc : DifferentiableAt ℝ c (‖ζ‖ ^ 2))
     (h : ℂ) :
     fderiv ℝ (fun w ↦ c (‖w‖ ^ 2)) ζ h = 2 * deriv c (‖ζ‖ ^ 2) * (ζ.re * h.re + ζ.im * h.im) := by
   sorry
 
-/-- **Radial factor times a function**:
+/-- **Radial factor times a function** (M01's product rule `BrOC.laplacian_mul` with
+`f = c(|·|²)`):
 `Δ(c(|ζ|²) Ψ) = c ΔΨ + 4 (c′ + |ζ|² c″) Ψ + 4 c′ DΨ(ζ)[ζ]`. -/
 theorem laplacian_comp_normSq_mul {c : ℝ → ℝ} {Ψ : ℂ → ℝ} {ζ : ℂ} (hc : ContDiff ℝ 2 c)
     (hΨ : ContDiffAt ℝ 2 Ψ ζ) :

@@ -5,13 +5,18 @@ Authors: Joaquim Ortega-Cerdà
 -/
 import BrunaOrtegaCerda.Disc.Decomposition
 import BrunaOrtegaCerda.Zeros.Stability
-import OrtegaCerdaMultipliers.LogModulusWeak
+import BrunaOrtegaCerda.Zeros.LogModulus
+import BrunaOrtegaCerda.Zeros.Theorem51
 
 /-!
-# Theorem 5.3: subsequences of zero sequences of `ℬ_p` (M17, pp. 589–590)
+# §5.3: subsequences and hyperbolic stability (`𝒜_p`), Theorem 5.3 (`ℬ_p`) (M17, p. 589)
 
-See `blueprint/M17_Theorem53.md`, §§4–6.
+See `blueprint/M17_Theorem53.md`, §§1.5, 4.5 and 5–8.
 
+* `BrOC.zeroSeq_A_subtype`, `BrOC.zeroSeq_A_hyperbolic`: subsequences of zero sequences of
+  `𝒜_p(𝔻)`, and pseudo-hyperbolic perturbations `|(a_n − b_n)/(1 − ā_n b_n)| < δ < 1` of them, are
+  zero sequences of `𝒜_p(𝔻)` (Theorem 5.1, `theorem5_1_A`, and the dyadic lemmas of
+  `Zeros/Stability.lean`).
 * `qOp u z = π⁻¹ ∫_𝔻 ((1 − |z|²)/|1 − ζ̄z|²)² u(ζ) dA(ζ)` is the paper's `Q[u]`, and
   `psiKernel z ζ = (4π)⁻¹ |z|² ((1 − |ζ|²)/|1 − ζ̄z|)²` the last term of `K(z, ζ)`.
 * `harmonicProj_add_integral_psiKernel`: **`Q[u](z) = ℙ[u](z) + ∫_𝔻 psiKernel z dμ` for every
@@ -22,11 +27,9 @@ See `blueprint/M17_Theorem53.md`, §§4–6.
 * `exists_isWeakLaplacian_posPart_memLp`: if `u ∈ L¹(𝔻)`, `Δu = μ ≥ 0`, `u⁺ ∈ L^p`, `1 < p`, and
   `ν ≤ μ`, then `v = 𝕂[ν] + ℙ[u]` solves `Δv = ν` with `v⁺ ≤ Q[u⁺] ≲ T(u⁺)` (`T` the operator
   of Lemma 4.1), so `v⁺ ∈ L^p` (p. 589).
-* `BrOC.theorem5_3`; the case `p = 1` (where the Schur argument fails, NOTEBOOK E-08) goes through
-  `ℬ_1 = 𝒜_1` and `zeroSeq_A_subtype`.
-
-The `M15` facts used by the proofs (`Δ log |f| = 2π Σ δ_{a_i}`, its converse, class inclusions,
-`IsZeroSeqOf` ⇒ no accumulation point) are listed in the blueprint ("Requests").
+* `BrOC.theorem5_3`; `Δv = 2π Σ δ_{b_i}` gives `v = log |g|` a.e. by M15's
+  `exists_isZeroSeqOf_log_norm_ae_eq`; the case `p = 1` (where the Schur argument fails, NOTEBOOK
+  E-08) goes through `ℬ_1 = 𝒜_1` and `zeroSeq_A_subtype`.
 -/
 
 open MeasureTheory Metric Set Filter Complex
@@ -152,73 +155,11 @@ theorem exists_isWeakLaplacian_posPart_memLp {p : ℝ} (hp : 1 < p) {u : ℂ →
       MemLp (fun z ↦ max (v z) 0) (ENNReal.ofReal p) (volume.restrict disc) := by
   sorry
 
-/-! ## From `Δv = 2π Σ δ_{b_i}` to `v = log |g|` (OC `LogModulus`) -/
+/-! ## The measure `2π Σ δ` of a subsequence -/
 
-/-- The measure `2π Σ_i δ_{b_i}`. -/
-def diracSum {ι : Type*} (b : ι → ℂ) : Measure ℂ :=
-  Measure.sum fun i ↦ ENNReal.ofReal (2 * Real.pi) • Measure.dirac (b i)
-
-/-- The multiplicity `#{i | b_i = ζ}` (`0` if infinite). -/
-def zeroCount {ι : Type*} (b : ι → ℂ) (ζ : ℂ) : ℕ :=
-  {i | b i = ζ}.ncard
-
-/-- Passing to a subsequence decreases `2π Σ δ`. -/
-theorem diracSum_subtype_le {ι : Type*} (a : ι → ℂ) (s : Set ι) :
-    diracSum (fun i : s ↦ a i) ≤ diracSum a := by
-  sorry
-
-/-- `2π Σ δ_{b_i}` is finite on compact subsets of `𝔻` when `b` has no accumulation point in `𝔻`. -/
-theorem diracSum_lt_top {ι : Type*} {b : ι → ℂ} (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) :
-    ∀ K : Set ℂ, IsCompact K → K ⊆ disc → diracSum b K < ∞ := by
-  sorry
-
-/-- `∫ Φ d(2π Σ δ_{b_i}) = 2π Σ_{i ∈ F} Φ(b_i)` for any finite `F` containing the indices with
-`b_i ∈ supp Φ`. -/
-theorem integral_diracSum_eq_sum {ι : Type*} {b : ι → ℂ}
-    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ)
-    {F : Finset ι} (hF : ∀ i, b i ∈ tsupport Φ → i ∈ F) :
-    ∫ z, Φ z ∂(diracSum b) = 2 * Real.pi * ∑ i ∈ F, Φ (b i) := by
-  sorry
-
-/-- `∫ Φ d(2π Σ δ_{b_i}) = 2π Σᶠ_ζ #{i | b_i = ζ} Φ(ζ)` (the form of `OC.IsWeakLogModulus`). -/
-theorem integral_diracSum_eq_finsum {ι : Type*} {b : ι → ℂ}
-    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {Φ : ℂ → ℝ} (hΦ : IsTestFunction disc Φ) :
-    ∫ z, Φ z ∂(diracSum b) = 2 * Real.pi * ∑ᶠ ζ, (zeroCount b ζ : ℝ) * Φ ζ := by
-  sorry
-
-/-- On `|z| < r < 1`, `v − Σ_{|b_i| ≤ r} log |z − b_i|` is a.e. a harmonic function (Weyl). -/
-theorem exists_harmonicOnNhd_ae_eq {ι : Type*} {b : ι → ℂ}
-    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {v : ℂ → ℝ}
-    (hv : IsWeakLaplacian disc v (diracSum b)) {r : ℝ} (hr : r < 1) {F : Finset ι}
-    (hF : ∀ i, i ∈ F ↔ ‖b i‖ ≤ r) :
-    ∃ h : ℂ → ℝ, InnerProductSpace.HarmonicOnNhd h (ball 0 r) ∧
-      ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h z + ∑ i ∈ F, Real.log ‖z - b i‖ := by
-  sorry
-
-/-- Two local representatives `h + Σ log |· − b_i|` of the same `v` agree off the points `b_i`. -/
-theorem eqOn_harmonic_add_sum_log {ι : Type*} {b : ι → ℂ} {v h₁ h₂ : ℂ → ℝ} {r : ℝ}
-    {F G : Finset ι} (hh₁ : InnerProductSpace.HarmonicOnNhd h₁ (ball 0 r))
-    (hh₂ : InnerProductSpace.HarmonicOnNhd h₂ (ball 0 r))
-    (hv₁ : ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h₁ z + ∑ i ∈ F, Real.log ‖z - b i‖)
-    (hv₂ : ∀ᵐ z ∂(volume.restrict (ball 0 r)), v z = h₂ z + ∑ i ∈ G, Real.log ‖z - b i‖) :
-    EqOn (fun z ↦ h₁ z + ∑ i ∈ F, Real.log ‖z - b i‖)
-      (fun z ↦ h₂ z + ∑ i ∈ G, Real.log ‖z - b i‖) (ball 0 r \ range b) := by
-  sorry
-
-/-- **A representative of `v` continuous off the points `b_i`** (gluing the local
-representatives of `exists_harmonicOnNhd_ae_eq`). -/
-theorem exists_continuousOn_ae_eq {ι : Type*} {b : ι → ℂ}
-    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {v : ℂ → ℝ}
-    (hv : IsWeakLaplacian disc v (diracSum b)) :
-    ∃ w : ℂ → ℝ, w =ᵐ[volume.restrict disc] v ∧ ContinuousOn w (disc \ range b) := by
-  sorry
-
-/-- **`Δv = 2π Σ δ_{b_i}` ⇒ `v = log |g|` a.e.** for a holomorphic `g` with zero sequence `b`
-(OC `LogModulus` applied to the continuous representative). -/
-theorem exists_isZeroSeqOf_log_norm_ae_eq {ι : Type*} {b : ι → ℂ} (hb : ∀ i, b i ∈ disc)
-    (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite) {v : ℂ → ℝ}
-    (hv : IsWeakLaplacian disc v (diracSum b)) :
-    ∃ g : ℂ → ℂ, IsZeroSeqOf g b ∧ ∀ᵐ z ∂(volume.restrict disc), Real.log ‖g z‖ = v z := by
+/-- Passing to a subsequence decreases `2π Σ δ_{a_i}` (M15's `zeroMeasure`). -/
+theorem zeroMeasure_subtype_le {ι : Type*} (a : ι → ℂ) (s : Set ι) :
+    zeroMeasure (fun i : s ↦ a i) ≤ zeroMeasure a := by
   sorry
 
 /-! ## From `v` to a function of `ℬ_p` -/
@@ -241,6 +182,22 @@ theorem memB_of_ae_log_norm_eq {p : ℝ} {g : ℂ → ℂ} (hg : DifferentiableO
   sorry
 
 end Stab
+
+/-- **Subsequences of zero sequences of `𝒜_p`** (p. 589, "it is also clear that a subsequence of a
+zero sequence of `𝒜_p(𝔻)` is also a zero sequence of `𝒜_p(𝔻)`"). -/
+theorem zeroSeq_A_subtype {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (s : Set ι) :
+    (∃ f : ℂ → ℂ, MemA p f ∧ IsZeroSeqOf f a) →
+      ∃ g : ℂ → ℂ, MemA p g ∧ IsZeroSeqOf g (fun i : s ↦ a i) := by
+  sorry
+
+/-- **Hyperbolic stability of the zero sequences of `𝒜_p`** (p. 589): if `(a_n)` is a zero
+sequence of `𝒜_p(𝔻)`, `b_n ∈ 𝔻` and `|(a_n − b_n)/(1 − ā_n b_n)| < δ < 1` for all `n`, then
+`(b_n)` is a zero sequence of `𝒜_p(𝔻)`. (`b_n ∈ 𝔻` is needed: with `b_n = 1/ā_n` the Lean
+quotient is `0`.) -/
+theorem zeroSeq_A_hyperbolic {ι : Type*} {p : ℝ} (hp : 1 ≤ p) {δ : ℝ} (hδ : δ < 1)
+    (a b : ι → ℂ) (hb : ∀ i, b i ∈ disc) (hab : ∀ i, ‖(a i - b i) / (1 - conj (a i) * b i)‖ < δ) :
+    (∃ f : ℂ → ℂ, MemA p f ∧ IsZeroSeqOf f a) → ∃ g : ℂ → ℂ, MemA p g ∧ IsZeroSeqOf g b := by
+  sorry
 
 /-- **Theorem 5.3** (p. 589). Every subsequence of a zero sequence of `ℬ_p(𝔻)` is a zero sequence
 of `ℬ_p(𝔻)`. (For `p = 1` the paper's Schur argument fails; the proof uses `ℬ_1 = 𝒜_1` and

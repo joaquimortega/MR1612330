@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import BrunaOrtegaCerda.Disc.Decomposition
+import BrunaOrtegaCerda.Section32
 import OrtegaCerdaMultipliers.Foundations.LocalEstimates
 
 /-!
@@ -31,29 +32,9 @@ namespace Disc
 
 /-! ## §1 `μ*_λ` in the disc -/
 
-/-- `δ(z) = 1 − |z|` in the disc (local copy; M00 states `BrOC.bdist_disc`). -/
-theorem bdist_disc_eq {z : ℂ} (hz : z ∈ disc) : bdist disc z = 1 - ‖z‖ := by
-  sorry
-
 /-- In the plane, `μ*_λ(z) = μ(D(z, λ(1 − |z|)))` (§4, p. 582). -/
 theorem localMaximal_disc_eq {lam : ℝ} (hlam : 0 < lam) (μ : Measure ℂ) {z : ℂ}
     (hz : z ∈ disc) : localMaximal disc lam μ z = μ (ball z (lam * (1 - ‖z‖))) := by
-  sorry
-
-/-- `w ↦ μ(D(w, r(w)))` is lower semicontinuous for continuous `r` (open balls). -/
-theorem lowerSemicontinuous_measure_ball {r : ℂ → ℝ} (hr : Continuous r) (μ : Measure ℂ) :
-    LowerSemicontinuous fun w ↦ μ (ball w (r w)) := by
-  sorry
-
-/-- `μ*_λ` is a.e.-measurable on `𝔻` (for `λ > 0` it agrees there with
-`w ↦ μ(D(w, λ(1 − |w|)))`; for `λ ≤ 0` it is `0`). -/
-theorem aemeasurable_localMaximal_disc (lam : ℝ) (μ : Measure ℂ) :
-    AEMeasurable (localMaximal disc lam μ) (volume.restrict disc) := by
-  sorry
-
-/-- `μ*_λ` is monotone in `λ`. -/
-theorem localMaximal_mono {lam lam' : ℝ} (h : lam ≤ lam') (μ : Measure ℂ) (z : ℂ) :
-    localMaximal disc lam μ z ≤ localMaximal disc lam' μ z := by
   sorry
 
 /-- If `μ*_λ < ∞` a.e. on `𝔻`, then `μ` is finite on compact subsets of `𝔻`. -/
@@ -102,8 +83,9 @@ theorem enorm_discKernel_le_split {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 
           ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2 / ‖1 - conj ζ * z‖ ^ 2)) := by
   sorry
 
-/-- `∫_{D(a, R)} (1 + log (R/|z − a|))^p dA(z) ≤ 2π (1 + 2p)^p R²` (polar coordinates). -/
-theorem setLIntegral_one_add_log_rpow_le {p : ℝ} (hp : 0 < p) (a : ℂ) {R : ℝ} (hR : 0 < R) :
+/-- `∫_{D(a, R)} (1 + log (R/|z − a|))^p dA(z) ≤ 2π (1 + 2p)^p R²` (polar coordinates; for
+`R ≤ 0` the disc is empty). -/
+theorem setLIntegral_one_add_log_rpow_le {p : ℝ} (hp : 0 < p) (a : ℂ) (R : ℝ) :
     ∫⁻ z in ball a R, ENNReal.ofReal (1 + Real.log (R / ‖z - a‖)) ^ p ≤
       ENNReal.ofReal (2 * Real.pi * (1 + 2 * p) ^ p * R ^ 2) := by
   sorry

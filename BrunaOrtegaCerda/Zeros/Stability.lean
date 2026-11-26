@@ -3,24 +3,22 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Defs
+import BrunaOrtegaCerda.Disc.Dyadic
 import OrtegaCerdaMultipliers.Foundations.DiscGeometry
 
 /-!
-# §5.3: hyperbolic stability and subsequences of zero sequences of `𝒜_p` (M17, p. 589)
+# §5.3: the dyadic condition under subsequences and pseudo-hyperbolic perturbations (M17, p. 589)
 
-See `blueprint/M17_Theorem53.md`, §§1–3.
+See `blueprint/M17_Theorem53.md`, §§1–4.  This file does not import M15, so that M14–M16 could use
+it; the two claims of §5.3 that need Theorem 5.1 (`BrOC.zeroSeq_A_subtype`,
+`BrOC.zeroSeq_A_hyperbolic`) are stated in `Zeros/Theorem53.lean`.
 
-* `BrOC.zeroSeq_A_subtype`: a subsequence of a zero sequence of `𝒜_p(𝔻)` is a zero sequence of
-  `𝒜_p(𝔻)` (the dyadic condition (6) is monotone).
-* `BrOC.zeroSeq_A_hyperbolic`: zero sequences of `𝒜_p(𝔻)` are hyperbolically stable: if
-  `|(a_n − b_n)/(1 − ā_n b_n)| < δ < 1` then `(b_n)` is a zero sequence of `𝒜_p(𝔻)` with `(a_n)`.
-
-Both are deduced from Theorem 5.1 (`theorem5_1_A`, M15, cited by its pinned statement).  The
-geometric input is that a pseudo-hyperbolic `δ`-neighbourhood of a dyadic region `T_{kj}` meets
-at most `M(δ)` dyadic regions `T_{k'j'}`, all with `|k − k'| < K(δ)` (`exists_index_gap`,
-`exists_card_nearSet_le`); the transfer of (6) is then the abstract counting lemma
-`tsum_mul_rpow_le_of_le_sum`.
+* `BrOC.DyadicCondition.subtype`, `BrOC.RadialCondition.subtype`: (6) and (7) pass to subsequences.
+* `BrOC.DyadicCondition.of_pseudoHyp_lt`: (6) is hyperbolically stable.  The geometric input is
+  that a pseudo-hyperbolic `δ`-neighbourhood of a dyadic region `T_{kj}` meets at most `M(δ)` dyadic
+  regions `T_{k'j'}`, all with `|k − k'| < K(δ)` (`exists_index_gap`, `exists_card_nearSet_le`; the
+  dyadic geometry itself is M14's, `Disc/Dyadic.lean`); the transfer of (6) is then the abstract
+  counting lemma `tsum_mul_rpow_le_of_le_sum`.
 -/
 
 open MeasureTheory Metric Set Filter Complex
@@ -58,6 +56,8 @@ theorem annulusCount_subtype_le {ι : Type*} (a : ι → ℂ) (s : Set ι) (k : 
     annulusCount (fun i : s ↦ a i) k ≤ annulusCount a k := by
   sorry
 
+end Stab
+
 /-- (6) passes to subsequences. -/
 theorem DyadicCondition.subtype {ι : Type*} {p : ℝ} (hp : 0 ≤ p) {a : ι → ℂ}
     (h : DyadicCondition p a) (s : Set ι) : DyadicCondition p (fun i : s ↦ a i) := by
@@ -68,45 +68,9 @@ theorem RadialCondition.subtype {ι : Type*} {p : ℝ} (hp : 0 ≤ p) {a : ι �
     (h : RadialCondition p a) (s : Set ι) : RadialCondition p (fun i : s ↦ a i) := by
   sorry
 
-end Stab
-
-/-- **Subsequences of zero sequences of `𝒜_p`** (p. 589, "it is also clear that a subsequence of a
-zero sequence of `𝒜_p(𝔻)` is also a zero sequence of `𝒜_p(𝔻)`"). -/
-theorem zeroSeq_A_subtype {ι : Type*} {p : ℝ} (hp : 1 ≤ p) (a : ι → ℂ) (s : Set ι) :
-    (∃ f : ℂ → ℂ, MemA p f ∧ IsZeroSeqOf f a) →
-      ∃ g : ℂ → ℂ, MemA p g ∧ IsZeroSeqOf g (fun i : s ↦ a i) := by
-  sorry
-
 namespace Stab
 
-/-! ## Geometry of the dyadic regions -/
-
-/-- The argument in `(0, 2π]` lies in `(0, 2π]`. -/
-theorem arg02pi_mem_Ioc (z : ℂ) : arg02pi z ∈ Ioc 0 (2 * Real.pi) := by
-  sorry
-
-/-- `e^{i arg₀₂π z} = z/|z|` for `z ≠ 0`. -/
-theorem exp_arg02pi_mul_I {z : ℂ} (hz : z ≠ 0) : exp (arg02pi z * I) = z / (‖z‖ : ℂ) := by
-  sorry
-
-/-- Radial position of a point of `T_{kj}`: `2^{−k−1} ≤ 1 − |z| < 2^{−k}`. -/
-theorem one_sub_norm_mem_of_mem_dyadicRegion {k j : ℕ} {z : ℂ} (hz : z ∈ dyadicRegion k j) :
-    (2 : ℝ)⁻¹ ^ (k + 1) ≤ 1 - ‖z‖ ∧ 1 - ‖z‖ < (2 : ℝ)⁻¹ ^ k := by
-  sorry
-
-/-- A nonempty `T_{kj}` has `1 ≤ j ≤ 2^k`. -/
-theorem index_mem_of_mem_dyadicRegion {k j : ℕ} {z : ℂ} (hz : z ∈ dyadicRegion k j) :
-    1 ≤ j ∧ j ≤ 2 ^ k := by
-  sorry
-
-theorem mem_disc_of_mem_dyadicRegion {k j : ℕ} {z : ℂ} (hz : z ∈ dyadicRegion k j) :
-    z ∈ disc ∧ z ≠ 0 := by
-  sorry
-
-/-- The dyadic regions cover `𝔻 \ {0}`. -/
-theorem exists_mem_dyadicRegion {z : ℂ} (hz : z ∈ disc) (hz0 : z ≠ 0) :
-    ∃ k j : ℕ, z ∈ dyadicRegion k j := by
-  sorry
+/-! ## Geometry of the dyadic regions under pseudo-hyperbolic perturbation -/
 
 /-- **Radial comparability** on pseudo-hyperbolic discs: `ρ(z, w) < δ < 1` implies
 `(1 − δ)/4 · (1 − |z|) ≤ 1 − |w|` (from `OC.one_sub_normSq_comparable`). -/
@@ -236,22 +200,13 @@ theorem finite_norm_le_of_pseudoHyp_lt {ι : Type*} {δ : ℝ} (hδ : δ < 1) {a
     (hfin : ∀ r < 1, {i | ‖a i‖ ≤ r}.Finite) : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite := by
   sorry
 
+end Stab
+
 /-- **(6) is hyperbolically stable.** -/
 theorem DyadicCondition.of_pseudoHyp_lt {ι : Type*} {p : ℝ} (hp : 1 ≤ p) {δ : ℝ} (hδ : δ < 1)
     {a b : ι → ℂ} (ha : ∀ i, a i ∈ disc) (hbfin : ∀ r < 1, {i | ‖b i‖ ≤ r}.Finite)
     (hab : ∀ i, OC.pseudoHyp (a i) (b i) < δ) (h : DyadicCondition p a) :
     DyadicCondition p b := by
-  sorry
-
-end Stab
-
-/-- **Hyperbolic stability of the zero sequences of `𝒜_p`** (p. 589): if `(a_n)` is a zero
-sequence of `𝒜_p(𝔻)`, `b_n ∈ 𝔻` and `|(a_n − b_n)/(1 − ā_n b_n)| < δ < 1` for all `n`, then
-`(b_n)` is a zero sequence of `𝒜_p(𝔻)`. (`b_n ∈ 𝔻` is needed: with `b_n = 1/ā_n` the Lean
-quotient is `0`.) -/
-theorem zeroSeq_A_hyperbolic {ι : Type*} {p : ℝ} (hp : 1 ≤ p) {δ : ℝ} (hδ : δ < 1)
-    (a b : ι → ℂ) (hb : ∀ i, b i ∈ disc) (hab : ∀ i, ‖(a i - b i) / (1 - conj (a i) * b i)‖ < δ) :
-    (∃ f : ℂ → ℂ, MemA p f ∧ IsZeroSeqOf f a) → ∃ g : ℂ → ℂ, MemA p g ∧ IsZeroSeqOf g b := by
   sorry
 
 end BrOC

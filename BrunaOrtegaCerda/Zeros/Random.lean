@@ -3,7 +3,7 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Defs
+import BrunaOrtegaCerda.Zeros.Theorem51
 
 /-!
 # Theorem 5.2: random zeros (M16, §§5.1–5.2, pp. 588–589)
@@ -19,8 +19,8 @@ Route (blueprint §0): the counts `n_{kj}(w)` are sums over the finite set of in
 `r_n` in the `k`-th annulus of independent indicators of probability exactly `2^{−k}`; a
 moment-generating-function bound gives `E n_{kj}^p ≤ C_p (1 + (2^{−k} N_k)^p)`, so
 `E Σ_k 2^{−2k} Σ_j n_{kj}^p ≤ C_p (2 + Σ_k 2^{−(p+1)k} N_k^p) < ∞`, and Theorem 5.1 (`theorem5_1_A`,
-M15, cited by its pinned statement) applies almost surely.  The `M15` facts used by the proofs
-are listed in the blueprint ("Requests"); the proofs here are `sorry` until M15 is merged.
+M15) applies almost surely.  The M15 facts used by the proofs (`theorem5_1_A`, `theorem5_1_W`,
+`MemA.memB`, `MemB.memW`, `IsZeroSeqOf.finite_norm_le`) are listed in the blueprint ("Depends on").
 -/
 
 open MeasureTheory Metric Set Filter Complex ProbabilityTheory
@@ -195,8 +195,8 @@ open RandomZeros in
 /-- **Theorem 5.2** (p. 588). Let `r_n ∈ [0, 1)` be radii with no accumulation point in `[0, 1)`
 satisfying (7), and let `θ_n` be independent random variables, uniformly distributed on
 `[0, 2π]`. Then almost surely `Z(w) = (r_n e^{iθ_n(w)})_n` is the zero sequence of a function of
-`𝒜_p(𝔻)`.  (The paper's "increasing" is not needed; `[IsProbabilityMeasure P]` of the pinned
-statement is dropped: it follows from `hind`.) -/
+`𝒜_p(𝔻)`.  (The paper's "increasing" is not needed.  No `[IsProbabilityMeasure P]` is assumed:
+it follows from `hind`.) -/
 theorem theorem5_2 {Ω' : Type*} [MeasurableSpace Ω'] (P : Measure Ω')
     {p : ℝ} (hp : 1 ≤ p) (r : ℕ → ℝ) (hr0 : ∀ n, 0 ≤ r n) (hr1 : ∀ n, r n < 1)
     (hfin : ∀ s < 1, {n | r n ≤ s}.Finite) (h7 : RadialCondition p (fun n ↦ (r n : ℂ)))
