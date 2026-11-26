@@ -236,7 +236,7 @@ theorem integrable_remKernel_mul (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Domain Ω
   sorry
 
 /-- **`ΔK(μ) = μ + R(μ)`** weakly on `Ω` (p. 579), for `μ` finite on the compact subsets of `Ω`. -/
-theorem integral_approxSol_mul_laplacian [Nontrivial E] (hΩ : IsC2Domain Ω) {μ : Measure E}
+theorem integral_approxSol_mul_laplacian (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Domain Ω) {μ : Measure E}
     (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {τ : ℝ} (hτ0 : 0 < τ) {Φ : E → ℝ}
     (hΦ : IsTestFunction Ω Φ) :
     ∫ x, approxSol Ω τ μ x * Δ Φ x = ∫ x, Φ x ∂μ + ∫ x in Ω, approxRem Ω τ μ x * Φ x :=

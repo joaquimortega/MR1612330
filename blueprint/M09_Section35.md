@@ -176,7 +176,8 @@ the compact subsets of `Ω`".
 
 ## 5. `integral_approxSol_mul_laplacian` (`ΔK(μ) = μ + R(μ)` weakly)
 
-Hypotheses `[Nontrivial E]`, `hΩ`, `hμ`, `τ > 0`, `Φ` test on `Ω`. `ν := μ.restrict Ω` is `σ`-finite (M06 `sigmaFinite_restrict`).
+Hypotheses `hn` (needed by `integrable_remKernel_mul`; `Nontrivial E` is derived from it via
+`Module.finrank_pos_iff`), `hΩ`, `hμ`, `τ > 0`, `Φ` test on `Ω`. `ν := μ.restrict Ω` is `σ`-finite (M06 `sigmaFinite_restrict`).
 1. **Localization** (stated lemma `exists_isCompact_approx_support`). `K := tsupport Φ` (compact,
    `⊆ Ω`); `m > 0` with `m ≤ δ` on `K` (M05 `exists_pos_le_of_isCompact`, `continuous_bdist`,
    `bdist_pos`; works for `K = ∅`); `L := {y | m/(1 + τ) ≤ δ(y)}` compact `⊆ Ω`
@@ -351,7 +352,8 @@ gives `w ∈ L^p(Ω)` with `∫ w ΔΦ = ∫_Ω f Φ` for test functions. `u := 
   hΩ.isBounded.measure_lt_top.ne`), `MemLp.integrable (1 ≤ ofReal p)`, `IntegrableOn.locallyIntegrableOn`.
 - Pairing: `∫ u ΔΦ = ∫ K(μ)ΔΦ − ∫ wΔΦ` (`integral_sub`; integrability by M02
   `integrable_mul_of_locallyIntegrableOn` for `K(μ)` and `w`, both locally integrable on `Ω`)
-  `= (∫ Φ dμ + ∫_Ω fΦ) − ∫_Ω fΦ = ∫ Φ dμ` (§5 with `τ > 0`; the property of `w`). ∎
+  `= (∫ Φ dμ + ∫_Ω fΦ) − ∫_Ω fΦ = ∫ Φ dμ` (§5: `integral_approxSol_mul_laplacian hn hΩ hμ hτ0 hΦ`; the
+  property of `w`). ∎
 
 ---
 
@@ -607,7 +609,7 @@ theorem integrable_remKernel_mul (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Domain Ω
     Integrable (fun q : E × E ↦ remKernel Ω τ q.1 q.2 * Φ q.1) (volume.prod (μ.restrict Ω)) :=
 
 /-- **`ΔK(μ) = μ + R(μ)`** weakly on `Ω` (p. 579), for `μ` finite on the compact subsets of `Ω`. -/
-theorem integral_approxSol_mul_laplacian [Nontrivial E] (hΩ : IsC2Domain Ω) {μ : Measure E}
+theorem integral_approxSol_mul_laplacian (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Domain Ω) {μ : Measure E}
     (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {τ : ℝ} (hτ0 : 0 < τ) {Φ : E → ℝ}
     (hΦ : IsTestFunction Ω Φ) :
     ∫ x, approxSol Ω τ μ x * Δ Φ x = ∫ x, Φ x ∂μ + ∫ x in Ω, approxRem Ω τ μ x * Φ x :=
@@ -854,9 +856,8 @@ depend on `λ`") and "`Δμ = μ`" agree with the TeX l. 190, 208–224.
 1. **M06/M07 are merged; no new request.** The assembly (§10) uses their actual signatures. To avoid
    duplicates, `Section35.lean`/`Theorem31.lean` use M06's `sigmaFinite_restrict` and M07's
    `lintegral_rpow_le_measure_mul` (my earlier copies were removed). Observed in the merged tree (not
-   mine): M10's `sigmaFinite_restrict_of_isOpen` (`Ball/Carleson.lean`) duplicates M06's
-   `sigmaFinite_restrict`; `laplacian_mul`, `localMaximal_mono`, `lowerSemicontinuous_measure_ball` are
-   declared twice in the library (root owner).
+   mine): M10's `sigmaFinite_restrict_of_isOpen` (`Ball/Carleson.lean`) proves the same fact as M06's
+   `sigmaFinite_restrict` (root owner may keep one).
 2. **Root file:** `import BrunaOrtegaCerda.Section35`, `import BrunaOrtegaCerda.Theorem31` (and M08's
    files).
 3. **README §3:** M09 files `Section35.lean`, `Theorem31.lean` (both plain, since M08's
