@@ -75,6 +75,16 @@ theorem exists_lintegral_enorm_ballGreen_le (hn : 2 ≤ finrank ℝ E) {μ : Mea
       ∫⁻ y in ball (0 : E) 1, ‖ballGreen x y‖ₑ ∂μ ≤ ENNReal.ofReal C :=
   sorry
 
+/-- Away from the support of a test function: for `η > 0` and `1 − η < ‖y‖ ≤ 1`,
+`∫_{B̄(0, 1 − 2η)} |G(x, y)| dx ≤ |B̄₁| (2/σ_n) η^{−n} (1 − ‖y‖)` (far bound with
+`|x − y| ≥ η`). -/
+theorem lintegral_closedBall_enorm_ballGreen_le {η : ℝ} (hη : 0 < η) {y : E} (hy1 : ‖y‖ ≤ 1)
+    (hyη : 1 - η < ‖y‖) :
+    ∫⁻ x in closedBall (0 : E) (1 - 2 * η), ‖ballGreen x y‖ₑ ≤
+      volume (closedBall (0 : E) 1) * ENNReal.ofReal (2 / sphereArea E) *
+        ENNReal.ofReal η ^ (-(finrank ℝ E : ℝ)) * ENNReal.ofReal (1 - ‖y‖) :=
+  sorry
+
 /-- **Integrability for Fubini**: if `δ dμ` is Carleson and `μ` is finite on the compact subsets
 of `B`, then `(x, y) ↦ G(x, y) ΔΦ(x)` is integrable for `dx × μ|_B`, for every test function `Φ`
 on `B` (split `y` into `|y| ≤ 1 − η`, where `μ` is finite and `∫|G(·, y)| ≤ 9/(2n)`, and

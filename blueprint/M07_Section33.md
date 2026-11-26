@@ -1,6 +1,6 @@
 # M07 — §3.3: (a) ⇒ (b) of Theorem 3.1
 
-**Paper pages.** §3.3, journal pp. 576–577 (PDF pp. 7–8), TeX l. 310–352.
+**Paper pages.** §3.3, journal pp. 576–577 (PDF pp. 7–8), TeX l. 311–355.
 The paper proves: if `u ∈ L^p(Ω)` is subharmonic with `Δu = μ`, then `T_λ μ ∈ L^p(Ω)` for every `λ < 1`.
 
 **Lean file.** `BrunaOrtegaCerda/Section33.lean`. It is a `module`: `public import BrunaOrtegaCerda.MeanValue`,
@@ -101,7 +101,7 @@ The values `ν S = 0` and `ν S = ∞` are allowed.
 
 ## 2. `enorm_mollify_rpow_le`
 
-Statement (`[Nontrivial E]`, `R > 0`, `u` a.e.-strongly measurable on `B(x,R)`, `1 ≤ p`):
+Statement (`R > 0`, `u` a.e.-strongly measurable on `B(x,R)`, `1 ≤ p`):
 `‖u * η_R(x)‖ₑ^p ≤ ofReal(c_E)^p · V₁^{p−1} · (ofReal(R)^{−n} · ∫⁻_{B(x,R)} ‖u‖ₑ^p)`.
 
 Proof.
@@ -120,7 +120,7 @@ Proof.
 
 ## 3. `lintegral_indicator_bdist_rpow_le` (the Tonelli kernel)
 
-Statement (`[Nontrivial E]`, any `Ω`, `0 < τ < 1`, any `y`): with `S_y = {x | dist x y < τδ(x)}` and
+Statement (any `Ω`, `0 < τ < 1`, any `y`; no `Nontrivial` needed): with `S_y = {x | dist x y < τδ(x)}` and
 `f(x) = ofReal(τδ(x))^{−n}`, `∫⁻ x, S_y.indicator f x ≤ V₁ · ofReal(((1+τ)/(1−τ))ⁿ)`.
 
 Proof. Two facts about `x ∈ S_y`, both from `bdist_comparable (le_of_lt hx)`:
@@ -147,7 +147,7 @@ indicator is `0` (`Set.indicator_empty`) and the integral is `0`.
 
 ## 4. `lintegral_bdist_rpow_mul_lintegral_ball_le` (the Tonelli step)
 
-Statement (`[Nontrivial E]`, any `Ω`, `0 < τ < 1`, `g` a.e.-measurable on `Ω`):
+Statement (any `Ω`, `0 < τ < 1`, `g` a.e.-measurable on `Ω`):
 `∫⁻ x in Ω, ofReal(τδ(x))^{−n} · ∫⁻ y in ball x (τδ(x)), g y ≤ K_τ · ∫⁻ y in Ω, g y`,
 where `K_τ := V₁ · ofReal(((1+τ)/(1−τ))ⁿ)`.
 
@@ -298,7 +298,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- The mollifier bound in `L^p` form: for `R > 0` and `p ≥ 1`,
 `|u * η_R(x)|^p ≤ c_E^p |B₁|^{p−1} R^{−n} ∫_{B(x,R)} |u|^p`, `c_E = (mollifierMass E)⁻¹`. -/
-theorem enorm_mollify_rpow_le [Nontrivial E] {R : ℝ} (hR : 0 < R) {u : E → ℝ} {x : E}
+theorem enorm_mollify_rpow_le {R : ℝ} (hR : 0 < R) {u : E → ℝ} {x : E}
     (hu : AEStronglyMeasurable u (volume.restrict (ball x R))) {p : ℝ} (hp : 1 ≤ p) :
     ‖mollify R u x‖ₑ ^ p ≤
       ENNReal.ofReal (mollifierMass E)⁻¹ ^ p * volume (ball (0 : E) 1) ^ (p - 1) *
@@ -308,7 +308,7 @@ theorem enorm_mollify_rpow_le [Nontrivial E] {R : ℝ} (hR : 0 < R) {u : E → �
 /-- **The Tonelli kernel.** For `0 < τ < 1` and every `y`:
 `∫ 1[|x − y| < τδ(x)] (τδ(x))^{−n} dx ≤ |B₁| ((1 + τ)/(1 − τ))^n`
 (on the set, `δ(x) ≥ δ(y)/(1 + τ)` and `x ∈ B(y, τδ(y)/(1 − τ))`). -/
-theorem lintegral_indicator_bdist_rpow_le [Nontrivial E] (Ω : Set E) {τ : ℝ} (hτ0 : 0 < τ)
+theorem lintegral_indicator_bdist_rpow_le (Ω : Set E) {τ : ℝ} (hτ0 : 0 < τ)
     (hτ1 : τ < 1) (y : E) :
     ∫⁻ x, {x | dist x y < τ * bdist Ω x}.indicator
         (fun x ↦ ENNReal.ofReal (τ * bdist Ω x) ^ (-(finrank ℝ E : ℝ))) x ≤
@@ -318,7 +318,7 @@ theorem lintegral_indicator_bdist_rpow_le [Nontrivial E] (Ω : Set E) {τ : ℝ}
 /-- **The Tonelli step**: for `0 < τ < 1` and `g ≥ 0` a.e.-measurable on `Ω`,
 `∫_Ω (τδ(x))^{−n} ∫_{B(x,τδ(x))} g(y) dy dx ≤ |B₁| ((1 + τ)/(1 − τ))^n ∫_Ω g`.
 (For `δ(x) = 0` the integrand is `∞ · 0 = 0`.) -/
-theorem lintegral_bdist_rpow_mul_lintegral_ball_le [Nontrivial E] {Ω : Set E} {τ : ℝ}
+theorem lintegral_bdist_rpow_mul_lintegral_ball_le {Ω : Set E} {τ : ℝ}
     (hτ0 : 0 < τ) (hτ1 : τ < 1) {g : E → ℝ≥0∞} (hg : AEMeasurable g (volume.restrict Ω)) :
     ∫⁻ x in Ω, ENNReal.ofReal (τ * bdist Ω x) ^ (-(finrank ℝ E : ℝ)) *
         ∫⁻ y in ball x (τ * bdist Ω x), g y ≤
@@ -374,13 +374,13 @@ average. The constant `c(τ)` is M02's (`exists_le_meanValueKernel_rpow`). The i
 (Lebesgue points of `u`), which suffices for an `L^p` conclusion. Same as M02 N2-1/N2-2; the paper's formulas and its
 claim that the kernels are positive and decreasing are checked in M01 N1-4 (correct).
 
-**N7-2 (E-22 of `fixed/SOURCE_DIFFERENCES.md`, T; p. 577, TeX l. 349–352).** The Hölder display
+**N7-2 (E-22 of `fixed/SOURCE_DIFFERENCES.md`, T; p. 577, TeX l. 349–353).** The Hölder display
 `∫_Ω |δ(x)^{−n} ∫_{B_x} u|^p ≤ ∫_Ω δ(x)^{−n} ∫_{B_x} |u|^p` is missing a constant. With `B_x = B(x, τδ(x))`,
 `|B_x| = V₁ τⁿ δ(x)ⁿ`, Jensen gives `|δ^{−n}∫_{B_x} u|^p ≤ (V₁τⁿ)^{p−1} δ^{−n} ∫_{B_x}|u|^p`. The factor
 `(V₁τⁿ)^{p−1}` can exceed `1` (e.g. `n = 2`, `V₁ = π`, `τ` close to `1`, `p` large). Harmless. Formalized
 with the constant (`enorm_mollify_rpow_le`, which also carries the height `c_E` of the mollifier).
 
-**N7-3 (G, constants made explicit; p. 577, TeX l. 352–353).** "If `y ∈ B_x`, then `δ(x) ≃ δ(y)` and Fubini theorem
+**N7-3 (G, constants made explicit; p. 577, TeX l. 354–355).** "If `y ∈ B_x`, then `δ(x) ≃ δ(y)` and Fubini theorem
 finishes the proof." With `B_x = B(x, τδ(x))`, `τ = √λ`:
 - `y ∈ B_x` implies `δ(y)/(1+τ) ≤ δ(x) ≤ δ(y)/(1−τ)` (`bdist_comparable`);
 - `{x : y ∈ B_x} ⊆ B(y, τδ(y)/(1−τ))` (`setOf_dist_lt_subset_ball`).

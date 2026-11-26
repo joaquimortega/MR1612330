@@ -49,7 +49,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- The mollifier bound in `L^p` form: for `R > 0` and `p ≥ 1`,
 `|u * η_R(x)|^p ≤ c_E^p |B₁|^{p−1} R^{−n} ∫_{B(x,R)} |u|^p`, `c_E = (mollifierMass E)⁻¹`. -/
-theorem enorm_mollify_rpow_le [Nontrivial E] {R : ℝ} (hR : 0 < R) {u : E → ℝ} {x : E}
+theorem enorm_mollify_rpow_le {R : ℝ} (hR : 0 < R) {u : E → ℝ} {x : E}
     (hu : AEStronglyMeasurable u (volume.restrict (ball x R))) {p : ℝ} (hp : 1 ≤ p) :
     ‖mollify R u x‖ₑ ^ p ≤
       ENNReal.ofReal (mollifierMass E)⁻¹ ^ p * volume (ball (0 : E) 1) ^ (p - 1) *
@@ -59,7 +59,7 @@ theorem enorm_mollify_rpow_le [Nontrivial E] {R : ℝ} (hR : 0 < R) {u : E → �
 /-- **The Tonelli kernel.** For `0 < τ < 1` and every `y`:
 `∫ 1[|x − y| < τδ(x)] (τδ(x))^{−n} dx ≤ |B₁| ((1 + τ)/(1 − τ))^n`
 (on the set, `δ(x) ≥ δ(y)/(1 + τ)` and `x ∈ B(y, τδ(y)/(1 − τ))`). -/
-theorem lintegral_indicator_bdist_rpow_le [Nontrivial E] (Ω : Set E) {τ : ℝ} (hτ0 : 0 < τ)
+theorem lintegral_indicator_bdist_rpow_le (Ω : Set E) {τ : ℝ} (hτ0 : 0 < τ)
     (hτ1 : τ < 1) (y : E) :
     ∫⁻ x, {x | dist x y < τ * bdist Ω x}.indicator
         (fun x ↦ ENNReal.ofReal (τ * bdist Ω x) ^ (-(finrank ℝ E : ℝ))) x ≤
@@ -69,7 +69,7 @@ theorem lintegral_indicator_bdist_rpow_le [Nontrivial E] (Ω : Set E) {τ : ℝ}
 /-- **The Tonelli step**: for `0 < τ < 1` and `g ≥ 0` a.e.-measurable on `Ω`,
 `∫_Ω (τδ(x))^{−n} ∫_{B(x,τδ(x))} g(y) dy dx ≤ |B₁| ((1 + τ)/(1 − τ))^n ∫_Ω g`.
 (For `δ(x) = 0` the integrand is `∞ · 0 = 0`.) -/
-theorem lintegral_bdist_rpow_mul_lintegral_ball_le [Nontrivial E] {Ω : Set E} {τ : ℝ}
+theorem lintegral_bdist_rpow_mul_lintegral_ball_le {Ω : Set E} {τ : ℝ}
     (hτ0 : 0 < τ) (hτ1 : τ < 1) {g : E → ℝ≥0∞} (hg : AEMeasurable g (volume.restrict Ω)) :
     ∫⁻ x in Ω, ENNReal.ofReal (τ * bdist Ω x) ^ (-(finrank ℝ E : ℝ)) *
         ∫⁻ y in ball x (τ * bdist Ω x), g y ≤

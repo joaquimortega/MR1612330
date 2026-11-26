@@ -87,7 +87,7 @@ from [Swe]; see §7 for what is and is not formalized of §3.6.
 - `δ dμ` is Carleson on `B` (`IsCarlesonOn B ν`), and
 - (2) `∫₀^{λδ(x)} μ(B(x,r)) r^{1−n} dr ≤ C` for all `x ∈ B`.
 
-This matches the printed (2) (p. 581, TeX l. 608–611; checked on the render): `∫_0^{λδ(x)} μ(B(x,r))/r^{n−1} dr ≤ C`,
+This matches the printed (2) (p. 581, TeX l. 613–616; checked on the render): `∫_0^{λδ(x)} μ(B(x,r))/r^{n−1} dr ≤ C`,
 `x ∈ Ω`. Open versus closed balls is irrelevant, since `r ↦ μ(B(x,r))` has countably many jumps. `λ < 1` is fixed
 (p. 581, "Fixed λ < 1"); the theorem holds for each `λ ∈ (0,1)`, which shows the independence of `λ`.
 
@@ -175,9 +175,10 @@ Let `h(x) := Γ̃([x,y]²)`.
 1. By §1.2, `G(x, y) ΔΦ(x) = fundSol(x − y) ΔΦ(x) − h(x) ΔΦ(x)`, where `h` is as in §1.3 (`sub_mul`).
 2. `integral_sub`. Both terms are integrable by `integrable_mul_of_locallyIntegrableOn` (M02) with `φ = ΔΦ`.
    `ΔΦ` is continuous with compact support in `B` (`hΦ.laplacian`).
-   - For the first term take `Ω = univ` and `u = fundSol(· − y)`. This is locally integrable:
-     `locallyIntegrable_fundSol` composed with the translation, e.g. `LocallyIntegrable.comp_sub_right`, or rewrite
-     with `fundSol_sub_comm` and use `comp_sub_left`.
+   - For the first term: `z ↦ fundSol z · ΔΦ(z + y)` is integrable (`integrable_mul_of_locallyIntegrableOn` with
+     `Ω = univ`, `u = fundSol` (`locallyIntegrable_fundSol.locallyIntegrableOn`), `φ = ΔΦ(· + y)`, continuous with
+     compact support). Translate with `Integrable.comp_sub_right` (the additive version of `Integrable.comp_div_right`):
+     `x ↦ fundSol(x − y) ΔΦ(x − y + y)`, and `sub_add_cancel`.
    - For the second take `Ω = B` and `u = h`, which is continuous on `B` (`(harmonicOnNhd_ballGreenReg hy).contDiffOn.continuousOn`),
      hence `LocallyIntegrableOn h B` (`ContinuousOn.locallyIntegrableOn isOpen_ball.measurableSet`).
 3. First term: `fundSol(x − y) = fundSol(y − x)` (`fundSol_sub_comm`), so it equals `Φ y` by
@@ -194,7 +195,7 @@ Let `f(s) := Γ̃(s²)`.
    - The product equals `σ⁻¹ s^{1−n}` by `field_simp`. If `σ = 0`, both sides are `0` (`inv_zero`).
 2. `intervalIntegral.integral_eq_sub_of_hasDerivAt`: every point of `uIcc a b = Icc a b` is `> 0`. Interval
    integrability holds because `s ↦ σ⁻¹ s^{1−n}` is continuous on `[a, b] ⊆ (0, ∞)`
-   (`ContinuousOn.intervalIntegrable`, `Real.continuousOn_rpow_const` / `continuousAt_rpow_const`).
+   (`ContinuousOn.intervalIntegrable`, `ContinuousOn.rpow_const` or pointwise `Real.continuousAt_rpow_const`).
 3. `intervalIntegral.integral_const_mul`.
 
 No `Nontrivial` instance is needed (for `E` trivial both sides are `0`).
@@ -227,36 +228,50 @@ Then `‖G‖ₑ = ofReal(−G)`, by `Real.eNorm_eq_ofReal_abs` and `abs_of_nonp
 (`ENNReal.ofReal_mul`, all factors `≥ 0`), and `ofReal(r^{−n}) = edist x y ^ (−n)` (`edist_dist`, `dist_eq_norm`,
 `ENNReal.ofReal_rpow_of_pos`).
 
-### 1.9 `exists_enorm_ballGreen_le_near` (`n ≥ 2`, `0 < λ < 1`)
-**Constants.** `K := √(1/4 + 6/λ²)`. Then `K > 1`, since `K² > 6`. Put `C := σ⁻¹(2K − 1) > 0`, where `σ > 0` because
-`Nontrivial E` follows from `hn`.
+### 1.9 Helpers of the near bound
 
-Fix `x ∈ B` and put `d := δ(x) = 1 − ‖x‖ > 0`, `ρ := λd`, `r := ‖x − y‖ < ρ/2`.
+**`lintegral_Ioo_zero_ofReal_rpow_eq_top`** (`q ≤ −1`, `ρ > 0`). Suppose `∫⁻_{Ioo 0 ρ} ofReal(s)^q < ⊤`.
+1. On `Ioo 0 ρ`, `ofReal(s)^q = ofReal(s^q)` (`ENNReal.ofReal_rpow_of_pos`, `setLIntegral_congr_fun measurableSet_Ioo`).
+2. `lintegral_ofReal_ne_top_iff_integrable` (measurable, nonnegative on the set) then gives
+   `IntegrableOn (·^q) (Ioo 0 ρ)`.
+3. This contradicts `integrableOn_Ioo_rpow_iff hρ`, which requires `−1 < q`.
 
-*Case `y = x`.* `r = 0`, and `∫⁻_{Ioo 0 ρ} w = ⊤` because `n ≥ 2`:
-- if it were finite, `s ↦ s^{1−n}` would be integrable on `Ioo 0 ρ`. Use `lintegral_ofReal_ne_top_iff_integrable` after
-  rewriting `w = ofReal ∘ (·^{1−n})` on `Ioo 0 ρ`;
-- but `integrableOn_Ioo_rpow_iff` requires `−1 < 1 − n`, which fails.
+**`lintegral_Ioo_rpow_le_of_le_mul`** (`q ≤ 0`, `0 ≤ r < ρ/2`, `1 ≤ K`, `b ≤ Kρ`). Write `w(s) = ofReal(s)^q`. Note
+`ρ > 0`.
+1. `Ioo r b ⊆ Ioo r ρ ∪ Ico ρ (Kρ)`, so `∫⁻_{Ioo r b} w ≤ ∫⁻_{Ioo r ρ} w + ∫⁻_{Ico ρ (Kρ)} w` (`lintegral_mono_set`,
+   `lintegral_union_le`).
+2. `∫⁻_{Ico ρ (Kρ)} w ≤ ofReal(ρ)^q · ofReal((K − 1)ρ)`: `w(s) ≤ ofReal(ρ)^q` for `s ≥ ρ`
+   (`ENNReal.rpow_le_rpow_of_nonpos`, `0 < ofReal ρ ≤ ofReal s`); then `setLIntegral_mono'`, `setLIntegral_const`,
+   `Real.volume_Ico`.
+3. `∫⁻_{Ioo r ρ} w ≥ ∫⁻_{Ioo (ρ/2) ρ} w ≥ ofReal(ρ)^q · ofReal(ρ/2)`: `Ioo (ρ/2) ρ ⊆ Ioo r ρ`, and
+   `w(s) ≥ ofReal(ρ)^q` for `0 < s ≤ ρ`.
+4. By 2–3, `∫⁻_{Ico ρ Kρ} w ≤ ofReal(2(K − 1)) ∫⁻_{Ioo r ρ} w`, since `(K − 1)ρ = 2(K − 1) · ρ/2`
+   (`ENNReal.ofReal_mul`, `K − 1 ≥ 0`).
+5. Total: `(1 + ofReal(2(K − 1))) ∫⁻_{Ioo r ρ} w = ofReal(2K − 1) ∫⁻_{Ioo r ρ} w` (`ENNReal.ofReal_add`,
+   `ENNReal.ofReal_one`, `add_mul`, `one_mul`).
 
+**`sqrt_ballBracketSq_le`** (`0 < λ < 1`, `‖x‖ < 1`, `r := ‖x − y‖ < (λ/2)d`, `d := 1 − ‖x‖`). Put `ρ := λd`.
+1. `‖y‖ ≤ ‖x‖ + r < 1` (`norm_le_norm_add_norm_sub'` or the triangle inequality), so both factors of `A` are `≥ 0`.
+2. `1 − ‖x‖² = d(1 + ‖x‖) ≤ 2d`.
+3. `1 − ‖y‖² ≤ 2(1 − ‖y‖) ≤ 2(d + r) ≤ 3d`, since `r < λd/2 ≤ d/2`.
+4. `[x,y]² = r² + A ≤ ρ²/4 + 6d² = (1/4 + 6/λ²)ρ²` (`d = ρ/λ`; `field_simp`, `nlinarith`).
+5. `√[x,y]² ≤ √((1/4 + 6/λ²)ρ²) = √(1/4 + 6/λ²) · ρ` (`Real.sqrt_le_sqrt`, `Real.sqrt_mul`, `Real.sqrt_sq`, `ρ ≥ 0`).
+
+### 1.9′ `exists_enorm_ballGreen_le_near` (`n ≥ 2`, `0 < λ < 1`)
+**Constants.** `K := √(1/4 + 6/λ²)`. Then `K ≥ 1`, since `K² ≥ 6` (`Real.le_sqrt`). Put `C := σ⁻¹(2K − 1) > 0`, where
+`σ > 0` because `Nontrivial E` follows from `hn`.
+
+Fix `x ∈ B`. Put `d := δ(x) = 1 − ‖x‖ > 0` (`bdist_ball_zero_one`), `ρ := λd` and `r := ‖x − y‖ < ρ/2`.
+
+*Case `y = x`.* `r = 0`, and `∫⁻_{Ioo 0 ρ} w = ⊤` by `lintegral_Ioo_zero_ofReal_rpow_eq_top` (`1 − n ≤ −1`, `ρ > 0`).
 Since `ofReal C ≠ 0`, the right side is `⊤` (`ENNReal.mul_top`).
 
-*Case `y ≠ x`.* Then `‖y‖ ≤ ‖x‖ + r < 1`.
-1. **`b ≤ Kρ`.** `[x,y]² = r² + (1−‖x‖²)(1−‖y‖²)`, where:
-   - `r² < ρ²/4`;
-   - `1 − ‖x‖² = d(1 + ‖x‖) ≤ 2d`;
-   - `1 − ‖y‖² ≤ 2(1 − ‖y‖) ≤ 2(d + r) < 3d` (since `r < ρ/2 < d/2`), and both factors are `≥ 0`.
-
-   So `[x,y]² < ρ²/4 + 6d² = (Kρ)²` (`d = ρ/λ`), and `b ≤ Kρ` (`Real.sqrt_le_sqrt`, `Real.sqrt_sq`).
-2. `‖G‖ₑ = ofReal(−G) = ofReal(σ⁻¹) ∫⁻_{Ioo r b} w` (§1.6, §1.7).
-3. `Ioo r b ⊆ Ioo r ρ ∪ Ico ρ (Kρ)`, so `∫⁻_{Ioo r b} w ≤ ∫⁻_{Ioo r ρ} w + ∫⁻_{Ico ρ (Kρ)} w` (`lintegral_mono_set`,
-   `lintegral_union_le`).
-4. `∫⁻_{Ico ρ (Kρ)} w ≤ ofReal(ρ)^{1−n} · ofReal((K − 1)ρ)`. Indeed `w(s) ≤ ofReal(ρ)^{1−n}` for `s ≥ ρ`
-   (`ENNReal.rpow_le_rpow_of_nonpos`); then `setLIntegral_mono'`, `setLIntegral_const`, `Real.volume_Ico`.
-5. `∫⁻_{Ioo r ρ} w ≥ ∫⁻_{Ioo (ρ/2) ρ} w ≥ ofReal(ρ)^{1−n} · ofReal(ρ/2)`. Here `Ioo (ρ/2) ρ ⊆ Ioo r ρ` and
-   `w(s) ≥ ofReal(ρ)^{1−n}` for `0 < s ≤ ρ`.
-6. By 4–5, `∫⁻_{Ico ρ Kρ} w ≤ ofReal(2(K − 1)) ∫⁻_{Ioo r ρ} w`, since `(K − 1)ρ = 2(K − 1) · ρ/2` (`ENNReal.ofReal_mul`).
-7. `‖G‖ₑ ≤ ofReal(σ⁻¹)(1 + ofReal(2(K−1))) ∫⁻_{Ioo r ρ} w = ofReal C ∫⁻_{Ioo r ρ} w` (`ENNReal.ofReal_add`,
-   `ENNReal.ofReal_one`, `ENNReal.ofReal_mul`).
+*Case `y ≠ x`.* Then `‖y‖ < 1`, as in `sqrt_ballBracketSq_le`.
+1. `‖G‖ₑ = ofReal(−G) = ofReal(σ⁻¹) ∫⁻_{Ioo r b} w` with `b = √[x,y]²` (§1.6, §1.7, `Real.eNorm_eq_ofReal_abs`,
+   `abs_of_nonpos`).
+2. `b ≤ Kρ` (`sqrt_ballBracketSq_le`).
+3. `lintegral_Ioo_rpow_le_of_le_mul` with `q = 1 − n ≤ 0` gives `∫⁻_{Ioo r b} w ≤ ofReal(2K − 1) ∫⁻_{Ioo r ρ} w`.
+4. `ofReal(σ⁻¹) ofReal(2K − 1) = ofReal C` (`ENNReal.ofReal_mul`).
 
 ### 1.10 `lintegral_enorm_ballGreen_le` (`[Nontrivial E]`, `y ∈ B`)
 1. For `x ∈ B`, `x ≠ y`: `‖G x y‖ₑ ≤ ofReal(σ⁻¹) ∫⁻_{Ioo ‖x−y‖ 3} w`. Indeed `[x,y]² = r² + A ≤ 4 + 1 < 9`, so
@@ -290,9 +305,9 @@ hence measurable. Combine with `Measurable.comp` and `Measurable.sub`.
 
 Then apply `IsRadonOn.sigmaFinite _ hΩ` (M00 `Basic.lean`).
 
-### 2.2 `lintegral_compl_ball_edist_rpow_le` (any `ν`; `ρ > 0`, `0 ≤ a < s`, `K ≥ 0`)
+### 2.2 `lintegral_compl_ball_edist_rpow_le` (any `ν`; `ρ > 0`, `a < s`, `0 ≤ s`, `K ≥ 0`)
 1. For `y ∉ ball x ρ`, `d := dist x y ≥ ρ` and `edist x y = ofReal d` (`edist_dist`). M05's
-   `ofReal_rpow_neg_le_tsum_Iio (γ := s) (s ≥ 0) hρ hρd` gives
+   `ofReal_rpow_neg_le_tsum_Iio (γ := s) hs hρ hρd` gives
    `ofReal(d)^{−s} ≤ ∑' k, ofReal((2^k ρ)^{−s}) · 1[d < 2^{k+1}ρ]`.
 2. `setLIntegral_mono'` (`measurableSet_ball.compl`), `lintegral_tsum` (each term is a constant times the indicator of a
    measurable set composed with `dist x ·`) and `lintegral_const_mul` give
@@ -324,37 +339,50 @@ Let `C_g ≥ 0` come from §2.3 with `κ = λ`. Put `C₃ := 2ⁿ C_g/λ`. Fix `
    - `(ball x ρ)ᶜ ∩ B = B ∖ ball x ρ`.
 3. `ν'(ball x t) = ν(ball x t ∩ B) ≤ ofReal(C_g t^{n−1})` for `t ≥ ρ` (`Measure.restrict_apply measurableSet_ball`,
    §2.3).
-4. §2.2 with `a = n − 1 ≥ 0`, `s = n` gives `≤ ofReal(2^{n−1}/(1 − 2^{−1}) · C_g ρ^{−1}) = ofReal(2ⁿC_g/(λd))`.
+4. §2.2 with `a = n − 1`, `s = n ≥ 0` gives `≤ ofReal(2^{n−1}/(1 − 2^{−1}) · C_g ρ^{−1}) = ofReal(2ⁿC_g/(λd))`.
 5. `ofReal d · ofReal(2ⁿ C_g/(λd)) = ofReal C₃` (`ENNReal.ofReal_mul`, `field_simp`).
 
-### 2.5 `isCarlesonOn_of_cond3` (`[Nontrivial E]`, `hμ`)
-Let `C₃' := max C₃ 0` and `κ := (1 − λ)/(1 + λ) ∈ (0, 1)`. Fix `ξ ∈ frontier B`, so `‖ξ‖ = 1`
-(`frontier_ball 0 one_ne_zero`, `mem_sphere_zero_iff_norm`). Recall `ν(s) = ∫⁻_s ofReal δ dμ`
-(`withDensity_apply`).
+### 2.5 (3) ⇒ Carleson
 
-*Case `r < 1`.* Put `x := (1 − r)ξ ∈ B`, so `δ(x) = r` (`bdist_ball_zero_one`, `norm_smul`). Then
+**`lintegral_bdist_lt_top_of_isCarlesonOn`** (`[Nontrivial E]`).
+1. Take a unit vector `ξ₀` (`exists_norm_eq`). Then `ξ₀ ∈ frontier B` (`frontier_ball 0 one_ne_zero`,
+   `mem_sphere_zero_iff_norm`).
+2. `B ⊆ ball ξ₀ 2`, so `B = ball ξ₀ 2 ∩ B`.
+3. `∫⁻_B ofReal δ dμ = ν(ball ξ₀ 2 ∩ B)` (`withDensity_apply`, measurable set) `≤ ofReal(C 2^{n−1}) < ⊤`.
+
+**`measure_ball_inter_le_of_cond3`** (`[Nontrivial E]`, `ξ ∈ frontier B`, `0 < r < 1`; any `C`). Let
+`κ := (1 − λ)/(1 + λ) ∈ (0, 1)`, so `‖ξ‖ = 1`. Recall `ν(s) = ∫⁻_s ofReal δ dμ` (`withDensity_apply`). Put
+`x := (1 − r)ξ ∈ B`, so `δ(x) = r` (`bdist_ball_zero_one`, `norm_smul`). Then
 `ball ξ r ∩ B ⊆ S₁ ∪ ball x (λr)`, with `S₁ := (B ∖ ball x (λr)) ∩ ball ξ r`.
 1. On `S₁`: `dist x y ≤ dist x ξ + dist ξ y < 2r`. The integrand of (3) at `x` is
-   `≥ ofReal r · ofReal δ(y) · ofReal(2r)^{−n}` (`ENNReal.rpow_le_rpow_of_nonpos`). Hence
-   `ofReal r · ofReal(2r)^{−n} · ν(S₁) ≤ ofReal C₃'`, i.e. `ν(S₁) ≤ ofReal(2ⁿ C₃' r^{n−1})`.
-2. On `ball x (λr) ⊆ B` (since `λr < r = δ(x)`): put `x' := (1 − κr)ξ`, so `δ(x') = κr` and `dist x x' = (1 − κ)r`.
-   For `y ∈ ball x (λr)`:
+   `≥ ofReal r · ofReal δ(y) · ofReal(2r)^{−n}` (`ENNReal.rpow_le_rpow_of_nonpos`). So
+   `ofReal r · ofReal(2r)^{−n} · ν(S₁) ≤ ofReal C` (`setLIntegral_mono'`, `lintegral_mono_set`, `lintegral_const_mul'`),
+   i.e. `ν(S₁) ≤ ofReal(2ⁿ C r^{n−1})`. If `C ≤ 0` both sides are `0`; otherwise divide (`ENNReal.mul_le_iff_le_inv`,
+   `ENNReal.ofReal_mul`, `Real.rpow_natCast`, `Real.rpow_sub_one`).
+2. On `ball x (λr) ⊆ B` (`λr < r = δ(x)`): put `x' := (1 − κr)ξ`, so `δ(x') = κr` and `dist x x' = (1 − κ)r`. For
+   `y ∈ ball x (λr)`:
    - `dist x' y > (1 − κ − λ)r = λκr = λδ(x')`, using the identity `1 − κ − λ = λκ` (`field_simp; ring`). So
      `y ∈ B ∖ ball x' (λδ(x'))`.
    - `dist x' y < (1 − κ)r + λr ≤ 2r`.
 
-   Then (3) at `x'` gives `ofReal(κr) ofReal(2r)^{−n} ν(ball x (λr)) ≤ ofReal C₃'`, i.e.
-   `ν(ball x (λr)) ≤ ofReal(2ⁿκ⁻¹ C₃' r^{n−1})`.
-3. `ν(ball ξ r ∩ B) ≤ ofReal(2ⁿ(1 + κ⁻¹)C₃' r^{n−1})` (`measure_mono`, `measure_union_le`, `ENNReal.ofReal_add`).
+   (3) at `x'` gives `ofReal(κr) ofReal(2r)^{−n} ν(ball x (λr)) ≤ ofReal C`, i.e.
+   `ν(ball x (λr)) ≤ ofReal(2ⁿ κ⁻¹ C r^{n−1})`.
+3. `measure_mono`, `measure_union_le`, `ENNReal.ofReal_add` (for `C ≥ 0`; for `C < 0` everything is `0`) give
+   `ν(ball ξ r ∩ B) ≤ ofReal(2ⁿ(1 + κ⁻¹) C r^{n−1})`.
 
-*Case `r ≥ 1`.* `ν(ball ξ r ∩ B) ≤ ν(B) ≤ ν(ball 0 λ) + ν(B ∖ ball 0 λ)`.
+**`withDensity_ball_lt_top_of_cond3`** (`[Nontrivial E]`, `hμ`).
+`ν(B) ≤ ν(ball 0 λ) + ν(B ∖ ball 0 λ)` (`measure_union_le`, `B ⊆ ball 0 λ ∪ (B ∖ ball 0 λ)`).
 - (3) at `0`: `δ(0) = 1` and `edist 0 y < 1` for `y ∈ B`, so the integrand is `≥ ofReal δ(y)`. Hence
-  `ν(B ∖ ball 0 λ) ≤ ofReal C₃'`.
-- `ν(ball 0 λ) ≤ μ(closedBall 0 λ) < ∞`, since `δ ≤ 1`, `closedBall 0 λ ⊆ B` is compact and `hμ` applies.
+  `ν(B ∖ ball 0 λ) ≤ ofReal C < ⊤` (`withDensity_apply`; `ball 0 (λ · 1) = ball 0 λ`).
+- `ν(ball 0 λ) ≤ μ(closedBall 0 λ) < ⊤`: use `δ ≤ 1` (`setLIntegral_mono'`, `setLIntegral_const`); `closedBall 0 λ ⊆ B`
+  is compact and `hμ` applies.
 
-Put `N := C₃' + (μ (closedBall 0 λ)).toReal`. Then `ν(…) ≤ ofReal N ≤ ofReal(N r^{n−1})` (`Real.one_le_rpow`).
-
-`C := max (2ⁿ(1 + κ⁻¹)C₃') N`.
+**`isCarlesonOn_of_cond3`.** Obtain `C₃` from `h3` and put `C₃' := max C₃ 0`, so the hypothesis also holds with
+`C₃'`. Let `N := (ν B).toReal` (finite by the previous lemma) and `C := max (2ⁿ(1 + κ⁻¹)C₃') N`. For `ξ ∈ frontier B`
+and `r > 0`:
+- `r < 1`: `measure_ball_inter_le_of_cond3` with `C₃'`, then `ENNReal.ofReal_le_ofReal` (`le_max_left`).
+- `r ≥ 1`: `ν(ball ξ r ∩ B) ≤ ν(B) = ofReal N ≤ ofReal(C r^{n−1})` (`ENNReal.ofReal_toReal`, `Real.one_le_rpow`,
+  `le_max_right`).
 
 ### 2.6 `isCarlesonOn_iff_cond3`
 `⟨cond3_of_isCarlesonOn · hlam, isCarlesonOn_of_cond3 hμ hlam⟩`.
@@ -393,29 +421,36 @@ Let `C₂` come from `h2`, `C_n` from §3.1, `C_f` from §3.2. Put `C := max C_n
 - The first integral is `≤ ofReal C_n · ofReal C₂` (§3.1 and `h2 x hx`), the second `≤ ofReal C_f`.
 - Conclude with `ENNReal.ofReal_le_ofReal` and `ENNReal.ofReal_mul`, using `max`.
 
-### 3.4 `integrable_ballGreen_mul_laplacian` (`[Nontrivial E]`, `hμ`, Carleson, `Φ` test function on `B`)
-Let `μ_B := μ.restrict B`, `σ`-finite by §2.1, and `K := tsupport Φ`, compact with `K ⊆ B`.
+### 3.4 Integrability for Fubini
+
+**`lintegral_closedBall_enorm_ballGreen_le`** (`η > 0`, `1 − η < ‖y‖ ≤ 1`).
+- For `x ∈ closedBall 0 (1 − 2η)`: `‖x‖ ≤ 1 − 2η ≤ 1` and `dist x y ≥ ‖y‖ − ‖x‖ > η > 0`, so `x ≠ y`.
+- §1.8 gives `‖G x y‖ₑ ≤ ofReal(2/σ) · ofReal(1 − ‖x‖) · ofReal(1 − ‖y‖) · edist x y^{−n}
+  ≤ ofReal(2/σ) · ofReal(1 − ‖y‖) · ofReal(η)^{−n}`. Here `ofReal(1 − ‖x‖) ≤ 1`, and
+  `edist x y ≥ ofReal η` gives `edist^{−n} ≤ ofReal(η)^{−n}` (`ENNReal.rpow_le_rpow_of_nonpos`).
+- `setLIntegral_mono'` (`measurableSet_closedBall`), `setLIntegral_const`, and
+  `volume (closedBall 0 (1 − 2η)) ≤ volume (closedBall 0 1)` (`measure_mono`, `closedBall_subset_closedBall`).
+- If `1 − 2η < 0` the ball is empty and the integral is `0`.
+
+**`integrable_ballGreen_mul_laplacian`** (`[Nontrivial E]`, `hμ`, Carleson, `Φ` test function on `B`). Let
+`μ_B := μ.restrict B` (`σ`-finite by §2.1) and `K := tsupport Φ` (compact, `K ⊆ B`).
 - `exists_pos_lt_subset_ball one_pos isClosed_tsupport hKB` gives `r' ∈ (0,1)` with `K ⊆ ball 0 r'`. Put
   `η := (1 − r')/2 > 0`, so `K ⊆ closedBall 0 (1 − 2η)`.
-- `M_Φ` with `|ΔΦ| ≤ M_Φ` (`Continuous.bounded_above_of_compact_support`), and `ΔΦ = 0` off `K`
+- Take `M_Φ` with `|ΔΦ| ≤ M_Φ` (`Continuous.bounded_above_of_compact_support`). Note `ΔΦ = 0` off `K`
   (`laplacian_eq_zero_of_notMem_tsupport`).
 
 1. *Measurability.* `(measurable_ballGreen.mul (hΔΦcont.measurable.comp measurable_fst)).aestronglyMeasurable`.
-2. *Finite integral.* By `lintegral_prod_symm` (measurable integrand):
-   `∫⁻ ‖G(x,y)ΔΦ(x)‖ₑ d(vol × μ_B) = ∫⁻_y ∫⁻_x ‖G(x,y)‖ₑ ‖ΔΦ(x)‖ₑ dx dμ_B(y)`.
-   Bound `‖ΔΦ x‖ₑ ≤ K.indicator (ofReal M_Φ) x`, which gives `≤ ofReal M_Φ ∫⁻_y F(y) dμ_B` with
-   `F(y) := ∫⁻_{x ∈ K} ‖G(x,y)‖ₑ dx`.
-   Split `B ⊆ A₁ ∪ (B ∖ A₁)`, `A₁ := closedBall 0 (1 − η) ⊆ B`.
-   - On `A₁`: `F(y) ≤ ∫⁻_B ‖G(·,y)‖ₑ ≤ ofReal(9/(2n))` (§1.10; `K ⊆ B`). And `μ(A₁) < ∞` by `hμ`
-     (`isCompact_closedBall`). So `∫⁻_{A₁} F dμ < ∞`.
-   - On `A₂ := B ∖ A₁`, for `x ∈ K`: `‖x‖ ≤ 1 − 2η < 1 − η < ‖y‖`, so `dist x y ≥ η` and `x ≠ y`. By §1.8,
-     `‖G(x,y)‖ₑ ≤ ofReal(2/σ) · 1 · ofReal(1 − ‖y‖) · ofReal(η)^{−n}`. Hence
-     `F(y) ≤ V₁ ofReal(2/σ) ofReal(η)^{−n} ofReal δ(y)`.
-   - `∫⁻_{A₂} ofReal δ dμ ≤ ν(B) = ν(ball ξ₀ 2 ∩ B) ≤ ofReal(C·2^{n−1}) < ∞`:
-     - `ξ₀` is any unit vector (`exists_norm_eq`), and `ξ₀ ∈ frontier B` (`frontier_ball`);
-     - `B ⊆ ball ξ₀ 2`;
-     - `withDensity_apply`, then `hcarl` with `r = 2`.
-   - So `∫⁻_y F dμ_B < ∞` (`ENNReal.add_lt_top`, `ENNReal.mul_lt_top`).
+2. *Finite integral.* `lintegral_prod_symm` gives
+   `∫⁻ ‖G(x,y)ΔΦ(x)‖ₑ d(vol × μ_B) = ∫⁻_y ∫⁻_x ‖G(x,y)‖ₑ ‖ΔΦ(x)‖ₑ dx dμ_B`. Since
+   `‖ΔΦ x‖ₑ ≤ (closedBall 0 (1 − 2η)).indicator (ofReal M_Φ) x`, this is `≤ ofReal M_Φ ∫⁻_y F(y) dμ_B` with
+   `F(y) := ∫⁻_{x ∈ closedBall 0 (1−2η)} ‖G(x,y)‖ₑ`.
+   Split `B ⊆ A₁ ∪ (B ∖ A₁)`, `A₁ := closedBall 0 (1 − η) ⊆ B` (`lintegral_union_le`).
+   - On `A₁`: `F(y) ≤ ∫⁻_B ‖G(·,y)‖ₑ ≤ ofReal(9/(2n))` (§1.10, `closedBall 0 (1 − 2η) ⊆ B`). And `μ(A₁) < ∞` by `hμ`
+     (`isCompact_closedBall`).
+   - On `B ∖ A₁`: `F(y) ≤ volume (closedBall 0 1) · ofReal(2/σ) ofReal(η)^{−n} ofReal(1 − ‖y‖)` (`lintegral_closedBall_enorm_ballGreen_le`).
+     Then `∫⁻_{B∖A₁} ofReal(1 − ‖y‖) dμ ≤ ∫⁻_B ofReal δ dμ < ⊤` (`bdist_ball_zero_one`,
+     `lintegral_bdist_lt_top_of_isCarlesonOn`).
+   - Hence `∫⁻_y F dμ_B < ⊤` (`ENNReal.add_lt_top`, `ENNReal.mul_lt_top`, `lintegral_const_mul'`).
 
 ### 3.5 `isWeakLaplacian_ballGreenPotential` (`[Nontrivial E]`, `hμ`, Carleson, the bound `hC`)
 `haveI := sigmaFinite_restrict_of_isOpen isOpen_ball hμ`. Write `u := ballGreenPotential μ`.
@@ -609,7 +644,7 @@ Let `ψ(s) := ε · convexRamp(s/ε)`, so `Φ = ψ ∘ w_ζ`. Then:
   - If `t > 0` it is `U_t.indicator g_t` with `U_t := {x | t < λδ(x)}`, open (`isOpen_lt continuous_const
     (continuous_const.mul (continuous_bdist Ω))`), and `g_t(x) := μ(ball x t) · c_t`, where `c_t = ofReal(t)^{1−n} ≠ ⊤`.
   - `g_t` is lsc: `(ENNReal.continuous_mul_const hc).comp_lowerSemicontinuous (lowerSemicontinuous_measure_ball μ t)`
-    with monotonicity `mul_le_mul_right'`.
+    with the monotonicity of `· * c_t` (`gcongr`).
   - `U_t.indicator g_t = fun x ↦ g_t x ⊓ U_t.indicator (fun _ ↦ ⊤) x` (by cases). Conclude with
     `LowerSemicontinuous.inf` and `IsOpen.lowerSemicontinuous_indicator (zero_le ⊤)`.
 
@@ -761,6 +796,27 @@ theorem enorm_ballGreen_le_far {x y : E} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 
         edist x y ^ (-(finrank ℝ E : ℝ)) :=
   sorry
 
+/-- `∫₀^ρ s^q ds = ∞` for `q ≤ −1` and `ρ > 0`. -/
+theorem lintegral_Ioo_zero_ofReal_rpow_eq_top {q : ℝ} (hq : q ≤ -1) {ρ : ℝ} (hρ : 0 < ρ) :
+    ∫⁻ s in Ioo 0 ρ, ENNReal.ofReal s ^ q = ∞ :=
+  sorry
+
+/-- Splitting the kernel: for `q ≤ 0`, `0 ≤ r < ρ/2`, `1 ≤ K` and `b ≤ Kρ`,
+`∫_r^b s^q ds ≤ (2K − 1) ∫_r^ρ s^q ds` (the piece `∫_ρ^{Kρ} ≤ (K − 1)ρ^{q+1}` is at most
+`2(K − 1) ∫_{ρ/2}^ρ`). -/
+theorem lintegral_Ioo_rpow_le_of_le_mul {q r ρ b K : ℝ} (hq : q ≤ 0) (hr : 0 ≤ r)
+    (hrρ : r < ρ / 2) (hK : 1 ≤ K) (hb : b ≤ K * ρ) :
+    ∫⁻ s in Ioo r b, ENNReal.ofReal s ^ q ≤
+      ENNReal.ofReal (2 * K - 1) * ∫⁻ s in Ioo r ρ, ENNReal.ofReal s ^ q :=
+  sorry
+
+/-- Near the diagonal `[x, y]` is comparable to `δ(x)`: if `‖x‖ < 1`, `0 < λ < 1` and
+`‖x − y‖ < (λ/2)(1 − ‖x‖)`, then `[x, y] ≤ √(1/4 + 6/λ²) · λ(1 − ‖x‖)`. -/
+theorem sqrt_ballBracketSq_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) {x y : E} (hx : ‖x‖ < 1)
+    (hxy : ‖x - y‖ < lam / 2 * (1 - ‖x‖)) :
+    √(ballBracketSq x y) ≤ √(1 / 4 + 6 / lam ^ 2) * (lam * (1 - ‖x‖)) :=
+  sorry
+
 /-- **Near bound**: for `0 < λ < 1` there is `C > 0` with
 `|G(x, y)| ≤ C ∫_{|x−y|}^{λδ(x)} s^{1−n} ds` whenever `x ∈ B` and `|x − y| < (λ/2) δ(x)`
 (including `y = x`, where the right side is `∞` since `n ≥ 2`). -/
@@ -809,10 +865,10 @@ theorem sigmaFinite_restrict_of_isOpen {Ω : Set E} (hΩ : IsOpen Ω) {μ : Meas
   sorry
 
 /-- **Tail integral** (dyadic annuli): if `ν(B(x, t)) ≤ K t^a` for all `t ≥ ρ`, with `ρ > 0`,
-`0 ≤ a < s`, `K ≥ 0`, then
+`a < s`, `0 ≤ s`, `K ≥ 0`, then
 `∫_{|x−y| ≥ ρ} |x − y|^{−s} dν(y) ≤ 2^a/(1 − 2^{a−s}) · K ρ^{a−s}`. -/
 theorem lintegral_compl_ball_edist_rpow_le {ν : Measure E} {x : E} {ρ K a s : ℝ}
-    (hρ : 0 < ρ) (ha : 0 ≤ a) (has : a < s) (hK : 0 ≤ K)
+    (hρ : 0 < ρ) (hs : 0 ≤ s) (has : a < s) (hK : 0 ≤ K)
     (h : ∀ t, ρ ≤ t → ν (ball x t) ≤ ENNReal.ofReal (K * t ^ a)) :
     ∫⁻ y in (ball x ρ)ᶜ, edist x y ^ (-s) ∂ν ≤
       ENNReal.ofReal ((2 : ℝ) ^ a / (1 - (2 : ℝ) ^ (a - s)) * K * ρ ^ (a - s)) :=
@@ -827,6 +883,13 @@ theorem IsCarlesonOn.exists_measure_ball_inter_le [Nontrivial E] {ν : Measure E
       ν (ball x t ∩ ball (0 : E) 1) ≤ ENNReal.ofReal (C * t ^ ((finrank ℝ E : ℝ) - 1)) :=
   sorry
 
+/-- If `δ dμ` is Carleson on `B`, then `∫_B δ dμ < ∞` (`B ⊆ B(ξ, 2)` for any `ξ ∈ ∂B`). -/
+theorem lintegral_bdist_lt_top_of_isCarlesonOn [Nontrivial E] {μ : Measure E}
+    (h : IsCarlesonOn (ball (0 : E) 1)
+      (μ.withDensity fun y ↦ ENNReal.ofReal (bdist (ball (0 : E) 1) y))) :
+    ∫⁻ y in ball (0 : E) 1, ENNReal.ofReal (bdist (ball (0 : E) 1) y) ∂μ < ∞ :=
+  sorry
+
 /-- **Carleson ⇒ (3)**: if `δ dμ` is Carleson on `B` and `0 < λ < 1`, then
 `∫_{B ∖ B(x, λδ(x))} δ(x) δ(y) |x − y|^{−n} dμ(y) ≤ C` for all `x ∈ B`. -/
 theorem cond3_of_isCarlesonOn [Nontrivial E] {μ : Measure E}
@@ -837,6 +900,32 @@ theorem cond3_of_isCarlesonOn [Nontrivial E] {μ : Measure E}
       ∫⁻ y in ball (0 : E) 1 \ ball x (lam * bdist (ball (0 : E) 1) x),
           ENNReal.ofReal (bdist (ball (0 : E) 1) x) * ENNReal.ofReal (bdist (ball (0 : E) 1) y) *
             edist x y ^ (-(finrank ℝ E : ℝ)) ∂μ ≤ ENNReal.ofReal C :=
+  sorry
+
+/-- (3) ⇒ Carleson for radii `r < 1`: if (3) holds with the constant `C`, then for `ξ ∈ ∂B`,
+`ν(B(ξ, r) ∩ B) ≤ 2ⁿ (1 + κ⁻¹) C rⁿ⁻¹`, `κ = (1 − λ)/(1 + λ)` ((3) at `x = (1 − r)ξ` and at
+`x' = (1 − κr)ξ`). -/
+theorem measure_ball_inter_le_of_cond3 [Nontrivial E] {μ : Measure E} {lam : ℝ}
+    (hlam : lam ∈ Ioo (0 : ℝ) 1) {C : ℝ}
+    (hC : ∀ x ∈ ball (0 : E) 1,
+      ∫⁻ y in ball (0 : E) 1 \ ball x (lam * bdist (ball (0 : E) 1) x),
+          ENNReal.ofReal (bdist (ball (0 : E) 1) x) * ENNReal.ofReal (bdist (ball (0 : E) 1) y) *
+            edist x y ^ (-(finrank ℝ E : ℝ)) ∂μ ≤ ENNReal.ofReal C)
+    {ξ : E} (hξ : ξ ∈ frontier (ball (0 : E) 1)) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
+    (μ.withDensity fun y ↦ ENNReal.ofReal (bdist (ball (0 : E) 1) y)) (ball ξ r ∩ ball (0 : E) 1) ≤
+      ENNReal.ofReal (2 ^ finrank ℝ E * (1 + ((1 - lam) / (1 + lam))⁻¹) * C *
+        r ^ ((finrank ℝ E : ℝ) - 1)) :=
+  sorry
+
+/-- (3) at the centre and the local finiteness of `μ` give `ν(B) < ∞`. -/
+theorem withDensity_ball_lt_top_of_cond3 [Nontrivial E] {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ ball (0 : E) 1 → μ K < ∞) {lam : ℝ}
+    (hlam : lam ∈ Ioo (0 : ℝ) 1) {C : ℝ}
+    (hC : ∀ x ∈ ball (0 : E) 1,
+      ∫⁻ y in ball (0 : E) 1 \ ball x (lam * bdist (ball (0 : E) 1) x),
+          ENNReal.ofReal (bdist (ball (0 : E) 1) x) * ENNReal.ofReal (bdist (ball (0 : E) 1) y) *
+            edist x y ^ (-(finrank ℝ E : ℝ)) ∂μ ≤ ENNReal.ofReal C) :
+    (μ.withDensity fun y ↦ ENNReal.ofReal (bdist (ball (0 : E) 1) y)) (ball (0 : E) 1) < ∞ :=
   sorry
 
 /-- **(3) ⇒ Carleson** (the "simple doubling argument" of p. 581): for `ξ ∈ ∂B` and `r < 1`,
@@ -926,6 +1015,16 @@ theorem exists_lintegral_enorm_ballGreen_le (hn : 2 ≤ finrank ℝ E) {μ : Mea
         μ (ball x r) * ENNReal.ofReal r ^ (1 - (finrank ℝ E : ℝ)) ≤ ENNReal.ofReal C) :
     ∃ C : ℝ, ∀ x ∈ ball (0 : E) 1,
       ∫⁻ y in ball (0 : E) 1, ‖ballGreen x y‖ₑ ∂μ ≤ ENNReal.ofReal C :=
+  sorry
+
+/-- Away from the support of a test function: for `η > 0` and `1 − η < ‖y‖ ≤ 1`,
+`∫_{B̄(0, 1 − 2η)} |G(x, y)| dx ≤ |B̄₁| (2/σ_n) η^{−n} (1 − ‖y‖)` (far bound with
+`|x − y| ≥ η`). -/
+theorem lintegral_closedBall_enorm_ballGreen_le {η : ℝ} (hη : 0 < η) {y : E} (hy1 : ‖y‖ ≤ 1)
+    (hyη : 1 - η < ‖y‖) :
+    ∫⁻ x in closedBall (0 : E) (1 - 2 * η), ‖ballGreen x y‖ₑ ≤
+      volume (closedBall (0 : E) 1) * ENNReal.ofReal (2 / sphereArea E) *
+        ENNReal.ofReal η ^ (-(finrank ℝ E : ℝ)) * ENNReal.ofReal (1 - ‖y‖) :=
   sorry
 
 /-- **Integrability for Fubini**: if `δ dμ` is Carleson and `μ` is finite on the compact subsets
@@ -1209,7 +1308,7 @@ end BrOC
   `|G(x,y)| ≤ C ∫_{|x−y|}^{λδ(x)} s^{1−n} ds` on `|x − y| < (λ/2)δ(x)`. For `n = 2` its right side is
   `C log(λδ(x)/|x−y|) ≥ C log 2`.
 
-**N10-2 (S, route; p. 581, TeX l. 605–611).** "Using the estimate for `G_Ω(x,y)` in `B(x, λδ(x))` it is easy to check
+**N10-2 (S, route; p. 581, TeX l. 608–616).** "Using the estimate for `G_Ω(x,y)` in `B(x, λδ(x))` it is easy to check
 that for this part an equivalent condition is (2)." By N10-1 the near part of `G[μ]` also contains
 `δ(x)^{2−n} μ(B(x, λδ(x)))` (resp. `μ(B(x,λδ(x)))` for `n = 2`). (2) controls this only through a covering argument
 (as E-20 notes). The formalization splits at `|x − y| = (λ/2)δ(x)` instead:
@@ -1219,7 +1318,7 @@ that for this part an equivalent condition is (2)." By N10-1 the near part of `G
 
 No covering argument is needed.
 
-**N10-3 (D, route; p. 581, TeX l. 597–604).** The paper reduces Theorem 3.5 to the boundedness of the Green potential,
+**N10-3 (D, route; p. 581, TeX l. 602–610).** The paper reduces Theorem 3.5 to the boundedness of the Green potential,
 via the Green decomposition `u = P_Ω[u] + G_Ω[μ]` of a bounded subharmonic function. The formalization never uses this
 decomposition (Riesz decomposition and boundary values of bounded subharmonic functions are not available):
 - necessity of (2): M02's a.e. mean-value inequality with `R = √λ δ(x)` and lower semicontinuity (on any open `Ω`);
@@ -1229,7 +1328,7 @@ decomposition (Riesz decomposition and boundary values of bounded subharmonic fu
 
 `Δu = μ` is distributional and `u` bounded a.e. (README §2.3).
 
-**N10-4 (G; p. 581, TeX l. 617–624).** "A simple doubling argument (see details in [Gar] for the unit disk) shows that (3)
+**N10-4 (G; p. 581, TeX l. 617–632).** "A simple doubling argument (see details in [Gar] for the unit disk) shows that (3)
 holds if and only if `dν = δ(y)dμ(y)` is a Carleson measure."
 - Carleson ⇒ (3): dyadic annuli around `x`, plus `B(x, t) ⊆ B(ξ, (1 + λ⁻¹)t)` for `t ≥ λδ(x)`, where `ξ` is a nearest
   boundary point.
@@ -1240,7 +1339,7 @@ holds if and only if `dν = δ(y)dμ(y)` is a Carleson measure."
 Not an error; the argument is more than "doubling". Formalized on the ball: `isCarlesonOn_iff_cond3`
 (`cond3_of_isCarlesonOn`, `isCarlesonOn_of_cond3`).
 
-**N10-5 (D, formulation; p. 581, TeX l. 632–635).** Theorem 3.5 is formalized for the unit ball of `E`, every
+**N10-5 (D, formulation; p. 581, TeX l. 634–637).** Theorem 3.5 is formalized for the unit ball of `E`, every
 `n ≥ 2` (README §1).
 - "There exists a bounded subharmonic function `u` with `Δu = μ`" becomes `∃ u, (∃ C, |u| ≤ C a.e. on B) ∧
   IsWeakLaplacian B u μ` (README §2.3).

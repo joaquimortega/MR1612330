@@ -102,6 +102,27 @@ theorem enorm_ballGreen_le_far {x y : E} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 
         edist x y ^ (-(finrank ℝ E : ℝ)) :=
   sorry
 
+/-- `∫₀^ρ s^q ds = ∞` for `q ≤ −1` and `ρ > 0`. -/
+theorem lintegral_Ioo_zero_ofReal_rpow_eq_top {q : ℝ} (hq : q ≤ -1) {ρ : ℝ} (hρ : 0 < ρ) :
+    ∫⁻ s in Ioo 0 ρ, ENNReal.ofReal s ^ q = ∞ :=
+  sorry
+
+/-- Splitting the kernel: for `q ≤ 0`, `0 ≤ r < ρ/2`, `1 ≤ K` and `b ≤ Kρ`,
+`∫_r^b s^q ds ≤ (2K − 1) ∫_r^ρ s^q ds` (the piece `∫_ρ^{Kρ} ≤ (K − 1)ρ^{q+1}` is at most
+`2(K − 1) ∫_{ρ/2}^ρ`). -/
+theorem lintegral_Ioo_rpow_le_of_le_mul {q r ρ b K : ℝ} (hq : q ≤ 0) (hr : 0 ≤ r)
+    (hrρ : r < ρ / 2) (hK : 1 ≤ K) (hb : b ≤ K * ρ) :
+    ∫⁻ s in Ioo r b, ENNReal.ofReal s ^ q ≤
+      ENNReal.ofReal (2 * K - 1) * ∫⁻ s in Ioo r ρ, ENNReal.ofReal s ^ q :=
+  sorry
+
+/-- Near the diagonal `[x, y]` is comparable to `δ(x)`: if `‖x‖ < 1`, `0 < λ < 1` and
+`‖x − y‖ < (λ/2)(1 − ‖x‖)`, then `[x, y] ≤ √(1/4 + 6/λ²) · λ(1 − ‖x‖)`. -/
+theorem sqrt_ballBracketSq_le {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) {x y : E} (hx : ‖x‖ < 1)
+    (hxy : ‖x - y‖ < lam / 2 * (1 - ‖x‖)) :
+    √(ballBracketSq x y) ≤ √(1 / 4 + 6 / lam ^ 2) * (lam * (1 - ‖x‖)) :=
+  sorry
+
 /-- **Near bound**: for `0 < λ < 1` there is `C > 0` with
 `|G(x, y)| ≤ C ∫_{|x−y|}^{λδ(x)} s^{1−n} ds` whenever `x ∈ B` and `|x − y| < (λ/2) δ(x)`
 (including `y = x`, where the right side is `∞` since `n ≥ 2`). -/
