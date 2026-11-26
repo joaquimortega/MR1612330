@@ -131,8 +131,8 @@ the correction and who checked it.
 | M09 | `M09_Section35.md` | `Section35.lean`, `Theorem31.lean` | §3.4 (d)⇒(a) for `p = 1`; §3.5 approximate solution, `R(μ)`, `Ψ`, (b)⇒(a) for `p > 1`; Theorem 3.1 assembled (TFAE incl. independence of `λ`); the remark after Theorem 3.4 (`n = 2`) | pp. 577–580 |
 | M10 | `M10_Theorem35.md` | `Ball/Green.lean`, `Theorem35.lean` | Theorem 3.5 for the unit ball of `E` | pp. 580–581 |
 | M11 | `M11_Section2.md` | `Section2.lean` | the claims of §2 before Theorem 2.1: no nonzero subharmonic `L^p` functions on `ℝ²`; on `ℝⁿ` (`n ≥ 3`) they are Newtonian potentials of `μ`, and `p > n/(n − 2)` unless `μ = 0` | pp. 572–573 |
-| M12 | `M12_DiscKernels.md` | `Disc/Kernel.lean`, `Disc/Projection.lean`, `Disc/Decomposition.lean` | §4.1: estimate (5), Forelli–Rudin integrals, Lemma 4.1, `ℙ` bounded on `L^p`, `v = ℙ[v] + 𝕂[Δv]` for `v ∈ L¹(𝔻)` with `Δv ≥ 0`, `𝕂[μ]` solves `Δ = μ`, minimal `L²` norm, "solution in `L^p` iff `𝕂[μ] ∈ L^p`" | pp. 581–583 |
-| M13 | `M13_Section42.md` | `Disc/Theorem42.lean`, `Disc/Biharmonic.lean` | Theorem 4.2; Lemma 4.3 (biharmonic Green function), `H ≃ …`, the `L²` energy criterion | pp. 582–584 |
+| M12 | `M12_DiscKernels.md` | `Disc/Calculus.lean`, `Disc/Kernel.lean`, `Disc/Projection.lean`, `Disc/Flat.lean`, `Disc/RegKernel.lean`, `Disc/Decomposition.lean` | §4.1: estimate (5), Forelli–Rudin integrals, Lemma 4.1, `ℙ` bounded on `L^p`, `v = ℙ[v] + 𝕂[Δv]` for `v ∈ L¹(𝔻)` with `Δv ≥ 0`, `𝕂[μ]` solves `Δ = μ`, minimal `L²` norm, "solution in `L^p` iff `𝕂[μ] ∈ L^p`" | pp. 581–583 |
+| M13 | `M13_Section42.md` | `Disc/Theorem42.lean`, `Disc/Biharmonic.lean`, `Disc/Energy.lean` | Theorem 4.2; Lemma 4.3 (biharmonic Green function), `H ≃ …`, the `L²` energy criterion | pp. 582–584 |
 | M14 | `M14_Theorem44.md` | `Disc/Theorem44.lean`, `Disc/Dyadic.lean` | Theorem 4.4 ((a)⟺(b)⟺(e), (a)⇒(c)); §4.4 dyadic form of `μ*_λ ∈ L^p` | pp. 584–585 |
 | M15 | `M15_Theorem51.md` | `Zeros/Classes.lean`, `Zeros/LogModulus.lean`, `Zeros/Theorem51.lean` | §5: classes, inclusions `𝒜_p ⊂ ℬ_p ⊂ 𝒲_p`, `𝒜_1 = 𝒲_1`; `Δ log|f| = 2πΣδ` and its converse on `𝔻`; Theorem 5.1; (6) ⇒ (7) (Jensen) | pp. 585–588 |
 | M16 | `M16_Theorem52.md` | `Zeros/Random.lean` | Theorem 5.2 (random zeros); "(7) is the exact condition on the radii" | pp. 588–589 |
@@ -154,7 +154,7 @@ M09 ◄─ M02 M06 M07 M08
 M10 ◄─ M01 M02 M05
 M11 ◄─ M02
 M12 ◄─ M00 M02 OC
-M13 ◄─ M09 M12
+M13 ◄─ M12
 M14 ◄─ M09 M12
 M15 ◄─ M09 M12 M14 OC(LogModulus)
 M16 ◄─ M15

@@ -9,3 +9,12 @@ import BrunaOrtegaCerda.Harmonic.Maximal
 import BrunaOrtegaCerda.Harmonic.Tent
 import BrunaOrtegaCerda.Theorem21
 import BrunaOrtegaCerda.Lemma32
+import BrunaOrtegaCerda.Disc.Calculus
+import BrunaOrtegaCerda.Disc.Kernel
+import BrunaOrtegaCerda.Disc.Projection
+import BrunaOrtegaCerda.Disc.Flat
+import BrunaOrtegaCerda.Disc.RegKernel
+import BrunaOrtegaCerda.Disc.Decomposition
+import BrunaOrtegaCerda.Disc.Theorem42
+import BrunaOrtegaCerda.Disc.Biharmonic
+import BrunaOrtegaCerda.Disc.Energy
