@@ -39,8 +39,9 @@ Since `convexRamp` is convex, `ΔΦ_ε ≥ −1_B |Δw_ζ|`; with `∫ ΔΦ_ε =
   at every `x`, since the left side vanishes where `δ(x) = 0` and `{δ > 0} ⊆ Ω`); the binder is
   written `fun x _ ↦`.
 * Other new private helpers: `norm_zeta`, `integral_ball_norm_sub_rpow_le`,
-  `nonneg_of_ae_abs_le_ball`, `carleson_real_bound`, and the scaled ramp lemmas
-  (`hasDerivAt_scaledRamp`, `deriv_scaledRamp`, `deriv_deriv_scaledRamp_nonneg`).
+  `nonneg_of_ae_abs_le_ball`, `carleson_real_bound`.  The scaled ramp lemmas
+  (`hasDerivAt_scaledRamp`, `deriv_scaledRamp`, `deriv_deriv_scaledRamp_nonneg`,
+  `contDiff_scaledRamp`) are also used in `Domain/Necessity.lean`.
 -/
 
 open MeasureTheory Metric Set Filter Module Topology InnerProductSpace
@@ -420,25 +421,25 @@ private theorem ballCarlesonTest_eq_zero_of_le {ε r : ℝ} {ξ y : E}
   unfold ballCarlesonTest
   rw [convexRamp_of_le_one ((div_le_one hε).2 h), mul_zero]
 
-/-- The scaled ramp `s ↦ ε convexRamp(s/ε)`. -/
-private theorem hasDerivAt_scaledRamp {ε : ℝ} (hε : 0 < ε) (s : ℝ) :
+/-- The derivative of the scaled ramp `s ↦ ε convexRamp(s/ε)` is `smoothTransition(s/ε − 1)`. -/
+theorem hasDerivAt_scaledRamp {ε : ℝ} (hε : 0 < ε) (s : ℝ) :
     HasDerivAt (fun s : ℝ ↦ ε * convexRamp (s / ε)) (Real.smoothTransition (s / ε - 1)) s := by
   have h := ((hasDerivAt_convexRamp (s / ε)).comp s ((hasDerivAt_id s).div_const ε)).const_mul ε
   refine HasDerivAt.congr_deriv h ?_
   field_simp
 
-private theorem deriv_scaledRamp {ε : ℝ} (hε : 0 < ε) :
+theorem deriv_scaledRamp {ε : ℝ} (hε : 0 < ε) :
     deriv (fun s : ℝ ↦ ε * convexRamp (s / ε)) = fun s ↦ Real.smoothTransition (s / ε - 1) :=
   funext fun s ↦ (hasDerivAt_scaledRamp hε s).deriv
 
-private theorem deriv_deriv_scaledRamp_nonneg {ε : ℝ} (hε : 0 < ε) (s : ℝ) :
+theorem deriv_deriv_scaledRamp_nonneg {ε : ℝ} (hε : 0 < ε) (s : ℝ) :
     0 ≤ deriv (deriv fun s : ℝ ↦ ε * convexRamp (s / ε)) s := by
   rw [deriv_scaledRamp hε]
   exact Monotone.deriv_nonneg (g := fun s : ℝ ↦ Real.smoothTransition (s / ε - 1))
     (Real.smoothTransition.monotone.comp fun _ _ h ↦
       sub_le_sub_right (div_le_div_of_nonneg_right h hε.le) 1)
 
-private theorem contDiff_scaledRamp {ε : ℝ} (n : ℕ) :
+theorem contDiff_scaledRamp {ε : ℝ} (n : ℕ) :
     ContDiff ℝ n fun s : ℝ ↦ ε * convexRamp (s / ε) :=
   contDiff_const.mul ((contDiff_convexRamp.of_le (by exact_mod_cast le_top)).comp
     (contDiff_id.div_const ε))

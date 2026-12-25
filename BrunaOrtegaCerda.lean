@@ -11,6 +11,7 @@ import BrunaOrtegaCerda.Ball.Green
 import BrunaOrtegaCerda.WeakLaplacian
 import BrunaOrtegaCerda.Foundations.Fundamental
 import BrunaOrtegaCerda.Foundations.Mollifier
+import BrunaOrtegaCerda.Foundations.UnitCut
 import BrunaOrtegaCerda.Foundations.Radial
 import BrunaOrtegaCerda.Foundations.Calculus
 import BrunaOrtegaCerda.Basic
@@ -19,6 +20,11 @@ import BrunaOrtegaCerda.Domain.Distance
 import BrunaOrtegaCerda.Domain.Balls
 import BrunaOrtegaCerda.Domain.Boundary
 import BrunaOrtegaCerda.Domain.Covering
+import BrunaOrtegaCerda.Domain.Carleson
+import BrunaOrtegaCerda.Domain.Reflection
+import BrunaOrtegaCerda.Domain.ReflectedKernel
+import BrunaOrtegaCerda.Domain.Potential
+import BrunaOrtegaCerda.Domain.Necessity
 import BrunaOrtegaCerda.Harmonic.LayerCake
 import BrunaOrtegaCerda.Harmonic.Maximal
 import BrunaOrtegaCerda.Harmonic.Tent

@@ -40,7 +40,7 @@ The blueprint route is followed.  New helpers (all in `BrOC.Stab`):
 `memLp_iff_lintegral_ofReal_rpow_lt_top`.  Shared facts come from elsewhere:
 `OC.mk_norm_one_sub_conj_mul_comm`, `Disc.re_div_one_add` (M12) and
 `Disc.integrableOn_mul_harmonicBergmanKernel` (M12, `Disc/RegKernel.lean`).  `MemLp` is
-`eLpNorm < ∞` in this Mathlib, so no measurability is carried by `MemLp`.
+`inhmgELpNorm < ∞` in this Mathlib, which includes a.e. strong measurability.
 -/
 
 open MeasureTheory Metric Set Filter Complex
@@ -433,7 +433,8 @@ theorem memLp_iff_lintegral_ofReal_rpow_lt_top {p : ℝ} (hp : 0 < p) {g : ℂ �
     (hg : AEStronglyMeasurable g (volume.restrict disc)) (h0 : ∀ z, 0 ≤ g z) :
     MemLp g (ENNReal.ofReal p) (volume.restrict disc) ↔
       ∫⁻ ζ in disc, ENNReal.ofReal (g ζ) ^ p < ∞ := by
-  rw [MemLp, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top
+  rw [memLp_iff_eLpNorm_of_ne_zero (ENNReal.ofReal_pos.2 hp).ne',
+    eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top
     (by simpa using hp) ENNReal.ofReal_ne_top hg, ENNReal.toReal_ofReal hp.le]
   simp_rw [Real.eNorm_eq_ofReal (h0 _)]
 

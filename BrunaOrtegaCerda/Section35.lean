@@ -31,7 +31,7 @@ Plain file (it imports `Theorem34.lean` and M06's `Section32.lean`, which are pl
 
 ## Implementation notes
 
-* The file was split to respect the 1500-line limit: the cut-off, the kernels, the localization,
+* The file was split to respect the 1500-line limit: the kernels, the localization,
   the Fubini integrability and the weak identity (`integral_approxSol_mul_laplacian`) are in
   `Section35Kernel.lean` (imported here).  The statements are unchanged; `abs_approxKernel_le_of_*`,
   `exists_abs_remKernel_le` and `lintegral_logKernel_rpow` were moved up in the file (they are used
@@ -42,7 +42,8 @@ Plain file (it imports `Theorem34.lean` and M06's `Section32.lean`, which are pl
   `C s²`, `s = τδ(y)`, uniform in `y` (no lower bound of `s` is needed, unlike the blueprint,
   §5 step 2).  Likewise `lintegral_enorm_remKernel_le` gives a bound independent of `s`.
 * The Fubini steps use the general lemma `integrable_prod_of_local_bound`.
-* In this Mathlib `MemLp` does not contain measurability, so `memLp_*` carry it separately.
+* `MemLp` contains a.e. strong measurability; the `memLp_*` lemmas prove it separately from the
+  bound of the integral.
 -/
 open MeasureTheory Metric Set Filter Module Topology InnerProductSpace
 open scoped ENNReal NNReal Laplacian
@@ -547,8 +548,9 @@ theorem memLp_of_lintegral_enorm_rpow_lt_top {f : E → ℝ} {p : ℝ} (hp : 1 �
     (hf : AEStronglyMeasurable f (volume.restrict Ω)) (h : ∫⁻ x in Ω, ‖f x‖ₑ ^ p < ∞) :
     MemLp f (ENNReal.ofReal p) (volume.restrict Ω) := by
   have hp0 : ENNReal.ofReal p ≠ 0 := (ENNReal.ofReal_pos.2 (by linarith)).ne'
-  exact (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 ENNReal.ofReal_ne_top hf).2
-    (by rwa [ENNReal.toReal_ofReal (by linarith)])
+  exact (memLp_iff_eLpNorm_of_ne_zero hp0).2
+    ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp0 ENNReal.ofReal_ne_top hf).2
+      (by rwa [ENNReal.toReal_ofReal (by linarith)]))
 
 /-- A pointwise bound `‖f‖ₑ ≤ c g` gives `∫⁻ ‖f‖ₑ^p ≤ c^p ∫⁻ g^p`. -/
 theorem lintegral_enorm_rpow_le_mul {f : E → ℝ} {g : E → ℝ≥0∞} {c : ℝ≥0∞} (hc : c ≠ ∞)

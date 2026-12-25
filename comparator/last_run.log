@@ -1,43 +1,44 @@
 Resolving dependencies
 Building BrOCChallenge
-⚠ [18250/18252] Replayed BrOCChallenge
+⚠ [18398/18401] Replayed BrOCChallenge
 warning: BrOCChallenge.lean:204:8: declaration uses `sorry`
 warning: BrOCChallenge.lean:211:8: declaration uses `sorry`
 warning: BrOCChallenge.lean:221:8: declaration uses `sorry`
 warning: BrOCChallenge.lean:234:8: declaration uses `sorry`
 warning: BrOCChallenge.lean:244:8: declaration uses `sorry`
 warning: BrOCChallenge.lean:251:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:258:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:266:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:278:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:288:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:299:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:305:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:314:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:325:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:259:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:267:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:279:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:289:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:300:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:306:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:315:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:326:8: declaration uses `sorry`
 warning: BrOCChallenge.lean:339:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:351:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:370:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:379:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:388:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:398:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:413:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:440:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:453:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:461:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:467:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:476:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:353:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:364:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:377:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:396:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:405:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:414:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:424:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:439:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:466:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:479:8: declaration uses `sorry`
 warning: BrOCChallenge.lean:487:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:494:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:500:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:507:8: declaration uses `sorry`
-warning: BrOCChallenge.lean:515:8: declaration uses `sorry`
-Build completed successfully (18252 jobs).
-Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BrOC.theorem2_1, BrOC.subharmonic_Lp_plane, BrOC.subharmonic_Lp_newtonian, BrOC.subharmonic_Lp_of_rieszPotential, BrOC.exists_subharmonic_Lp_iff, BrOC.exists_subharmonic_Linfty_iff, BrOC.exists_subharmonic_Linfty_iff_of_eq_two, BrOC.lemma3_2, BrOC.theorem3_1, BrOC.theorem3_1_one, BrOC.theorem3_3, BrOC.theorem3_4, BrOC.remark3_4, BrOC.theorem3_5_ball, BrOC.isCarlesonOn_iff_cond3, BrOC.exists_cond2_of_bounded, BrOC.lemma4_1, BrOC.disc_decomposition, BrOC.theorem4_2, BrOC.lemma4_3, BrOC.theorem4_4, BrOC.theorem4_4_e_one_counterexample, BrOC.dyadic_iff, BrOC.theorem5_1_A, BrOC.theorem5_1_W, BrOC.theorem5_2, BrOC.theorem5_3, BrOC.radialCondition_iff_exists_memA, BrOC.radialCondition_iff_exists_memB, BrOC.zeroSeq_A_subtype, BrOC.zeroSeq_A_hyperbolic, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from BrOCChallenge
+warning: BrOCChallenge.lean:493:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:502:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:513:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:520:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:526:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:533:8: declaration uses `sorry`
+warning: BrOCChallenge.lean:541:8: declaration uses `sorry`
+Build completed successfully (18401 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BrOC.theorem2_1, BrOC.subharmonic_Lp_plane, BrOC.subharmonic_Lp_newtonian, BrOC.subharmonic_Lp_of_rieszPotential, BrOC.exists_subharmonic_Lp_iff, BrOC.exists_subharmonic_Linfty_iff, BrOC.exists_subharmonic_Linfty_iff_of_eq_two, BrOC.lemma3_2, BrOC.theorem3_1, BrOC.theorem3_1_one, BrOC.theorem3_3, BrOC.theorem3_4, BrOC.remark3_4, BrOC.theorem3_5, BrOC.theorem3_5_ball, BrOC.isCarlesonOn_iff_cond3_of_isC2Domain, BrOC.isCarlesonOn_iff_cond3, BrOC.exists_cond2_of_bounded, BrOC.lemma4_1, BrOC.disc_decomposition, BrOC.theorem4_2, BrOC.lemma4_3, BrOC.theorem4_4, BrOC.theorem4_4_e_one_counterexample, BrOC.dyadic_iff, BrOC.theorem5_1_A, BrOC.theorem5_1_W, BrOC.theorem5_2, BrOC.theorem5_3, BrOC.radialCondition_iff_exists_memA, BrOC.radialCondition_iff_exists_memB, BrOC.zeroSeq_A_subtype, BrOC.zeroSeq_A_hyperbolic, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from BrOCChallenge
 Building BrOCSolution
-Build completed successfully (18388 jobs).
-Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BrOC.theorem2_1, BrOC.subharmonic_Lp_plane, BrOC.subharmonic_Lp_newtonian, BrOC.subharmonic_Lp_of_rieszPotential, BrOC.exists_subharmonic_Lp_iff, BrOC.exists_subharmonic_Linfty_iff, BrOC.exists_subharmonic_Linfty_iff_of_eq_two, BrOC.lemma3_2, BrOC.theorem3_1, BrOC.theorem3_1_one, BrOC.theorem3_3, BrOC.theorem3_4, BrOC.remark3_4, BrOC.theorem3_5_ball, BrOC.isCarlesonOn_iff_cond3, BrOC.exists_cond2_of_bounded, BrOC.lemma4_1, BrOC.disc_decomposition, BrOC.theorem4_2, BrOC.lemma4_3, BrOC.theorem4_4, BrOC.theorem4_4_e_one_counterexample, BrOC.dyadic_iff, BrOC.theorem5_1_A, BrOC.theorem5_1_W, BrOC.theorem5_2, BrOC.theorem5_3, BrOC.radialCondition_iff_exists_memA, BrOC.radialCondition_iff_exists_memB, BrOC.zeroSeq_A_subtype, BrOC.zeroSeq_A_hyperbolic, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from BrOCSolution
+Build completed successfully (18553 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, BrOC.theorem2_1, BrOC.subharmonic_Lp_plane, BrOC.subharmonic_Lp_newtonian, BrOC.subharmonic_Lp_of_rieszPotential, BrOC.exists_subharmonic_Lp_iff, BrOC.exists_subharmonic_Linfty_iff, BrOC.exists_subharmonic_Linfty_iff_of_eq_two, BrOC.lemma3_2, BrOC.theorem3_1, BrOC.theorem3_1_one, BrOC.theorem3_3, BrOC.theorem3_4, BrOC.remark3_4, BrOC.theorem3_5, BrOC.theorem3_5_ball, BrOC.isCarlesonOn_iff_cond3_of_isC2Domain, BrOC.isCarlesonOn_iff_cond3, BrOC.exists_cond2_of_bounded, BrOC.lemma4_1, BrOC.disc_decomposition, BrOC.theorem4_2, BrOC.lemma4_3, BrOC.theorem4_4, BrOC.theorem4_4_e_one_counterexample, BrOC.dyadic_iff, BrOC.theorem5_1_A, BrOC.theorem5_1_W, BrOC.theorem5_2, BrOC.theorem5_3, BrOC.radialCondition_iff_exists_memA, BrOC.radialCondition_iff_exists_memB, BrOC.zeroSeq_A_subtype, BrOC.zeroSeq_A_hyperbolic, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from BrOCSolution
 Running Lean default kernel on solution
 Lean default kernel accepts the solution
 Your solution is okay!
-EXIT 0

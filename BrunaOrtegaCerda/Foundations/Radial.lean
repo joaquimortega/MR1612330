@@ -75,10 +75,10 @@ theorem lintegral_comp_norm [Nontrivial E] {f : ℝ → ℝ≥0∞} (hf : Measur
       ENNReal.ofReal (sphereArea E) *
         ∫⁻ r in Ioi (0 : ℝ), ENNReal.ofReal (r ^ (finrank ℝ E - 1)) * f r := by
   set μ : Measure E := volume
-  have h1 : ∫⁻ x : E, f ‖x‖ = ∫⁻ x : ({(0 : E)}ᶜ : Set E), f ‖x.1‖ ∂(μ.comap Subtype.val) := by
+  have h1 : ∫⁻ x : E, f ‖x‖ = ∫⁻ x : ({(0 : E)}ᶜ : Set E), f ‖x.val‖ ∂(μ.comap Subtype.val) := by
     rw [lintegral_subtype_comap (measurableSet_singleton _).compl (fun x : E ↦ f ‖x‖),
       restrict_compl_singleton]
-  have h2 : ∫⁻ x : ({(0 : E)}ᶜ : Set E), f ‖x.1‖ ∂(μ.comap Subtype.val) =
+  have h2 : ∫⁻ x : ({(0 : E)}ᶜ : Set E), f ‖x.val‖ ∂(μ.comap Subtype.val) =
       ∫⁻ p, f (p.2 : ℝ) ∂μ.toSphere.prod (Measure.volumeIoiPow (finrank ℝ E - 1)) := by
     have := μ.measurePreserving_homeomorphUnitSphereProd.lintegral_comp_emb
       (Homeomorph.measurableEmbedding _) (fun p : Metric.sphere (0 : E) 1 × Ioi (0 : ℝ) =>
@@ -93,7 +93,7 @@ theorem lintegral_comp_norm [Nontrivial E] {f : ℝ → ℝ≥0∞} (hf : Measur
       ∫⁻ r in Ioi (0 : ℝ), ENNReal.ofReal (r ^ (finrank ℝ E - 1)) * f r := by
     have hm : Measurable fun r : Ioi (0 : ℝ) => ENNReal.ofReal ((r : ℝ) ^ (finrank ℝ E - 1)) := by
       fun_prop
-    have hfm : Measurable fun r : Ioi (0 : ℝ) => f r := hf.comp measurable_subtype_coe
+    have hfm : Measurable fun r : Ioi (0 : ℝ) => f r := hf.comp measurable_subtypeVal
     rw [Measure.volumeIoiPow,
       lintegral_withDensity_eq_lintegral_mul₀ hm.aemeasurable hfm.aemeasurable]
     rw [← lintegral_subtype_comap (μ := volume) measurableSet_Ioi
@@ -245,7 +245,7 @@ private theorem integrand_change {r p : ℝ} (hr : 0 < r) (n : ℕ) (hn : 1 ≤ 
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul hpos.le]
   congr 1
   have : (r * Real.exp (-t)) ^ (n - 1) * (r * Real.exp (-t)) = r ^ n * Real.exp (-(n * t)) := by
-    rw [← pow_succ, Nat.sub_add_cancel hn, mul_pow, ← Real.exp_nat_mul]
+    rw [← pow_succ, Nat.sub_add_cancel hn, mul_pow, ← Real.exp_natCast_mul]
     congr 2
     ring
   calc _ = ((r * Real.exp (-t)) ^ (n - 1) * (r * Real.exp (-t))) * t ^ p := by ring

@@ -60,7 +60,8 @@ a bounded `u` with `Δu = μ` weakly on `E` iff the Riesz potential `T₂μ` is 
 theorem exists_subharmonic_Linfty_iff (hn : 3 ≤ finrank ℝ E) {μ : Measure E}
     (hμ : ∀ K : Set E, IsCompact K → μ K < ∞) :
     (∃ u : E → ℝ, MemLp u ∞ volume ∧ IsWeakLaplacian univ u μ) ↔
-      ∃ C : ℝ, ∀ᵐ x, rieszPotential 2 μ x ≤ ENNReal.ofReal C := by sorry
+      ∃ C : ℝ, ∀ᵐ x, rieszPotential 2 μ x ≤ ENNReal.ofReal C :=
+  by sorry
 
 /-- **§2, claim 5 for `p = ∞`, `n = 2`**: there is a bounded `u` with `Δu = μ` weakly on `E` iff
 `μ = 0`. -/
@@ -127,6 +128,19 @@ theorem remark3_4 (h2 : finrank ℝ E = 2) {Ω : Set E} (hΩ : IsC2Domain Ω) {�
       ∫⁻ x in Ω, μ (ball x (lam * bdist Ω x)) ^ (p - 1) * ENNReal.ofReal (bdist Ω x ^ 2) ∂μ < ∞ :=
   by sorry
 
+/-- **Theorem 3.5** for a bounded `C²` domain `Ω` of `E` (`n = finrank ℝ E ≥ 2`): for `0 < λ < 1`
+and `μ` finite on the compact subsets of `Ω`, there is a bounded `u` with `Δu = μ` weakly on `Ω` if
+and only if `δ(y) dμ(y)` is a Carleson measure on `Ω` and
+`∫₀^{λδ(x)} μ(B(x, r)) / r^{n−1} dr ≤ C` for all `x ∈ Ω` (condition (2)). -/
+theorem theorem3_5 (hn : 2 ≤ finrank ℝ E) {Ω : Set E} (hΩ : IsC2Domain Ω) {μ : Measure E}
+    (hμ : ∀ K : Set E, IsCompact K → K ⊆ Ω → μ K < ∞) {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) :
+    (∃ u : E → ℝ, (∃ C : ℝ, ∀ᵐ x ∂(volume.restrict Ω), |u x| ≤ C) ∧ IsWeakLaplacian Ω u μ) ↔
+      IsCarlesonOn Ω (μ.withDensity fun y ↦ ENNReal.ofReal (bdist Ω y)) ∧
+        ∃ C : ℝ, ∀ x ∈ Ω,
+          ∫⁻ r in Ioo 0 (lam * bdist Ω x),
+              μ (ball x r) * ENNReal.ofReal r ^ (1 - (finrank ℝ E : ℝ)) ≤ ENNReal.ofReal C :=
+  by sorry
+
 /-- **Theorem 3.5** for the unit ball `B` of `E` (`n = finrank ℝ E ≥ 2`): for `0 < λ < 1` and `μ`
 finite on the compact subsets of `B`, there is a bounded `u` with `Δu = μ` weakly on `B` if and
 only if `δ(y) dμ(y)` is a Carleson measure on `B` and
@@ -143,6 +157,17 @@ theorem theorem3_5_ball (hn : 2 ≤ finrank ℝ E) {μ : Measure E}
               μ (ball x r) * ENNReal.ofReal r ^ (1 - (finrank ℝ E : ℝ)) ≤ ENNReal.ofReal C :=
   by sorry
 
+/-- **§3.6: (3) holds iff `δ dμ` is a Carleson measure**, for a bounded `C²` domain `Ω`, any
+`0 < λ < 1` and any measure `μ`. -/
+theorem isCarlesonOn_iff_cond3_of_isC2Domain [Nontrivial E] {Ω : Set E} (hΩ : IsC2Domain Ω)
+    {μ : Measure E} {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) :
+    IsCarlesonOn Ω (μ.withDensity fun y ↦ ENNReal.ofReal (bdist Ω y)) ↔
+      ∃ C : ℝ, ∀ x ∈ Ω,
+        ∫⁻ y in Ω \ ball x (lam * bdist Ω x),
+            ENNReal.ofReal (bdist Ω x) * ENNReal.ofReal (bdist Ω y) *
+              edist x y ^ (-(finrank ℝ E : ℝ)) ∂μ ≤ ENNReal.ofReal C :=
+  by sorry
+
 /-- **§3.6: (3) holds iff `δ dμ` is a Carleson measure** (unit ball, any `0 < λ < 1`, any
 measure `μ`). -/
 theorem isCarlesonOn_iff_cond3 [Nontrivial E] {μ : Measure E} {lam : ℝ}
@@ -153,7 +178,8 @@ theorem isCarlesonOn_iff_cond3 [Nontrivial E] {μ : Measure E} {lam : ℝ}
         ∫⁻ y in ball (0 : E) 1 \ ball x (lam * bdist (ball (0 : E) 1) x),
             ENNReal.ofReal (bdist (ball (0 : E) 1) x) *
               ENNReal.ofReal (bdist (ball (0 : E) 1) y) *
-              edist x y ^ (-(finrank ℝ E : ℝ)) ∂μ ≤ ENNReal.ofReal C := by sorry
+              edist x y ^ (-(finrank ℝ E : ℝ)) ∂μ ≤ ENNReal.ofReal C :=
+  by sorry
 
 /-- **Necessity of (2)** (any `Ω`, open or not): if `Δu = μ` weakly on `Ω` with `|u| ≤ M` a.e.,
 then `∫₀^{λδ(x)} μ(B(x, t)) t^{1−n} dt ≤ C` for every `x ∈ Ω` (`C = 2M/c(√λ)`). -/

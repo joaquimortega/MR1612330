@@ -942,6 +942,8 @@ theorem theorem4_2 {p lam : ℝ} (hp : 1 < p) (hlam : 0 < lam) {μ : Measure ℂ
     refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (lt_of_le_of_lt ?_ habs).ne
     refine lintegral_mono fun z ↦ ENNReal.rpow_le_rpow ?_ hp0.le
     exact eNorm_integral_le_lintegral_eNorm _
-  exact ⟨Disc.ae_integrable_discKernel hfin, hlt, Disc.isWeakLaplacian_discSolution hfin⟩
+  exact ⟨Disc.ae_integrable_discKernel hfin,
+    (memLp_iff_eLpNorm_of_ne_zero (by simpa using hp0)).2 hlt,
+    Disc.isWeakLaplacian_discSolution hfin⟩
 
 end BrOC

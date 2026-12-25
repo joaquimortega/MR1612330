@@ -13,6 +13,7 @@ import OrtegaCerdaMultipliers.Foundations.Wirtinger
 import OrtegaCerdaMultipliers.LogModulus
 import OrtegaCerdaMultipliers.LogModulusWeak
 import OrtegaCerdaMultipliers.ModelKernels
+import OrtegaCerdaMultipliers.ModelKernelsBase
 import OrtegaCerdaMultipliers.Potential.Fundamental
 import OrtegaCerdaMultipliers.Potential.GlobalKernels
 import OrtegaCerdaMultipliers.Potential.Local

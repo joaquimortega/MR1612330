@@ -10,12 +10,11 @@ relaxedAutoImplicit = false
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "a7bad5ae42e320dcf36ebf887120108d5239c727"
 
-# Vendored subset of the library of the companion projects (Ortega-Cerdà 2002, MR1949832, as ported
-# to v4.36.0 and linted in MR2006561, commit 9090708): 2D potential theory (log kernel, Weyl's lemma
-# for Δ, local potentials), log-modulus, polar coordinates, disc geometry, Schur test.
-# See OrtegaCerdaMultipliers/VENDORED.md.
+# Vendored subset of the library of the companion projects (Ortega-Cerdà 2002, MR1949832), in its Lean
+# v4.37 version from MR2714969: 2D potential theory, log-modulus, polar coordinates, disc geometry, Schur
+# test. See OrtegaCerdaMultipliers/VENDORED.md.
 [[lean_lib]]
 name = "OrtegaCerdaMultipliers"
 

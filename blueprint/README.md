@@ -11,7 +11,7 @@
 - The OCR text layer of the PDF loses every formula. **Check every formula against a render of the PDF**
   (Read tool with `pages: "N"`).
 
-**Lean project.** Library `BrunaOrtegaCerda`, namespace `BrOC`, Lean/Mathlib v4.36.0.
+**Lean project.** Library `BrunaOrtegaCerda`, namespace `BrOC`, Lean v4.37.0-rc2, Mathlib `a7bad5ae` (until December 2026: v4.36.0).
 - `BrunaOrtegaCerda/Defs.lean`: statement-level definitions (imports only Mathlib; copied into the
   comparator challenge). **Read it first.**
 - `OrtegaCerdaMultipliers/`: vendored 2D potential theory of the companion projects (namespace `OC`,
@@ -25,14 +25,15 @@
 
 ## 0. Workflow and status
 
-**Status (2026-11-26): complete for the scope of §1.** All modules M00–M17 are proved: 51 Lean files
-(29,522 lines) in `BrunaOrtegaCerda/` plus the vendored `OrtegaCerdaMultipliers/` subset (19 files, 8,792 lines).
+**Status (2026-12-25): complete for the scope of §1.** All modules M00–M18 are proved: 57 Lean files
+(30,752 lines) in `BrunaOrtegaCerda/` plus the vendored `OrtegaCerdaMultipliers/` subset (20 files, 9,026 lines).
 There is no `sorry`, `axiom` or `native_decide`, and the build is warning-free (no linter suppressed). The
-31 main statements (§3, "Main results") depend only on `propext`, `Classical.choice` and `Quot.sound`. `lake
+33 main statements (§3, "Main results") depend only on `propext`, `Classical.choice` and `Quot.sound`. `lake
 comparator` accepts them against `BrOCChallenge.lean` (`comparator/README.md`, `comparator/last_run.log`). The
 statements were frozen at the tag `scaffold-reviewed` after the reviews `reviews/rv1`–`rv9`. The only changes since
-are the approved ones listed in `scripts/check_statements.py` (NOTEBOOK I-01–I-07), all to helper lemmas; no main
-statement changed. The implementation added `Section35Kernel.lean`, split off `Section35.lean` for the 1500-line
+are the approved ones listed in `scripts/check_statements.py` (NOTEBOOK I-01–I-08), all to helper lemmas; no main
+statement changed. Module M18 (Theorem 3.5 for bounded `C²` domains) was added in December 2026, with its own reviews
+`rv10` (plan) and `rv11` (code). The implementation added `Section35Kernel.lean`, split off `Section35.lean` for the 1500-line
 limit. The final quality pass (`QUALITY_PASS.md`) moved some shared helpers between files (§3, note after the table).
 The code is authoritative where it differs from a module doc.
 
@@ -55,8 +56,8 @@ the correction and who checked it.
 
 - §§2–3 in **general dimension** `n = finrank ℝ E ≥ 2` (Theorem 2.1 for `0 < α < n`).
 - Theorem 3.1, Lemma 3.2, Theorems 3.3, 3.4 for bounded **`C²` domains** (`IsC2Domain`; the paper says "smooth").
-- Theorem 3.5 (`p = ∞`) **for the unit ball** of `E`, all `n ≥ 2`. For general smooth domains it rests on the
-  Green-function and Poisson-kernel estimates cited from [Swe], which are not in Mathlib: listed as open.
+- Theorem 3.5 (`p = ∞`) for the unit ball of `E`, all `n ≥ 2` (M10), and, since December 2026, for bounded **`C²` domains**
+  (M18), without the Green-function and Poisson-kernel estimates cited from [Swe].
 - Theorem 4.4: (a)⟺(b) for `1 ≤ p < ∞`, (e)⇒(a) for `1 ≤ p < ∞`, (a)⇒(e) for `1 < p < ∞`, (a)⇒(c). (c)⇒(a) [Lue1] and (d)
   (Schatten classes, [Lue2], [Zhu]) are cited results, not formalized. **Theorem 4.4 is false as printed**
   (`fixed/SOURCE_DIFFERENCES.md` §4, E-02): (d) fails for `ν = dA` (`T_ν = π·Id` is not compact, while (a), (b),
@@ -120,6 +121,8 @@ the correction and who checked it.
      Hardy–Littlewood maximal theorem on `E` (Vitali covering, Mathlib), the tent estimate
      `ν(T̂(O)) ≤ 5ⁿ ∫_O C(ν)` (Vitali), the embedding `∫ F dν ≲ ∫ C(ν) · N F`, and duality.
    - Theorem 3.5 for the unit ball: explicit Green function (Kelvin reflection).
+   - Theorem 3.5 for `C²` domains (M18): the kernel `Γ(x − y) − Γ(z(x) − y)` (`z(x)` the reflected point) instead of the Green
+     function, and test functions made from the defining function.
 8. **Statement style.** Hypotheses minimal (the linter flags unused ones and they cannot be removed after the
    freeze without approval); no `axiom`, no `native_decide`, no `set_option … false` for linters; external
    results not in Mathlib must be proved (or listed in §4), never assumed. Prefer `ℝ≥0∞` and `lintegral` in
@@ -152,11 +155,12 @@ the correction and who checked it.
 | M15 | `M15_Theorem51.md` | `Zeros/Jensen.lean`, `Zeros/Classes.lean`, `Zeros/LogModulus.lean`, `Zeros/Hardy.lean`, `Zeros/Theorem51.lean` | §5: classes, inclusions `𝒜_p ⊂ ℬ_p ⊂ 𝒲_p`, `𝒜_1 = 𝒲_1`; `Δ log|f| = 2πΣδ` and its converse on `𝔻`; Theorem 5.1; (6) ⇒ (7) (Jensen) | pp. 585–588 |
 | M16 | `M16_Theorem52.md` | `Zeros/Random.lean` | Theorem 5.2 (random zeros); "(7) is the exact condition on the radii" | pp. 588–589 |
 | M17 | `M17_Theorem53.md` | `Zeros/Stability.lean`, `Zeros/Theorem53.lean` | §5.3: hyperbolic stability and subsequences for `𝒜_p`; Theorem 5.3 (`ℬ_p`) | pp. 589–590 |
+| M18 | `M18_Theorem35Domains.md` | `Domain/Carleson.lean`, `Domain/Reflection.lean`, `Domain/ReflectedKernel.lean`, `Domain/Potential.lean`, `Domain/Necessity.lean`, `Theorem35.lean` | Theorem 3.5 for bounded `C²` domains; (3) ⟺ Carleson | pp. 580–581 |
 
-The table describes the final files (51 under `BrunaOrtegaCerda/`, all imported by the root `BrunaOrtegaCerda.lean`).
+The table describes the final files (57 under `BrunaOrtegaCerda/`, all imported by the root `BrunaOrtegaCerda.lean`).
 Two kinds of change happened after the freeze, and the module docs still give the original locations:
 - The implementation split `Section35Kernel.lean` (M09) off `Section35.lean`, for the 1500-line limit. It holds the
-  first half of §3.5: the cut-off `unitCut`, the kernels `approxKernel`, `remKernel`, `logKernel`, the localization,
+  first half of §3.5: the cut-off `unitCut` (since M18 in `Foundations/UnitCut.lean`), the kernels `approxKernel`, `remKernel`, `logKernel`, the localization,
   and the weak identity `ΔK(μ) = μ + R(μ)`.
 - The quality pass (`QUALITY_PASS.md`, Q2) moved shared helpers:
   - to `Basic.lean`: `Harmonic.lintegral_Ioo_rpow` and `Harmonic.lintegral_Ioi_rpow` (M03), the power-mean inequality
@@ -165,7 +169,8 @@ Two kinds of change happened after the freeze, and the module docs still give th
   - to `Section32.lean`: the general `lintegral_ball_edist_rpow_two_sub`;
   - to `Disc/RegKernel.lean`: `Disc.integrableOn_mul_harmonicBergmanKernel`.
 
-The module-level graph below is unchanged by these moves (checked against the `import` lines).
+The module-level graph below is unchanged by these moves. M18 moved the general Carleson lemmas of M10 to
+`Domain/Carleson.lean`, so M10 imports M18 for them and the last step of M18 (`Theorem35.lean`) imports M10.
 
 ### Dependency graph (direct imports)
 
@@ -180,7 +185,7 @@ M06 ◄─ M00 M01 M04 M05
 M07 ◄─ M02 M05
 M08 ◄─ M02 M05 M12
 M09 ◄─ M06 M07 M08
-M10 ◄─ M00 M02 M05
+M10 ◄─ M00 M02 M05 M18
 M11 ◄─ M00 M02 M04
 M12 ◄─ M00 M01 M02 OC
 M13 ◄─ M00 M12 OC
@@ -188,6 +193,7 @@ M14 ◄─ M00 M09 M13 OC
 M15 ◄─ M00 M02 M09 M12 M14 OC
 M16 ◄─ M15
 M17 ◄─ M12 M14 M15 OC
+M18 ◄─ M00 M01 M02 M05 M08 M10
 ```
 
 ### Main results (`comparator/statements.lean`)
@@ -201,8 +207,8 @@ M17 ◄─ M12 M14 M15 OC
 | Theorem 3.1 (d), `p = 1` | `BrOC.theorem3_1_one` |
 | Theorem 3.3, Theorem 3.4 | `BrOC.theorem3_3`, `BrOC.theorem3_4` |
 | Remark after Theorem 3.4 (`n = 2`) | `BrOC.remark3_4` |
-| Theorem 3.5 (unit ball) | `BrOC.theorem3_5_ball` |
-| §3.6 claims ((3) ⟺ Carleson on the ball, any μ; (2) necessary on any Ω) | `BrOC.isCarlesonOn_iff_cond3`, `BrOC.exists_cond2_of_bounded` |
+| Theorem 3.5 (bounded `C²` domains; unit ball) | `BrOC.theorem3_5`, `BrOC.theorem3_5_ball` |
+| §3.6 claims ((3) ⟺ Carleson on bounded `C²` domains and on the ball, any μ; (2) necessary on any Ω) | `BrOC.isCarlesonOn_iff_cond3_of_isC2Domain`, `BrOC.isCarlesonOn_iff_cond3`, `BrOC.exists_cond2_of_bounded` |
 | Lemma 4.1, Theorem 4.2 | `BrOC.lemma4_1`, `BrOC.theorem4_2` |
 | §4.1 decomposition | `BrOC.disc_decomposition` |
 | Lemma 4.3 | `BrOC.lemma4_3` |
@@ -214,9 +220,6 @@ M17 ◄─ M12 M14 M15 OC
 ## 4. Not formalized / open
 
 The same list, with details, is in NOTEBOOK "Not formalized".
-- **Open:** Theorem 3.5 for general smooth domains. It needs the Green-function and Poisson-kernel estimates of
-  [Swe] (with the correction NOTEBOOK N-34) and the Green decomposition of bounded subharmonic functions, none of
-  which is in Mathlib. It is formalized for the unit ball, together with the equivalence (3) ⟺ Carleson.
 - Theorem 4.4 (c)⇒(a) ([Lue1]) and (d) ([Lue2], [Zhu]) are cited results. (d) is false as printed (NOTEBOOK N-54).
 - The `p = 1` remark at the end of §4.1 about `ℙ₀`, `𝕂₀`: the kernels are only described through cited
   estimates ([And], [Pas]); the conclusion is a case of Theorem 3.1 (`p = 1`).

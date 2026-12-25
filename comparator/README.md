@@ -1,6 +1,6 @@
 # Checking the main results with comparator
 
-[comparator](https://github.com/leanprover/comparator) is a trustworthy judge for Lean proofs; Lean v4.36 ships it as
+[comparator](https://github.com/leanprover/comparator) is a trustworthy judge for Lean proofs; Lean ships it as
 `lake comparator`. For every theorem listed in `config.json` it checks that:
 1. it is stated in `BrOCSolution` exactly as in `BrOCChallenge`, and every declaration used in the statements
    (here: the definitions of `BrunaOrtegaCerda/Defs.lean`) coincides;
@@ -11,11 +11,11 @@
 
 | File | Role |
 |---|---|
-| `../BrOCChallenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `BrunaOrtegaCerda/Defs.lean`), and states the 31 main theorems with `sorry`. Generated, do not edit. |
+| `../BrOCChallenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `BrunaOrtegaCerda/Defs.lean`), and states the 33 main theorems with `sorry`. Generated, do not edit. |
 | `statements.lean` | The main-theorem statements: docstring, name, binders and statement copied verbatim from the project, proof `by sorry`. The `section`/`variable` lines (the ambient space `E` of §§2–3, the domain `Ω` of Theorems 3.3 and 3.4) and `open scoped ComplexConjugate` (`conj` in §§4–5) reproduce the context of the project files, so that the binders elaborate as there. |
 | `../scripts/make_challenge.py` | Regenerates `BrOCChallenge.lean` and `config.json` from `Defs.lean` and `statements.lean`. It first checks that every docstring + statement of `statements.lean` occurs verbatim in exactly one file of `BrunaOrtegaCerda/`. |
 | `../BrOCSolution.lean` | `import BrunaOrtegaCerda`: the project proves the theorems with the same names (namespace `BrOC`). |
-| `config.json` | The comparator configuration (31 theorems). |
+| `config.json` | The comparator configuration (33 theorems). |
 | `last_run.log` | The log of the last run. |
 
 Every notion used by a main statement is defined in `Defs.lean` (`IsWeakLaplacian`, `IsTestFunction`, `bdist`,
@@ -24,10 +24,11 @@ Every notion used by a main statement is defined in `Defs.lean` (`IsWeakLaplacia
 `MemA`, `MemB`, `MemW`, `IsZeroSeqOf`, `dyadicCount`, `annulusCount`, `DyadicCondition`, `RadialCondition`).
 Other notions are written out in the statements rather than named: the Newtonian constant
 `c_n = ((n − 2) n |B(0, 1)|)⁻¹` in the §2 claims (the project's `newtonConst`, in `Section2.lean`, is not used by
-them), condition (2) in `theorem3_5_ball` and `exists_cond2_of_bounded`, condition (3) in `isCarlesonOn_iff_cond3`,
+them), condition (2) in `theorem3_5`, `theorem3_5_ball` and `exists_cond2_of_bounded`, condition (3) in
+`isCarlesonOn_iff_cond3_of_isC2Domain` and `isCarlesonOn_iff_cond3`,
 the pseudo-hyperbolic distance in `zeroSeq_A_hyperbolic`.
 
-## The 31 theorems
+## The 33 theorems
 
 Page numbers are those of the printed paper (Ann. Scuola Norm. Sup. Pisa **24** (1997), 571–591).
 
@@ -46,7 +47,9 @@ Page numbers are those of the printed paper (Ann. Scuola Norm. Sup. Pisa **24** 
 | `BrOC.theorem3_3` | Theorem 3.3 (p. 577): `|Φ(x)| ≤ C δ(x)² ‖ΔΦ‖_∞` |
 | `BrOC.theorem3_4` | Theorem 3.4 (p. 580): `∫_Ω |Φ|^q δ^{−2q} ≤ M ∫_Ω |ΔΦ|^q`, `1 < q < ∞` |
 | `BrOC.remark3_4` | Remark after Theorem 3.4 (p. 581), `n = 2`: (b) ⟺ `∫_Ω μ(B(x, λδ(x)))^{p−1} δ(x)² dμ(x) < ∞` |
+| `BrOC.theorem3_5` | Theorem 3.5 (pp. 580–581) for bounded `C²` domains: a bounded solution exists iff `δ dμ` is Carleson and (2) holds |
 | `BrOC.theorem3_5_ball` | Theorem 3.5 (pp. 580–581) for the unit ball of `E`: a bounded solution exists iff `δ dμ` is Carleson and (2) holds |
+| `BrOC.isCarlesonOn_iff_cond3_of_isC2Domain` | §3.6: on a bounded `C²` domain, condition (3) ⟺ `δ dμ` is a Carleson measure (any `μ`) |
 | `BrOC.isCarlesonOn_iff_cond3` | §3.6: on the unit ball, condition (3) ⟺ `δ dμ` is a Carleson measure (any `μ`) |
 | `BrOC.exists_cond2_of_bounded` | §3.6: condition (2) is necessary for a bounded solution on any `Ω` |
 | `BrOC.lemma4_1` | Lemma 4.1 (p. 582): the kernel `|1 − z ζ̄|⁻²` is bounded on `L^p(𝔻)`, `1 < p < ∞` |
@@ -65,8 +68,7 @@ Page numbers are those of the printed paper (Ann. Scuola Norm. Sup. Pisa **24** 
 | `BrOC.zeroSeq_A_subtype` | §5.3 (p. 589): subsequences of zero sequences of `𝒜_p(𝔻)` |
 | `BrOC.zeroSeq_A_hyperbolic` | §5.3 (p. 589): hyperbolic stability of the zero sequences of `𝒜_p(𝔻)` |
 
-Not included (not formalized, `blueprint/README.md` §4): Theorem 3.5 for general smooth domains (open), Theorem
-4.4 (c) ⇒ (a) and (d) (cited results; (d) is false as printed), the `p = 1` remark about `ℙ₀`, `𝕂₀` at the end of
+Not included (not formalized, `blueprint/README.md` §4): Theorem 4.4 (c) ⇒ (a) and (d) (cited results; (d) is false as printed), the `p = 1` remark about `ℙ₀`, `𝕂₀` at the end of
 §4.1, and the remarks and extensions listed there.
 
 ## How to run
@@ -86,11 +88,10 @@ the project, which would dangle inside the sandbox; `scripts/bwrap-pkgs` is a wr
 read-only bind of the symlink target. Without such a symlink, plain `lake comparator --config comparator/config.json`
 suffices.
 
-**Result (2026-11-26, Lean v4.36.0, Mathlib v4.36.0): all 31 theorems accepted.** The statement comparison passes
-for all 31 theorems and for every `Defs.lean` definition they use. The axioms are `propext`, `Quot.sound` and
-`Classical.choice`, and the Lean kernel accepts the solution. `last_run.log` is the run committed in `fdce700`,
-right after the last proof was merged. The run was repeated on the final tree after the quality pass (commit
-`5f290a6`), on the same day, with identical output. It ends with:
+**Result (2026-12-25, Lean v4.37.0-rc2, Mathlib `a7bad5ae`): all 33 theorems accepted**, in one run. The statement
+comparison passes for all of them and for every `Defs.lean` definition they use. The axioms are `propext`, `Quot.sound` and
+`Classical.choice`, and the Lean kernel accepts the solution. `last_run.log` is the run on the final files. (The 31 theorems of
+November 2026 were accepted in the same way with Lean v4.36.0.) It ends with:
 
 ```
 Running Lean default kernel on solution

@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Harmonic.Maximal
+module
+
+public import BrunaOrtegaCerda.Harmonic.Maximal
 
 /-!
 # M03 (part 3): tents, Carleson function, Carleson embedding, the `A`–`C` estimate of [CMS, §6]
@@ -37,7 +39,7 @@ All names live in the namespace `BrOC.Harmonic`.
 open MeasureTheory Metric Set Module
 open scoped ENNReal NNReal
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace BrOC.Harmonic
 
@@ -283,10 +285,10 @@ theorem measure_tent_le_of_le (ν : Measure (E × ℝ)) (U : Set E) (R : ℝ) :
   have hU : (⋃ b ∈ u, ball b.1 b.2) ⊆ U :=
     iUnion₂_subset fun b hb ↦ (hut hb).1.2
   calc ν t ≤ ν (⋃ b ∈ u, tent (ball b.1 (5 * b.2))) := measure_mono hsub
-    _ ≤ ∑' b : u, ν (tent (ball b.1.1 (5 * b.1.2))) := measure_biUnion_le ν hu _
-    _ ≤ ∑' b : u, 5 ^ finrank ℝ E * ∫⁻ x in ball b.1.1 b.1.2, carlesonFn ν x :=
+    _ ≤ ∑' b : u, ν (tent (ball b.val.1 (5 * b.val.2))) := measure_biUnion_le ν hu _
+    _ ≤ ∑' b : u, 5 ^ finrank ℝ E * ∫⁻ x in ball b.val.1 b.val.2, carlesonFn ν x :=
         tsum_le_tsum fun b ↦ measure_tent_five_le ν _ _
-    _ = 5 ^ finrank ℝ E * ∑' b : u, ∫⁻ x in ball b.1.1 b.1.2, carlesonFn ν x :=
+    _ = 5 ^ finrank ℝ E * ∑' b : u, ∫⁻ x in ball b.val.1 b.val.2, carlesonFn ν x :=
         ENNReal.tsum_mul_left
     _ = 5 ^ finrank ℝ E * ∫⁻ x in ⋃ b ∈ u, ball b.1 b.2, carlesonFn ν x := by
         rw [lintegral_biUnion hu (fun _ _ ↦ measurableSet_ball) hdisj]

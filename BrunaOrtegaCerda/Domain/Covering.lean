@@ -60,7 +60,7 @@ theorem exists_besicovitchFamilies [Nontrivial E] (hΩo : IsOpen Ω) (hΩb : Bor
   let q : Besicovitch.BallPackage Ω E :=
     { c := Subtype.val
       r := fun x ↦ τ * bdist Ω x
-      rpos := fun x ↦ mul_pos hτ (bdist_pos hΩo hne x.2)
+      rpos := fun x ↦ mul_pos hτ (bdist_pos hΩo hne x.property)
       r_bound := τ * diam Ω
       r_le := fun x ↦ mul_le_mul_of_nonneg_left (bdist_le_diam hΩb x) hτ.le }
   obtain ⟨N, τ₀, hτ₀, hN⟩ := HasBesicovitchCovering.no_satelliteConfig (α := E)
@@ -81,7 +81,7 @@ theorem exists_besicovitchFamilies [Nontrivial E] (hΩo : IsOpen Ω) (hΩb : Bor
     have := hcov ⟨⟨x, hx⟩, rfl⟩
     simp only [mem_iUnion] at this ⊢
     obtain ⟨i, j, hj, hxj⟩ := this
-    exact ⟨i, j.1, ⟨j, hj, rfl⟩, hxj⟩
+    exact ⟨i, j.val, ⟨j, hj, rfl⟩, hxj⟩
 
 /-- **Bounded overlap.** If the balls `B(x, τδ(x))`, `x ∈ S`, are pairwise disjoint (`τ > 0`) and
 `κτ < 1`, every point lies in at most `((κ+1)(1+κτ)/(1−κτ))ⁿ` of the balls `B(x, κτδ(x))`. -/
@@ -138,7 +138,7 @@ theorem tsum_indicator_ball_le {κ : ℝ} (hτ : 0 < τ) (hκτ : κ * τ < 1) {
       rw [hρ, div_le_iff₀ hk2]
       nlinarith [bdist_nonneg Ω (x : E)]
     · intro a _ b _ hab
-      exact hS a.2 b.2 (fun h ↦ hab (Subtype.ext h))
+      exact hS a.property b.property (fun h ↦ hab (Subtype.ext h))
     · intro x hx w hw
       rw [mem_ball] at hw ⊢
       have h1 := (hcomp x hx).1
@@ -226,7 +226,7 @@ theorem BesicovitchFamilies.lintegral_le_of_forall_ball (B : BesicovitchFamilies
         B.lintegral_le F
     _ ≤ ∑ i, ∑' x : B.centers i, C * ∫⁻ y in ball (x : E) (κ * τ * bdist Ω x), G y := by
       refine Finset.sum_le_sum fun i _ ↦ tsum_le_tsum fun x ↦ ?_
-      exact hloc x (B.centers_subset i x.2)
+      exact hloc x (B.centers_subset i x.property)
     _ = ∑ i, C * ∑' x : B.centers i, ∫⁻ y in ball (x : E) (κ * τ * bdist Ω x), G y := by
       simp_rw [ENNReal.tsum_mul_left]
     _ ≤ ∑ _ : Fin B.N, C * (ENNReal.ofReal (((κ + 1) * (1 + κ * τ) / (1 - κ * τ)) ^ finrank ℝ E)

@@ -185,8 +185,8 @@ theorem exists_log_norm_ae_eq_ball_aux {f : ℂ → ℂ} {a : ι → ℂ} (hf : 
   have hUd : U ⊆ disc := ball_subset_ball hR.le
   have hfan : AnalyticOnNhd ℂ f U := hf.analyticOnNhd.mono hUd
   have h2 : ∀ u : U, meromorphicOrderAt f u ≠ ⊤ := fun u ↦ by
-    rw [(hfan u u.2).meromorphicOrderAt_eq]
-    simpa using hf.analyticOrderAt_ne_top (hUd u.2)
+    rw [(hfan u u.property).meromorphicOrderAt_eq]
+    simpa using hf.analyticOrderAt_ne_top (hUd u.property)
   have h3 : (MeromorphicOn.divisor f U).support.Finite := by
     refine ((hf.finite_norm_le R hR).image a).subset fun u hu ↦ ?_
     have huU : u ∈ U := (MeromorphicOn.divisor f U).supportWithinDomain hu

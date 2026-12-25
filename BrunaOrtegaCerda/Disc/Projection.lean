@@ -566,7 +566,7 @@ theorem harmonicProj_bounded {p : ℝ} (hp : 1 < p) :
           rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_rpow_of_nonneg hC₁ (by positivity)]
   refine ⟨?_, hbound⟩
   have hlt := lt_of_le_of_lt hbound (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hv.eLpNorm_lt_top)
-  exact hlt
+  exact (memLp_iff_eLpNorm_of_ne_zero (ENNReal.ofReal_pos.2 hp0).ne').2 hlt
 
 
 /-- `‖P(z, ζ)‖ₑ ≤ 6 |1 − z ζ̄|⁻²` on `𝔻 × 𝔻`, in `ℝ≥0∞`. -/

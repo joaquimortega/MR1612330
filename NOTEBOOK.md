@@ -15,18 +15,20 @@ formalized is listed in the section "Not formalized".
   `scaffold-reviewed`, `scripts/check_statements.py`).
 - *Proofs.* The Lean library `BrunaOrtegaCerda` has no `sorry`. Every declaration named below is proved, so the formal
   proofs confirm the corrected statements of the entries that have a Lean name.
-- *Comparator.* The 31 main results (`comparator/statements.lean`) are checked by `lake comparator` against the
+- *Comparator.* The 33 main results (`comparator/statements.lean`) are checked by `lake comparator` against the
   self-contained statement file `BrOCChallenge.lean`. The statements are the same, the only axioms are `propext`,
-  `Quot.sound` and `Classical.choice`, and the Lean kernel accepts the solution (`comparator/README.md`; run on the
-  final tree, after the quality pass, on 2026-11-26).
-- *Statement changes after the freeze.* The "Log of issues found during the Lean implementation" at the end (I-01–I-07)
+  `Quot.sound` and `Classical.choice`, and the Lean kernel accepts the solution (`comparator/README.md`).
+- *December 2026.* Port to Lean v4.37.0-rc2 (note at the end of the log), and Theorem 3.5 for bounded `C²` domains
+  (N-104, blueprint M18), which was listed as open before: two new main theorems.
+- *Statement changes after the freeze.* The "Log of issues found during the Lean implementation" at the end (I-01–I-08)
   records every change. All of them are to helper lemmas, and all are approved (`APPROVED` in
   `scripts/check_statements.py`):
   - one helper was false as parsed, because of a Lean-precedence slip in the scaffold, not an error of the paper
     (I-01);
   - an unused hypothesis and an unnecessary one were dropped (I-02, I-03);
   - the final quality pass dropped unused instance arguments from four helpers (I-04, I-05, I-07) and removed a
-    helper that restated a Mathlib lemma (I-06).
+    helper that restated a Mathlib lemma (I-06);
+  - the helpers for Carleson measures on the ball were generalized to domains (I-08).
 
   No main statement changed. The implementation phase added no entry about the paper: the I-entries concern the
   formalization only.
@@ -63,7 +65,7 @@ parentheses on 220 dpi crops).
   - "Added while compiling": found while compiling this notebook, checked against the TeX and the render, but not by
     a referee.
 - *Lean*: the declaration(s) that formalize the corrected form, all proved (no `sorry`). The names were frozen at
-  `scaffold-reviewed`, and only the approved changes I-01–I-07 were made afterwards. "—" when there is nothing to
+  `scaffold-reviewed`, and only the approved changes I-01–I-08 were made afterwards. "—" when there is nothing to
   formalize.
 - *TeX*: the minimal change to `literature/brunadef2.tex` for the corrected version. The file is AMS-TeX
   (`amsppt`: `\Bbb`, `\Cal`, `\proclaim`, `\roster`, `\cite{}`), and the replacements use that syntax. **Line numbers
@@ -73,7 +75,7 @@ parentheses on 220 dpi crops).
   replacement text. "none" means that the printed text is correct.
 
 **Numbering.** N-01–N-83 follow the order of the paper (§1, §2, §3.1–3.6, §4, §4.1–4.4, §5, §5.1–5.3, references).
-The formalization divergences continue with N-84–N-103. Refuted or withdrawn candidates are R-xx. The aliases of each
+The formalization divergences continue with N-84–N-104. Refuted or withdrawn candidates are R-xx. The aliases of each
 entry (its `E-xx`, `Nk-y`, review findings) are listed in its *Status*; duplicates across modules and reviews are
 merged into one entry.
 
@@ -675,16 +677,18 @@ and the printed version").
   - Large `r` needs `ν(Ω) < ∞`, which also follows from (3) alone (on the ball: (3) at the centre bounds
     `ν(B ∖ B(0,λ))`, and (3) at a point of depth `κ/2` bounds `ν(B(0,λ))`), with no local finiteness of `μ`.
 - **Status:** M10 N10-4 (with the addition of rv6 F7); rv6 §2.6.
-- **Lean:** `isCarlesonOn_iff_cond3` (`cond3_of_isCarlesonOn`, `isCarlesonOn_of_cond3`), on the unit ball, for every
-  `μ`.
+- **Lean:** `isCarlesonOn_iff_cond3_of_isC2Domain` (`IsCarlesonOn.cond3`, `isCarlesonOn_of_cond3`), on bounded `C²`
+  domains, for every `μ`; `isCarlesonOn_iff_cond3` is the unit ball. On a domain the points are `x = ξ − r n(ξ)` and
+  `x' = ξ − κr n(ξ)` for `r ≤ R`, the radius of the interior ball condition; the same two points for `r = R` give
+  `ν(Ω) < ∞` (`withDensity_le_of_cond3_of_ball_subset`).
 - **TeX:** l. 632: `Carleson measure. In conclusion one has` → `Carleson measure. (For the converse, (3) at
   $x=\xi-r\,n(\xi)$, $\xi\in\partial\Omega$, does not control $\nu(B(x,\lambda r))$; one uses (3) also at
   $x'=\xi-\kappa r\,n(\xi)$, $\kappa=\frac{1-\lambda}{1+\lambda}$, for which $B(x,\lambda r)\cap
   B(x',\lambda\delta(x'))=\emptyset$, and (3) at two interior points gives $\nu(\Omega)<\infty$.) In conclusion one
   has`
 
-The routes of the formal proof of Theorem 3.5 (no Green decomposition, unit ball) are N-97 (D); the general smooth
-domain is not formalized (section "Not formalized").
+The routes of the formal proof of Theorem 3.5 (no Green decomposition) are N-97 (D) for the unit ball and N-104 (D) for
+bounded `C²` domains.
 
 ---
 
@@ -1541,7 +1545,7 @@ The dangling `[Hay]` is N-01.
   - sufficiency: the explicit Green potential `G[μ]` of the ball (Kelvin reflection), `ΔG[μ] = μ` by Fubini, and the
     split of N-35.
 
-  `n ≥ 2` is used only for `Nontrivial E` and `∫₀ s^{1−n}ds = ∞`.
+  `n ≥ 2` is used only for `Nontrivial E` and `∫₀ s^{1−n}ds = ∞`. General `C²` domains are N-104.
 - **Status:** README §1, §2.7; M10 N10-3, N10-5; rv6 §2.3–2.7.
 - **Lean:** `theorem3_5_ball`, `exists_cond2_of_bounded`, `isCarlesonOn_of_bounded`, `isWeakLaplacian_ballGreenPotential`.
 
@@ -1603,6 +1607,30 @@ The dangling `[Hay]` is N-01.
 - **Lean:** `psiKernel`, `isFlat_psiKernel`, `laplacian_psiKernel`, `harmonicProj_add_integral_psiKernel`,
   `ae_eq_qOp_add_integral`.
 
+### N-104 (D) — Theorem 3.5 for bounded `C²` domains, without the Green function
+- **What we do:** the paper reduces Theorem 3.5 to the boundedness of the Green potential, with the estimates of `G_Ω` and
+  `P_Ω` cited from [Swe] and the Green decomposition of a bounded subharmonic function. `theorem3_5` proves the same
+  equivalence for bounded `C²` domains (`IsC2Domain`; the paper says "smooth") with neither of them:
+  - *sufficiency.* `u(y) = ∫_Ω k(x, y)dμ(x)` with `k(x, y) = Γ(x − y) − Γ(z(x) − y)`, where `z(x) ∉ Ω` is the reflected point
+    of the proof of Theorem 3.3 (for `x` far from `∂Ω`, any point far from `Ω`). As a function of `y`, `Δk(x, ·) = δ_x` on
+    `Ω`. `k` does not vanish on `∂Ω` as `G_Ω` does, but by the interior and exterior ball conditions
+    `||z(x) − y|² − |x − y|²| ≲ δ(x)(δ(y) + (δ(x) + |x − y|)²)`, so away from the diagonal
+    `|k(x, y)| ≲ δ(x)(δ(y)|x − y|^{−n} + |x − y|^{2−n})`. The first term is the size of `G_Ω` and gives (3); the second one
+    is integrable against a Carleson measure `δ dμ`, uniformly in `y`, because `n − 2 < n − 1`. Near the diagonal (2) is used
+    as in N-35;
+  - *necessity of the Carleson condition.* For `w ∈ C²(ℝⁿ)` with `w ≤ 0` off `Ω`, a solution `|u| ≤ M` gives
+    `∫w⁺dμ ≤ 2M∫_Ω|Δw|` (convex ramps of `w` as in N-97, mollified). Take `w = −χρ`, `ρ` the defining function, `χ` a cut-off
+    of `B(ξ, 2r)`: `w ≳ δ` on `B(ξ, r) ∩ Ω` and `∫_Ω|Δw| ≲ r^{n−1}`;
+  - *necessity of (2)*: `exists_cond2_of_bounded` (N-97), which was already proved for any `Ω`.
+- **Why it is no loss:** the statement is the one of the paper, for a larger class of domains (`C²`, not necessarily
+  connected). The reduction of the paper is correct. Only the ball condition and `ρ ∈ C²` are used: no regularity up to the
+  boundary of solutions of the Dirichlet problem.
+- **Status:** M18; rv10 (plan and statements, with numerical tests of the inequalities), rv11 (code).
+- **Lean:** `theorem3_5`, `IsC2Domain.exists_isFarReflection`, `reflectedKernel`,
+  `IsFarReflection.exists_abs_reflectedKernel_le_far`, `IsFarReflection.exists_enorm_reflectedKernel_le_near`,
+  `IsFarReflection.isWeakLaplacian_reflectedPotential`, `IsWeakLaplacian.lintegral_le_of_nonpos_compl`,
+  `IsC2Domain.isCarlesonOn_of_bounded`.
+
 ---
 
 ## Not formalized
@@ -1610,12 +1638,10 @@ The dangling `[Hay]` is N-01.
 From the blueprint README §1 (scope decided with the author on 2026-11-25) and §4:
 
 - **Scope.** §§2–3 are formalized in general dimension `n = finrank ℝ E ≥ 2` (Theorem 2.1 for `0 < α < n`); Theorem
-  3.1, Lemma 3.2, Theorems 3.3 and 3.4 for bounded `C²` domains (N-86); Theorem 3.5 for the unit ball (N-97);
+  3.1, Lemma 3.2, Theorems 3.3 and 3.4 for bounded `C²` domains (N-86); Theorem 3.5 for the unit ball (N-97) and,
+  since December 2026, for bounded `C²` domains (N-104);
   Theorem 4.4 in the corrected form of N-54. Everything else in §§2–5, including the unnumbered claims of the text,
   is in scope.
-- **Theorem 3.5 for general smooth domains.** It rests on the Poisson-kernel and Green-function estimates of §3.6
-  cited from [Swe] (with the correction N-34) and on the Green decomposition of bounded subharmonic functions; none
-  is in Mathlib. Formalized for the unit ball only. The equivalence (3) ⟺ Carleson (N-36) is formalized on the ball.
 - **Theorem 4.4 (c) ⇒ (a)** ([Lue1]) and **(d)** ([Lue2], [Zhu]): cited results, not formalized; (d) is false as
   printed (N-54).
 - **The `p = 1` remark at the end of §4.1** (`ℙ₀`, `𝕂₀`, minimal in `L²(𝔻, (1−|ζ|²)dA)`; l. 742–763): the kernels are
@@ -1776,3 +1802,22 @@ printed text wherever the print is right. Here "Printed" cannot be quoted from t
   `ae_tendsto_mollify_of_locallyIntegrable` and then `ae_tendsto_mollify`.
 - *Change (quality pass).* The instance argument is dropped from both (statements strengthened); the callers
   (`MeanValue.lean`, `Section2.lean`) are unchanged. Found by `#lint in BrunaOrtegaCerda` in the final quality pass.
+
+### I-08. `Ball/Carleson.lean`, `Ball/Necessity.lean` (M10): helpers generalized or made public for M18
+
+- *Reason.* The proof of (3) ⟺ Carleson on the ball holds, with small changes, on every bounded `C²` domain.
+- *Change (approved by the coordinator).* `Domain/Carleson.lean` has the general lemmas (`IsCarlesonOn.cond3`,
+  `isCarlesonOn_of_cond3`, …). The five public helpers of `Ball/Carleson.lean` for the ball
+  (`IsCarlesonOn.exists_measure_ball_inter_le`, `cond3_of_isCarlesonOn`, `measure_ball_inter_le_of_cond3`,
+  `withDensity_ball_lt_top_of_cond3`, `isCarlesonOn_of_cond3`) and its private ones are removed or replaced by them, and the main
+  theorem `isCarlesonOn_iff_cond3`, whose statement is unchanged, is the case of the ball. Four private lemmas on the scaled
+  ramp in `Ball/Necessity.lean` are now public. `unitCut` moved from `Section35Kernel.lean` to `Foundations/UnitCut.lean`, a
+  `module` file; its statements are unchanged.
+
+### Port to Lean v4.37.0-rc2 (2026-12-25)
+
+- The files of this library were already ported in https://github.com/joaquimortega/MR2714969 (commit `d3f1e19`), and they were taken from
+  there: 14 files changed, only in proofs, imports and comments. No statement and no definition changed, and the challenge file
+  was the same before Theorem 3.5 was added. 18 numeric projections (`x.2`) became `x.property` or `x.val` (a new linter of Mathlib).
+- One notion changed in Mathlib: `MemLp` is now defined through `inhmgELpNorm`, which differs from the old definition only at the
+  exponent `0`. The main statements have exponents `ENNReal.ofReal p` with `p > 0`, or positive constants.

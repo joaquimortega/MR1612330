@@ -9,8 +9,7 @@ if git diff --name-only main...impl/$t | grep -qE '^(literature|fixed)'; then ec
 git merge -q --squash impl/$t
 git commit -q -m "$msg
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01EGoLKxVegoiYS5nvYmAAbF"
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 [ -f literature/brunadef2.tex ] || { echo "LITERATURE MISSING"; exit 1; }
 lake build BrunaOrtegaCerda 2>&1 | grep -v "declaration uses .sorry." | grep -iE "warning|error" | head -5 || true
 lake build BrunaOrtegaCerda 2>&1 | tail -1

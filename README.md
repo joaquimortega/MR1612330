@@ -5,7 +5,7 @@ A Lean 4 / Mathlib formalization of
 > J. Bruna and J. Ortega-Cerdà, *On `L^p`-solutions of the Laplace equation and zeros of holomorphic functions*,
 > Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) **24** (1997), no. 3, 571–591, MR1612330.
 
-Repository: <https://github.com/joaquimortega/MR1612330> (private).
+Repository: <https://github.com/joaquimortega/MR1612330>.
 
 Given a positive measure `μ` on a domain `Ω ⊆ ℝⁿ`, the paper asks when `Δu = μ` has a solution `u ∈ L^p(Ω)`. On `ℝⁿ`
 (§2) the answer is the `L^p` condition on the Riesz potential `T₂μ`, or equivalently (Theorem 2.1) on a fractional
@@ -21,13 +21,14 @@ the disc (Theorems 5.1–5.3).
 - **Complete for the scope below.** The library `BrunaOrtegaCerda` (namespace `BrOC`) has no `sorry`, `admit`,
   `axiom` or `native_decide`, and the build has no warnings (Mathlib standard linter set, no linter suppressed).
   Every statement in scope is proved, in the corrected form recorded in `NOTEBOOK.md`.
-- **Main results** (`comparator/statements.lean`): 31 theorems, listed below. They depend only on `propext`,
+- **Main results** (`comparator/statements.lean`): 33 theorems, listed below. They depend only on `propext`,
   `Classical.choice` and `Quot.sound`, and `lake comparator` accepts them against the self-contained statement file
   `BrOCChallenge.lean` (`comparator/README.md`, `comparator/last_run.log`). The statements were frozen after nine
   independent reviews (git tag `scaffold-reviewed`). No main statement has changed since then. The only changes are
-  the approved changes to helper lemmas listed in `scripts/check_statements.py` (NOTEBOOK I-01–I-07).
-- **Errata.** `NOTEBOOK.md` has 103 entries: 11 errata (E), 24 gaps (G), 23 typos (T), 25 simplifications (S) and
-  20 formalization divergences (D). It also records 8 rejected candidates, 6 differences between the authors' TeX
+  the approved changes to helper lemmas listed in `scripts/check_statements.py` (NOTEBOOK I-01–I-08), and two new main
+  theorems (December 2026): Theorem 3.5 for bounded `C²` domains and the equivalence (3) ⟺ Carleson for them.
+- **Errata.** `NOTEBOOK.md` has 104 entries: 11 errata (E), 24 gaps (G), 23 typos (T), 25 simplifications (S) and
+  21 formalization divergences (D). It also records 8 rejected candidates, 6 differences between the authors' TeX
   file and the print, and the implementation log. Theorem 4.4 is false as printed. A corrected version of the paper,
   with these corrections incorporated, is in [`fixed/bruna_ortega_fixed.pdf`](fixed/bruna_ortega_fixed.pdf).
 
@@ -35,11 +36,10 @@ the disc (Theorems 5.1–5.3).
 
 - §§2–3 in **general dimension**: `E` is any finite-dimensional real inner product space with its Lebesgue
   measure, `n = finrank ℝ E ≥ 2`. Theorem 2.1 is proved for `0 < α < n`, without the paper's hypothesis `n > 2`.
-- Theorem 3.1, Lemma 3.2, Theorems 3.3 and 3.4 for **bounded `C²` domains** (`IsC2Domain`; the paper says
-  "smooth").
-- Theorem 3.5 (`p = ∞`) **for the unit ball** of `E`, all `n ≥ 2`. For general smooth domains the paper relies on
-  Green-function and Poisson-kernel estimates cited from [Swe] and on the Green decomposition of bounded
-  subharmonic functions. None of these is in Mathlib, so this case is **open**.
+- Theorem 3.1, Lemma 3.2, Theorems 3.3, 3.4 and 3.5 for **bounded `C²` domains** (`IsC2Domain`; the paper says
+  "smooth"), all `n ≥ 2`. Theorem 3.5 (`p = ∞`) is also proved separately for the unit ball, with its Green function.
+  For general domains the paper relies on Green-function and Poisson-kernel estimates cited from [Swe] and on the
+  Green decomposition of bounded subharmonic functions; the proof here needs neither (NOTEBOOK N-104).
 - Theorem 4.4 in corrected form: (a) for some `λ` ⟺ (a) for all `λ` ⟺ (b), `1 ≤ p < ∞`; (e) ⇒ (a), `p ≥ 1`;
   (a) ⇒ (e), `p > 1`; (a) ⇒ (c). Part (d) is **false as printed** (`ν = dA`: `T_ν = π·Id` is not compact, while
   (a), (b), (c), (e) hold). (c) ⇒ (a) is a cited result ([Lue1]) and is not formalized. (a) ⇒ (e) **fails at
@@ -64,8 +64,9 @@ the disc (Theorems 5.1–5.3).
 | Theorem 3.1, `p = 1`: (a) ⟺ (d) `∫ δ² dμ < ∞` | `theorem3_1_one` | `Theorem31.lean` |
 | Theorem 3.3 (p. 577), Theorem 3.4 (p. 580) | `theorem3_3`, `theorem3_4` | `Theorem33.lean`, `Theorem34.lean` |
 | Remark after Theorem 3.4 (p. 581), `n = 2` | `remark3_4` | `Theorem31.lean` |
-| Theorem 3.5 (pp. 580–581) for the unit ball | `theorem3_5_ball` | `Theorem35.lean` |
-| §3.6: (3) ⟺ `δ dμ` Carleson (ball); (2) necessary (any `Ω`) | `isCarlesonOn_iff_cond3`, `exists_cond2_of_bounded` | `Ball/Carleson.lean`, `Ball/Necessity.lean` |
+| Theorem 3.5 (pp. 580–581) for bounded `C²` domains; for the unit ball | `theorem3_5`, `theorem3_5_ball` | `Theorem35.lean` |
+| §3.6: (3) ⟺ `δ dμ` Carleson (bounded `C²` domains; the unit ball) | `isCarlesonOn_iff_cond3_of_isC2Domain`, `isCarlesonOn_iff_cond3` | `Domain/Carleson.lean`, `Ball/Carleson.lean` |
+| §3.6: (2) is necessary (any `Ω`) | `exists_cond2_of_bounded` | `Ball/Necessity.lean` |
 | Lemma 4.1 (p. 582) | `lemma4_1` | `Disc/Projection.lean` |
 | §4.1 (p. 582): `v = ℙ[v] + 𝕂[Δv]` for subharmonic `v ∈ L¹(𝔻)` | `disc_decomposition` | `Disc/Decomposition.lean` |
 | Theorem 4.2 (p. 583) | `theorem4_2` | `Disc/Theorem42.lean` |
@@ -106,7 +107,7 @@ From `NOTEBOOK.md`, section "Main errata at a glance":
 
 ## Proof routes that differ from the paper
 
-The formalization avoids machinery that Mathlib lacks (`blueprint/README.md` §2.7; NOTEBOOK N-89–N-98, N-103):
+The formalization avoids machinery that Mathlib lacks (`blueprint/README.md` §2.7; NOTEBOOK N-89–N-98, N-103, N-104):
 
 - **No Calderón–Zygmund theory.** Theorems 3.3 and 3.4 use one explicit kernel
   `k(x, y) = Γ(x − y) − h_x(y)`, where `h_x` is the second-order Taylor polynomial of `Γ(· − y)` at the reflected
@@ -122,6 +123,10 @@ The formalization avoids machinery that Mathlib lacks (`blueprint/README.md` §2
   `Φ = Γ * ΔΦ` are obtained in the same way, from radial regularizations.
 - **[CMS, §6] is proved**, not assumed. The direction used for Theorem 2.1 and Lemma 3.2 comes from the
   Hardy–Littlewood maximal theorem (Vitali covering), a tent estimate, a Carleson embedding and duality.
+- **Theorem 3.5 without the Green function of `Ω`.** The bounded solution is `u(y) = ∫ (Γ(x − y) − Γ(z(x) − y)) dμ(x)`, with
+  the reflected point `z(x)` again. This kernel is as small as the Green function away from the diagonal, up to a term
+  that a Carleson measure integrates. The Carleson condition is necessary by a test function made from a cut-off of
+  the defining function of `Ω`. Only the interior and exterior ball conditions and a `C²` defining function are used.
 - Also: Theorem 3.5 on the ball uses the explicit Green function (Kelvin reflection) and test functions instead of
   the Riesz decomposition. §4.1 extends Green's identity to functions vanishing to second order on `∂𝔻` instead of
   the orthogonal-decomposition argument, and §5.3 uses the same tool instead of the automorphism argument.
@@ -132,9 +137,9 @@ The formalization avoids machinery that Mathlib lacks (`blueprint/README.md` §2
 |---|---|
 | `BrunaOrtegaCerda/Defs.lean` | statement-level definitions (imports only Mathlib; copied verbatim into `BrOCChallenge.lean`) |
 | `BrunaOrtegaCerda/**` | the formalization (namespace `BrOC`), one or more files per blueprint module (`blueprint/README.md` §3) |
-| `OrtegaCerdaMultipliers/` | subset of the companion library (namespace `OC`: 2D potential theory, log-modulus, polar coordinates, disc geometry, Schur test), vendored verbatim (`VENDORED.md`) |
-| `blueprint/` | `README.md` (scope, design decisions, module table, dependency graph), one detailed doc per module (`M00`–`M17`), the agent guides `GUIDE_*.md`, `QUALITY_PASS.md` |
-| `reviews/` | independent referee reports on the blueprint and scaffold (`rv1`–`rv9`) |
+| `OrtegaCerdaMultipliers/` | subset of the companion library (namespace `OC`: 2D potential theory, log-modulus, polar coordinates, disc geometry, Schur test), vendored (`VENDORED.md`) |
+| `blueprint/` | `README.md` (scope, design decisions, module table, dependency graph), one detailed doc per module (`M00`–`M18`), the agent guides `GUIDE_*.md`, `QUALITY_PASS.md` |
+| `reviews/` | independent referee reports: blueprint and scaffold (`rv1`–`rv9`), Theorem 3.5 for `C²` domains (`rv10` plan, `rv11` code) |
 | `comparator/`, `BrOCChallenge.lean`, `BrOCSolution.lean` | main statements, comparator configuration and log, challenge and solution files |
 | `NOTEBOOK.md` | errata, gaps and simplifications found in the paper; implementation log |
 | `fixed/bruna_ortega_fixed.pdf` | the corrected paper (its TeX source, the version with the changes marked and the change list are kept locally) |
@@ -143,7 +148,7 @@ The formalization avoids machinery that Mathlib lacks (`blueprint/README.md` §2
 
 ## Building
 
-Lean `v4.36.0`, Mathlib `v4.36.0`:
+Lean `v4.37.0-rc2`, Mathlib commit `a7bad5ae` (the only dependency). The last version for Lean `v4.36.0` is commit `2c01c60`.
 
 ```sh
 lake exe cache get
@@ -153,20 +158,24 @@ COMPARATOR_BWRAP=$PWD/scripts/bwrap-pkgs lake comparator --config comparator/con
 
 ## Statistics
 
-- `BrunaOrtegaCerda/`: 51 files, 29,522 lines (21 of the files are `module`s); 1,289 declarations (`#lint`, plus
-  791 generated automatically); longest file `Kernel.lean`, 1,306 lines.
-- `OrtegaCerdaMultipliers/` (vendored): 19 files, 8,792 lines.
-- `comparator/statements.lean`: 31 main theorems; `BrOCChallenge.lean`: 521 lines.
-- Blueprint: 18 module documents (18,142 lines) besides `README.md`; 9 referee reports (3,543 lines); `NOTEBOOK.md`:
-  103 entries, 8 rejected candidates, 7 implementation-log items.
+- `BrunaOrtegaCerda/`: 57 files, 30,752 lines (30 of the files are `module`s); 1,323 declarations (`#lint`, plus
+  830 generated automatically); longest file `Kernel.lean`, 1,306 lines.
+- `OrtegaCerdaMultipliers/` (vendored): 20 files, 9,026 lines.
+- `comparator/statements.lean`: 33 main theorems; `BrOCChallenge.lean`: 547 lines.
+- Blueprint: 19 module documents (18,345 lines) besides `README.md`; 11 referee reports (3,901 lines); `NOTEBOOK.md`:
+  104 entries, 8 rejected candidates, 8 implementation-log items.
 - History: 164 commits from the project skeleton (2026-11-25 23:18 CET) to the merge of the quality pass
-  (2026-11-26 17:01 CET), followed by this documentation.
+  (2026-11-26 17:01 CET), followed by the documentation; port to Lean v4.37.0-rc2 and Theorem 3.5 for bounded `C²`
+  domains in December 2026.
 
 ## Quality pass (Tau Ceti filters)
 
 Final pass (November 2026, on the completed formalization: no `sorry`, all 31 main theorems accepted by
 `lake comparator`), with the criteria of the pass of the previous project (MR2006561). Mechanical filters, all
-passing on the final tree:
+passing on the final tree of November. In December 2026, after the port and Theorem 3.5 for `C²` domains, they were run
+again with the same outcome: 33 main theorems accepted, 0 errors of `#lint` in 1323 declarations, no build warnings, only
+the approved changes I-01–I-08.
+
 
 - no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `nolint` or `have _ := h` / `_h` workarounds in
   `BrunaOrtegaCerda/` (`grep`);
@@ -232,7 +241,7 @@ Quality pass:
   exceeds 100 lines (longest 99, docstring included); 123 declarations of 51–100 lines remain.
 ```
 
-Not applied: Tau Ceti requires every file to be a `module`. Here 21 of the 51 files are (among them `Defs.lean`,
+Not applied: Tau Ceti requires every file to be a `module`. Here 30 of the 57 files are (among them `Defs.lean`,
 which must be one for the comparator challenge); the other 30 include every file that imports the vendored library,
 which is not a module. No hypothesis of a main theorem was dropped and no main statement or docstring changed (they
 are copied verbatim into `comparator/statements.lean`). The vendored library `OrtegaCerdaMultipliers/` was outside

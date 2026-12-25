@@ -306,13 +306,14 @@ theorem IsReflection.memLp_solFun (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Domain �
     have hfm : AEStronglyMeasurable f (volume.restrict Ω) :=
       aestronglyMeasurable_of_bdist_sq_mul hΩ.isOpen hΩ.ne_univ hf.aestronglyMeasurable
     have hSm := hz.aestronglyMeasurable_solFun hfm
-    have hfin := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hP0 hPt hf
+    have hfin := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hP0 hPt hf.eLpNorm_lt_top
     rw [hPr] at hfin
     have hS := hC₀ f hfm
     have hSfin : ∫⁻ y in Ω, ‖solFun Ω R₁ z f y‖ₑ ^ p < ⊤ :=
       lt_of_le_of_lt hS (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hfin)
     have hmem : MemLp (solFun Ω R₁ z f) (ENNReal.ofReal p) (volume.restrict Ω) :=
-      (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hP0 hPt hSm).2 (by rwa [hPr])
+      (memLp_iff_eLpNorm_of_ne_zero hP0).2
+        ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hP0 hPt hSm).2 (by rwa [hPr]))
     refine ⟨hmem, ?_⟩
     rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hP0 hPt hSm, hPr,
       eLpNorm_eq_lintegral_rpow_eNorm_toReal hP0 hPt hf.aestronglyMeasurable, hPr]

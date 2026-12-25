@@ -13,10 +13,9 @@ pages of your modules — **renders of the printed PDF** `literature/ASNSP_1997_
 ## Where you work
 
 You work in your own git worktree (given in your task); run every command there. Commit your work on your
-branch there (`git add <your files>`; `git commit`), with the message ending in the two attribution lines
+branch there (`git add <your files>`; `git commit`), with the message ending in the attribution line
 
     Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01EGoLKxVegoiYS5nvYmAAbF
 
 Do not push. Do not edit files owned by other modules, the root file `BrunaOrtegaCerda.lean`, or the vendored
 `OrtegaCerdaMultipliers/`. Only the owner of M00 may edit `BrunaOrtegaCerda/Defs.lean`; everyone else writes

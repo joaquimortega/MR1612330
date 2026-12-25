@@ -356,7 +356,7 @@ theorem IsFlat.exists_norm_fderiv_le {Ψ : ℂ → ℝ} (hΨ : IsFlat Ψ) :
     (h1.of_le (by exact_mod_cast le_top)).mono hsub
   obtain ⟨M, hMl⟩ := h1'.exists_lipschitzOnWith one_ne_zero (convex_closedBall (0 : ℂ) 1)
     (isCompact_closedBall (0 : ℂ) 1)
-  refine ⟨M, M.2, fun ζ hζ ↦ ?_⟩
+  refine ⟨M, M.property, fun ζ hζ ↦ ?_⟩
   have hζ1 : ‖ζ‖ < 1 := mem_ball_zero_iff.1 hζ
   obtain ⟨ω, hω, hζω⟩ : ∃ ω : ℂ, ‖ω‖ = 1 ∧ ζ = (‖ζ‖ : ℝ) • ω := by
     by_cases h : ζ = 0

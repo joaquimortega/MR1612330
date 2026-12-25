@@ -21,7 +21,7 @@ project:
       - Theorem 3.1: on a bounded C² domain, 1 ≤ p < ∞, a solution in L^p(Ω) exists iff the local
         potential (or the local maximal function) of μ at scale λδ(x) is in L^p, for one or all
         λ ∈ (0, 1); for p = 1 iff ∫ δ² dμ < ∞. With Lemma 3.2, Theorems 3.3, 3.4 and the remark for n = 2.
-      - Theorem 3.5 (p = ∞) for the unit ball: a bounded solution exists iff δ dμ is a Carleson
+      - Theorem 3.5 (p = ∞) on bounded C² domains: a bounded solution exists iff δ dμ is a Carleson
         measure and condition (2) holds; the claims of §3.6.
       - §4, the disc: the decomposition v = ℙ[v] + 𝕂[Δv], Lemma 4.1, Theorem 4.2, Lemma 4.3 (the
         biharmonic Green function), Theorem 4.4 in corrected form, the dyadic form of §4.4.
@@ -55,7 +55,7 @@ sources:
       The printed version (Numdam scan) is authoritative; the authors' AMS-TeX file was used for
       quotations and as the base of the corrected version. A page-by-page comparison found two
       mathematical differences (both TeX slips, right in print) and four citation differences.
-      Errata, gaps and simplifications are recorded in NOTEBOOK.md (103 entries); a corrected
+      Errata, gaps and simplifications are recorded in NOTEBOOK.md (104 entries); a corrected
       version of the paper is in fixed/bruna_ortega_fixed.pdf (its TeX source and the version with
       the changes marked are kept locally).
     author_endorsement: "participated"
@@ -91,8 +91,9 @@ sources:
     location: "Green-function and Poisson-kernel estimates for smooth domains, §3.6, used for Theorem 3.5"
     relationship: "background"
     note: >-
-      Not formalized. Theorem 3.5 is formalized for the unit ball, where the Green function is
-      explicit; Theorem 3.5 for general smooth domains is left open (NOTEBOOK "Not formalized").
+      Not formalized and not needed. Theorem 3.5 is proved for bounded C² domains with the explicit
+      kernel Γ(x−y) − Γ(z(x)−y) instead of the Green function (NOTEBOOK N-104), and for the unit ball also
+      with its Green function.
     author_endorsement: "n/a"
   - title: "Multipliers of Bergman spaces into Lebesgue spaces"
     authors:
@@ -130,13 +131,18 @@ related_formalizations:
     note: >-
       Marco–Massaneda–Ortega-Cerdà (2003), Lean formalization; same workflow and conventions. A
       subset of its library OrtegaCerdaMultipliers (2D potential theory, Weyl's lemma for Δ,
-      log-modulus, polar coordinates, disc and hyperbolic geometry, Schur test) is vendored verbatim
-      in OrtegaCerdaMultipliers/ (commit 9090708, see VENDORED.md).
+      log-modulus, polar coordinates, disc and hyperbolic geometry, Schur test) is vendored in
+      OrtegaCerdaMultipliers/ (now in the Lean v4.37 version of MR2714969, see VENDORED.md).
   - id: "https://github.com/joaquimortega/MR1949832"
     relationship: "builds-on"
     note: >-
       Ortega-Cerdà (2002), Lean formalization: the origin of the vendored OrtegaCerdaMultipliers
-      library (as ported to Lean/Mathlib v4.36.0 in MR2006561).
+      library.
+  - id: "https://github.com/joaquimortega/MR2714969"
+    relationship: "builds-on"
+    note: >-
+      Ortega-Cerdà's thesis, Lean formalization: it contains a copy of this library ported to Lean
+      v4.37.0-rc2; that port was taken back here (commit d3f1e19).
 
 classification:
   arxiv: ["math.CV", "math.AP"]
@@ -145,25 +151,23 @@ classification:
 status:
   scope: >-
     Decided with the author: §§2–3 in general dimension n = dim E ≥ 2; Theorem 3.1, Lemma 3.2 and
-    Theorems 3.3, 3.4 for bounded C² domains; Theorem 3.5 for the unit ball; everything else in §§2–5,
-    including the unnumbered claims of the text. Not formalized: Theorem 3.5 for general smooth domains
-    (needs the estimates of [Swe] and the Green decomposition of bounded subharmonic functions; open),
-    the cited parts (c) ⇒ (a) ([Lue1]) and (d) ([Lue2], [Zhu]) of Theorem 4.4, the p = 1 remark on ℙ₀,
+    Theorems 3.3, 3.4, 3.5 for bounded C² domains; everything else in §§2–5, including the unnumbered
+    claims of the text. Not formalized: the cited parts (c) ⇒ (a) ([Lue1]) and (d) ([Lue2], [Zhu]) of Theorem 4.4, the p = 1 remark on ℙ₀,
     𝕂₀ at the end of §4.1 (only described through cited estimates), the remarks citing H. Shapiro and
     the extensions mentioned in §1 (NOTEBOOK "Not formalized").
       - Proved: the claims of §2 (also at p = ∞), Theorem 2.1 (0 < α < n, any n), Theorem 3.1
         (1 ≤ p < ∞, (b) and (c) for some and for all λ, and (d) for p = 1), Lemma 3.2, Theorems 3.3
-        and 3.4, the remark after Theorem 3.4 (n = 2), Theorem 3.5 for the unit ball and the claims of
-        §3.6, Lemma 4.1, the decomposition of §4.1, Theorem 4.2, Lemma 4.3, §4.4, Theorems 5.1, 5.2,
+        and 3.4, the remark after Theorem 3.4 (n = 2), Theorem 3.5 (bounded C² domains, and the unit ball
+        separately) and the claims of §3.6, Lemma 4.1, the decomposition of §4.1, Theorem 4.2, Lemma 4.3, §4.4, Theorems 5.1, 5.2,
         5.3 and the claims of §§5.1–5.3.
       - Proved in corrected form: the kernel K of (4) with 1/4π instead of 1/2π (and the constants of
         §5.3); Theorem 4.4 as (a) for some λ ⟺ (a) for all λ ⟺ (b) (1 ≤ p < ∞), (e) ⇒ (a) (p ≥ 1),
         (a) ⇒ (e) (p > 1), (a) ⇒ (c); the printed theorem is false ((d) fails for ν = dA) and a
         counterexample to (a) ⇒ (e) at p = 1 is formalized; the claims of §2 for p < ∞ (they fail at
         p = ∞, where the final characterization is proved separately).
-      - 29,522 lines in BrunaOrtegaCerda/ (51 files, 1,289 declarations) plus 8,792 lines vendored
-        from the companion projects (OrtegaCerdaMultipliers/, 19 files); no sorry, no axiom, no
-        native_decide; warning-free build with Lean/Mathlib v4.36.0 and the Mathlib standard linter
+      - 30,752 lines in BrunaOrtegaCerda/ (57 files, 1,323 declarations) plus 9,026 lines vendored
+        from the companion projects (OrtegaCerdaMultipliers/, 20 files); no sorry, no axiom, no
+        native_decide; warning-free build with Lean v4.37.0-rc2 (Mathlib a7bad5ae) and the Mathlib standard linter
         set (final Tau Ceti quality pass, see README).
   sorry_count: 0
   sorry_in_definitions: 0
@@ -247,8 +251,20 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
+    - declaration: "BrOC.theorem3_5"
+      file: "BrunaOrtegaCerda/Theorem35.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
     - declaration: "BrOC.theorem3_5_ball"
       file: "BrunaOrtegaCerda/Theorem35.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "BrOC.isCarlesonOn_iff_cond3_of_isC2Domain"
+      file: "BrunaOrtegaCerda/Domain/Carleson.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
@@ -399,11 +415,15 @@ automation:
     over 100 lines split) followed.
 
     Statement changes after the freeze (all approved and listed in scripts/check_statements.py,
-    NOTEBOOK I-01–I-07): one frozen helper was false as parsed (the binder of ∫⁻ swallowed a trailing
+    NOTEBOOK I-01–I-08): one frozen helper was false as parsed (the binder of ∫⁻ swallowed a trailing
     summand; the integral was parenthesised); two unused or unnecessary hypotheses were dropped, and
     unused instance arguments were dropped from four helpers; one helper that restated a Mathlib
-    lemma was removed. No main
+    lemma was removed; the helpers for Carleson measures on the ball were generalized to domains. No main
     statement changed after the freeze.
+
+    December 2026: port to Lean v4.37.0-rc2 (taken from MR2714969), and Theorem 3.5 for bounded C²
+    domains (blueprint M18): plan and proof written by the coordinator, the plan reviewed by an
+    independent agent before the proof was finished, the code reviewed by another one.
 
 fidelity:
   divergences: >-
@@ -417,7 +437,7 @@ fidelity:
        of §3 is a bounded C² domain {ρ < 0}, ∇ρ ≠ 0 on {ρ = 0}; δ(x) = dist(x, Ωᶜ) (N-86, N-87).
     4. Maximal functions and potentials use open balls and are ℝ≥0∞-valued; "f ∈ L^p" for such f is
        ∫⁻ f^p < ∞ (N-88).
-    5. Theorem 3.5 is formalized for the unit ball only (N-97); Theorem 4.4 in corrected form (N-54),
+    5. Theorem 3.5 is for bounded C² domains, as Theorems 3.1–3.4 (N-104); Theorem 4.4 in corrected form (N-54),
        with (b) "(1 − |z|²)²Δu = ν" written as Δu = (1 − |z|²)^{−2}ν (N-100).
     6. The kernel K of (4) is normalized by 1/4π (the printed 1/2π is wrong for the standard
        Laplacian, N-38); K(z, z) is a finite junk value, so statements about 𝕂[μ] are a.e. (N-99).
@@ -431,7 +451,8 @@ fidelity:
        theory or Hardy's inequality (N-96); explicit solution operators instead of the duality
        arguments of §§3.4–3.5 (N-95); the cut-off of §3.5 at scale τδ(y) (N-26); Theorem 3.5 on the
        ball by the explicit Green function and test functions, without the Riesz decomposition
-       (N-97); §4.1 and §5.3 by a Green identity for functions flat on ∂𝔻, without the orthogonal
+       (N-97), and on C² domains with the kernel Γ(x−y) − Γ(z(x)−y) and test functions made from the
+       defining function, without the estimates of [Swe] (N-104); §4.1 and §5.3 by a Green identity for functions flat on ∂𝔻, without the orthogonal
        decomposition and the automorphism argument (N-98, N-103).
 
 review:
@@ -439,9 +460,10 @@ review:
   reviewers:
     - "Independent Claude agents (eight referees, one per group of modules, against the page renders): reviews/rv1–rv8"
     - "Independent Claude agent (reconciliation of interfaces, imports and the 31 main statements before the freeze): reviews/rv9"
+    - "Independent Claude agents (Theorem 3.5 for C² domains: plan and statements, then code): reviews/rv10, rv11"
     - "Claude agent (page-by-page comparison of the authors' TeX file with renders of the printed version)"
   notes: >-
-    Full referee reports are in reviews/ (rv1–rv9). No referee found a false statement in the
+    Full referee reports are in reviews/ (rv1–rv11). No referee found a false statement in the
     scaffold; the major findings were a missing integrability lemma (rv1) and duplicated content
     between modules (rv5), both fixed before the freeze. During the implementation one frozen helper
     turned out to be false as parsed (a Lean-precedence slip, not an error of the paper; NOTEBOOK

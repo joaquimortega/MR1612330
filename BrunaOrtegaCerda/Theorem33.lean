@@ -242,8 +242,8 @@ theorem IsReflection.memLp_one_solFun (hn : 2 ≤ finrank ℝ E) (hΩ : IsC2Doma
       eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
     exact hbound
   have hlt : eLpNorm (solFun Ω R₁ z f) 1 (volume.restrict Ω) < ⊤ :=
-    lt_of_le_of_lt hnorm (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf)
-  exact ⟨hlt, hnorm⟩
+    lt_of_le_of_lt hnorm (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top)
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 hlt, hnorm⟩
 
 /-- `∫ ofReal|k(x, y)| ‖ΔΦ(y)‖ dy ≤ K · M` when `∫_Ω ofReal|k(x, ·)| ≤ K` and `|ΔΦ| ≤ M`
 (`ΔΦ = 0` off `Ω`). -/

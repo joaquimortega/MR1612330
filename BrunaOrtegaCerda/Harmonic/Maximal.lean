@@ -3,7 +3,9 @@ Copyright (c) 2026 Joaquim Ortega-Cerdà. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
-import BrunaOrtegaCerda.Harmonic.LayerCake
+module
+
+public import BrunaOrtegaCerda.Harmonic.LayerCake
 
 /-!
 # M03 (part 2): the uncentered Hardy–Littlewood maximal theorem on `E`
@@ -25,7 +27,7 @@ All names live in the namespace `BrOC.Harmonic`.
 open MeasureTheory Metric Set Module
 open scoped ENNReal NNReal
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace BrOC.Harmonic
 
@@ -125,7 +127,7 @@ theorem exists_disjoint_volume_biUnion_le {ι : Type*} (t : Set ι) (c : ι → 
         exact hab.trans (subset_iUnion₂_of_subset b hb subset_rfl)
     _ ≤ ∑' b : u, volume (ball (c b) (5 * r b)) := measure_biUnion_le volume hu _
     _ = ∑' b : u, 5 ^ finrank ℝ E * volume (ball (c b) (r b)) :=
-        tsum_congr fun b ↦ volume_ball_five_mul _ (hr b (hut b.2))
+        tsum_congr fun b ↦ volume_ball_five_mul _ (hr b (hut b.property))
     _ = _ := ENNReal.tsum_mul_left
 
 /-- **Weak type `(1, 1)`** of the uncentered maximal function, by the Vitali covering lemma:
@@ -185,7 +187,7 @@ theorem mul_volume_lt_hlMaximal_le [Nontrivial E] (g : E → ℝ≥0∞) (s : �
     fun x hx ↦ mem_iUnion₂.2 ⟨x, hx, hxmem x hx⟩
   have hterm : ∀ b : u, volume (ball (cc b) (rr b)) ≤ s⁻¹ * ∫⁻ y in ball (cc b) (rr b), g y := by
     intro b
-    exact (ENNReal.mul_le_iff_le_inv hs0 hstop).1 (hle b (hut b.2))
+    exact (ENNReal.mul_le_iff_le_inv hs0 hstop).1 (hle b (hut b.property))
   have hsum : ∑' b : u, volume (ball (cc b) (rr b)) ≤ s⁻¹ * I := by
     calc ∑' b : u, volume (ball (cc b) (rr b))
         ≤ ∑' b : u, s⁻¹ * ∫⁻ y in ball (cc b) (rr b), g y := tsum_le_tsum hterm

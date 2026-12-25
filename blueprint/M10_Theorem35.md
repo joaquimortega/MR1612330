@@ -1,5 +1,10 @@
 # M10 — Theorem 3.5 for the unit ball
 
+> **Note (December 2026).** General bounded `C²` domains are now proved in M18 (`theorem3_5`,
+> `isCarlesonOn_iff_cond3_of_isC2Domain`). The Carleson lemmas of §2 were generalized and moved to `Domain/Carleson.lean`;
+> `Ball/Carleson.lean` keeps only the case of the ball (NOTEBOOK I-08). The scope below, the file table and the rows "not formalized"
+> and "open" of §7 describe the state before M18.
+
 **Paper pages.** §3.6, journal pp. 580–581 (PDF pp. 11–12), TeX l. 576–637: Green function and Poisson kernel estimates,
 conditions (2) and (3), Carleson measures, Theorem 3.5.
 

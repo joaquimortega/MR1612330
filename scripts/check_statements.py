@@ -65,6 +65,18 @@ APPROVED: dict[str, str] = {
     "ae_tendsto_mollify_of_locallyIntegrable": "unused instance [Nontrivial E] dropped after I-05 (quality pass, NOTEBOOK I-07)",
     "ae_tendsto_mollify": "unused instance [Nontrivial E] dropped after I-05 (quality pass, NOTEBOOK I-07)",
     "exists_pos_le_of_isCompact": "removed: restates Mathlib's IsCompact.exists_forall_le' (quality pass Q1, NOTEBOOK I-06)",
+    "IsCarlesonOn.exists_measure_ball_inter_le": "generalized from the ball to domains: Domain/Carleson.lean (NOTEBOOK I-08)",
+    "cond3_of_isCarlesonOn": "generalized from the ball to domains: Domain/Carleson.lean (NOTEBOOK I-08)",
+    "measure_ball_inter_le_of_cond3": "removed: replaced by withDensity_le_of_cond3_of_ball_subset and IsC2Domain.ne_univ (NOTEBOOK I-08)",
+    "withDensity_ball_lt_top_of_cond3": "removed: replaced by withDensity_le_of_cond3_of_ball_subset and IsC2Domain.ne_univ (NOTEBOOK I-08)",
+    "isCarlesonOn_of_cond3": "generalized from the ball to domains: Domain/Carleson.lean (NOTEBOOK I-08)",
+    "withDensity_le_of_cond3": "generalized from the ball to domains: Domain/Carleson.lean (NOTEBOOK I-08)",
+    "ball_subset_cond3_region": "removed: replaced by withDensity_le_of_cond3_of_ball_subset and IsC2Domain.ne_univ (NOTEBOOK I-08)",
+    "ball_ne_univ": "removed: replaced by withDensity_le_of_cond3_of_ball_subset and IsC2Domain.ne_univ (NOTEBOOK I-08)",
+    "hasDerivAt_scaledRamp": "no longer private, used in Domain/Necessity.lean (NOTEBOOK I-08)",
+    "deriv_scaledRamp": "no longer private, used in Domain/Necessity.lean (NOTEBOOK I-08)",
+    "deriv_deriv_scaledRamp_nonneg": "no longer private, used in Domain/Necessity.lean (NOTEBOOK I-08)",
+    "contDiff_scaledRamp": "no longer private, used in Domain/Necessity.lean (NOTEBOOK I-08)",
 }
 
 # Statements of the whole target tree, to recognise a declaration moved to another file (for

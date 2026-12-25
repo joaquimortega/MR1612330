@@ -213,6 +213,30 @@ private theorem neg_ballGreen_eq_integral {x y : E} (hx : ‖x‖ ≤ 1) (hy : �
   unfold ballGreen
   ring
 
+/-- `fundProfile_sq_sub_fundProfile_sq` in `ℝ≥0∞`:
+`Γ̃(b²) − Γ̃(a²) = σ_n⁻¹ ∫_a^b s^{1−n} ds ≥ 0` for `0 < a ≤ b`. -/
+theorem ofReal_fundProfile_sq_sub_fundProfile_sq [Nontrivial E] {a b : ℝ} (ha : 0 < a)
+    (hab : a ≤ b) :
+    0 ≤ fundProfile E (b ^ 2) - fundProfile E (a ^ 2) ∧
+      ENNReal.ofReal (fundProfile E (b ^ 2) - fundProfile E (a ^ 2)) =
+        ENNReal.ofReal (sphereArea E)⁻¹ *
+          ∫⁻ s in Ioo a b, ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ)) := by
+  have hσ : 0 ≤ (sphereArea E)⁻¹ := inv_nonneg.2 sphereArea_pos.le
+  have hint : IntegrableOn (fun s : ℝ ↦ s ^ (1 - (finrank ℝ E : ℝ))) (Ioo a b) := by
+    refine IntegrableOn.mono_set ?_ Ioo_subset_Icc_self
+    refine ContinuousOn.integrableOn_Icc (ContinuousOn.rpow_const continuousOn_id fun t ht ↦ ?_)
+    exact Or.inl (lt_of_lt_of_le ha ht.1).ne'
+  rw [fundProfile_sq_sub_fundProfile_sq ha hab]
+  refine ⟨mul_nonneg hσ (intervalIntegral.integral_nonneg hab fun s hs ↦
+    Real.rpow_nonneg (ha.le.trans hs.1) _), ?_⟩
+  rw [ENNReal.ofReal_mul hσ, intervalIntegral.integral_of_le hab, integral_Ioc_eq_integral_Ioo]
+  congr 1
+  rw [ofReal_integral_eq_lintegral_ofReal hint]
+  · refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
+    exact (ENNReal.ofReal_rpow_of_pos (ha.trans hs.1)).symm
+  · exact (ae_restrict_iff' measurableSet_Ioo).2 (Eventually.of_forall fun s hs ↦
+      Real.rpow_nonneg (ha.trans hs.1).le _)
+
 /-- **The kernel identity**: for `x ≠ y` in `B̄`,
 `−G(x, y) = σ_n⁻¹ ∫_{|x−y|}^{[x,y]} s^{1−n} ds` (in `ℝ≥0∞`). -/
 theorem ofReal_neg_ballGreen_eq {x y : E} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 1) (hxy : x ≠ y) :
@@ -222,19 +246,8 @@ theorem ofReal_neg_ballGreen_eq {x y : E} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤
   have : Nontrivial E := nontrivial_of_ne x y hxy
   have hr : 0 < ‖x - y‖ := norm_pos_iff.2 (sub_ne_zero.2 hxy)
   have hb : ‖x - y‖ ≤ √(ballBracketSq x y) := Real.le_sqrt_of_sq_le (sq_le_ballBracketSq hx hy)
-  rw [neg_ballGreen_eq_integral hx hy hxy, ENNReal.ofReal_mul (inv_nonneg.2 sphereArea_pos.le),
-    intervalIntegral.integral_of_le hb, integral_Ioc_eq_integral_Ioo]
-  congr 1
-  have hint : IntegrableOn (fun s : ℝ ↦ s ^ (1 - (finrank ℝ E : ℝ)))
-      (Ioo ‖x - y‖ √(ballBracketSq x y)) := by
-    refine IntegrableOn.mono_set ?_ Ioo_subset_Icc_self
-    refine ContinuousOn.integrableOn_Icc (ContinuousOn.rpow_const continuousOn_id fun t ht ↦ ?_)
-    exact Or.inl (lt_of_lt_of_le hr ht.1).ne'
-  rw [ofReal_integral_eq_lintegral_ofReal hint]
-  · refine setLIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
-    exact (ENNReal.ofReal_rpow_of_pos (hr.trans hs.1)).symm
-  · exact (ae_restrict_iff' measurableSet_Ioo).2 (Eventually.of_forall fun s hs ↦
-      Real.rpow_nonneg (hr.trans hs.1).le _)
+  rw [← (ofReal_fundProfile_sq_sub_fundProfile_sq hr hb).2,
+    Real.sq_sqrt ((sq_nonneg _).trans (sq_le_ballBracketSq hx hy)), ballGreen, neg_sub]
 
 /-- `G ≤ 0` on `B̄ × B̄` off the diagonal. -/
 theorem ballGreen_nonpos {x y : E} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 1) (hxy : x ≠ y) :
@@ -379,6 +392,38 @@ theorem lintegral_Ioo_rpow_le_of_le_mul {q r ρ b K : ℝ} (hq : q ≤ 0) (hr : 
     ring
   rw [h5, add_mul, one_mul]
   exact h1.trans (add_le_add le_rfl (h2.trans h4))
+
+/-- **Near part of a potential** (layer cake): if `f ≤ C ∫_{|y−·|}^ρ s^{1−n} ds` on `B(y, ρ/2)` and
+`μ` is finite on `B(y, ρ)`, then `∫_{B(y, ρ/2)} f dμ ≤ C ∫₀^ρ μ(B(y, t)) t^{1−n} dt`. -/
+theorem setLIntegral_ball_le_of_le_lintegral_Ioo {μ : Measure E} {y : E} {ρ C : ℝ}
+    (hμ : μ (ball y ρ) < ∞) {f : E → ℝ≥0∞}
+    (hf : ∀ x ∈ ball y (ρ / 2), f x ≤ ENNReal.ofReal C *
+      ∫⁻ s in Ioo ‖y - x‖ ρ, ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ))) :
+    ∫⁻ x in ball y (ρ / 2), f x ∂μ ≤ ENNReal.ofReal C *
+      ∫⁻ t in Ioo 0 ρ, μ (ball y t) * ENNReal.ofReal t ^ (1 - (finrank ℝ E : ℝ)) := by
+  rcases le_or_gt ρ 0 with hρ | hρ
+  · rw [ball_eq_empty.2 (by linarith), Measure.restrict_empty, lintegral_zero_measure]
+    exact bot_le
+  have : IsFiniteMeasure (μ.restrict (ball y ρ)) := ⟨by rwa [Measure.restrict_apply_univ]⟩
+  have hlayer := lintegral_measure_ball_mul_rpow_eq (μ.restrict (ball y ρ)) y ρ
+  rw [Measure.restrict_restrict measurableSet_ball, inter_self] at hlayer
+  have hlayer' : ∫⁻ t in Ioo 0 ρ, μ (ball y t) * ENNReal.ofReal t ^ (1 - (finrank ℝ E : ℝ)) =
+      ∫⁻ x in ball y ρ, (∫⁻ s in Ioo ‖y - x‖ ρ,
+        ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ))) ∂μ := by
+    rw [← hlayer]
+    refine setLIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
+    rw [Measure.restrict_apply measurableSet_ball, inter_eq_left.2 (ball_subset_ball ht.2.le)]
+  calc ∫⁻ x in ball y (ρ / 2), f x ∂μ
+      ≤ ∫⁻ x in ball y (ρ / 2), ENNReal.ofReal C *
+        (∫⁻ s in Ioo ‖y - x‖ ρ, ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ))) ∂μ :=
+        setLIntegral_mono' measurableSet_ball hf
+    _ = ENNReal.ofReal C * ∫⁻ x in ball y (ρ / 2),
+        (∫⁻ s in Ioo ‖y - x‖ ρ, ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ))) ∂μ :=
+        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+    _ ≤ ENNReal.ofReal C * ∫⁻ x in ball y ρ,
+        (∫⁻ s in Ioo ‖y - x‖ ρ, ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ))) ∂μ :=
+        mul_le_mul' le_rfl (lintegral_mono_set (ball_subset_ball (by linarith)))
+    _ = _ := by rw [hlayer']
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Near the diagonal `[x, y]` is comparable to `δ(x)`: if `‖x‖ < 1`, `0 < λ < 1` and

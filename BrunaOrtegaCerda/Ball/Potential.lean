@@ -51,48 +51,16 @@ theorem exists_lintegral_ball_enorm_ballGreen_le (hn : 2 ≤ finrank ℝ E) {μ 
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   obtain ⟨C, -, hC⟩ := exists_enorm_ballGreen_le_near hn hlam
   refine ⟨C, fun x hx ↦ ?_⟩
-  obtain ⟨hl0, hl1⟩ := hlam
+  have hl1 := hlam.2
   set d := bdist (ball (0 : E) 1) x
-  have hd0 : 0 < d := bdist_pos isOpen_ball (by
-    obtain ⟨z, hz⟩ := exists_norm_eq E (zero_le_two : (0 : ℝ) ≤ 2)
-    intro h
-    have : z ∈ ball (0 : E) 1 := h ▸ mem_univ z
-    rw [mem_ball_zero_iff, hz] at this
-    linarith) hx
-  have hρd : lam * d < d := by nlinarith
-  have hsubB : closedBall x (lam * d) ⊆ ball (0 : E) 1 := closedBall_subset_of_lt_bdist hρd
-  have : IsFiniteMeasure (μ.restrict (ball x (lam * d))) := by
-    refine ⟨?_⟩
-    rw [Measure.restrict_apply_univ]
-    exact lt_of_le_of_lt (measure_mono ball_subset_closedBall)
-      (hμ _ (isCompact_closedBall _ _) hsubB)
-  have hnear : ∀ y ∈ ball x (lam / 2 * d), ‖ballGreen x y‖ₑ ≤ ENNReal.ofReal C *
-      ∫⁻ s in Ioo ‖x - y‖ (lam * d), ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ)) := by
-    intro y hy
-    refine hC x hx y ?_
-    rw [mem_ball, dist_comm, dist_eq_norm] at hy
-    exact hy
-  have hlayer := lintegral_measure_ball_mul_rpow_eq (μ.restrict (ball x (lam * d))) x (lam * d)
-  rw [Measure.restrict_restrict measurableSet_ball, inter_self] at hlayer
-  have hlayer' : ∫⁻ t in Ioo 0 (lam * d), μ (ball x t) *
-      ENNReal.ofReal t ^ (1 - (finrank ℝ E : ℝ)) =
-      ∫⁻ y in ball x (lam * d), (∫⁻ s in Ioo ‖x - y‖ (lam * d),
-        ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ))) ∂μ := by
-    rw [← hlayer]
-    refine setLIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
-    rw [Measure.restrict_apply measurableSet_ball,
-      inter_eq_left.2 (ball_subset_ball ht.2.le)]
-  calc ∫⁻ y in ball x (lam / 2 * d), ‖ballGreen x y‖ₑ ∂μ
-      ≤ ∫⁻ y in ball x (lam / 2 * d), ENNReal.ofReal C *
-        (∫⁻ s in Ioo ‖x - y‖ (lam * d), ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ))) ∂μ :=
-        setLIntegral_mono' measurableSet_ball hnear
-    _ = ENNReal.ofReal C * ∫⁻ y in ball x (lam / 2 * d),
-        (∫⁻ s in Ioo ‖x - y‖ (lam * d), ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ))) ∂μ :=
-        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
-    _ ≤ ENNReal.ofReal C * ∫⁻ y in ball x (lam * d),
-        (∫⁻ s in Ioo ‖x - y‖ (lam * d), ENNReal.ofReal s ^ (1 - (finrank ℝ E : ℝ))) ∂μ :=
-        mul_le_mul' le_rfl (lintegral_mono_set (ball_subset_ball (by nlinarith)))
-    _ = _ := by rw [hlayer']
+  have hd0 : 0 < d := bdist_pos isOpen_ball (isC2Domain_ball 0 1).ne_univ hx
+  have hsubB : closedBall x (lam * d) ⊆ ball (0 : E) 1 :=
+    closedBall_subset_of_lt_bdist (by nlinarith)
+  rw [show lam / 2 * d = lam * d / 2 by ring]
+  refine setLIntegral_ball_le_of_le_lintegral_Ioo ((measure_mono ball_subset_closedBall).trans_lt
+    (hμ _ (isCompact_closedBall _ _) hsubB)) fun y hy ↦ hC x hx y ?_
+  rw [mem_ball, dist_comm, dist_eq_norm] at hy
+  linarith
 
 /-- **Far part**: if `δ dμ` is Carleson on `B` and `0 < λ < 1`, there is `C` with
 `∫_{B ∖ B(x, (λ/2)δ(x))} |G(x, y)| dμ(y) ≤ C` for `x ∈ B`. -/
@@ -105,7 +73,7 @@ theorem exists_lintegral_compl_ball_enorm_ballGreen_le [Nontrivial E] {μ : Meas
         ‖ballGreen x y‖ₑ ∂μ ≤ ENNReal.ofReal C := by
   obtain ⟨hl0, hl1⟩ := hlam
   have hlam2 : lam / 2 ∈ Ioo (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
-  obtain ⟨C₃, hC₃⟩ := cond3_of_isCarlesonOn hcarl hlam2
+  obtain ⟨C₃, hC₃⟩ := hcarl.cond3 isOpen_ball (isC2Domain_ball 0 1).ne_univ hlam2
   have hσ := sphereArea_pos (E := E)
   have h2σ : 0 ≤ 2 / sphereArea E := div_nonneg two_pos.le hσ.le
   refine ⟨2 / sphereArea E * max C₃ 0, fun x hx ↦ ?_⟩

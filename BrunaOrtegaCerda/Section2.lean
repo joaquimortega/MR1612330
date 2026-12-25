@@ -583,7 +583,8 @@ theorem memLp_newtonPotential {p : ℝ} (hp : 0 < p) {μ : Measure E} (c : ℝ)
     rw [eNorm_neg, eNorm_mul, Real.eNorm_eq_ofReal ENNReal.toReal_nonneg]
     gcongr
     exact ENNReal.ofReal_toReal_le
-  rw [MemLp, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by simpa using hp)
+  rw [memLp_iff_eLpNorm_of_ne_zero (ENNReal.ofReal_pos.2 hp).ne',
+    eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by simpa using hp)
     ENNReal.ofReal_ne_top hmeas,
     ENNReal.toReal_ofReal hp.le]
   calc ∫⁻ x, ‖-(c * (rieszPotential 2 μ x).toReal)‖ₑ ^ p
